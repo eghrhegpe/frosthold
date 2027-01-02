@@ -74,7 +74,7 @@
 <header class="top">
   <div>
     <h1>Frosthold F4 地理场预览器</h1>
-    <p class="sub">独立二维实验 · 不接入村民 AI / 经济 / Three.js · 旧 F3 源码与旧存档未改动 · 四个尺寸是同一无限空间场的嵌套裁剪</p>
+    <p class="sub">独立二维实验 · 不接入村民 AI / 经济 / Three.js · 旧 F3 源码与旧存档未改动 · 22/44/66/132 是同一无限空间场的嵌套裁剪（36 留给旧 F3）</p>
   </div>
   <div class="controls" role="group" aria-label="种子控制">
     <label for="seedInput">世界种子</label>
@@ -120,6 +120,14 @@
     <div class="table-wrap"><table id="quadTable"></table></div>
     <div id="nestedLine" class="status" style="margin:10px 0 0"></div>
   </section>
+
+  <section class="section" aria-labelledby="econTitle">
+    <h3 id="econTitle">开局经济潜力审计（基于当前游戏公式的地理预筛）</h3>
+    <p class="note">范围：初始 22×22、全部树按成树处理、忽略已有道路/围死判定/搬运耗时，也不替代完整经营试玩。公式镜像自当前源码：林食 <code>perTreeSeasonYield=0.5 / perCellSeasonYield=1 / 半径15 / 采集需至少3片森林</code>；清树 <code>CLEAR_TREE_WOOD=1 木</code>；建筑 <code>护林小屋4木、民居7木(3床)、3×3农田9木</code>；5人 <code>春需8粮、全年40粮、成长预留10粮/人</code>；大麦8粮/格。验证脚本会对照源码文本检查这些常量是否漂移。</p>
+    <div class="cards" id="econCards"></div>
+    <h4 style="font-size:13px;margin:14px 0 6px;font-weight:500;color:var(--muted)">预设种子经济预筛对比</h4>
+    <div class="table-wrap"><table id="econPresetTable"></table></div>
+  </section>
 </main>
 
 <div id="tooltip" role="tooltip"></div>
@@ -132,7 +140,8 @@
 (function(){
   'use strict';
   const F = window.F4Terrain;
-  const SIZES = [22, 36, 66, 132];
+  const SIZES = [...F.F4_SIZES];
+  const SIZE_LABELS = { 22: '初始世界', 44: '标准经营', 66: '大型开发', 132: '规模研究' };
   const PRESETS = [2027, 11, 37, 719, 2028];
   const TYPE_ZH = { grass:'草地', forest:'森林', rock:'岩石', water:'水域' };
   const $ = id => document.getElementById(id);
@@ -218,6 +227,16 @@
         }
       }
     }
+    // full 11x11 territory grid (world-coordinate aligned)
+    const terrCols = map.width / 11;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(113,214,214,0.16)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < terrCols; i++) {
+      const px = i * 11 * cell;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, cssW); ctx.moveTo(0, px); ctx.lineTo(cssW, px); ctx.stroke();
+    }
+    ctx.restore();
     // initial 22x22 territory border (always exactly world [-11,11])
     const x0 = (map.width / 2 - 11) * cell, x1 = (map.width / 2 + 11) * cell;
     ctx.save();
@@ -257,7 +276,7 @@
       art.className = 'panel';
       art.innerHTML =
         '<div class="panel-head">' +
-          '<h2>' + n + '×' + n + '<span class="tag">' + (n === 22 ? '初始世界' : n === 132 ? '规模研究' : n === 66 ? '大型开发' : '标准经营') + '</span></h2>' +
+          '<h2>' + n + '×' + n + '<span class="tag">' + SIZE_LABELS[n] + '</span></h2>' +
           '<div class="panel-stats" data-role="stats"></div>' +
         '</div>' +
         '<div class="canvas-wrap"><canvas aria-label="' + n + '×' + n + ' F4 地形图" tabindex="0"></canvas></div>' +
@@ -308,6 +327,7 @@
     const seed = state.seed;
     const nested = nestedCheck(maps);
     const audit = F.starterAudit(maps[22]);
+    const econ = F.economicAudit(maps[22]);
     const quads = F.initialTerritoryQuadrants(maps[22]);
 
     // panels
@@ -316,34 +336,35 @@
       const s = F.summarizeMap(map);
       drawMap(p.canvas, map);
       p.stats.textContent = '森林 ' + s.forestPct.toFixed(1) + '% · 岩石 ' + s.rockPct.toFixed(1) + '% · 水 ' + s.waterPct.toFixed(1) + '%';
-      p.left.textContent = '树 ' + s.trees + '（橡 ' + s.oak + ' / 松 ' + s.pine + '）';
+      p.left.textContent = '树 ' + s.trees + '（橡 ' + s.oak + ' / 松 ' + s.pine + '）· ' + (p.size / 11) * (p.size / 11) + ' 块领土';
       p.right.textContent = '生成 ' + state.timing[p.size].toFixed(1) + ' ms · ' + s.total + ' 格';
     }
 
     // status
     const allNested = SIZES.every(n => nested[n]);
     statusEl.className = 'status ' + (allNested && audit.pass ? 'ok' : 'bad');
-    statusEl.textContent = '种子 ' + seed + ' · 生成器 ' + F.VERSION + ' · 嵌套一致性 ' + (allNested ? '通过（22/36/66/132 初始 22×22 逐格一致）' : '失败') +
-      ' · 22×22 开局审计 ' + (audit.pass ? '通过' : '未通过') + ' · 广场→河岸最小间距 ' + audit.plazaRiverMinDist.toFixed(2) + ' 格';
+    statusEl.textContent = '种子 ' + seed + ' · 生成器 ' + F.VERSION + ' · 嵌套一致性 ' + (allNested ? '通过（22/44/66/132 初始 22×22 完整字段逐格一致）' : '失败') +
+      ' · 22×22 地形审计 ' + (audit.pass ? '通过' : '未通过') + ' · 经济预筛 ' + (econ.ready ? '通过' : '需关注') +
+      ' · 广场→河岸最小间距 ' + audit.plazaRiverMinDist.toFixed(2) + ' 格';
 
     // summary cards
     const qStats = quads.map(q => q.counts);
     const qForest = qStats.map(q => q.forest), qRock = qStats.map(q => q.rock), qWater = qStats.map(q => q.water);
     const range = arr => Math.min(...arr) + '–' + Math.max(...arr);
     const cards = [
-      ['嵌套一致性', '<span class="' + (allNested ? 'ok' : 'bad') + '">' + (allNested ? '4/4 通过' : '存在差异') + '</span>', '同 seed 同世界坐标逐格比对（含树位置/树种）'],
-      ['初始 22×22 开局审计', '<span class="' + (audit.pass ? 'ok' : 'bad') + '">' + (audit.pass ? '通过' : '未通过') + '</span>', '水 ' + audit.counts.water + ' · 林 ' + audit.counts.forest + ' · 树 ' + audit.counts.trees + ' · 石 ' + audit.counts.rock + ' · 草 ' + audit.counts.grass],
-      ['四块领土差异', range(qForest) + ' 林 / ' + range(qRock) + ' 石 / ' + range(qWater) + ' 水', '每块 121 格；不同领土提供不同经营侧重'],
-      ['生成耗时', (SIZES.map(n => n + ':' + state.timing[n].toFixed(1)).join(' / ')) + ' ms', '纯 JS 单次生成，节点测量含在页面内（不含渲染）'],
+      ['嵌套一致性（完整地理字段）', '<span class="' + (allNested ? 'ok' : 'bad') + '">' + (allNested ? '4/4 通过' : '存在差异') + '</span>', '同 seed 同世界坐标比对全部字段，仅排除局部数组索引 x/z；含海拔、河距、树 scale'],
+      ['初始 22×22 地形审计', '<span class="' + (audit.pass ? 'ok' : 'bad') + '">' + (audit.pass ? '通过' : '未通过') + '</span>', '水 ' + audit.counts.water + ' · 林 ' + audit.counts.forest + ' · 树 ' + audit.counts.trees + ' · 石 ' + audit.counts.rock + ' · 草 ' + audit.counts.grass],
+      ['开局经济预筛', '<span class="' + (econ.ready ? 'ok' : 'bad') + '">' + (econ.ready ? '通过' : '需关注') + '</span>', '最佳营地 ' + econ.bestForageCamp.seasonCapacity + ' 粮/季 · 清树 ' + econ.clearableTrees + '→' + econ.clearWood + ' 木 · 连续草地 ' + econ.largestArableGrassComponent + ' 格'],
+      ['生成耗时', (SIZES.map(n => n + ':' + state.timing[n].toFixed(1)).join(' / ')) + ' ms', '纯 JS 单次生成（不含渲染）；四块初始领土差异：' + range(qForest) + ' 林 / ' + range(qRock) + ' 石 / ' + range(qWater) + ' 水'],
     ];
     $('summaryCards').innerHTML = cards.map(c => '<div class="card">' + c[0] + '<b>' + c[1] + '</b><div style="margin-top:4px">' + c[2] + '</div></div>').join('');
 
     // size table
-    let html = '<thead><tr><th>尺寸</th><th>总格数</th><th>草地</th><th>森林</th><th>岩石</th><th>水域</th><th>树木（橡 / 松）</th><th>与 22 嵌套一致</th></tr></thead><tbody>';
+    let html = '<thead><tr><th>尺寸</th><th>总格数</th><th>领土块（11×11）</th><th>草地</th><th>森林</th><th>岩石</th><th>水域</th><th>树木（橡 / 松）</th><th>与 22 嵌套一致</th></tr></thead><tbody>';
     for (const n of SIZES) {
       const s = F.summarizeMap(maps[n]);
       html += '<tr' + (n === 22 ? ' class="total"' : '') + '>' +
-        '<td>' + n + '×' + n + '</td><td>' + s.total + '</td>' +
+        '<td>' + n + '×' + n + '</td><td>' + s.total + '</td><td>' + (n / 11) * (n / 11) + '</td>' +
         '<td>' + s.grass + ' <span class="muted">' + fmtPct(s.grass, s.total) + '</span></td>' +
         '<td>' + s.forest + ' <span class="muted">' + fmtPct(s.forest, s.total) + '</span><span class="bar"><i style="width:' + Math.min(100, s.forestPct).toFixed(1) + '%"></i></span></td>' +
         '<td>' + s.rock + ' <span class="muted">' + fmtPct(s.rock, s.total) + '</span><span class="bar rock"><i style="width:' + Math.min(100, s.rockPct).toFixed(1) + '%"></i></span></td>' +
@@ -369,7 +390,47 @@
     }
     $('quadTable').innerHTML = qh + '</tbody>';
     $('nestedLine').className = 'status ' + (allNested ? 'ok' : 'bad');
-    $('nestedLine').textContent = '嵌套检验（逐格类型 + 树种 + 树偏移）：' + SIZES.map(n => n + '×' + n + ' ' + (nested[n] ? '✓' : '✗')).join(' · ') + ' —— 改尺寸只会露出更多外围地形，不会重排初始 22×22。';
+    $('nestedLine').textContent = '嵌套检验（完整地格对象深度比对，仅排除局部 x/z 索引）：' + SIZES.map(n => n + '×' + n + ' ' + (nested[n] ? '✓' : '✗')).join(' · ') + ' —— 改尺寸只会露出更多外围地形，不会重排初始 22×22。';
+
+    renderEconomicAudit(econ);
+  }
+
+  function renderEconomicAudit(e) {
+    const G = F.GAME_RULES;
+    const card = (title, big, sub) => '<div class="card">' + title + '<b>' + big + '</b><div style="margin-top:4px">' + sub + '</div></div>';
+    const cards = [
+      card('经济预筛结论', '<span class="' + (e.ready ? 'ok' : 'bad') + '">' + (e.ready ? '通过' : '需关注') + '</span>',
+        e.ready ? '六项开局可用性均有解' : ('阻断项：' + e.blockers.join(' · '))),
+      card('最佳合法采集营地 · 季容量', e.bestForageCamp.seasonCapacity + ' 粮/季',
+        '位置 (' + e.bestForageCamp.x + ', ' + e.bestForageCamp.z + ') · 成树 ' + e.bestForageCamp.matureTrees + ' · 有效林格 ' + e.bestForageCamp.forestCells + ' · 合法营地 ' + e.legalCampSites + ' 处'),
+      card('营地 → 中央堆场距离', e.bestForageCamp.distanceToDepot + ' 格',
+        '最佳营地锚点到堆场中心 (1.8,1.8) 的直线距离；搬运耗时随距离增加，本审计不计路径成本'),
+      card('可清障成树 → 初始木材', e.clearableTrees + ' 棵 → ' + e.clearWood + ' 木',
+        '橡 ' + e.oakTrees + ' / 松 ' + e.pineTrees + ' · 护林小屋(4木) ' + (e.clearingMilestones.canAffordLumberHut ? '可建' : '不可') + ' · 民居(7木) ' + (e.clearingMilestones.canAffordHouse ? '可建' : '不可')),
+      card('连续可耕地 · 纯草最大连片', e.largestArableGrassComponent + ' 格',
+        '草地共 ' + e.arableGrassCells + ' 格 / ' + e.grassComponents + ' 块 · 可直接划 3×3 草田 ' + e.grassFarm3x3Sites + ' 处 · 非水可清地最大连片 ' + e.largestClearableLandComponent + ' 格（3×3 可清农田 ' + e.clearableFarm3x3Sites + ' 处）'),
+      card('可达露岩 → 石料', e.reachableRockCells + ' 格 → ' + e.reachableRockStone + ' 石',
+        '初始 22 岩石共 ' + (e.reachableRockCells + e.unreachableRockCells) + ' 格 · 隔水不可达 ' + e.unreachableRockCells + ' 格 · 每格露岩清障得 1 石，矿场需靠近原岩格'),
+      card('合法住宅选址', e.legalHouseSites + ' 个',
+        '2×2 合法地基（非水、避开议事厅/堆场；树石可清）· 纯草地 2×2 ' + e.grassHouseSites + ' 个 · 每座民居 +' + G.building.house.beds + ' 床'),
+      card('公式参照（与当前源码一致）', G.ration.annualNeedFor5 + ' 粮 / 5人·年',
+        '5人：春季需 ' + G.ration.springNeedFor5 + ' 粮、全年 ' + G.ration.annualNeedFor5 + ' 粮、成长预留 ' + G.growthReserve + ' 粮/人 · 林食 0.5 粮/树/季、每格上限1、半径' + G.forage.radius + ' · 清树 ' + G.clearTreeWood + ' 木/棵 · 大麦 ' + G.crop.barleyYield + ' 粮/格'),
+    ];
+    $('econCards').innerHTML = cards.join('');
+    if (!state.presetAudits) {
+      state.presetAudits = PRESETS.map(seed => ({ seed, econ: F.economicAudit(F.generateMap(seed, 22)) }));
+    }
+    let th = '<thead><tr><th>预设种子</th><th>预筛</th><th>最佳营地粮/季</th><th>营地距堆场</th><th>清树 → 木</th><th>连续草地</th><th>3×3 草田</th><th>可达露岩</th><th>合法住宅</th><th>阻断项</th></tr></thead><tbody>';
+    for (const row of state.presetAudits) {
+      const x = row.econ, best = x.bestForageCamp;
+      th += '<tr' + (row.seed === state.seed ? ' class="total"' : '') + '><td>' + row.seed + '</td>' +
+        '<td><span class="pill ' + (x.ready ? 'ok' : 'bad') + '">' + (x.ready ? '通过' : '需关注') + '</span></td>' +
+        '<td>' + best.seasonCapacity + ' <span class="muted">(' + best.forestCells + ' 林格)</span></td><td>' + best.distanceToDepot + ' 格</td>' +
+        '<td>' + x.clearableTrees + ' → ' + x.clearWood + ' 木</td><td>' + x.largestArableGrassComponent + ' 格</td>' +
+        '<td>' + x.grassFarm3x3Sites + ' 处</td><td>' + x.reachableRockCells + ' 格</td><td>' + x.legalHouseSites + ' 个</td>' +
+        '<td>' + (x.blockers.length ? x.blockers.join(' · ') : '无') + '</td></tr>';
+    }
+    $('econPresetTable').innerHTML = th + '</tbody>';
   }
 
   function setSeed(raw, fromInput) {
@@ -410,7 +471,9 @@
         sizes: Object.fromEntries(SIZES.map(n => [n, F.summarizeMap(maps[n])])),
         nested: nestedCheck(maps),
         initial22Audit: F.starterAudit(maps[22]),
+        economicAudit: F.economicAudit(maps[22]),
         initialTerritoryQuadrants: F.initialTerritoryQuadrants(maps[22]),
+        territoryBlocksBySize: Object.fromEntries(SIZES.map(n => [n, { count: F.territoryBlocks(maps[n]).length, cellsEach: 121 }])),
         generationMs: state.timing,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });

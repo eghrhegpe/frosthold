@@ -1,7 +1,7 @@
 {
-  "generator": "f4-preview-0.1.0",
-  "generatedAt": "2027-01-02T08:05:57.207Z",
-  "checks": 774,
+  "generator": "f4-preview-0.2.0",
+  "generatedAt": "2027-01-02T08:26:31.279Z",
+  "checks": 1242,
   "seedCount": 200,
   "nestedSeeds": [
     0,
@@ -24,6 +24,22 @@
     37,
     719,
     2028
+  ],
+  "parityChecks": [
+    "forage policy",
+    "forage radius",
+    "gather habitat rule",
+    "clear tree wood",
+    "tree lumber yield",
+    "depot center",
+    "gather cost 3 wood 2x2",
+    "lumber cost 4 wood 2x2",
+    "house cost 7 wood 2x2 beds 3",
+    "farm cost 9 wood 3x3 yield 8",
+    "barley yield 8",
+    "season seconds 90",
+    "ration rates",
+    "growth reserve 10"
   ],
   "starterAudit": {
     "passed": 200,
@@ -58,6 +74,63 @@
         "min": 2.559287331500781,
         "max": 4.55437294120306,
         "mean": 3.4066153223832605
+      }
+    }
+  },
+  "economicAudit": {
+    "passed": 200,
+    "total": 200,
+    "blockers": {},
+    "stats": {
+      "campCapacity": {
+        "min": 35.5,
+        "max": 286,
+        "mean": 113.4375
+      },
+      "campDistance": {
+        "min": 1.217,
+        "max": 6.122,
+        "mean": 2.380319999999997
+      },
+      "clearWood": {
+        "min": 84,
+        "max": 684,
+        "mean": 263.915
+      },
+      "arableGrassComponent": {
+        "min": 54,
+        "max": 362,
+        "mean": 253.085
+      },
+      "grassFarm3x3Sites": {
+        "min": 7,
+        "max": 216,
+        "mean": 125.32
+      },
+      "clearableFarm3x3Sites": {
+        "min": 295,
+        "max": 322,
+        "mean": 312.29
+      },
+      "reachableRockCells": {
+        "min": 6,
+        "max": 61,
+        "mean": 14.625
+      },
+      "unreachableRockCells": {
+        "min": 0,
+        "max": 3,
+        "mean": 0.02
+      },
+      "legalHouseSites": {
+        "min": 346,
+        "max": 383,
+        "mean": 370.425
+      },
+      "grassHouseSites": {
+        "min": 38,
+        "max": 295,
+        "mean": 195.715
       }
     }
   },
@@ -101,31 +174,31 @@
         "max": 33
       }
     },
-    "36": {
+    "44": {
       "forestPct": {
-        "min": 8.024691358024691,
-        "max": 61.49691358024691,
-        "mean": 32.831790123456805
+        "min": 10.898760330578511,
+        "max": 56.45661157024794,
+        "mean": 31.38558884297521
       },
       "rockPct": {
-        "min": 0.5401234567901234,
-        "max": 18.82716049382716,
-        "mean": 4.193672839506172
+        "min": 0.5681818181818182,
+        "max": 18.233471074380166,
+        "mean": 5.947830578512397
       },
       "waterPct": {
-        "min": 5.401234567901234,
-        "max": 7.4074074074074066,
-        "mean": 6.548996913580247
+        "min": 4.75206611570248,
+        "max": 6.40495867768595,
+        "mean": 5.5617252066115705
       },
       "trees": {
-        "min": 165,
-        "max": 1597,
-        "mean": 735.275
+        "min": 307,
+        "max": 2107,
+        "mean": 1008.475
       },
       "grassPct": {
-        "min": 27.546296296296298,
-        "max": 83.48765432098766,
-        "mean": 56.42554012345681
+        "min": 27.42768595041322,
+        "max": 79.44214876033058,
+        "mean": 57.104855371900825
       }
     },
     "66": {
@@ -185,24 +258,24 @@
   },
   "timing": {
     "22": {
-      "minMs": 0.6354229999997187,
-      "medianMs": 0.7572390000004816,
-      "maxMs": 3.7467329999999492
+      "minMs": 0.579979000000094,
+      "medianMs": 0.6706910000011703,
+      "maxMs": 2.8861719999986235
     },
-    "36": {
-      "minMs": 1.656263000000763,
-      "medianMs": 1.9076599999998507,
-      "maxMs": 5.021945000000414
+    "44": {
+      "minMs": 2.3035880000006728,
+      "medianMs": 2.5855370000008406,
+      "maxMs": 201.29489399999966
     },
     "66": {
-      "minMs": 5.440238999999565,
-      "medianMs": 7.843461999999818,
-      "maxMs": 233.225727
+      "minMs": 5.1590869999999995,
+      "medianMs": 7.027543000000151,
+      "maxMs": 202.21651699999984
     },
     "132": {
-      "minMs": 26.560167999999976,
-      "medianMs": 31.67407800000001,
-      "maxMs": 440.2236870000006
+      "minMs": 24.673087000001033,
+      "medianMs": 27.3585920000005,
+      "maxMs": 347.4308380000002
     }
   },
   "presetDetails": {
@@ -226,6 +299,114 @@
         "plazaRiverMinDist": 3.429448918484621,
         "pass": true
       },
+      "economicAudit": {
+        "size": 484,
+        "ready": true,
+        "flags": {
+          "hasLegalForageCamp": true,
+          "forageMeetsSpringNeed5": true,
+          "clearingCoversFirstLumberHut": true,
+          "grass3x3FarmSite": true,
+          "reachableSurfaceRock": true,
+          "legalHouseSite": true
+        },
+        "blockers": [],
+        "legalCampSites": 377,
+        "bestForageCamp": {
+          "x": 2,
+          "z": 0,
+          "seasonCapacity": 109.5,
+          "forestCells": 153,
+          "matureTrees": 247,
+          "habitatCells": 153,
+          "distanceToDepot": 1.811
+        },
+        "clearableTrees": 247,
+        "clearWood": 247,
+        "oakTrees": 156,
+        "pineTrees": 91,
+        "clearingMilestones": {
+          "wood": 247,
+          "firstLumberHut": 4,
+          "firstWoodcutter": 4,
+          "firstHouse": 7,
+          "canAffordLumberHut": true,
+          "canAffordHouse": true
+        },
+        "largestArableGrassComponent": 266,
+        "arableGrassCells": 276,
+        "grassComponents": 2,
+        "grassFarm3x3Sites": 121,
+        "clearableFarm3x3Sites": 318,
+        "largestClearableLandComponent": 420,
+        "reachableRockCells": 12,
+        "unreachableRockCells": 0,
+        "reachableRockStone": 12,
+        "legalHouseSites": 377,
+        "grassHouseSites": 191,
+        "reference": {
+          "starterPopulation": 5,
+          "seasonSeconds": 90,
+          "springNeedFor5": 8,
+          "annualNeedFor5": 40,
+          "growthReserve": 10,
+          "barleyYieldPerPlot": 8
+        },
+        "rules": {
+          "forage": {
+            "radius": 15,
+            "perTreeSeasonYield": 0.5,
+            "perCellSeasonYield": 1,
+            "minHabitatCells": 3
+          },
+          "clearTreeWood": 1,
+          "building": {
+            "gather": {
+              "w": 2,
+              "d": 2,
+              "wood": 3,
+              "firstFrontierFree": true
+            },
+            "plot": {
+              "w": 1,
+              "d": 1,
+              "wood": 1
+            },
+            "farm": {
+              "w": 3,
+              "d": 3,
+              "wood": 9
+            },
+            "lumber": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "woodcutter": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "house": {
+              "w": 2,
+              "d": 2,
+              "wood": 7,
+              "beds": 3
+            },
+            "granary": {
+              "w": 2,
+              "d": 2,
+              "wood": 5
+            },
+            "mill": {
+              "w": 2,
+              "d": 2,
+              "wood": 5,
+              "stone": 4
+            }
+          }
+        }
+      },
       "maps": {
         "22": {
           "total": 484,
@@ -237,15 +418,15 @@
           "oak": 156,
           "pine": 91
         },
-        "36": {
-          "total": 1296,
-          "grass": 740,
-          "forest": 433,
-          "rock": 43,
-          "water": 80,
-          "trees": 617,
-          "oak": 409,
-          "pine": 208
+        "44": {
+          "total": 1936,
+          "grass": 1114,
+          "forest": 617,
+          "rock": 96,
+          "water": 109,
+          "trees": 845,
+          "oak": 578,
+          "pine": 267
         },
         "66": {
           "total": 4356,
@@ -359,6 +540,114 @@
         "plazaRiverMinDist": 3.302815434653565,
         "pass": true
       },
+      "economicAudit": {
+        "size": 484,
+        "ready": true,
+        "flags": {
+          "hasLegalForageCamp": true,
+          "forageMeetsSpringNeed5": true,
+          "clearingCoversFirstLumberHut": true,
+          "grass3x3FarmSite": true,
+          "reachableSurfaceRock": true,
+          "legalHouseSite": true
+        },
+        "blockers": [],
+        "legalCampSites": 364,
+        "bestForageCamp": {
+          "x": 3,
+          "z": 2,
+          "seasonCapacity": 59.5,
+          "forestCells": 74,
+          "matureTrees": 141,
+          "habitatCells": 74,
+          "distanceToDepot": 1.217
+        },
+        "clearableTrees": 141,
+        "clearWood": 141,
+        "oakTrees": 92,
+        "pineTrees": 49,
+        "clearingMilestones": {
+          "wood": 141,
+          "firstLumberHut": 4,
+          "firstWoodcutter": 4,
+          "firstHouse": 7,
+          "canAffordLumberHut": true,
+          "canAffordHouse": true
+        },
+        "largestArableGrassComponent": 331,
+        "arableGrassCells": 345,
+        "grassComponents": 3,
+        "grassFarm3x3Sites": 186,
+        "clearableFarm3x3Sites": 304,
+        "largestClearableLandComponent": 404,
+        "reachableRockCells": 10,
+        "unreachableRockCells": 0,
+        "reachableRockStone": 10,
+        "legalHouseSites": 364,
+        "grassHouseSites": 264,
+        "reference": {
+          "starterPopulation": 5,
+          "seasonSeconds": 90,
+          "springNeedFor5": 8,
+          "annualNeedFor5": 40,
+          "growthReserve": 10,
+          "barleyYieldPerPlot": 8
+        },
+        "rules": {
+          "forage": {
+            "radius": 15,
+            "perTreeSeasonYield": 0.5,
+            "perCellSeasonYield": 1,
+            "minHabitatCells": 3
+          },
+          "clearTreeWood": 1,
+          "building": {
+            "gather": {
+              "w": 2,
+              "d": 2,
+              "wood": 3,
+              "firstFrontierFree": true
+            },
+            "plot": {
+              "w": 1,
+              "d": 1,
+              "wood": 1
+            },
+            "farm": {
+              "w": 3,
+              "d": 3,
+              "wood": 9
+            },
+            "lumber": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "woodcutter": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "house": {
+              "w": 2,
+              "d": 2,
+              "wood": 7,
+              "beds": 3
+            },
+            "granary": {
+              "w": 2,
+              "d": 2,
+              "wood": 5
+            },
+            "mill": {
+              "w": 2,
+              "d": 2,
+              "wood": 5,
+              "stone": 4
+            }
+          }
+        }
+      },
       "maps": {
         "22": {
           "total": 484,
@@ -370,15 +659,15 @@
           "oak": 92,
           "pine": 49
         },
-        "36": {
-          "total": 1296,
-          "grass": 797,
-          "forest": 391,
-          "rock": 22,
-          "water": 86,
-          "trees": 659,
-          "oak": 487,
-          "pine": 172
+        "44": {
+          "total": 1936,
+          "grass": 1108,
+          "forest": 660,
+          "rock": 65,
+          "water": 103,
+          "trees": 1094,
+          "oak": 820,
+          "pine": 274
         },
         "66": {
           "total": 4356,
@@ -492,6 +781,114 @@
         "plazaRiverMinDist": 3.6608760053319482,
         "pass": true
       },
+      "economicAudit": {
+        "size": 484,
+        "ready": true,
+        "flags": {
+          "hasLegalForageCamp": true,
+          "forageMeetsSpringNeed5": true,
+          "clearingCoversFirstLumberHut": true,
+          "grass3x3FarmSite": true,
+          "reachableSurfaceRock": true,
+          "legalHouseSite": true
+        },
+        "blockers": [],
+        "legalCampSites": 367,
+        "bestForageCamp": {
+          "x": 3,
+          "z": 2,
+          "seasonCapacity": 86.5,
+          "forestCells": 98,
+          "matureTrees": 211,
+          "habitatCells": 98,
+          "distanceToDepot": 1.217
+        },
+        "clearableTrees": 211,
+        "clearWood": 211,
+        "oakTrees": 188,
+        "pineTrees": 23,
+        "clearingMilestones": {
+          "wood": 211,
+          "firstLumberHut": 4,
+          "firstWoodcutter": 4,
+          "firstHouse": 7,
+          "canAffordLumberHut": true,
+          "canAffordHouse": true
+        },
+        "largestArableGrassComponent": 301,
+        "arableGrassCells": 322,
+        "grassComponents": 2,
+        "grassFarm3x3Sites": 177,
+        "clearableFarm3x3Sites": 312,
+        "largestClearableLandComponent": 415,
+        "reachableRockCells": 16,
+        "unreachableRockCells": 0,
+        "reachableRockStone": 16,
+        "legalHouseSites": 371,
+        "grassHouseSites": 246,
+        "reference": {
+          "starterPopulation": 5,
+          "seasonSeconds": 90,
+          "springNeedFor5": 8,
+          "annualNeedFor5": 40,
+          "growthReserve": 10,
+          "barleyYieldPerPlot": 8
+        },
+        "rules": {
+          "forage": {
+            "radius": 15,
+            "perTreeSeasonYield": 0.5,
+            "perCellSeasonYield": 1,
+            "minHabitatCells": 3
+          },
+          "clearTreeWood": 1,
+          "building": {
+            "gather": {
+              "w": 2,
+              "d": 2,
+              "wood": 3,
+              "firstFrontierFree": true
+            },
+            "plot": {
+              "w": 1,
+              "d": 1,
+              "wood": 1
+            },
+            "farm": {
+              "w": 3,
+              "d": 3,
+              "wood": 9
+            },
+            "lumber": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "woodcutter": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "house": {
+              "w": 2,
+              "d": 2,
+              "wood": 7,
+              "beds": 3
+            },
+            "granary": {
+              "w": 2,
+              "d": 2,
+              "wood": 5
+            },
+            "mill": {
+              "w": 2,
+              "d": 2,
+              "wood": 5,
+              "stone": 4
+            }
+          }
+        }
+      },
       "maps": {
         "22": {
           "total": 484,
@@ -503,15 +900,15 @@
           "oak": 188,
           "pine": 23
         },
-        "36": {
-          "total": 1296,
-          "grass": 903,
-          "forest": 241,
-          "rock": 62,
-          "water": 90,
-          "trees": 499,
-          "oak": 425,
-          "pine": 74
+        "44": {
+          "total": 1936,
+          "grass": 1347,
+          "forest": 304,
+          "rock": 176,
+          "water": 109,
+          "trees": 586,
+          "oak": 503,
+          "pine": 83
         },
         "66": {
           "total": 4356,
@@ -625,6 +1022,114 @@
         "plazaRiverMinDist": 3.651412022876336,
         "pass": true
       },
+      "economicAudit": {
+        "size": 484,
+        "ready": true,
+        "flags": {
+          "hasLegalForageCamp": true,
+          "forageMeetsSpringNeed5": true,
+          "clearingCoversFirstLumberHut": true,
+          "grass3x3FarmSite": true,
+          "reachableSurfaceRock": true,
+          "legalHouseSite": true
+        },
+        "blockers": [],
+        "legalCampSites": 365,
+        "bestForageCamp": {
+          "x": -2,
+          "z": 2,
+          "seasonCapacity": 192,
+          "forestCells": 230,
+          "matureTrees": 449,
+          "habitatCells": 230,
+          "distanceToDepot": 3.805
+        },
+        "clearableTrees": 450,
+        "clearWood": 450,
+        "oakTrees": 332,
+        "pineTrees": 118,
+        "clearingMilestones": {
+          "wood": 450,
+          "firstLumberHut": 4,
+          "firstWoodcutter": 4,
+          "firstHouse": 7,
+          "canAffordLumberHut": true,
+          "canAffordHouse": true
+        },
+        "largestArableGrassComponent": 147,
+        "arableGrassCells": 188,
+        "grassComponents": 2,
+        "grassFarm3x3Sites": 74,
+        "clearableFarm3x3Sites": 306,
+        "largestClearableLandComponent": 408,
+        "reachableRockCells": 12,
+        "unreachableRockCells": 0,
+        "reachableRockStone": 12,
+        "legalHouseSites": 365,
+        "grassHouseSites": 125,
+        "reference": {
+          "starterPopulation": 5,
+          "seasonSeconds": 90,
+          "springNeedFor5": 8,
+          "annualNeedFor5": 40,
+          "growthReserve": 10,
+          "barleyYieldPerPlot": 8
+        },
+        "rules": {
+          "forage": {
+            "radius": 15,
+            "perTreeSeasonYield": 0.5,
+            "perCellSeasonYield": 1,
+            "minHabitatCells": 3
+          },
+          "clearTreeWood": 1,
+          "building": {
+            "gather": {
+              "w": 2,
+              "d": 2,
+              "wood": 3,
+              "firstFrontierFree": true
+            },
+            "plot": {
+              "w": 1,
+              "d": 1,
+              "wood": 1
+            },
+            "farm": {
+              "w": 3,
+              "d": 3,
+              "wood": 9
+            },
+            "lumber": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "woodcutter": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "house": {
+              "w": 2,
+              "d": 2,
+              "wood": 7,
+              "beds": 3
+            },
+            "granary": {
+              "w": 2,
+              "d": 2,
+              "wood": 5
+            },
+            "mill": {
+              "w": 2,
+              "d": 2,
+              "wood": 5,
+              "stone": 4
+            }
+          }
+        }
+      },
       "maps": {
         "22": {
           "total": 484,
@@ -636,15 +1141,15 @@
           "oak": 332,
           "pine": 118
         },
-        "36": {
-          "total": 1296,
-          "grass": 624,
-          "forest": 573,
-          "rock": 12,
-          "water": 87,
-          "trees": 1029,
-          "oak": 744,
-          "pine": 285
+        "44": {
+          "total": 1936,
+          "grass": 1079,
+          "forest": 734,
+          "rock": 15,
+          "water": 108,
+          "trees": 1244,
+          "oak": 890,
+          "pine": 354
         },
         "66": {
           "total": 4356,
@@ -758,6 +1263,114 @@
         "plazaRiverMinDist": 4.339882717270363,
         "pass": true
       },
+      "economicAudit": {
+        "size": 484,
+        "ready": true,
+        "flags": {
+          "hasLegalForageCamp": true,
+          "forageMeetsSpringNeed5": true,
+          "clearingCoversFirstLumberHut": true,
+          "grass3x3FarmSite": true,
+          "reachableSurfaceRock": true,
+          "legalHouseSite": true
+        },
+        "blockers": [],
+        "legalCampSites": 365,
+        "bestForageCamp": {
+          "x": 3,
+          "z": 2,
+          "seasonCapacity": 86.5,
+          "forestCells": 108,
+          "matureTrees": 201,
+          "habitatCells": 108,
+          "distanceToDepot": 1.217
+        },
+        "clearableTrees": 201,
+        "clearWood": 201,
+        "oakTrees": 147,
+        "pineTrees": 54,
+        "clearingMilestones": {
+          "wood": 201,
+          "firstLumberHut": 4,
+          "firstWoodcutter": 4,
+          "firstHouse": 7,
+          "canAffordLumberHut": true,
+          "canAffordHouse": true
+        },
+        "largestArableGrassComponent": 263,
+        "arableGrassCells": 297,
+        "grassComponents": 5,
+        "grassFarm3x3Sites": 141,
+        "clearableFarm3x3Sites": 315,
+        "largestClearableLandComponent": 415,
+        "reachableRockCells": 20,
+        "unreachableRockCells": 0,
+        "reachableRockStone": 20,
+        "legalHouseSites": 365,
+        "grassHouseSites": 209,
+        "reference": {
+          "starterPopulation": 5,
+          "seasonSeconds": 90,
+          "springNeedFor5": 8,
+          "annualNeedFor5": 40,
+          "growthReserve": 10,
+          "barleyYieldPerPlot": 8
+        },
+        "rules": {
+          "forage": {
+            "radius": 15,
+            "perTreeSeasonYield": 0.5,
+            "perCellSeasonYield": 1,
+            "minHabitatCells": 3
+          },
+          "clearTreeWood": 1,
+          "building": {
+            "gather": {
+              "w": 2,
+              "d": 2,
+              "wood": 3,
+              "firstFrontierFree": true
+            },
+            "plot": {
+              "w": 1,
+              "d": 1,
+              "wood": 1
+            },
+            "farm": {
+              "w": 3,
+              "d": 3,
+              "wood": 9
+            },
+            "lumber": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "woodcutter": {
+              "w": 2,
+              "d": 2,
+              "wood": 4
+            },
+            "house": {
+              "w": 2,
+              "d": 2,
+              "wood": 7,
+              "beds": 3
+            },
+            "granary": {
+              "w": 2,
+              "d": 2,
+              "wood": 5
+            },
+            "mill": {
+              "w": 2,
+              "d": 2,
+              "wood": 5,
+              "stone": 4
+            }
+          }
+        }
+      },
       "maps": {
         "22": {
           "total": 484,
@@ -769,15 +1382,15 @@
           "oak": 147,
           "pine": 54
         },
-        "36": {
-          "total": 1296,
-          "grass": 814,
-          "forest": 369,
-          "rock": 35,
-          "water": 78,
-          "trees": 645,
-          "oak": 547,
-          "pine": 98
+        "44": {
+          "total": 1936,
+          "grass": 1314,
+          "forest": 477,
+          "rock": 46,
+          "water": 99,
+          "trees": 796,
+          "oak": 686,
+          "pine": 110
         },
         "66": {
           "total": 4356,

@@ -49,7 +49,7 @@ try {
     canvases: [...document.querySelectorAll('canvas')].map(c => [c.width, c.height]),
   }));
   if (info.panels !== 4 || info.canvases.some(([w, h]) => !w || !h)) ok = false;
-  if (!info.status.includes('嵌套一致性 通过') || !info.status.includes('开局审计 通过')) ok = false;
+  if (!info.status.includes('嵌套一致性 通过') || !info.status.includes('地形审计 通过') || !info.status.includes('经济预筛 通过')) ok = false;
   if (info.nestedPills.length !== 4 || info.nestedPills.some(t => !t.includes('一致') || t.includes('不一致'))) ok = false;
   const shot2027 = path.join(outDir, 'f4-preview-seed-2027.png');
   await page.screenshot({ path: shot2027, fullPage: true });
@@ -73,7 +73,7 @@ try {
   const dlPath = path.join(outDir, dl.suggestedFilename());
   await dl.saveAs(dlPath);
   const payload = JSON.parse(fs.readFileSync(dlPath, 'utf8'));
-  if (payload.seed !== 2027 || !Object.values(payload.nested).every(Boolean)) ok = false;
+  if (payload.seed !== 2027 || !Object.values(payload.nested).every(Boolean) || !payload.economicAudit?.ready) ok = false;
 
   // Invalid seed + preset switching
   await page.fill('#seedInput', 'abc');

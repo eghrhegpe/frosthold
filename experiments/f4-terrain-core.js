@@ -1,11 +1,13 @@
 /* F4 standalone terrain field prototype (not wired into the game).
  * Pure coordinate-local generation: the same seed + world coordinate produces
- * the same tile at every map size. 22/36/66/132 maps are centered crops of one
+ * the same tile at every map size. 22/44/66/132 maps are centered crops of one
  * infinite field, so larger worlds never re-rank or reshuffle smaller ones.
  */
 (function (root) {
   'use strict';
-  const VERSION = 'f4-preview-0.1.0';
+  const VERSION = 'f4-preview-0.2.0';
+  const F4_SIZES = Object.freeze([22, 44, 66, 132]);
+  const TERRITORY_SIZE = 11;
   const S = Object.freeze({
     elev: 11, moisture: 23, detail: 31, forest: 47, mineral: 59, rockDetail: 67,
     riverWarp: 71, riverWidth: 79, bank: 83, treeA: 97, treeB: 101, treeC: 103,
@@ -148,6 +150,12 @@
   }
 
   function generateMap(seed, width, height = width) {
+    // F4 contract: square, even multiple of 11. This keeps cell centres on the
+    // same half-integer lattice as the 11x11 territory grid and avoids the
+    // half-cell shift that mixing odd/even dimensions would introduce.
+    if (!Number.isInteger(width) || width !== height || width < 22 || width % 22 !== 0) {
+      throw new RangeError('F4 map size must be an even multiple of 11 (>=22), e.g. 22, 44, 66, 132');
+    }
     const s = seed >>> 0, spec = riverSpec(s);
     const cells = [];
     for (let z = 0; z < height; z++) for (let x = 0; x < width; x++) {
@@ -173,25 +181,42 @@
 
   function centralCrop(map, size = 22) {
     const h = size / 2, hh = map.height / 2;
-    return map.cells.filter(c => Math.abs(c.wx) <= h && Math.abs(c.wz) <= h && c.wx > -h && c.wz > -h);
+    return map.cells.filter(c => c.wx > -h && c.wx <= h && c.wz > -h && c.wz <= h && Math.abs(c.wz) <= hh && Math.abs(c.wx) <= map.width / 2);
   }
-  function centralCellsAnySize(map) {
-    const hw = map.width / 2, hh = map.height / 2, R = 11;
+  function centralCellsAnySize(map, R = 11) {
+    const hw = map.width / 2, hh = map.height / 2;
     return map.cells.filter(c => c.wx > -R && c.wx <= R && c.wz > -R && c.wz <= R &&
       Math.abs(c.wx) <= hw && Math.abs(c.wz) <= hh);
   }
   function cropByWorld(map, x0, x1, z0, z1) {
     return map.cells.filter(c => c.wx > x0 && c.wx <= x1 && c.wz > z0 && c.wz <= z1);
   }
-  function territoryBlocks(map, blockSize = 11) {
-    if (map.width % blockSize || map.height % blockSize) return null;
-    const cols = map.width / blockSize, rows = map.height / blockSize, blocks = [];
-    for (let bz = 0; bz < rows; bz++) for (let bx = 0; bx < cols; bx++) {
-      const cells = [];
-      for (let z = bz * blockSize; z < (bz + 1) * blockSize; z++)
-        for (let x = bx * blockSize; x < (bx + 1) * blockSize; x++) cells.push(map.cells[z * map.width + x]);
-      const s = summarizeCells(cells);
-      blocks.push({ index: bz * cols + bx, bx, bz, cols, rows, ...s });
+  // Territory identity comes from world space, never from array indices.
+  function territoryCoord(worldX, worldZ) {
+    return { tx: Math.floor(worldX / TERRITORY_SIZE), tz: Math.floor(worldZ / TERRITORY_SIZE) };
+  }
+  function territoryKey(worldX, worldZ) {
+    const t = territoryCoord(worldX, worldZ);
+    return t.tx + ',' + t.tz;
+  }
+  function territoryBlocks(map) {
+    const size = TERRITORY_SIZE;
+    if (map.width % size || map.height % size) return null;
+    const cols = map.width / size, rows = map.height / size;
+    const minTx = -map.width / 2 / size, minTz = -map.height / 2 / size;
+    const byKey = new Map();
+    for (let tz = minTz; tz < minTz + rows; tz++) for (let tx = minTx; tx < minTx + cols; tx++) {
+      byKey.set(tx + ',' + tz, { tx, tz, x0: tx * size, x1: (tx + 1) * size, z0: tz * size, z1: (tz + 1) * size, cells: [] });
+    }
+    for (const c of map.cells) {
+      const b = byKey.get(territoryKey(c.wx, c.wz));
+      if (b) b.cells.push(c);
+    }
+    const blocks = [];
+    for (let tz = minTz; tz < minTz + rows; tz++) for (let tx = minTx; tx < minTx + cols; tx++) {
+      const b = byKey.get(tx + ',' + tz);
+      const s = summarizeCells(b.cells);
+      blocks.push({ index: (tz - minTz) * cols + (tx - minTx), tx, tz, cols, rows, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, ...s });
     }
     return blocks;
   }
@@ -201,10 +226,10 @@
   }
   function initialTerritoryQuadrants(map) {
     const rects = [
-      { key: 'TL', label: '左上 (-x,-z)', x0: -11, x1: 0, z0: -11, z1: 0 },
-      { key: 'TR', label: '右上 (+x,-z)', x0: 0, x1: 11, z0: -11, z1: 0 },
-      { key: 'BL', label: '左下 (-x,+z)', x0: -11, x1: 0, z0: 0, z1: 11 },
-      { key: 'BR', label: '右下 (+x,+z)', x0: 0, x1: 11, z0: 0, z1: 11 },
+      { key: 'TL', tx: -1, tz: -1, label: '左上 (-x,-z)', x0: -11, x1: 0, z0: -11, z1: 0 },
+      { key: 'TR', tx: 0, tz: -1, label: '右上 (+x,-z)', x0: 0, x1: 11, z0: -11, z1: 0 },
+      { key: 'BL', tx: -1, tz: 0, label: '左下 (-x,+z)', x0: -11, x1: 0, z0: 0, z1: 11 },
+      { key: 'BR', tx: 0, tz: 0, label: '右下 (+x,+z)', x0: 0, x1: 11, z0: 0, z1: 11 },
     ];
     return rects.map(r => ({ ...r, counts: summarizeCells(cropByWorld(map, r.x0, r.x1, r.z0, r.z1)) }));
   }
@@ -227,12 +252,17 @@
         s.rock >= 2 && s.grass >= 80 && plazaClean && riverDistanceFromPlaza(map) > 0.4,
     };
   }
-  function nestedKey(c) {
-    return [Math.round(c.wx * 1000), Math.round(c.wz * 1000), c.type,
-      c.moisture.toFixed(4), c.mineral.toFixed(4), c.forestScore.toFixed(4), c.rockScore.toFixed(4),
-      c.trees.map(t => `${t.species}:${Math.round(t.dx * 1000)}:${Math.round(t.dz * 1000)}`).join(',')].join('|');
+  // Deep comparison of all world-space geography fields, excluding only the
+  // local map array indices (x, z), which legitimately differ by map size.
+  // Includes elevation, riverCentreDist/riverEdge/halfWidth and tree scale.
+  function comparableTile(c) {
+    const { x, z, ...rest } = c;
+    return rest;
   }
-  function checkNested(seed, sizes = [22, 36, 66, 132]) {
+  function nestedKey(c) {
+    return JSON.stringify(comparableTile(c));
+  }
+  function checkNested(seed, sizes = [22, 44, 66, 132]) {
     const maps = Object.fromEntries(sizes.map(n => [n, generateMap(seed, n)]));
     const base = centralCellsAnySize(maps[22]).map(nestedKey).join(';');
     const equal = {};
@@ -244,11 +274,229 @@
     return { seed, equal, all: Object.values(equal).every(Boolean) };
   }
 
+  // Live economy constants mirrored from the current game sources so the
+  // standalone F4 pre-screen uses the same formulas without importing src/.
+  // verify-f4-terrain.mjs checks these against source text to catch drift.
+  const GAME_RULES = Object.freeze({
+    forage: Object.freeze({ radius: 15, perTreeSeasonYield: 0.5, perCellSeasonYield: 1.0, minHabitatCells: 3 }),
+    clearTreeWood: 1,
+    treeLumberYield: 1,
+    depotCenter: Object.freeze({ x: 1.8, z: 1.8 }),
+    depotCell: Object.freeze({ x: 1.5, z: 1.5 }),
+    starterPopulation: 5,
+    seasonSeconds: 90,
+    ration: Object.freeze({ other: 1.6, winter: 3.2, perPersonYear: 8.0, springNeedFor5: 8.0, annualNeedFor5: 40.0 }),
+    growthReserve: 10,
+    crop: Object.freeze({ barleyYield: 8 }),
+    building: Object.freeze({
+      gather: Object.freeze({ w: 2, d: 2, wood: 3, firstFrontierFree: true }),
+      plot: Object.freeze({ w: 1, d: 1, wood: 1 }),
+      farm: Object.freeze({ w: 3, d: 3, wood: 9 }),
+      lumber: Object.freeze({ w: 2, d: 2, wood: 4 }),
+      woodcutter: Object.freeze({ w: 2, d: 2, wood: 4 }),
+      house: Object.freeze({ w: 2, d: 2, wood: 7, beds: 3 }),
+      granary: Object.freeze({ w: 2, d: 2, wood: 5 }),
+      mill: Object.freeze({ w: 2, d: 2, wood: 5, stone: 4 }),
+    }),
+  });
+  const round3 = v => Math.round(v * 1000) / 1000;
+  // Matches src/10-defs-buildings.js footprintCells for integer placement
+  // anchors on an even-width grid: world cell centre = floor(anchor - size/2)+0.5+i.
+  function footprintWorldCells(anchorX, anchorZ, w, d = w) {
+    const out = [];
+    for (let ix = 0; ix < w; ix++) for (let iz = 0; iz < d; iz++) {
+      out.push({ x: Math.floor(anchorX - w / 2) + 0.5 + ix, z: Math.floor(anchorZ - d / 2) + 0.5 + iz });
+    }
+    return out;
+  }
+  function cellKeyOf(x, z) { return Math.floor(x) + ',' + Math.floor(z); }
+
+  // Standalone starting-economy pre-screen for the initial 22x22. It uses the
+  // live formulas above on geography only (no villagers, no simulation, no
+  // pathfinding cost), so it is a seed triage signal rather than a guarantee.
+  function economicAudit(map) {
+    const central = centralCellsAnySize(map);
+    const byKey = new Map(central.map(c => [cellKeyOf(c.wx, c.wz), c]));
+    const occupied = new Map();
+    for (const p of footprintWorldCells(0, 0, 3, 3)) occupied.set(cellKeyOf(p.x, p.z), 'hall');
+    occupied.set(cellKeyOf(GAME_RULES.depotCell.x, GAME_RULES.depotCell.z), 'depot');
+
+    const trees = [];
+    for (const c of central) {
+      for (const t of c.trees) {
+        trees.push({ wx: c.wx + t.dx, wz: c.wz + t.dz, cellKey: cellKeyOf(c.wx, c.wz), species: t.species });
+      }
+    }
+    function footprintAt(ax, az, w, d = w) {
+      const pts = footprintWorldCells(ax, az, w, d), cells = [];
+      for (const p of pts) {
+        const c = byKey.get(cellKeyOf(p.x, p.z));
+        if (!c) return null;
+        cells.push(c);
+      }
+      return cells;
+    }
+    function countSites(w, predicate) {
+      let n = 0;
+      for (let az = -11; az <= 11; az++) for (let ax = -11; ax <= 11; ax++) {
+        const fp = footprintAt(ax, az, w);
+        if (!fp) continue;
+        if (fp.some(c => occupied.has(cellKeyOf(c.wx, c.wz)))) continue;
+        if (predicate(fp)) n++;
+      }
+      return n;
+    }
+    function largestComponent(test) {
+      const seen = new Set();
+      let largest = 0, total = 0, parts = 0;
+      for (const c of central) {
+        const key = cellKeyOf(c.wx, c.wz);
+        if (seen.has(key) || occupied.has(key) || !test(c)) continue;
+        parts++;
+        let size = 0;
+        const queue = [c]; seen.add(key);
+        for (let qi = 0; qi < queue.length; qi++) {
+          const cur = queue[qi]; size++;
+          const bx = Math.floor(cur.wx), bz = Math.floor(cur.wz);
+          for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nk = (bx + dx) + ',' + (bz + dz);
+            if (seen.has(nk) || occupied.has(nk)) continue;
+            const nc = byKey.get(nk);
+            if (!nc || !test(nc)) continue;
+            seen.add(nk); queue.push(nc);
+          }
+        }
+        total += size; if (size > largest) largest = size;
+      }
+      return { largest, total, parts };
+    }
+
+    // Best legal gather camp: 2x2, not water/occupied, >=3 forest cells within
+    // the 15-cell radius, seasonal capacity = sum(min(n*0.5, 1.0)) excluding footprint.
+    let legalCampSites = 0, best = null;
+    const R = GAME_RULES.forage.radius, perTree = GAME_RULES.forage.perTreeSeasonYield, perCellCap = GAME_RULES.forage.perCellSeasonYield;
+    for (let az = -11; az <= 11; az++) for (let ax = -11; ax <= 11; ax++) {
+      const fp = footprintAt(ax, az, 2);
+      if (!fp) continue;
+      const fpKeys = new Set(fp.map(c => cellKeyOf(c.wx, c.wz)));
+      if (fp.some(c => c.type === 'water' || occupied.has(cellKeyOf(c.wx, c.wz)))) continue;
+      const habitat = new Set(), cellTrees = new Map();
+      for (const tr of trees) {
+        if (Math.hypot(tr.wx - ax, tr.wz - az) > R) continue;
+        habitat.add(tr.cellKey);
+        if (fpKeys.has(tr.cellKey)) continue;
+        cellTrees.set(tr.cellKey, (cellTrees.get(tr.cellKey) || 0) + 1);
+      }
+      if (habitat.size < GAME_RULES.forage.minHabitatCells) continue;
+      let seasonCapacity = 0, matureTrees = 0;
+      for (const n of cellTrees.values()) {
+        seasonCapacity += Math.min(n * perTree, perCellCap);
+        matureTrees += n;
+      }
+      if (!(seasonCapacity > 0)) continue;
+      legalCampSites++;
+      const distanceToDepot = Math.hypot(ax - GAME_RULES.depotCenter.x, az - GAME_RULES.depotCenter.z);
+      const candidate = {
+        x: ax, z: az, seasonCapacity: round3(seasonCapacity), forestCells: cellTrees.size,
+        matureTrees, habitatCells: habitat.size, distanceToDepot: round3(distanceToDepot),
+      };
+      if (!best || candidate.seasonCapacity > best.seasonCapacity ||
+        (candidate.seasonCapacity === best.seasonCapacity && candidate.distanceToDepot < best.distanceToDepot)) best = candidate;
+    }
+
+    const clearableTrees = trees.filter(tr => !occupied.has(tr.cellKey)).length;
+    const clearWood = clearableTrees * GAME_RULES.clearTreeWood;
+    const grass = largestComponent(c => c.type === 'grass');
+    const land = largestComponent(c => c.type !== 'water');
+    const houseTest = fp => fp.every(c => c.type !== 'water');
+    const grassTest = fp => fp.every(c => c.type === 'grass');
+    const legalHouseSites = countSites(2, houseTest);
+    const grassHouseSites = countSites(2, grassTest);
+    const clearableFarm3x3Sites = countSites(3, houseTest);
+    const grassFarm3x3Sites = countSites(3, grassTest);
+
+    // Reachable surface rocks: 4-neighbour land component containing the cell
+    // nearest the central depot, treating trees/rocks as clearable. Water blocks.
+    const passable = c => c && c.type !== 'water' && !occupied.has(cellKeyOf(c.wx, c.wz));
+    let start = null, bestD = Infinity;
+    for (const c of central) {
+      if (!passable(c)) continue;
+      const d = Math.hypot(c.wx - GAME_RULES.depotCenter.x, c.wz - GAME_RULES.depotCenter.z);
+      if (d < bestD) { bestD = d; start = c; }
+    }
+    let reachableRockCells = 0;
+    if (start) {
+      const seen = new Set([cellKeyOf(start.wx, start.wz)]), queue = [start];
+      for (let qi = 0; qi < queue.length; qi++) {
+        const cur = queue[qi];
+        if (cur.type === 'rock') reachableRockCells++;
+        const bx = Math.floor(cur.wx), bz = Math.floor(cur.wz);
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nk = (bx + dx) + ',' + (bz + dz);
+          if (seen.has(nk)) continue;
+          const nc = byKey.get(nk);
+          if (!passable(nc)) continue;
+          seen.add(nk); queue.push(nc);
+        }
+      }
+    }
+    const rockCellsTotal = central.filter(c => c.type === 'rock').length;
+    const flags = {
+      hasLegalForageCamp: legalCampSites > 0 && !!best,
+      forageMeetsSpringNeed5: !!best && best.seasonCapacity >= GAME_RULES.ration.springNeedFor5,
+      clearingCoversFirstLumberHut: clearWood >= GAME_RULES.building.lumber.wood,
+      grass3x3FarmSite: grassFarm3x3Sites > 0,
+      reachableSurfaceRock: reachableRockCells > 0,
+      legalHouseSite: legalHouseSites > 0,
+    };
+    const blockers = Object.keys(flags).filter(k => !flags[k]);
+    return {
+      size: 484,
+      ready: blockers.length === 0,
+      flags, blockers,
+      legalCampSites,
+      bestForageCamp: best,
+      clearableTrees, clearWood,
+      oakTrees: trees.filter(t => t.species === 'oak').length,
+      pineTrees: trees.filter(t => t.species === 'pine').length,
+      clearingMilestones: {
+        wood: clearWood,
+        firstLumberHut: GAME_RULES.building.lumber.wood,
+        firstWoodcutter: GAME_RULES.building.woodcutter.wood,
+        firstHouse: GAME_RULES.building.house.wood,
+        canAffordLumberHut: clearWood >= GAME_RULES.building.lumber.wood,
+        canAffordHouse: clearWood >= GAME_RULES.building.house.wood,
+      },
+      largestArableGrassComponent: grass.largest,
+      arableGrassCells: grass.total,
+      grassComponents: grass.parts,
+      grassFarm3x3Sites,
+      clearableFarm3x3Sites,
+      largestClearableLandComponent: land.largest,
+      reachableRockCells,
+      unreachableRockCells: rockCellsTotal - reachableRockCells,
+      reachableRockStone: reachableRockCells,
+      legalHouseSites,
+      grassHouseSites,
+      reference: {
+        starterPopulation: GAME_RULES.starterPopulation,
+        seasonSeconds: GAME_RULES.seasonSeconds,
+        springNeedFor5: GAME_RULES.ration.springNeedFor5,
+        annualNeedFor5: GAME_RULES.ration.annualNeedFor5,
+        growthReserve: GAME_RULES.growthReserve,
+        barleyYieldPerPlot: GAME_RULES.crop.barleyYield,
+      },
+      rules: { forage: GAME_RULES.forage, clearTreeWood: GAME_RULES.clearTreeWood, building: GAME_RULES.building },
+    };
+  }
+
   const api = {
-    VERSION, S, hash32, unit, valueNoise, fbm, riverSpec, riverAt, tileAt,
+    VERSION, F4_SIZES, TERRITORY_SIZE, S, GAME_RULES,
+    hash32, unit, valueNoise, fbm, riverSpec, riverAt, tileAt,
     generateMap, summarizeMap, summarizeCells, centralCrop, centralCellsAnySize,
-    cropByWorld, territoryBlocks, initialTerritoryBlocks, initialTerritoryQuadrants, riverDistanceFromPlaza,
-    starterAudit, nestedKey, checkNested,
+    cropByWorld, territoryCoord, territoryKey, territoryBlocks, initialTerritoryBlocks,
+    initialTerritoryQuadrants, riverDistanceFromPlaza, starterAudit,
+    comparableTile, nestedKey, checkNested, footprintWorldCells, cellKeyOf, economicAudit,
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.F4Terrain = api;
