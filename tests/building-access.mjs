@@ -45,7 +45,11 @@ globalThis.__experimentProbe = Object.assign(globalThis.__experimentProbe || {},
   approach:(b,v,purpose)=>buildingApproach(b,v,purpose),
   legacy:(b,v)=>buildingLegacyApproach(b,v),
   reachable:(v,candidates,extra,site=null,accept=null)=>reachableApproach(v,candidates,site,accept,extra),
-  reachableSorted:(v,candidates,extra,site=null,accept=null)=>__reachableApproachSorted(v,candidates,extra,site,accept)
+  reachableSorted:(v,candidates,extra,site=null,accept=null)=>__reachableApproachSorted(v,candidates,extra,site,accept),
+  blockedGroups:b=>buildingAccessBlockedGroups(b),
+  serviceAccess:b=>buildingServiceAccessDiagnostic(b),
+  diagnose:()=>diagnoseWorldSpatialConflicts(),
+  spatial:()=>worldSpatialDiagnostics
 });
 `;
 
@@ -406,5 +410,67 @@ function singleCell(sim, b, point) {
   const why = sim.placeBlockReason('plot', c1.x, c1.z, 0);
   assert.ok(/入口|通行/.test(why), 'last door placement must be rejected, got: ' + why);
   pass('placement rejects sealing the last reachable approach of an existing building');
+}
+// BA10: historical sealed building gets explicit diagnostics + GameAPI blocker, layout untouched.
+{
+  const {sim, api, p} = fresh();
+  const spot = api.sites('house', sim.grid.length)[0];
+  assert.ok(spot, 'house site');
+  assert.ok(sim.placeBuilding('house', ...spot, true));
+  const house = sim.buildings.filter(b => b.type === 'house').at(-1);
+  house.progress = 1; house.materialsDelivered = house.materialsRequired; house.stage = 'complete';
+  sim.invalidateWalkConnectivity('testSealedHouse');
+  const boundary = p.boundary(house);
+  for (const c of boundary) {
+    const t = sim.grid[c.gz * sim.GRID_W + c.gx];
+    if (!t || t.build) continue;
+    Object.assign(t, {type: 'water', road: false, roadSite: false, roadStone: false, bridge: false});
+  }
+  sim.invalidateWalkConnectivity('testSealAllDoors');
+  sim.depotGuardState().sigA = -999;
+  const before = {x: house.x, z: house.z, rot: house.rot, progress: house.progress};
+  assert.equal(p.serviceAccess(house)?.blocked, true, 'fixture must leave no reachable entrance');
+  const diag = p.diagnose();
+  const item = diag.items.find(i => i.kind === 'building-access-blocked' && i.buildingIds.includes(house.id));
+  assert.ok(item, 'spatial diagnostics should report building-access-blocked');
+  assert.match(item.message, /入口被封死.*民居.*#\d+.*拆除或调整/);
+  const explain = api.explain({buildingId: house.id});
+  const blocker = explain.blockers.find(b => b.code === 'accessBlocked');
+  assert.ok(blocker && /入口被封死.*拆除或调整/.test(blocker.text), 'GameAPI blocker explains blocked entrance');
+  assert.deepEqual({x: house.x, z: house.z, rot: house.rot, progress: house.progress}, before, 'diagnostics must not move or rewrite the building');
+  assert.ok(sim.buildings.includes(house), 'diagnostics must not auto-demolish the building');
+  pass('historical sealed building is diagnosed with repair hint via spatial diagnostics + GameAPI blocker without moving layout');
+}
+// BA11: construction sites are protected from losing their last reachable entrance as well.
+{
+  const {sim, api, p} = fresh();
+  const spot = api.sites('house', sim.grid.length)[0];
+  assert.ok(spot, 'site spot');
+  assert.ok(sim.placeBuilding('house', ...spot, true));
+  const site = sim.buildings.filter(b => b.type === 'house').at(-1);
+  assert.ok(site.progress < 1, 'fixture must remain a construction site');
+  const boundary = p.boundary(site);
+  const open = boundary.filter(c => {
+    const t = sim.grid[c.gz * sim.GRID_W + c.gx];
+    return p.walkable(c.gx, c.gz) && t && !t.build && !t.road && sim.placeBlockReason('plot', c.x, c.z, 0) === '';
+  });
+  assert.ok(open.length >= 2, 'need at least two open site entrances, got ' + open.length);
+  const [c1, c2] = open;
+  for (const c of boundary) {
+    if ((c.gx === c1.gx && c.gz === c1.gz) || (c.gx === c2.gx && c.gz === c2.gz)) continue;
+    const t = sim.grid[c.gz * sim.GRID_W + c.gx];
+    if (!t || t.build) continue;
+    Object.assign(t, {type: 'water', road: false, roadSite: false, roadStone: false, bridge: false});
+  }
+  sim.invalidateWalkConnectivity('testSiteRing');
+  sim.depotGuardState().sigA = -999;
+  assert.equal(sim.placeBlockReason('plot', c1.x, c1.z, 0), '', 'blocking one site door is allowed');
+  const t2 = sim.grid[c2.gz * sim.GRID_W + c2.gx];
+  Object.assign(t2, {type: 'water', road: false, roadSite: false, roadStone: false, bridge: false});
+  sim.invalidateWalkConnectivity('testSiteLastDoor');
+  sim.depotGuardState().sigA = -999;
+  const why = sim.placeBlockReason('plot', c1.x, c1.z, 0);
+  assert.ok(/入口|通行/.test(why), 'sealing the last entrance of a construction site must be rejected, got: ' + why);
+  pass('placement rejects sealing the last reachable entrance of a construction site');
 }
 console.log(`BUILDING-ACCESS-CONTRACTS ${checks}/${checks}`);
