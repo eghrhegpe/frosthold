@@ -1,0 +1,841 @@
+{
+  "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+  "seed": 37,
+  "dt": 0.05,
+  "rows": [
+    {
+      "type": "mill",
+      "variant": "twinMillstones",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 4,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 30.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 24,
+          "quarryStoneFullTool": 48
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 30.9,
+        "builderApproachSeconds": 2.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1,
+        "pureWorkPaybackBatches": {
+          "surface": 55,
+          "quarry": 79
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 5.05,
+          "haulElapsedSeconds": 5.3,
+          "produced": 6,
+          "received": 6,
+          "wear": 0.5611,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 4.05,
+          "haulElapsedSeconds": 7.05,
+          "produced": 6,
+          "received": 6,
+          "wear": 0.45,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 5,
+            "stone": 4
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            8,
+            3,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 34.05,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 5.3,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": "downstream bakery demand, usable raw grain, transport",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 5.05,
+            "haulElapsedSeconds": 5.3,
+            "produced": 6,
+            "received": 6,
+            "wear": 0.5611,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 4.05,
+            "haulElapsedSeconds": 7.05,
+            "produced": 6,
+            "received": 6,
+            "wear": 0.45,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 8.35,
+            "haulElapsedSeconds": 4.65,
+            "produced": 6,
+            "received": 6,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 6.7,
+            "haulElapsedSeconds": 7.6,
+            "produced": 6,
+            "received": 6,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "noFlourDemand",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "noFlourDemand",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "woodcutter",
+      "variant": "dryingRack",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 2.4,
+        "pureWorkPaybackBatches": {
+          "surface": 20,
+          "quarry": 28
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 12,
+          "haulElapsedSeconds": 2.1,
+          "produced": 8,
+          "received": 8,
+          "wear": 1.3333,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 9.6,
+          "haulElapsedSeconds": 1.3,
+          "produced": 8,
+          "received": 8,
+          "wear": 1.0667,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.45,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 0.7,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": "heating/fuel target already reached, local wood and hauling",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 12,
+            "haulElapsedSeconds": 2.1,
+            "produced": 8,
+            "received": 8,
+            "wear": 1.3333,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 9.6,
+            "haulElapsedSeconds": 1.3,
+            "produced": 8,
+            "received": 8,
+            "wear": 1.0667,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 20,
+            "haulElapsedSeconds": 2.15,
+            "produced": 8,
+            "received": 8,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 16,
+            "haulElapsedSeconds": 1.45,
+            "produced": 8,
+            "received": 8,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "stockReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "stockReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "tailor",
+      "variant": "displayBay",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1.2,
+        "pureWorkPaybackBatches": {
+          "surface": 35,
+          "quarry": 45
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 6.05,
+          "haulElapsedSeconds": 2.55,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.6722,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 4.85,
+          "haulElapsedSeconds": 0.95,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.5389,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 7,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 1.55,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": "clothes coverage capped at population; no ongoing demand at full coverage",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 6.05,
+            "haulElapsedSeconds": 2.55,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.6722,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 4.85,
+            "haulElapsedSeconds": 0.95,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.5389,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 10,
+            "haulElapsedSeconds": 2.9,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 8.05,
+            "haulElapsedSeconds": 0.85,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "targetReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0.6722
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "targetReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0.5389
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "blacksmith",
+      "variant": "sortingRack",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 7,
+            "stone": 5
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 1.55,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    },
+    {
+      "type": "bakery",
+      "variant": "coveredPrep",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 32.8,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 32.8,
+        "builderApproachSeconds": 4.15,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "单次面粉补料 2 → 4"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 8,
+            "stone": 6
+          },
+          "extraTiles": 9,
+          "extraStaffCapacity": 1,
+          "site": [
+            0,
+            7,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 33.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 7.8,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    },
+    {
+      "type": "gather",
+      "variant": "sortingShelf",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 3,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            3,
+            4,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 28.75,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0,
+            "siteSupplyPersonSeconds": 0.05,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    },
+    {
+      "type": "fisher",
+      "variant": "netShelter",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 30.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 30.9,
+        "builderApproachSeconds": 2.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 3,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            8,
+            3,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 34.05,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 5.3,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    },
+    {
+      "type": "lumber",
+      "variant": "seedlingYard",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "新补种苗木提前 1 季成材"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.45,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 0.7,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    },
+    {
+      "type": "hunter",
+      "variant": "hideFrame",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每产出 4 份猎获皮革，额外回收 1 份"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": null,
+        "upgrade": null,
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            3,
+            -4,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 32.25,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 3.5,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0
+        }
+      },
+      "bottleneck": null,
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs"
+    }
+  ]
+}
