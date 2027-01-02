@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "58ad376efe0e0f0e5a88e5e8f856895e855b75ff",
+  "snapshotCommit": "c2635774840b010b58616674d3c9ad6d50d4857f",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -1354,6 +1354,37 @@
       "unresolved": [
         "p6-short-window-completion",
         "w-scale-single-round"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "logistics-entry-audit-2027-01-02",
+      "kind": "research-audit",
+      "status": "validated",
+      "implementation": "production",
+      "scope": "bf6e0be 后物流/建筑入口同类缺陷审计；食物 stockpileApproach 共享兜底修复；相邻仓库共享边界最小测试；在途暂停/取消/目标拆除/仓库拆除生命周期；50 人合法存档逐屋供热诊断；仓储持久索引引用上游 52385c1",
+      "codeCommit": "c2635774840b010b58616674d3c9ad6d50d4857f",
+      "resultCommit": "c2635774840b010b58616674d3c9ad6d50d4857f",
+      "report": "docs/logistics-entry-audit-2027-01-02.md",
+      "scripts": [
+        "experiments/diagnose-pop50-heating.mjs",
+        "tests/industrial-warehouse.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/heating-gap-diagnose-2027-01-02.json",
+          "sha256": "910a17cc73f1c28973e9a900c0548c2194fabe8766ebc296ea798061506e1d97",
+          "bytes": 7433
+        }
+      ],
+      "keyFindings": {
+        "result": "食物 stockpileApproach 存在与工业堆场相同的环位不可达却选远仓问题，已修复并补 test10；入口调用者中仅此目标比较缺共享兜底；相邻仓库同格候选未证实错误；在途暂停/取消/拆除守恒由 test12/13 锁定；50 人存档住宅 21 边界 8/8 被建筑占用、不可达且入冬本地柴 0，整冬观察未满足 8.242/57.24(14.4%)，同时取暖池 59.273 高于门禁使劈柴场全冬停用，缺口来自旧封堵与本地柴不可跨屋调剂",
+        "caveat": "50 人未满足人·季为 0.1s 观察口径，不是引擎逐屋账本；仅一个合法存档；完整生产地→仓库→消费地链路人秒与专职运输者对照未在本轮完成（源码无专职运输者岗位）；未重跑 W4/W5 性能夹具"
+      },
+      "unresolved": [
+        "full-chain-vs-dedicated-transporter",
+        "legacy-sealed-home-policy"
       ],
       "supersedes": [],
       "supersededBy": []
