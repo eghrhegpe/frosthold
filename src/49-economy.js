@@ -444,6 +444,11 @@ function stockReached(b,facts=null,query=null){
   const hp=heatingProductionFacts(firewoodProcessingReserve());
   stock=hp.supply;target=hp.target;basis='heatingSupply';
   reached=stock+1e-9>=target;
+ }else if(b.type==='stonePit'){
+  // No automatic cap: a zero-stock start must be able to mine.
+  if(target==null&&!facts)return false;
+  stock=extractedStoneSupply(facts,b);basis='committedStone';
+  reached=target!=null&&stock>=target;
  }else if(b.type==='mine'||b.type==='blacksmith'){
   const t=productionTargets(b.type==='mine'?'ore':'tools',query);
   if(b.type==='mine'){
@@ -498,7 +503,7 @@ function jobLimit(b,facts=null,query=null){
  }
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
-const productionStopBasis={stored:'已入库存量',heatingSupply:'取暖池及待入库木柴',committedOre:'可用及承诺矿石',committedTools:'库存及待入库工具'};
+const productionStopBasis={stored:'已入库存量',heatingSupply:'取暖池及待入库木柴',committedStone:'中央、堆场及待入库石料',committedOre:'可用及承诺矿石',committedTools:'库存及待入库工具'};
 const productionNumber=n=>Number((Number(n)||0).toFixed(2));
 function productionStopText(stop){
  if(stop?.target==null)return '';

@@ -714,10 +714,11 @@ function gameApiExecute(action){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
   const b=v.b;
   if(siteStockKey(b.type)==null)return gameApiFail('该建筑没有库存停产线','blocked');
-  const raw=action.value;
+  const raw=action.value,prior=b.stopAt;
   if(raw===null||raw==='auto')b.stopAt=undefined;
   else if(gameApiNumber(raw)&&raw>=0)b.stopAt=raw;
   else return gameApiFail('value 须为非负数、null 或 auto','badArguments');
+  if(prior!==b.stopAt)markDispatchDirty('gameApi.setStopAt');
   refreshHUD();
   return {ok:true,result:{buildingId:b.id,stopAt:b.stopAt??null}};
  }

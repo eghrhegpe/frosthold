@@ -81,13 +81,13 @@ const s = boot();
 // 1) 停产库存键只登记在 p2.jobs，且与三层食物语义（水磨/手磨停产看独立面粉库存 flour）精确集合一致。
 const expected = {
   lumber: 'wood', woodcutter: 'firewood', hunter: 'food', gather: 'food',
-  mill: 'flour', hall: 'flour', mine: 'ore', blacksmith: 'tools',
+  mill: 'flour', hall: 'flour', mine: 'ore', blacksmith: 'tools', stonePit: 'stone',
 };
 for (const [type, key] of Object.entries(expected)) {
   check(`stockKey ${type}=${key}`, s.p2.jobs[type]?.stockKey === key, s.p2.jobs[type]?.stockKey);
 }
 // 无停产线的岗位不登记（含服务岗与农田）。
-for (const type of ['stonePit', 'farm', 'plot', 'tailor', 'tradingPost', 'school', 'market']) {
+for (const type of ['farm', 'plot', 'tailor', 'tradingPost', 'school', 'market']) {
   check(`无停产键 ${type}`, s.siteStockKey(type) == null);
 }
 check('siteStockKey 未知类型返回 null', s.siteStockKey('does-not-exist') == null);
@@ -107,7 +107,7 @@ s.resources.firewood = s.p2.fuelCover.target() + 1;
 check('woodcutter stopAt=null 使用自动覆盖目标：达到目标后停产', s.stockReached({ type: 'woodcutter', stopAt: null }) === true);
 s.resources.firewood = 0;
 check('woodcutter 手动 stopAt=0 仍停产', s.stockReached({ type: 'woodcutter', stopAt: 0 }) === true);
-check('无键岗位即使有 stopAt 也不判定停产', s.stockReached({ type: 'stonePit', stopAt: 1 }) === false);
+check('无键岗位即使有 stopAt 也不判定停产', s.stockReached({ type: 'market', stopAt: 0 }) === false);
 
 // 3) 迁移后的三个岗位都带 work；木材不足时 work 为假值且不扣木材/不产木柴（外层因此不计磨损）。
 for (const type of ['woodcutter', 'gather', 'lumber']) {

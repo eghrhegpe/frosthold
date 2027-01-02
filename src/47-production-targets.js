@@ -83,7 +83,7 @@ function productionJobStopped(b,query=null){
  if(buildingOutputFull(b))return true;
  switch(b.type){
   // 与编制上限 jobLimit 共用自动/手动停产线；劈柴和裁缝不需要扫描全村的矿冶与面包需求。
-  case 'woodcutter':case 'mine':return stockReached(b,null,query);
+  case 'woodcutter':case 'mine':case 'stonePit':return stockReached(b,null,query);
   case 'blacksmith':{
    const {ore,wood}=buildingDefs.blacksmith.recipe.inputs;
    return stockReached(b,null,query)||!buildingInputReady(b,'ore',ore)||!buildingInputReady(b,'wood',wood);
