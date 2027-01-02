@@ -4,6 +4,8 @@ import { bootGame } from '../experiments/game-api.mjs';
 
 const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationServiceFor,irrigationLockStillValid,lockIrrigationTask,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
 const boot = (seed = 37) => bootGame(seed, { tutorial: false, experimentPatch: PROBE });
+const bootF4 = (seed = 2027) => bootGame(seed, { tutorial: false, experimentPatch: PROBE, search: `?new=1&seed=${seed}&terrain=f4&tutorial=0` });
+const bootF4Large = (seed = 2027) => bootGame(seed, { tutorial: false, experimentPatch: PROBE, search: `?new=1&seed=${seed}&terrain=f4&size=44&tutorial=0` });
 const DT = 0.05;
 let passed = 0;
 function check(name, fn) {
@@ -485,10 +487,12 @@ check('S5 停用锁定来源使任务失效并清锁归零；重新启用后重�
 });
 
 // ── Stage B：河岸水车（临河放置、8 秒服务、与井竞争/回退、锁源失效、读档） ──
+const gridAnchor = (sim, t) => ({ x: t.x - sim.HALF_W + 1, z: t.z - sim.HALF_Z + 1 });
 function findRiverbank(sim, type = 'waterwheel') {
   for (const t of sim.grid) {
     if (t.type === 'water' || t.build || t.road || t.roadSite) continue;
-    if (sim.canPlace(type, t.x, t.z, 0)) return t;
+    const a = gridAnchor(sim, t);
+    if (sim.canPlace(type, a.x, a.z, 0)) return { ...a, tile: t };
   }
   return null;
 }
@@ -505,7 +509,7 @@ function findLandNear(sim, origin, { min = 1, max = 6 } = {}) {
 }
 
 check('B1 河岸水车定义/目录/地形放置：1×1、临水才可建、水域/内陆拒绝', () => {
-  const { sim } = boot();
+  const { sim } = bootF4();
   const def = sim.buildingDefs.waterwheel;
   assert.ok(def, 'waterwheel def');
   assert.equal(def.label, '河岸水车');
@@ -535,7 +539,7 @@ check('B1 河岸水车定义/目录/地形放置：1×1、临水才可建、水�
 });
 
 check('B2 水车服务：半径6/基础8秒/实际临河校验/未完工停用移除无效', () => {
-  const { sim } = boot();
+  const { sim } = bootF4();
   const bank = findRiverbank(sim);
   assert.ok(bank);
   const keep = sim.buildings.splice(0);
@@ -566,7 +570,7 @@ check('B2 水车服务：半径6/基础8秒/实际临河校验/未完工停用�
 });
 
 function waterwheelFixture() {
-  const a = boot(37);
+  const a = bootF4(2027);
   const { sim } = a;
   const bank = findRiverbank(sim);
   assert.ok(bank, 'riverbank');
@@ -577,11 +581,12 @@ function waterwheelFixture() {
   // 在半径内寻找一块从聚落可达的耕地（河岸附近有些格子临水但无可达工作位）。
   let plot = null;
   const candidates = sim.grid.filter(t => t.type !== 'water' && !t.build && !t.road && !t.roadSite)
-    .map(t => ({ t, d: Math.hypot(t.x - bank.x, t.z - bank.z) }))
-    .filter(o => o.d >= 1.5 && o.d <= 5.9 && sim.canPlace('plot', o.t.x, o.t.z, 0))
+    .map(t => ({ t, ...gridAnchor(sim, t) }))
+    .map(o => ({ ...o, d: Math.hypot(o.x - bank.x, o.z - bank.z) }))
+    .filter(o => o.d >= 1.5 && o.d <= 5.9 && sim.canPlace('plot', o.x, o.z, 0))
     .sort((a, c) => a.d - c.d);
-  for (const { t } of candidates) {
-    sim.seedBuild('plot', t.x, t.z);
+  for (const { t, x, z } of candidates) {
+    sim.seedBuild('plot', x, z);
     const p = sim.buildings.at(-1);
     if (sim.buildingApproach(p, v, 'worker')?.path?.length) { plot = p; break; }
     sim.buildings.pop(); t.build = null;
@@ -653,7 +658,7 @@ check('B5 水车原生存档读档后服务恢复，临水校验仍基于地形'
   const svcBefore = sim.p2.irrigation.irrigationServiceFor(plot);
   assert.equal(svcBefore.sourceType, 'waterwheel');
   sim.save();
-  const c = bootGame(37, { tutorial: false, experimentPatch: PROBE, nativeRaw: sim.savedRaw });
+  const c = bootGame(2027, { tutorial: false, experimentPatch: PROBE, nativeRaw: sim.savedRaw });
   const loadedPlot = c.sim.buildings.find(b => b.id === plot.id);
   assert.ok(loadedPlot, 'plot restored');
   const loadedWw = c.sim.buildings.find(b => b.type === 'waterwheel');
@@ -663,5 +668,190 @@ check('B5 水车原生存档读档后服务恢复，临水校验仍基于地形'
   assert.equal(svc.sourceType, 'waterwheel');
   assert.equal(svc.baseWorkSeconds, 8);
 });
+
+// ── Stage C：水渠图（建筑格节点、四邻 BFS、脏标记重建、实际地形放置、失效事件） ──
+check('C1 水渠定义/模型/目录与实际地形放置：陆地可建，水域/建筑/道路/树石/领土外拒绝', () => {
+  const { sim } = bootF4Large();
+  const def = sim.buildingDefs.channel;
+  assert.ok(def, 'channel def');
+  assert.equal(def.label, '水渠');
+  assert.deepEqual([def.w, def.d, def.jobs], [1, 1, 0]);
+  assert.equal(def.cost.wood, 1);
+  assert.ok(sim.p2.pages.newBuild.some(r => r[0] === 'channel'), 'channel catalog row');
+  assert.equal(sim.p2.channels.accessManhattan, 2);
+  const g = sim.makeBuilding('channel', 0, 0, 0, 1);
+  assert.equal(g?.userData?.type, 'channel', 'channel model registered');
+  const anchor = t => ({ x: t.x - sim.HALF_W + 1, z: t.z - sim.HALF_Z + 1 });
+  assert.ok(Number.isFinite(sim.HALF_W) && Number.isFinite(sim.HALF_Z), 'grid offset available');
+  const valid = sim.grid.find(t => {
+    const a = anchor(t);
+    return t.type !== 'water' && !t.build && !t.road && !t.roadSite && sim.canPlace('channel', a.x, a.z, 0);
+  });
+  assert.ok(valid, 'owned clear land allows channel');
+  const reasons = { water: null, building: null, road: null, tree: null, rock: null, territory: null };
+  for (const t of sim.grid) {
+    const a = anchor(t);
+    const why = sim.placeBlockReason('channel', a.x, a.z, 0);
+    if (!reasons.water && t.type === 'water' && why && !why.includes('领土')) reasons.water = why;
+    if (!reasons.building && t.build && !t.road) reasons.building = why;
+    if (!reasons.road && t.road && !t.build) reasons.road = why;
+    if (!reasons.rock && t.type === 'rock' && why.includes('岩石')) reasons.rock = why;
+    if (!reasons.tree && why.includes('树木')) reasons.tree = why;
+    if (!reasons.territory && why.includes('领土')) reasons.territory = why;
+    if (Object.values(reasons).every(Boolean)) break;
+  }
+  if (!reasons.road) {
+    const roadTile = sim.grid.find(t => {
+      const a = anchor(t);
+      return t.type !== 'water' && !t.build && !t.road && !t.roadSite && sim.canPlace('channel', a.x, a.z, 0);
+    });
+    assert.ok(roadTile, 'available tile for road rejection test');
+    const a = anchor(roadTile);
+    roadTile.road = true;
+    try { reasons.road = sim.placeBlockReason('channel', a.x, a.z, 0); }
+    finally { roadTile.road = false; }
+  }
+  assert.ok(reasons.water && reasons.building && reasons.road, 'water/building/road rejected: ' + JSON.stringify(reasons));
+  assert.ok(reasons.rock, 'rock rejected with rock reason');
+  assert.ok(reasons.tree, 'standing tree rejected with tree reason');
+  assert.ok(reasons.territory, 'outside owned territory rejected');
+});
+
+check('C2 水渠四邻 BFS 与农田曼哈顿≤2 资格：对角不连、孤立/未接水源无资格、停用断网', () => {
+  const { sim } = boot();
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { id: 900, type: 'well', x: 0, z: 0, rot: 0, progress: 1, active: true };
+    const chan = (id, x, z, extra = {}) => ({ id, type: 'channel', x, z, rot: 0, progress: 1, active: true, ...extra });
+    const c1 = chan(101, 1, 0);
+    const c2 = chan(102, 2, 0);
+    const isolated = chan(103, 4, 1); // 与 (2,0) 对角，四邻不连
+    const unfinished = chan(104, 1, -1, { progress: 0.4 });
+    sim.buildings.push(well, c1, c2, isolated, unfinished);
+    sim.p2.channels.markChannelNetworkDirty('C2');
+    const dbg = sim.p2.channels.channelNetworkDebug();
+    assert.equal(dbg.nodes, 3, 'only completed channels are nodes');
+    assert.equal(dbg.components.length, 2, 'connected pair + isolated diagonal = 2 components');
+    const main = dbg.components.find(c => c.cells === 2);
+    assert.equal(main.supplied, true);
+    assert.equal(main.sources.join(','), '900');
+    const iso = dbg.components.find(c => c.cells === 1);
+    assert.equal(iso.supplied, false);
+    const field = (x, z) => ({ type: 'plot', x, z, progress: 1, active: true, sown: [null] });
+    const near = field(2, 2); // 距 (2,0) 曼哈顿 2
+    const near2 = field(4, 0); // 距 (2,0) 曼哈顿 2
+    const far = field(4, 1); // 距 (2,0) 3、距孤立水渠 0 但未接水源
+    let svc = sim.p2.irrigation.irrigationServiceFor(near);
+    assert.ok(svc, 'field within manhattan 2 of supplied channel gets service');
+    assert.equal(svc.sourceType, 'well');
+    assert.equal(svc.baseWorkSeconds, 12);
+    assert.ok(sim.p2.irrigation.irrigationServiceFor(near2));
+    assert.equal(sim.p2.irrigation.irrigationServiceFor(far), null, 'unsupplied isolated or manhattan 3 gives no service');
+    // 渠道停用断网：末段失效后远田失去资格；首段仍邻接水井，近首段的田仍有资格
+    const nearFirst = field(1, 2); // 距 (1,0) 曼哈顿 2
+    const farFromFirst = field(2, 2); // 距 (1,0) 3，需经 (2,0)
+    assert.ok(sim.p2.channels.channelFieldAccess(nearFirst));
+    c2.active = false;
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), false, 'no dirty flag until event');
+    sim.p2.channels.markChannelNetworkDirty('disable-c2');
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true);
+    assert.ok(sim.p2.channels.channelFieldAccess(nearFirst), 'first segment still supplied by well');
+    assert.equal(sim.p2.channels.channelFieldAccess(farFromFirst), null, 'gap disconnects far field');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('C3 脏标记：重复查询不重建，失效事件后下一次查询统一 BFS 重建', () => {
+  const { sim } = boot();
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { id: 910, type: 'well', x: 0, z: 0, rot: 0, progress: 1, active: true };
+    const c = { id: 111, type: 'channel', x: 1, z: 0, rot: 0, progress: 1, active: true };
+    sim.buildings.push(well, c);
+    sim.p2.channels.markChannelNetworkDirty('C3-init');
+    sim.p2.channels.channelNetworkDebug();
+    const r1 = sim.p2.channels.channelNetworkDebug().rebuilds;
+    sim.p2.channels.channelNetworkDebug();
+    sim.p2.channels.channelNetwork();
+    assert.equal(sim.p2.channels.channelNetworkDebug().rebuilds, r1, 'cache reused while clean');
+    sim.p2.channels.markChannelNetworkDirty('C3-event');
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true);
+    const dbg = sim.p2.channels.channelNetworkDebug();
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), false, 'next query clears dirty');
+    assert.equal(dbg.rebuilds, r1 + 1, 'exactly one rebuild after event');
+    assert.equal(dbg.reason, 'C3-event');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('C4 水车+水渠送远：渠道继承水车轮基础8秒，超出水车半径仍可灌；多水源不叠加', () => {
+  const { sim } = bootF4();
+  const keep = sim.buildings.splice(0);
+  try {
+    const bank = findRiverbank(sim);
+    assert.ok(bank);
+    const ww = { id: 920, type: 'waterwheel', x: bank.x, z: bank.z, rot: 0, progress: 1, active: true };
+    sim.buildings.push(ww);
+    const nodes = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ id: 200 + i, type: 'channel', x: bank.x + i, z: bank.z, rot: 0, progress: 1, active: true }));
+    sim.buildings.push(...nodes);
+    const farField = { type: 'plot', x: bank.x + 10, z: bank.z, progress: 1, active: true, sown: [null] };
+    sim.p2.channels.markChannelNetworkDirty('C4');
+    const svc = sim.p2.irrigation.irrigationServiceFor(farField);
+    assert.ok(svc, 'far field served through channel');
+    assert.equal(svc.sourceType, 'waterwheel');
+    assert.equal(svc.baseWorkSeconds, 8);
+    assert.equal(svc.viaChannel, true);
+    assert.equal(svc.channelDistance, 2);
+    assert.ok(Math.hypot(farField.x - ww.x, farField.z - ww.z) > 6, 'beyond direct waterwheel radius');
+    const dbg = sim.p2.channels.channelNetworkDebug();
+    assert.equal(dbg.components.length, 1);
+    assert.equal(dbg.components[0].cells, 8);
+    assert.equal(dbg.components[0].supplied, true);
+    // 多水源（井相邻同一网络）不叠加；水车8秒优先于井12秒
+    sim.buildings.push({ id: 921, type: 'well', x: bank.x + 1, z: bank.z + 1, rot: 0, progress: 1, active: true });
+    sim.p2.channels.markChannelNetworkDirty('C4-well');
+    const svc2 = sim.p2.irrigation.irrigationServiceFor(farField);
+    assert.equal(svc2.sourceType, 'waterwheel');
+    assert.equal(svc2.baseWorkSeconds, 8);
+    // 水车停用后同网络改由井供水（12秒），资格保留
+    sim.api.execute({ type: 'setActive', buildingId: ww.id, active: false });
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true, 'setActive marks dirty');
+    const svc3 = sim.p2.irrigation.irrigationServiceFor(farField);
+    assert.equal(svc3.sourceType, 'well');
+    assert.equal(svc3.baseWorkSeconds, 12);
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('C5 生命周期失效事件：水渠建成/拆除、水源启停、领土扩张、读档均标脏并重建', () => {
+  const { sim } = bootF4Large();
+  const valid = sim.grid.find(t => {
+    const ax = t.x - sim.HALF_W + 1, az = t.z - sim.HALF_Z + 1;
+    return t.type !== 'water' && !t.build && !t.road && !t.roadSite && sim.canPlace('channel', ax, az, 0);
+  });
+  assert.ok(valid);
+  sim.seedBuild('channel', valid.x - sim.HALF_W + 1, valid.z - sim.HALF_Z + 1);
+  assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true, 'seedBuild channel marks dirty');
+  let dbg = sim.p2.channels.channelNetworkDebug();
+  assert.equal(dbg.nodes, 1);
+  // 拆除建成水渠：applyDemolishTiles 走建筑拆除核心，标脏后节点消失
+  const tile = sim.grid.find(t => t.build && t.build.type === 'channel');
+  assert.ok(tile);
+  sim.applyDemolishTiles([tile]);
+  assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true, 'demolish channel marks dirty');
+  dbg = sim.p2.channels.channelNetworkDebug();
+  assert.equal(dbg.nodes, 0, 'channel node removed');
+  // 领土扩张标脏
+  const target = sim.territory.unlockable?.[0];
+  if (target) {
+    const r = sim.api.execute({ type: 'unlockTerritory', tx: target[0], tz: target[1] });
+    assert.ok(r?.ok, 'unlock territory ok');
+    assert.equal(sim.p2.channels.channelNetworkDirtyFlag(), true, 'territory expansion marks dirty');
+    sim.p2.channels.channelNetworkDebug();
+  }
+  // 读档标脏
+  sim.p2.channels.channelNetworkDebug();
+  sim.save();
+  const c = bootGame(2027, { tutorial: false, experimentPatch: PROBE, nativeRaw: sim.savedRaw });
+  assert.equal(c.sim.p2.channels.channelNetworkDirtyFlag(), true, 'load marks dirty');
+});
+
 
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);

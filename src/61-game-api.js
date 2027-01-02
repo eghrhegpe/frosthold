@@ -20,7 +20,7 @@ function gameApiBuildingType(){
  return [...new Set(rows.map(r=>r[0]).filter(t=>buildingDefs[t]))];
 }
 function gameApiCatalog(){
- const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm','well','waterwheel'];
+ const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm','well','waterwheel','channel'];
  const types=gameApiBuildingType();
  return [...new Set([...order.filter(t=>types.includes(t)),...types])];
 }
@@ -708,6 +708,7 @@ function gameApiExecute(action){
   if(housing)applyFamilyRelocation(housing,b);
   for(const q of displaced)releaseHome(q);
   b.active=want;
+  if(typeof markChannelNetworkDirty==='function'&&(b.type==='channel'||b.type==='well'||b.type==='waterwheel'))markChannelNetworkDirty('setActive:'+b.type);
   markDispatchDirty('gameApi.setActive');
   if(displaced.length)reassignDisplacedHomes(displaced);
   sharePlan(b);refreshHUD();

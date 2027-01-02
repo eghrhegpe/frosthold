@@ -18,6 +18,7 @@ const VIEWER_SUPPLEMENT_DEFS = {
   // 水井/河岸水车由 16-irrigation.js 登记；预览器不加载农业模块，只补标题/占地和升级变体。
   well: { label: '水井', w: 1, d: 1 },
   waterwheel: { label: '河岸水车', w: 1, d: 1 },
+  channel: { label: '水渠', w: 1, d: 1 },
 };
 for (const [t, d] of Object.entries(VIEWER_SUPPLEMENT_DEFS)) if (!buildingDefs[t]) buildingDefs[t] = d;
 if (!getBuildingVariants('well').some(v => v.key === 'cistern')) registerBuildingVariant('well', 'cistern', { label: '蓄水井', upgradeOnly: true });

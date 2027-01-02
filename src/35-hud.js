@@ -327,6 +327,11 @@ function buildingDetails(b,facts=null){
   return ['河岸水车',`半径 ${radius} 格内覆盖 ${fields} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${pending} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
 每畦每生长周期最多一次，基础 ${WATERWHEEL_WORK_SECONDS} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。需紧邻实际河岸，无需固定工人。`];
  }
+ case 'channel':{
+  const comp=typeof channelNetworkComponentAt==='function'?channelNetworkComponentAt(b):null;
+  if(!comp)return ['水渠',b.progress<1?'施工中：完工后才成为输水网络节点。':'已停用或未接入网络。'];
+  return [comp.supplied?'已接水源':'未接水源',`连通水渠 ${comp.cells.length} 格。${comp.supplied?`农田距有效水渠格曼哈顿距离 ≤${CHANNEL_ACCESS_MANHATTAN} 格可灌溉。`:'需要用四邻水渠格接到有效水井、蓄水井或临河且已启用的河岸水车。'}水渠只提供输水资格，不改变基础工时、磨损或产量倍率。`];
+ }
  case 'warehouse':{
   industrialWarehouseNormalize(b);
   const cap=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);

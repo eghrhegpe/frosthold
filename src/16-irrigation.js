@@ -6,6 +6,7 @@ const IRRIGATION_STORAGE_RADIUS=5;
 const IRRIGATION_YIELD_MULT=1.5;
 const WATERWHEEL_RADIUS=6;
 const WATERWHEEL_WORK_SECONDS=8;
+const CHANNEL_ACCESS_MANHATTAN=2;
 const wellUpgrade={action:'upgradeWell',variant:WELL_CISTERN_VARIANT,label:'蓄水井',stone:4,
  fromRadius:IRRIGATION_RADIUS,radius:IRRIGATION_STORAGE_RADIUS,
  workLabel:'蓄水井改造',duringWork:'施工期间维持原水井半径 3 格的覆盖'};
@@ -14,6 +15,8 @@ buildingUpgradeActions.push(wellUpgrade.action);
 registerBuildingVariant('well',wellUpgrade.variant,{label:wellUpgrade.label,upgradeOnly:true});
 
 Object.assign(buildingDefs,{
+ channel:{label:'水渠',cost:{wood:1},w:1,d:1,jobs:0,
+  desc:`水渠（1×1，每格 1 木材，施工队完工后成为输水网络节点）。只能建在当前领土内可施工陆地格：不占水域、建筑、道路、树木、岩石或正在清理的树石。四邻相接的已完工水渠组成连通分量；分量只要邻接任一有效水源（水井/蓄水井/河岸水车）就具备供水能力，农田距有效水渠格曼哈顿距离 ≤${CHANNEL_ACCESS_MANHATTAN} 格获得灌溉资格。水渠只改变供水范围，不改变基础工时、工具磨损或产量倍率；停用/拆除水渠或断开其与水源的连接会立即使受影响农田失去资格。`},
  waterwheel:{label:'河岸水车',cost:{wood:5,stone:5},w:1,d:1,jobs:0,
   desc:`河岸水车（1×1，临水建造，无需固定岗位）。只可建在当前领土内、且四邻中有实际水域的陆地上；有效时向半径 ${WATERWHEEL_RADIUS} 格内已完工农田提供灌溉服务，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具覆盖缩短并计连续磨损），产量倍率与普通水井相同为 ×${IRRIGATION_YIELD_MULT}。水车不叠加多水源；停用、拆除或失去临水条件时不提供灌溉资格，不撤销已完成灌溉收益。`},
  well:{label:'水井',cost:{wood:2,stone:4},w:1,d:1,jobs:0,
@@ -57,6 +60,9 @@ function irrigationSourceCoversField(w,b){
  if(w.type==='waterwheel')return waterwheelCoversField(w,b);
  return false;
 }
+function irrigationSourceServesField(w,b){
+ return !!irrigationSourceService(w,b);
+}
 // 灌溉服务层：水源只提供结构化服务描述（资格、来源、基础工时、有效工时、产量倍率），
 // 不直接修改作物产量或执行器。多水源不叠加；同效时按距离、来源 key 稳定选择。
 function irrigationSourceKey(w){
@@ -89,23 +95,23 @@ function irrigationEffectiveWorkSeconds(baseSec,v=null){
 }
 function irrigationSourceService(w,b,{v=null}={}){
  if(!w||!b||w.removed)return null;
- if(w.type==='well'){
-  if(!wellCoversField(w,b))return null;
- }else if(w.type==='waterwheel'){
-  if(!waterwheelCoversField(w,b))return null;
- }else{
-  return null;
+ let direct=false;
+ if(w.type==='well')direct=wellCoversField(w,b);
+ else if(w.type==='waterwheel')direct=waterwheelCoversField(w,b);
+ else return null;
+ if(direct){
+  const baseWorkSeconds=irrigationBaseWorkSecondsFor(w);
+  if(!(baseWorkSeconds>0))return null;
+  return {
+   eligible:true,
+   sourceType:w.type,
+   sourceId:irrigationSourceKey(w),
+   baseWorkSeconds,
+   effectiveWorkSeconds:irrigationEffectiveWorkSeconds(baseWorkSeconds,v),
+   irrigationMultiplier:IRRIGATION_YIELD_MULT,
+  };
  }
- const baseWorkSeconds=irrigationBaseWorkSecondsFor(w);
- if(!(baseWorkSeconds>0))return null;
- return {
-  eligible:true,
-  sourceType:w.type,
-  sourceId:irrigationSourceKey(w),
-  baseWorkSeconds,
-  effectiveWorkSeconds:irrigationEffectiveWorkSeconds(baseWorkSeconds,v),
-  irrigationMultiplier:IRRIGATION_YIELD_MULT,
- };
+ return typeof channelServiceForSource==='function'?channelServiceForSource(w,b,{v}):null;
 }
 function irrigationServiceFor(b,{v=null}={}){
  if(!b)return null;
@@ -114,12 +120,14 @@ function irrigationServiceFor(b,{v=null}={}){
   const service=irrigationSourceService(w,b,{v});
   if(!service)continue;
   const dx=(Number(b.x)||0)-(Number(w.x)||0),dz=(Number(b.z)||0)-(Number(w.z)||0);
-  candidates.push({service,w,distSq:dx*dx+dz*dz});
+  const routeDist=service.viaChannel?service.channelDistance:Math.hypot(dx,dz);
+  candidates.push({service,w,distSq:dx*dx+dz*dz,routeDist});
  }
  if(!candidates.length)return null;
  candidates.sort((a,c)=>a.service.effectiveWorkSeconds-c.service.effectiveWorkSeconds
   ||a.service.baseWorkSeconds-c.service.baseWorkSeconds
-  ||a.distSq-c.distSq
+  ||Number(!!a.service.viaChannel)-Number(!!c.service.viaChannel)
+  ||a.routeDist-c.routeDist
   ||irrigationCompareSourceIds(a.service.sourceId,c.service.sourceId));
  return candidates[0].service;
 }
@@ -159,7 +167,7 @@ function irrigationCoveredFields(w){
  const out=[];
  for(const b of buildings){
   if(!isField(b)||b.removed||!(b.progress>=1)||b.active===false)continue;
-  if(irrigationSourceCoversField(w,b))out.push(b);
+  if(irrigationSourceServesField(w,b))out.push(b);
  }
  return out;
 }
@@ -178,6 +186,132 @@ function irrigationCoverageFacts(w,{includePending=false}={}){
 function irrigationCoveredBeds(w){
  return irrigationCoverageFacts(w).beds;
 }
+// ── 水渠网络：节点=已完工水渠建筑格（1×1），边=四邻接；脏标记在下一次查询时统一 BFS 重建。 ──
+let channelNetworkDirty=true;
+let channelNetworkState=null;
+let channelNetworkReason='init';
+let channelNetworkRebuilds=0;
+function markChannelNetworkDirty(reason=''){
+ channelNetworkDirty=true;channelNetworkReason=String(reason||'');
+ channelNetworkState=null;
+}
+function channelIsNode(b){
+ return !!(b&&!b.removed&&b.type==='channel'&&b.progress>=1&&b.active!==false);
+}
+function channelNodeCoord(b){
+ return {x:Math.round(Number(b.x)||0),z:Math.round(Number(b.z)||0)};
+}
+function channelSourceFeedsNetwork(w){
+ if(!w||w.removed||w.progress<1||w.active===false)return false;
+ if(w.type==='well')return irrigationWellActive(w);
+ if(w.type==='waterwheel')return irrigationWaterwheelActive(w)&&waterwheelRiverAdjacent(w);
+ return false;
+}
+function buildChannelNetwork(){
+ const nodes=new Map();
+ for(const b of buildings){
+  if(!channelIsNode(b))continue;
+  const {x,z}=channelNodeCoord(b);
+  nodes.set(x+','+z,{x,z,b});
+ }
+ const nodeComp=new Map(),components=[];
+ for(const key of nodes.keys()){
+  if(nodeComp.has(key))continue;
+  const cid=components.length,comp={id:cid,cells:[],sources:[],supplied:false};
+  const queue=[key];nodeComp.set(key,cid);
+  while(queue.length){
+   const k=queue.pop();comp.cells.push(k);
+   const [x,z]=k.split(',').map(Number);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const nk=(x+dx)+','+(z+dz);
+    if(!nodes.has(nk)||nodeComp.has(nk))continue;
+    nodeComp.set(nk,cid);queue.push(nk);
+   }
+  }
+  components.push(comp);
+ }
+ const sourceComps=new Map();
+ for(const w of buildings){
+  if(!channelSourceFeedsNetwork(w))continue;
+  const key=irrigationSourceKey(w);
+  // 水井/水车均为 1×1；统一用建筑锚点坐标（与农田 b.x/b.z 同一口径），与四邻水渠格比较。
+  const wx=Math.round(Number(w.x)||0),wz=Math.round(Number(w.z)||0);
+  const adjacentComps=new Set();
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const cid=nodeComp.get((wx+dx)+','+(wz+dz));
+   if(cid!=null)adjacentComps.add(cid);
+  }
+  for(const cid of adjacentComps){
+   const comp=components[cid];
+   if(!comp.sources.some(s=>irrigationSourceKey(s)===key))comp.sources.push(w);
+   if(!sourceComps.has(key))sourceComps.set(key,new Set());
+   sourceComps.get(key).add(cid);
+  }
+ }
+ for(const comp of components)comp.supplied=comp.sources.length>0;
+ channelNetworkRebuilds++;
+ return {nodes,nodeComp,components,sourceComps,builtAt:typeof gameTime==='number'?gameTime:0,rebuilds:channelNetworkRebuilds};
+}
+function channelNetwork(){
+ if(!channelNetworkDirty&&channelNetworkState)return channelNetworkState;
+ channelNetworkState=buildChannelNetwork();
+ channelNetworkDirty=false;
+ return channelNetworkState;
+}
+function channelNetworkDirtyFlag(){return channelNetworkDirty;}
+function channelNetworkDebug(){
+ const net=channelNetwork();
+ return {dirty:channelNetworkDirty,reason:channelNetworkReason,rebuilds:channelNetworkRebuilds,nodes:net.nodes.size,
+  components:net.components.map(c=>({id:c.id,cells:c.cells.length,supplied:c.supplied,sources:c.sources.map(s=>irrigationSourceKey(s))}))};
+}
+function channelNetworkComponentAt(b){
+ const net=channelNetwork();
+ if(!b)return null;
+ const {x,z}=channelNodeCoord(b);
+ const cid=net.nodeComp.get(x+','+z);
+ if(cid==null)return null;
+ const comp=net.components[cid];
+ return {...comp,sources:[...comp.sources]};
+}
+// 农田距任一有效（已接水源）连通分量内水渠格的曼哈顿距离 ≤2 才具资格；多分量按距离、再按分量 id。
+function channelFieldAccess(b){
+ if(!b)return null;
+ const net=channelNetwork(),fx=Math.round(Number(b.x)||0),fz=Math.round(Number(b.z)||0);
+ let best=null;
+ for(let dx=-CHANNEL_ACCESS_MANHATTAN;dx<=CHANNEL_ACCESS_MANHATTAN;dx++)for(let dz=-CHANNEL_ACCESS_MANHATTAN;dz<=CHANNEL_ACCESS_MANHATTAN;dz++){
+  const d=Math.abs(dx)+Math.abs(dz);if(d>CHANNEL_ACCESS_MANHATTAN)continue;
+  const cid=net.nodeComp.get((fx+dx)+','+(fz+dz));if(cid==null)continue;
+  const comp=net.components[cid];if(!comp.supplied)continue;
+  if(!best||d<best.distance||(d===best.distance&&cid<best.component.id))best={component:comp,distance:d};
+ }
+ return best;
+}
+function channelServiceForSource(w,b,{v=null}={}){
+ if(!w||!b||!channelSourceFeedsNetwork(w))return null;
+ const net=channelNetwork();
+ const key=irrigationSourceKey(w);
+ const cids=net.sourceComps.get(key);
+ if(!cids||!cids.size)return null;
+ const fx=Math.round(Number(b.x)||0),fz=Math.round(Number(b.z)||0);
+ let best=null;
+ for(const cid of cids){
+  const comp=net.components[cid];if(!comp||!comp.supplied)continue;
+  let min=Infinity;
+  for(const ck of comp.cells){
+   const [x,z]=ck.split(',').map(Number);
+   const d=Math.abs(x-fx)+Math.abs(z-fz);
+   if(d<min)min=d;
+  }
+  if(min>CHANNEL_ACCESS_MANHATTAN)continue;
+  if(!best||min<best.distance||(min===best.distance&&cid<best.component.id))best={component:comp,distance:min};
+ }
+ if(!best)return null;
+ const baseWorkSeconds=irrigationBaseWorkSecondsFor(w);if(!(baseWorkSeconds>0))return null;
+ return {eligible:true,sourceType:w.type,sourceId:key,baseWorkSeconds,
+  effectiveWorkSeconds:irrigationEffectiveWorkSeconds(baseWorkSeconds,v),irrigationMultiplier:IRRIGATION_YIELD_MULT,
+  viaChannel:true,channelDistance:best.distance,channelComponent:best.component.id};
+}
+
 function irrigationWells(){
  return buildings.filter(irrigationWellActive);
 }
@@ -191,6 +325,20 @@ p2.addBuildButton('well','💧 '+buildingDefs.well.label);
 p2.pages.newBuild.push(['waterwheel',buildingDefs.waterwheel.label,buildCostText('waterwheel'),
  `1×1 河岸水车，临水建造，无需固定岗位。半径 ${WATERWHEEL_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。`]);
 p2.addBuildButton('waterwheel','⚙️ '+buildingDefs.waterwheel.label);
+p2.pages.newBuild.push(['channel',buildingDefs.channel.label,buildCostText('channel'),
+ `1×1 水渠，每格 ${buildingDefs.channel.cost.wood} 木材。只能建在当前领土内可施工陆地格，不占水域/建筑/道路/树木/岩石；完工后四邻相接成输水网络，分量邻接有效水井/蓄水井/河岸水车即可把灌溉资格沿水渠送去，农田距有效水渠格曼哈顿距离 ≤${CHANNEL_ACCESS_MANHATTAN} 格可灌溉。`]);
+p2.addBuildButton('channel','〰️ '+buildingDefs.channel.label);
+p2.channels={
+ cost:{...buildingDefs.channel.cost},
+ accessManhattan:CHANNEL_ACCESS_MANHATTAN,
+ markChannelNetworkDirty,
+ channelNetwork,
+ channelNetworkDirtyFlag,
+ channelNetworkDebug,
+ channelNetworkComponentAt,
+ channelFieldAccess,
+ channelServiceForSource,
+};
 p2.irrigation={
  radius:IRRIGATION_RADIUS,
  storageRadius:IRRIGATION_STORAGE_RADIUS,
@@ -212,6 +360,14 @@ p2.irrigation={
  irrigationActionDuration,
  irrigationEffectiveWorkSeconds,
  irrigationServiceFor,
+ irrigationSourceService,
+ irrigationSourceServesField,
+ channelNetwork,
+ markChannelNetworkDirty,
+ channelNetworkDebug,
+ channelNetworkComponentAt,
+ channelFieldAccess,
+ channelServiceForSource,
  lockIrrigationTask,
  clearIrrigationLock,
  irrigationLockStillValid,
