@@ -11,8 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 export const R6_SEED = 77;
 export const R6_DT = 0.05;
-export const R6_FOREST_TARGET = 5200;
 export const R6_LOT_COUNT = 1000;
+export const F3_SOURCE = {
+  commit: '24f3c87',
+  branch: 'exp/wilderness-generation-survey',
+  path: 'experiments/wilderness-variants.mjs',
+  copiedTo: 'experiments/perf/f3-wilderness-source.mjs',
+  params: {scale: 2.6, trans: 0.40, outer: 0.45, alphaNear: 0.6, alphaOuter: 1.0},
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -81,6 +87,13 @@ export function buildPressureTown(sim, n, staffMode = 'default', options = {}) {
             const z = gz + dz;
             const t = sim.grid[z * gw + x];
             if (!t || t.type === 'water' || t.type === 'rock' || t.build || used.has(`${x},${z}`)) {
+              ok = false;
+              break;
+            }
+            // F3 S7 keeps forest cells available as forest. The historical R6
+            // injected-forest path intentionally did not exclude them; retain
+            // that behavior for all non-F3 scenarios unless explicitly requested.
+            if (options.excludeForest && t.type === 'forest') {
               ok = false;
               break;
             }
@@ -165,86 +178,48 @@ export function completeAllBuildings(sim) {
   return completed;
 }
 
-function hash2(x, z, seed) {
-  let h = (seed >>> 0) ^ Math.imul(x + 0x9e3779b9, 0x85ebca6b) ^ Math.imul(z + 0xc2b2ae35, 0x27d4eb2f);
-  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
-  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
-  return (h ^ (h >>> 16)) >>> 0;
-}
-
-// Deterministic dense forest for S7.  The world generation rule is not changed:
-// we replace the already-generated tree record set after boot, and only mark
-// selected cells as forest for the experiment.
-export function injectDenseForest(sim, { target = R6_FOREST_TARGET, seed = R6_SEED } = {}) {
-  const grid = sim.grid;
-  const w = sim.GRID_W;
-  const h = sim.GRID_H;
-  const candidates = [];
-
-  for (let z = 0; z < h; z++) {
-    for (let x = 0; x < w; x++) {
-      const t = grid[z * w + x];
-      if (!t || t.type === 'water' || t.build) continue;
-      candidates.push({ x, z, t, score: hash2(x, z, seed) });
-    }
-  }
-
-  if (target > candidates.length * 2) {
-    throw new Error(`forest target ${target} exceeds 2 trees/cell for ${candidates.length} eligible cells`);
-  }
-
-  candidates.sort((a, b) => a.score - b.score || a.z - b.z || a.x - b.x);
-  const oneCount = Math.min(target, candidates.length);
-  const twoCount = Math.max(0, target - candidates.length);
-  const counts = new Array(candidates.length).fill(0);
-  for (let i = 0; i < oneCount; i++) counts[i] = 1;
-  for (let i = 0; i < twoCount; i++) counts[i] = 2;
-
-  const trees = [];
-  let rngState = (seed ^ 0x51f15e) >>> 0;
-  const rng = () => {
-    rngState = (Math.imul(rngState, 1664525) + 1013904223) >>> 0;
-    return rngState / 4294967296;
-  };
-
+// Authoritative forest accounting for F3 S7.  `treeRecords` is append-only and
+// includes harvested/removed records, so mature stock must be filtered by the
+// tree's own state and the removedForest ID set.  Grid forest cells are counted
+// independently because a forest cell can have zero surviving trees after
+// harvesting.
+export function summarizeForest(sim) {
+  const grid = sim.grid || [];
   let forestCells = 0;
-  for (let i = 0; i < candidates.length; i++) {
-    const n = counts[i];
-    if (!n) continue;
-    const { x, z, t } = candidates[i];
-    t.type = 'forest';
-    forestCells++;
-    for (let j = 0; j < n; j++) {
-      trees.push({
-        id: 910000 + trees.length,
-        x: t.wx + (rng() - 0.5) * 0.5,
-        z: t.wz + (rng() - 0.5) * 0.5,
-        cell: z * w + x,
-        s: 1,
-        rot: rng() * Math.PI * 2,
-        species: 'oak',
-        ageSeasons: 8,
-        health: 1,
-        state: 'mature',
-        planted: false,
-        renderSlot: trees.length,
-      });
-    }
+  let waterCells = 0;
+  for (const cell of grid) {
+    if (cell?.type === 'forest') forestCells++;
+    if (cell?.type === 'water') waterCells++;
   }
-
-  sim.treeRecords.length = 0;
-  for (const tree of trees) sim.treeRecords.push(tree);
-
+  const records = sim.treeRecords || [];
+  const removed = sim.removedTrees;
+  const removedIds = removed instanceof Set ? removed : new Set(removed || []);
+  const stateCounts = {};
+  let activeRecords = 0;
+  let matureTrees = 0;
+  let removedStateRecords = 0;
+  for (const tree of records) {
+    const state = String(tree?.state || 'unknown');
+    stateCounts[state] = (stateCounts[state] || 0) + 1;
+    const isRemoved = tree?.state === 'removed' || removedIds.has(tree?.id);
+    if (isRemoved) {
+      removedStateRecords++;
+      continue;
+    }
+    activeRecords++;
+    if (state === 'mature') matureTrees++;
+  }
   return {
-    target,
-    liveTrees: sim.treeRecords.length,
-    removedTrees: sim.removedTrees?.size ?? 0,
     forestCells,
-    eligibleCells: candidates.length,
-    oneTreeCells: oneCount - twoCount,
-    twoTreeCells: twoCount,
-    method: 'post-boot deterministic cell hash; selected non-water/non-built cells become forest; 1 tree/cell then extra tree for first hash-ordered cells',
-    seed,
+    waterCells,
+    gridCells: grid.length,
+    treeRecordCount: records.length,
+    activeTreeRecords: activeRecords,
+    matureTrees,
+    removedForestIds: removedIds.size,
+    removedStateRecords,
+    treeStateCounts: stateCounts,
+    method: 'grid type=forest plus treeRecords filtered by state=mature and removedForest ID set',
   };
 }
 
@@ -380,9 +355,12 @@ export function r6ProbeSource() {
 `;
 }
 
-export function makeBootSource({ size, storageCapacity } = {}) {
+export function makeBootSource({ size, storageCapacity, worldPatch = null } = {}) {
   return (source) => {
-    let out = patchWorldSize(source, size);
+    // F3's own patch expands WORLD_MAX_SIZE and replaces terrain generation.
+    // Apply it before the generic size replacement so its original constant
+    // anchor is still present.
+    let out = typeof worldPatch === 'function' ? worldPatch(source) : patchWorldSize(source, size);
     if (storageCapacity) {
       out = `globalThis.__r6StorageCapacity=${Number(storageCapacity)};\n` + out;
       out = out.replace(
@@ -549,9 +527,11 @@ export function runTicks(sim, seconds, { onTick, onBeforeTick } = {}) {
   const lastBucket = perSecondMs.at(-1);
   return {
     ticks,
+    tickMs,
     totalMs: tickMs.reduce((a, b) => a + b, 0),
     firstTickMs: tickMs[0],
     avgTickMs: tickMs.reduce((a, b) => a + b, 0) / tickMs.length,
+    p50TickMs: quantile(sorted, 0.5),
     p95TickMs: quantile(sorted, 0.95),
     maxTickMs: sorted.at(-1),
     lastSecondAvgTickMs: lastBucket ? lastBucket.ms / lastBucket.ticks : null,
@@ -643,9 +623,11 @@ export function finalState(sim) {
     villagerStates,
     treeRecordCount: sim.treeRecords.length,
     removedTrees: sim.removedTrees?.size ?? 0,
-    liveTrees: sim.treeRecords.filter((tree) => (
+    activeTreeRecords: sim.treeRecords.filter((tree) => (
       !sim.removedTrees?.has?.(tree.id) && tree.state !== 'removed'
     )).length,
+    matureTrees: summarizeForest(sim).matureTrees,
+    forestCells: summarizeForest(sim).forestCells,
   };
 }
 

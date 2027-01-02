@@ -1,0 +1,364 @@
+{
+  "scenario": "S8",
+  "seed": 77,
+  "startedAt": "2027-01-02T01:07:16.629Z",
+  "params": {
+    "size": 64,
+    "pops": 32,
+    "seconds": 1,
+    "staff": "default",
+    "completeAll": true,
+    "forest": null,
+    "excludeForest": false,
+    "lots": 32,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "1000 unique food ground batches on walkable cells, with large fixture-only granary/barn capacity and all workers forced to idle haul state. Claims, carries and deliveries are counted from the real reserve/finish path.",
+    "resources": "none",
+    "storageCapacity": 20000
+  },
+  "construction": {
+    "townCounts": {
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "placedBuildings": {
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "requestedBuildings": 25,
+    "staffMode": "default",
+    "resources": "none",
+    "incompleteBeforeComplete": 1,
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 20,
+    "tickMs": [
+      242.19156299999997,
+      71.19440499999996,
+      9.124454000000014,
+      1.2334240000000136,
+      0.8258170000000291,
+      0.6861579999999776,
+      0.6307359999999562,
+      0.7536579999999731,
+      1.052257999999938,
+      0.7417159999999967,
+      0.6109900000000152,
+      1.1704780000000028,
+      0.7067279999999982,
+      1.5424979999999096,
+      0.7120549999999639,
+      9.449309000000085,
+      8.280949999999962,
+      0.8166529999999739,
+      0.6614620000000286,
+      0.7094149999999217
+    ],
+    "totalMs": 353.0947269999997,
+    "firstTickMs": 242.19156299999997,
+    "avgTickMs": 17.654736349999986,
+    "p50TickMs": 0.8212350000000015,
+    "p95TickMs": 79.74426290000008,
+    "maxTickMs": 242.19156299999997,
+    "lastSecondAvgTickMs": 17.6935729,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 353.87145799999996,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0
+  },
+  "calls": {
+    "offerPickup": 28,
+    "reserveLot": 32,
+    "finishLot": 0,
+    "assignIdle": 49,
+    "pickupRoute": 28,
+    "findPath": 28,
+    "taskOffers": 77,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 47,
+    "offerRefillTask": 2,
+    "offerUrgentFoodTask": 0,
+    "storageCanStoreLot": 582,
+    "storageRoom": 722,
+    "storageGlobalRoomForLot": 638,
+    "storageLocalRoom": 722,
+    "hasRoom": 550
+  },
+  "forest": null,
+  "lots": {
+    "created": 32,
+    "reserveAttempts": 28,
+    "reserveSuccess": 28,
+    "reserveFail": 0,
+    "claimedEver": 28,
+    "deliveredEver": 0,
+    "deliveredAmount": 0,
+    "stillGround": 32,
+    "inTransit": 28,
+    "carriedNow": 0,
+    "unclaimed": 4,
+    "claimantCount": 28,
+    "initialRoomTrue": 32,
+    "initialRoomFalse": 0,
+    "events": [
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0001",
+        "workerId": 15,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0002",
+        "workerId": 16,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0003",
+        "workerId": 17,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0004",
+        "workerId": 18,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0005",
+        "workerId": 19,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0006",
+        "workerId": 20,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0007",
+        "workerId": 21,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0008",
+        "workerId": 22,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0009",
+        "workerId": 23,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0010",
+        "workerId": 24,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0011",
+        "workerId": 25,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0012",
+        "workerId": 26,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0013",
+        "workerId": 27,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0014",
+        "workerId": 28,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0015",
+        "workerId": 29,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0016",
+        "workerId": 30,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0017",
+        "workerId": 31,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0018",
+        "workerId": 4,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0019",
+        "workerId": 6,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0020",
+        "workerId": 8,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0021",
+        "workerId": 11,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0022",
+        "workerId": 12,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0023",
+        "workerId": 2,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0024",
+        "workerId": 3,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0025",
+        "workerId": 5,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0026",
+        "workerId": 7,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0027",
+        "workerId": 9,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0028",
+        "workerId": 10,
+        "t": 0.15000000000000002
+      }
+    ],
+    "pickedUpEver": 0,
+    "carrySamples": 0
+  },
+  "final": {
+    "gameTime": 1.0000000000000002,
+    "population": 32,
+    "buildings": 26,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "groundLots": 36,
+    "injectedGroundLots": 32,
+    "food": 0,
+    "rawGrain": 0,
+    "flour": 0,
+    "villagerStates": {
+      "return": 4,
+      "toPickup": 28
+    },
+    "treeRecordCount": 1555,
+    "removedTrees": 0,
+    "activeTreeRecords": 1555,
+    "matureTrees": 1555,
+    "forestCells": 753
+  },
+  "saveDigest": "04f4804989f01057"
+}

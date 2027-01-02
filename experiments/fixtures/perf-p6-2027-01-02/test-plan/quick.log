@@ -1,0 +1,1885 @@
+RUN selector 1s estimate
+PASS selector node tests/test-plan.mjs 32686ms
+RUN budget 1s estimate
+PASS budget node tests/budget.mjs 738ms
+RUN depot-wide-guard 3s estimate
+PASS depot-wide-guard node tests/depot-wide-guard.mjs 1706ms
+RUN forest-space-index 3s estimate
+PASS forest-space-index node tests/forest-space-index.mjs 1305ms
+RUN target-projection 4s estimate
+PASS target-projection node tests/production-target-projection.mjs 1194ms
+RUN production-readiness 3s estimate
+PASS production-readiness node tests/production-readiness.mjs 1458ms
+RUN path-priority 6s estimate
+PASS path-priority node tests/path-priority.mjs 3648ms
+RUN housing-info 3s estimate
+FAIL housing-info node tests/housing-info.mjs 817ms
+PASS HFI1 strict hall blueprint has five unhoused residents and zero beds; finish hall first
+PASS HFI2 real hall completion makes five actual beds and rehouses starting residents
+PASS HFI3 entity CTA quotes use actual game price
+
+file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222
+    if(options.legacyMaterialFixture===true)throw new Error('V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture');
+                                                  ^
+
+Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at mk (file:///home/user/frosthold/_worktrees/perf-p6/tests/housing-info.mjs:11:19)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/housing-info.mjs:29:18
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+
+RUN road-facts 3s estimate
+PASS road-facts node tests/road-facts.mjs 543ms
+RUN site-spatial-facts 2s estimate
+PASS site-spatial-facts node tests/site-spatial-facts.mjs 673ms
+RUN food-forecast 3s estimate
+PASS food-forecast node tests/food-forecast.mjs 1249ms
+RUN building-access 4s estimate
+FAIL building-access node tests/building-access.mjs 1868ms
+PASS BA1 footprint boundary, mill face roles/penalties and undeclared legacy preserved
+PASS BA2 reachableApproach keeps preference; weighted choice is per candidate
+PASS BA3 same-cell worker/input rules preserve separate preference costs
+PASS BA4 blocked front does not use undeclared side; explicit side is legal and facts stay pure
+PASS BA5 multi-stop wide loading face is declarative data (3 parallel stops)
+PASS BA6 hasAccessDef/valid/walkable/reachable/availableStation are separate facts
+PASS BA7 GameAPI explain exposes accessFacts/accessRuntime and keeps undeclared legacy buildings explicit
+PASS BA8 blockedReason shares walkability truth and heap reachableApproach matches exact sorted reference
+PASS BA9 placement rejects sealing the last reachable approach of an existing building
+BUILDING-ACCESS-CONTRACTS 9/9
+
+
+FAIL building-access node experiments/access-point-selftest.mjs 629ms
+PASS A1 rotated access face transforms with meshOffset and rotation
+PASS A2 mode A: front-blocked / front-open selection
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: B with open front should end on a front tile, got 7,6
+    at file:///home/user/frosthold/_worktrees/perf-p6/experiments/access-point-selftest.mjs:63:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+
+PASS building-access node tests/warehouse-prototype.mjs 3004ms
+RUN production-facts 8s estimate
+PASS production-facts node tests/production-facts.mjs 1768ms
+RUN zero-start 2s estimate
+PASS zero-start node tests/zero-start.mjs 3125ms
+RUN economy-quick 12s estimate
+FAIL economy-quick node tests/balance-contracts.mjs 1298ms
+PASS B1 every recipe-bearing building is covered by balance contract
+PASS B2 base work interval matches balance contract
+PASS B3 tool cap floor applies with no tool-using posts
+PASS B4 tool wear limit spends exactly one tool at the threshold
+PASS B5 zero tools preserve historical wear remainder without negative stock
+PASS B6 building buffer table matches balance contract
+PASS B7 bed constants, descriptions and per-building capacity match balance contract
+PASS B8 shared forage policy matches balance contract
+PASS B9 storage capacities, derived totals and descriptions match balance contract
+PASS B10 building/upgrade costs match balance contract
+BALANCE-CONTRACTS 10/10
+
+
+PASS economy-quick node tests/economy-conservation.mjs --quick 4490ms
+FAIL economy-quick node tests/heating-fuel.mjs 751ms
+PASS H1 kitchen lock may satisfy physical stock but not heat supply; automatic cutter open, bakery remains closed
+PASS H2 occupied in-transit and unbound output count once, kitchen/empty local and incoming do not
+PASS H3 no jump across synthetic unbound/occupied deliveries, physical total invariant
+PASS H4 enough unbound output suppresses duplicate production before delivery
+PASS H5 manual stopAt is the player global-stock limit, not physical or heat-supply stock
+PASS H6 auto cutter covers an active bakery local firewood buffer above heat reserve, and stops once that buffer is full
+PASS H7 winter heating reserve follows remaining season heat need instead of a fixed full-season constant
+PASS H8 winter fuel-locked bakery pauses new flour demand while preserving in-machine batches; non-winter demand unchanged
+HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)
+
+
+PASS economy-quick node tests/work-progress.mjs 1266ms
+PASS economy-quick node tests/economy-ledger-snapshot.mjs 476ms
+PASS economy-quick node tests/tool-coverage.mjs 1710ms
+PASS economy-quick node tests/woodcutter-speed.mjs 2011ms
+PASS economy-quick node tests/mine-speed.mjs 3140ms
+PASS economy-quick node tests/lumber-speed.mjs 1403ms
+PASS economy-quick node tests/forestry-managed-slots.mjs 1595ms
+PASS economy-quick node tests/forestry-stump-priority.mjs 512ms
+PASS economy-quick node tests/gather-speed.mjs 2308ms
+PASS economy-quick node tests/tool-wear-actions.mjs 1161ms
+PASS economy-quick node tests/tool-career-contracts.mjs 3872ms
+PASS economy-quick node tests/tool-career-economics.mjs 447ms
+PASS economy-quick node tests/forest-food-visibility.mjs 865ms
+PASS economy-quick node tests/forest-food-capacity.mjs 1277ms
+PASS economy-quick node tests/verify_fisher.mjs 1636ms
+PASS economy-quick node tests/material-pricing.mjs 1549ms
+PASS economy-quick node tests/material-entities.mjs 1663ms
+PASS economy-quick node tests/forage-existence.mjs 1404ms
+PASS economy-quick node tests/wildlife-herd-contract.mjs 4549ms
+RUN labor-ledger 8s estimate
+PASS labor-ledger node tests/labor-ledger.mjs 3387ms
+RUN legal-free-contract 1s estimate
+PASS legal-free-contract node tests/legal-free-contract.mjs 1026ms
+RUN challenge-contract 5s estimate
+PASS challenge-contract node tests/challenge-contracts.test.mjs 310ms
+PASS challenge-contract node tests/free-reference.test.mjs 509ms
+FAIL challenge-contract node tests/core.mjs --lesson30 523ms
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+7 !== 0
+
+    at contracts (file:///home/user/frosthold/_worktrees/perf-p6/experiments/first-30.mjs:86:108)
+    at run (file:///home/user/frosthold/_worktrees/perf-p6/experiments/first-30.mjs:66:40)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/core.mjs:631:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 7,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+
+RUN architecture-isolation 16s estimate
+PASS architecture-isolation node tests/architecture-isolation.mjs 12258ms
+RUN industry-graph 6s estimate
+PASS industry-graph node tests/industry-graph.mjs 2771ms
+RUN demolition-contract 1s estimate
+PASS demolition-contract node tests/demolition-rule.mjs 1191ms
+RUN depot-ring 2s estimate
+PASS depot-ring node tests/depot-ring.mjs 2398ms
+RUN stone-road 8s estimate
+FAIL stone-road node tests/stone-road.mjs 1141ms
+PASS R1 报价：新材料世界木路 1 木/桥 2 木，石路 1 石；只扣石料，可全额取消
+PASS R2 在建石路存档/读档保持石路标记，完工后石路、寻路成本、读档、拆除一致
+PASS R4 真实 moveAlongPath：石路比木路快、木路比裸地快，接近理论倍率
+PASS R5 预警→先铺路保留入口：把会围死堆场的 1 格入口铺成道路，仍可走且不能再建堵口
+PASS R6 反事实：忽略预警在入口格落成 1 格建筑，堆场真的进入 depot_sealed 高危且无法交付
+stone-road: 5/6 passed
+
+FAIL R3 旧材料世界：石路 2 石/格、移除退 1 石，且与木路/桥规则不串 Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:82:14
+    at test (file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:8:28)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:81:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+FAIL stone-road node experiments/stone-road-strategy-experiment.mjs --out=/tmp/stone-road-strategy-latest.json 383ms
+
+file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222
+    if(options.legacyMaterialFixture===true)throw new Error('V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture');
+                                                  ^
+
+Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at materialPrices (file:///home/user/frosthold/_worktrees/perf-p6/experiments/stone-road-strategy-experiment.mjs:118:15)
+    at file:///home/user/frosthold/_worktrees/perf-p6/experiments/stone-road-strategy-experiment.mjs:131:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+
+PASS stone-road node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=1 --modes=l0 --road-cost=speed --out=/tmp/stone-road-dlog-smoke.json 7664ms
+WARN [efficiency] cache-abnormal 可缓存部分命中率 0%（<90%）；depot-wide-guard:previous-failed, forest-space-index:previous-failed, target-projection:previous-failed, production-readiness:previous-failed, path-priority:previous-failed, housing-info:previous-failed, road-facts:previous-failed, site-spatial-facts:previous-failed, food-forecast:previous-failed, building-access:previous-failed, production-facts:previous-failed, zero-start:previous-failed, economy-quick:previous-failed, labor-ledger:previous-failed, challenge-contract:previous-failed, architecture-isolation:previous-failed, industry-graph:previous-failed, demolition-contract:previous-failed, depot-ring:previous-failed, stone-road:previous-failed 的已有凭证未被复用；检查日志/失败凭证/配置
+WARN [efficiency] dependency-scope 连续 10 轮增量测试可复用部分时间加权命中率 0%（<30%，0/1040s）；常见失效原因：inputs-changed×134, noReuse×10, previous-failed×81
+TEST EFFICIENCY {"referenceSeconds":1264,"selectedSeconds":105,"selectionSavings":0.9169303797468354,"cacheEligibleSeconds":104,"cacheHitRate":0,"reusedGroups":0,"executedGroups":23,"executedActualMs":129355,"cacheSavedSeconds":0,"cacheSavedOriginalMs":0,"comprehensiveSavings":0.9169303797468354,"queueWaitMs":100,"cpuWaitMs":0,"cpuBudget":{"slots":4,"parallelism":4,"maxGroupWeight":1},"hashMs":{"beforeTotal":46280,"afterTotal":8817},"warnings":2,"invalidations":[{"group":"selector","reason":"inputs-changed","changedInputs":2},{"group":"budget","reason":"noReuse","changedInputs":0},{"group":"depot-wide-guard","reason":"previous-failed","changedInputs":0},{"group":"forest-space-index","reason":"previous-failed","changedInputs":0},{"group":"target-projection","reason":"previous-failed","changedInputs":0},{"group":"production-readiness","reason":"previous-failed","changedInputs":0},{"group":"path-priority","reason":"previous-failed","changedInputs":0},{"group":"housing-info","reason":"previous-failed","changedInputs":0},{"group":"road-facts","reason":"previous-failed","changedInputs":0},{"group":"site-spatial-facts","reason":"previous-failed","changedInputs":0},{"group":"food-forecast","reason":"previous-failed","changedInputs":0},{"group":"building-access","reason":"previous-failed","changedInputs":0},{"group":"production-facts","reason":"previous-failed","changedInputs":0},{"group":"zero-start","reason":"previous-failed","changedInputs":0},{"group":"economy-quick","reason":"previous-failed","changedInputs":0},{"group":"labor-ledger","reason":"previous-failed","changedInputs":0},{"group":"legal-free-contract","reason":"inputs-changed","changedInputs":2},{"group":"challenge-contract","reason":"previous-failed","changedInputs":0},{"group":"architecture-isolation","reason":"previous-failed","changedInputs":0},{"group":"industry-graph","reason":"previous-failed","changedInputs":0},{"group":"demolition-contract","reason":"previous-failed","changedInputs":0},{"group":"depot-ring","reason":"previous-failed","changedInputs":0},{"group":"stone-road","reason":"previous-failed","changedInputs":0}]}
+TEST PLAN RESULT {
+  "mode": "quick",
+  "head": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+  "base": "91cdfef1d67892ab93c1dd52e1032c4774202051",
+  "baseSource": "default",
+  "baselineFile": "/home/user/frosthold/.test-integration/main-baseline.json",
+  "baselineHead": null,
+  "selected": [
+    {
+      "id": "selector",
+      "status": "passed",
+      "elapsedMs": 32686,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "c2eb60c5bfe229455a017928185b24328a3c855f2cc46eea7f580ace8070e6d0",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/test-plan.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 32686,
+          "passed": true,
+          "log": "selector-c2eb60c5bfe229455a017928185b24328a3c855f2cc46eea7f580ace8070e6d0-1798851331478-0.log",
+          "logSha256": "0ca0100271189f82f827a75887104924d46bc93b83a2dad0a3a9c11ef5043b40"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "isolated",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "isolated",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html"
+        ]
+      },
+      "flightWaitMs": 6,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 1085,
+      "hashMsAfter": 362,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/selector-c2eb60c5bfe229455a017928185b24328a3c855f2cc46eea7f580ace8070e6d0.json"
+    },
+    {
+      "id": "budget",
+      "status": "passed",
+      "elapsedMs": 738,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "801ff754061491290d28cf7efc74d8851a7afc8245eaf12f542ddfc2399d9ad3",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/budget.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 738,
+          "passed": true,
+          "log": "budget-801ff754061491290d28cf7efc74d8851a7afc8245eaf12f542ddfc2399d9ad3-1798851332651-0.log",
+          "logSha256": "5581b764782e753ec682c95bc989e2b7b8154848a46d91269b4bd9d97356749c"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "not-cacheable",
+        "reason": "noReuse",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 0,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 0,
+      "hashMsAfter": 0,
+      "receiptFile": null
+    },
+    {
+      "id": "depot-wide-guard",
+      "status": "failed",
+      "elapsedMs": 1706,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "f412942e2061df5201bf387b3c7af50c25d723827a5fd39d3ca493137d59aa05",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/depot-wide-guard.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1706,
+          "passed": true,
+          "log": "depot-wide-guard-f412942e2061df5201bf387b3c7af50c25d723827a5fd39d3ca493137d59aa05-1798851337170-0.log",
+          "logSha256": "130ac3c364e1af19f613d13453231f97cbcc79136a7375d7db6e0c3703a2eaf9"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2136,
+      "hashMsAfter": 401,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/depot-wide-guard-f412942e2061df5201bf387b3c7af50c25d723827a5fd39d3ca493137d59aa05.json"
+    },
+    {
+      "id": "forest-space-index",
+      "status": "failed",
+      "elapsedMs": 1305,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "196450cc383bceac3242f086bca1d713dfefbb931ac48a41addc83450244d0a4",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/forest-space-index.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1305,
+          "passed": true,
+          "log": "forest-space-index-196450cc383bceac3242f086bca1d713dfefbb931ac48a41addc83450244d0a4-1798851341735-0.log",
+          "logSha256": "74139ba1fb4689e567e6a741237df281f9536961377d1a43e4e3de454b2d1ede"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 6,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2098,
+      "hashMsAfter": 401,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/forest-space-index-196450cc383bceac3242f086bca1d713dfefbb931ac48a41addc83450244d0a4.json"
+    },
+    {
+      "id": "target-projection",
+      "status": "failed",
+      "elapsedMs": 1194,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "48e01237c917a22141a7ae0fb311fe982bab6dd813ccf6d6f51e3ace77c40f33",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-target-projection.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1194,
+          "passed": true,
+          "log": "target-projection-48e01237c917a22141a7ae0fb311fe982bab6dd813ccf6d6f51e3ace77c40f33-1798851346205-0.log",
+          "logSha256": "2f6f2f23368ce967682bcbeca643b68ca6bff2311b3048dc6c8826b03d06bc27"
+        }
+      ],
+      "estimatedSeconds": 4,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2163,
+      "hashMsAfter": 376,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/target-projection-48e01237c917a22141a7ae0fb311fe982bab6dd813ccf6d6f51e3ace77c40f33.json"
+    },
+    {
+      "id": "production-readiness",
+      "status": "failed",
+      "elapsedMs": 1458,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "3d8396e090f31dc5a42cb1fcfa91d7ee0e13a01f516588b3f7a1db5cc9aa043f",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-readiness.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1458,
+          "passed": true,
+          "log": "production-readiness-3d8396e090f31dc5a42cb1fcfa91d7ee0e13a01f516588b3f7a1db5cc9aa043f-1798851351031-0.log",
+          "logSha256": "798014a47e78553b44b5835d618cd9a0dceabc1ce68dafec170bdfa2354bef83"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 3,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2279,
+      "hashMsAfter": 387,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/production-readiness-3d8396e090f31dc5a42cb1fcfa91d7ee0e13a01f516588b3f7a1db5cc9aa043f.json"
+    },
+    {
+      "id": "path-priority",
+      "status": "failed",
+      "elapsedMs": 3648,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "1b799c15fa6307078acb0000b296130d2a22e1d08b05ee00fb9b01f80ce58247",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/path-priority.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3648,
+          "passed": true,
+          "log": "path-priority-1b799c15fa6307078acb0000b296130d2a22e1d08b05ee00fb9b01f80ce58247-1798851358152-0.log",
+          "logSha256": "b8c44d8fc05b998eafc3b71085486e91acd2818334feeb4edb23824f6a98f46c"
+        }
+      ],
+      "estimatedSeconds": 6,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2356,
+      "hashMsAfter": 368,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/path-priority-1b799c15fa6307078acb0000b296130d2a22e1d08b05ee00fb9b01f80ce58247.json"
+    },
+    {
+      "id": "housing-info",
+      "status": "failed",
+      "elapsedMs": 817,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "617691c63c6ad5325f98da2245776c34947703c16f3c29cd55ba960470458c2d",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/housing-info.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 817,
+          "passed": false,
+          "log": "housing-info-617691c63c6ad5325f98da2245776c34947703c16f3c29cd55ba960470458c2d-1798851362244-0.log",
+          "logSha256": "480234a1df00a07953988a4ca63a582c57899b5ad051888fd489dcadb3830c62"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2183,
+      "hashMsAfter": 376,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/housing-info-617691c63c6ad5325f98da2245776c34947703c16f3c29cd55ba960470458c2d.json"
+    },
+    {
+      "id": "road-facts",
+      "status": "failed",
+      "elapsedMs": 543,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "66e5bda4531b52a9bedd715b7809b20191a240d70e4a846dc3a4ac4db5323edc",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/road-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 543,
+          "passed": true,
+          "log": "road-facts-66e5bda4531b52a9bedd715b7809b20191a240d70e4a846dc3a4ac4db5323edc-1798851366057-0.log",
+          "logSha256": "c2444d8a3f6f6c34acc61f010c552e3f70362880255fcc305a1940c3900ebe8e"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2163,
+      "hashMsAfter": 494,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/road-facts-66e5bda4531b52a9bedd715b7809b20191a240d70e4a846dc3a4ac4db5323edc.json"
+    },
+    {
+      "id": "site-spatial-facts",
+      "status": "failed",
+      "elapsedMs": 673,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "3a2a746e35d1e457d173245f8da5ca466db69731e7c8edff3bf266c3a67c1576",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/site-spatial-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 673,
+          "passed": true,
+          "log": "site-spatial-facts-3a2a746e35d1e457d173245f8da5ca466db69731e7c8edff3bf266c3a67c1576-1798851370151-0.log",
+          "logSha256": "92ae8fdd56f1786d0b031e345f420cdf6a53b5ff11e503858c25ad5010150cce"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2188,
+      "hashMsAfter": 394,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/site-spatial-facts-3a2a746e35d1e457d173245f8da5ca466db69731e7c8edff3bf266c3a67c1576.json"
+    },
+    {
+      "id": "food-forecast",
+      "status": "failed",
+      "elapsedMs": 1249,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "288b7d474b3aaecb755dd17186b73fce3da8d69811474ddb0bc79bb5b6064f52",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/food-forecast.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1249,
+          "passed": true,
+          "log": "food-forecast-288b7d474b3aaecb755dd17186b73fce3da8d69811474ddb0bc79bb5b6064f52-1798851374845-0.log",
+          "logSha256": "98fd815a99f90621af6a72558ceaf3e7e6b287e6f5ee5d28e58ff764019f3854"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2308,
+      "hashMsAfter": 397,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/food-forecast-288b7d474b3aaecb755dd17186b73fce3da8d69811474ddb0bc79bb5b6064f52.json"
+    },
+    {
+      "id": "building-access",
+      "status": "failed",
+      "elapsedMs": 5501,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "ed88f3b788e00e703f02ced67ba0eebe8fd3786b5e0dd8842246db3ab95b6137",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/building-access.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1868,
+          "passed": false,
+          "log": "building-access-ed88f3b788e00e703f02ced67ba0eebe8fd3786b5e0dd8842246db3ab95b6137-1798851380039-0.log",
+          "logSha256": "5f56ffe81f1913079d075b1c65744f6871ff4c14b84095e3bc400bdb932681e3"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/access-point-selftest.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 629,
+          "passed": false,
+          "log": "building-access-ed88f3b788e00e703f02ced67ba0eebe8fd3786b5e0dd8842246db3ab95b6137-1798851380681-1.log",
+          "logSha256": "780a176c83a2ec59128076f55d390c3eacba93140ec6ce52e2de71729a6f37cc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/warehouse-prototype.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3004,
+          "passed": true,
+          "log": "building-access-ed88f3b788e00e703f02ced67ba0eebe8fd3786b5e0dd8842246db3ab95b6137-1798851383698-2.log",
+          "logSha256": "9932ee1cf020fbfb2ec9c7ccaaede27c1d37b6571c6e7fc4f69019963e06cf24"
+        }
+      ],
+      "estimatedSeconds": 4,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2211,
+      "hashMsAfter": 394,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/building-access-ed88f3b788e00e703f02ced67ba0eebe8fd3786b5e0dd8842246db3ab95b6137.json"
+    },
+    {
+      "id": "production-facts",
+      "status": "failed",
+      "elapsedMs": 1768,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "ef32b28c5f8f458b177a8eff3d527d03e7cc356a88ce6bde213af47007e85651",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1768,
+          "passed": true,
+          "log": "production-facts-ef32b28c5f8f458b177a8eff3d527d03e7cc356a88ce6bde213af47007e85651-1798851389870-0.log",
+          "logSha256": "fb118e03fc6cd32b1244a5189a1bc085a4d6111aa853089cfe351813c1d19f4e"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2475,
+      "hashMsAfter": 418,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/production-facts-ef32b28c5f8f458b177a8eff3d527d03e7cc356a88ce6bde213af47007e85651.json"
+    },
+    {
+      "id": "zero-start",
+      "status": "failed",
+      "elapsedMs": 3125,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "6683a0fc0b2a2ee990776d3db8a13381b1e88dc3d8186c2119a43d5a776db23b",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/zero-start.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3125,
+          "passed": true,
+          "log": "zero-start-6683a0fc0b2a2ee990776d3db8a13381b1e88dc3d8186c2119a43d5a776db23b-1798851397570-0.log",
+          "logSha256": "8c1e38d82155cdbb1fcef6d8c9047dbf0a43ed8543c222e3173ead772e6ed091"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2243,
+      "hashMsAfter": 405,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/zero-start-6683a0fc0b2a2ee990776d3db8a13381b1e88dc3d8186c2119a43d5a776db23b.json"
+    },
+    {
+      "id": "economy-quick",
+      "status": "failed",
+      "elapsedMs": 39383,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/balance-contracts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1298,
+          "passed": false,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851402459-0.log",
+          "logSha256": "1612b363911ad43855e2c946e430c2d6bf0836054ba4be648e9ced122e22cff2"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/economy-conservation.mjs",
+            "--quick"
+          ],
+          "status": 0,
+          "elapsedMs": 4490,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851406962-1.log",
+          "logSha256": "0f180361a47d7f22e2f11ff5c72699d4d8169e7c7b67570f0057e086d92d99be"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/heating-fuel.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 751,
+          "passed": false,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851407726-2.log",
+          "logSha256": "b7d96d22f6c107b98d5d7c96f4f15eed17861e96e441342db091f30b5bec5149"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/work-progress.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1266,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851409005-3.log",
+          "logSha256": "dd110cbdf2c523285d6e105d950b48271aa82311cc9b99183f327aad4588777c"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/economy-ledger-snapshot.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 476,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851409493-4.log",
+          "logSha256": "322f768702a7f064c0ebad1b99548d9aab3ae27d05786e9f1234f4496109894e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-coverage.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1710,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851411214-5.log",
+          "logSha256": "29bddeaa50b05f9ebdf8282c49f5ab9694f53f59aa83e4b849ef672ce48957a7"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/woodcutter-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2011,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851413239-6.log",
+          "logSha256": "0e7ed0295991ed473c071a779d28aa87d4d6d12aa4411dea62ea83dc71ec18d3"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/mine-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3140,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851416394-7.log",
+          "logSha256": "decf5d084087a3b1a99ee30741f7858550f27222f734c9d1dfe215e96a7ae568"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/lumber-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1403,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851417812-8.log",
+          "logSha256": "e91a55dc185cd00638707e9d045919e19371456d3f7013263bbb36e009ea62cc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forestry-managed-slots.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1595,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851419419-9.log",
+          "logSha256": "f9df53e60fda0e418536ac6f230f9cb2fa6689cd320b855d65d5d2378ab40278"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forestry-stump-priority.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 512,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851419943-10.log",
+          "logSha256": "510b5ea54efb0ffe4f1f5788ad0cc51515cf5ac6380b2d756ff014a8f4a0a68e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/gather-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2308,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851422263-11.log",
+          "logSha256": "e9fb3d781f65fb5207ef8f247e5430fd53d73e05f8ab19965a06f3083a624371"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-wear-actions.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1161,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851423436-12.log",
+          "logSha256": "28bd26e84247e778503289295cbf09e0f3be85edea07ac6e19149775be353b41"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-career-contracts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3872,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851427323-13.log",
+          "logSha256": "a24b620066290edde331f938d52bbf636f58b583080bb7f9157c995547cc9d63"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-career-economics.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 447,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851427782-14.log",
+          "logSha256": "d2d96c3de1c5d7a4768daf63bed11b8438c5364a5ea9e45effe033c6a81d81d8"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forest-food-visibility.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 865,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851428661-15.log",
+          "logSha256": "ba21608f90f1762b6c93b17e0d7fe7c3c008d20aa752aacd0f24c9f126d6a378"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forest-food-capacity.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1277,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851429954-16.log",
+          "logSha256": "51674fc81b6eb2285d4d6f1b334b33f81ef61fbd4527f794b972fdf5f55a75bc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/verify_fisher.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1636,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851431602-17.log",
+          "logSha256": "2976230907abdbd55182b59fd91516eda321762469027035333fcafd094cbfb2"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/material-pricing.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1549,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851433163-18.log",
+          "logSha256": "a9c708bcb26683dda77242de9a269c7744e9793c309b368c9d164aaf0323a57b"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/material-entities.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1663,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851434839-19.log",
+          "logSha256": "d672a81fad55659109bdcb20fe449a31e97d031b54c08fe6c2559df0f6415d5f"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forage-existence.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1404,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851436257-20.log",
+          "logSha256": "3a5c3414f12faccb7b0e7f1361ff6958ce591a1be5d8e90044778ee8d93e5aa3"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/wildlife-herd-contract.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 4549,
+          "passed": true,
+          "log": "economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56-1798851440818-21.log",
+          "logSha256": "f05971808b8e8d6502c90f916439f40dcc47baef4bed71996a0ff097271aef6a"
+        }
+      ],
+      "estimatedSeconds": 12,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2403,
+      "hashMsAfter": 592,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/economy-quick-3adb90f341905b92a57d7a72caa2e40b9ec61c9a37a8a52544ab647598bc9c56.json"
+    },
+    {
+      "id": "labor-ledger",
+      "status": "failed",
+      "elapsedMs": 3387,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "8b939eba686134f4ab6f7e6b2f82d36baf5f7bbd16ebc3b00e8cffd0f3933d62",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/labor-ledger.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3387,
+          "passed": true,
+          "log": "labor-ledger-8b939eba686134f4ab6f7e6b2f82d36baf5f7bbd16ebc3b00e8cffd0f3933d62-1798851447428-0.log",
+          "logSha256": "262abf136ee3bfd2e790673757f0ee2c31ed97d0c09e3677e6c860776ddac027"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 1870,
+      "hashMsAfter": 382,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/labor-ledger-8b939eba686134f4ab6f7e6b2f82d36baf5f7bbd16ebc3b00e8cffd0f3933d62.json"
+    },
+    {
+      "id": "legal-free-contract",
+      "status": "passed",
+      "elapsedMs": 1026,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "60c07f0067cb648a93040677b7935bfd98fceb8393237eb0c36b49d0874afdf1",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/legal-free-contract.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1026,
+          "passed": true,
+          "log": "legal-free-contract-60c07f0067cb648a93040677b7935bfd98fceb8393237eb0c36b49d0874afdf1-1798851451409-0.log",
+          "logSha256": "5793111acd7518a8b8122fe65ef851f2a31b747e12f307f3a1b7edf6099853ff"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "isolated",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "isolated",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html"
+        ]
+      },
+      "flightWaitMs": 8,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 991,
+      "hashMsAfter": 346,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/legal-free-contract-60c07f0067cb648a93040677b7935bfd98fceb8393237eb0c36b49d0874afdf1.json"
+    },
+    {
+      "id": "challenge-contract",
+      "status": "failed",
+      "elapsedMs": 1342,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "5fa9f1b7ac556044a12da2bbb32d9837ee4cadea5f9b39a9d42537f87b977b83",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/challenge-contracts.test.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 310,
+          "passed": true,
+          "log": "challenge-contract-5fa9f1b7ac556044a12da2bbb32d9837ee4cadea5f9b39a9d42537f87b977b83-1798851455136-0.log",
+          "logSha256": "a9ed07d262b5ef051fde37633f37aacd82aa9eae727d6c804ee985a830ee9a62"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/free-reference.test.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 509,
+          "passed": true,
+          "log": "challenge-contract-5fa9f1b7ac556044a12da2bbb32d9837ee4cadea5f9b39a9d42537f87b977b83-1798851455657-1.log",
+          "logSha256": "ec032eb3740cd3103dd00be7df019c35dfb874eb54135b22be201037aa0ca14e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/core.mjs",
+            "--lesson30"
+          ],
+          "status": 1,
+          "elapsedMs": 523,
+          "passed": false,
+          "log": "challenge-contract-5fa9f1b7ac556044a12da2bbb32d9837ee4cadea5f9b39a9d42537f87b977b83-1798851456192-2.log",
+          "logSha256": "f7b825cccc2d5e1ca6a7beb71338223778d3b8bd895ef0130ebd1c2c768c4e5f"
+        }
+      ],
+      "estimatedSeconds": 5,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 6,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2283,
+      "hashMsAfter": 385,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/challenge-contract-5fa9f1b7ac556044a12da2bbb32d9837ee4cadea5f9b39a9d42537f87b977b83.json"
+    },
+    {
+      "id": "architecture-isolation",
+      "status": "failed",
+      "elapsedMs": 12258,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "5cf02c6113c936e94b03e28438a8ffe5bcd9915390945308a6700b41ea1dd2aa",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/architecture-isolation.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 12258,
+          "passed": true,
+          "log": "architecture-isolation-5cf02c6113c936e94b03e28438a8ffe5bcd9915390945308a6700b41ea1dd2aa-1798851471889-0.log",
+          "logSha256": "f85d43e108bb9e530c27b756a6b09d7d904b4e81037e49f51d1efd7544c5c522"
+        }
+      ],
+      "estimatedSeconds": 16,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2273,
+      "hashMsAfter": 392,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/architecture-isolation-5cf02c6113c936e94b03e28438a8ffe5bcd9915390945308a6700b41ea1dd2aa.json"
+    },
+    {
+      "id": "industry-graph",
+      "status": "failed",
+      "elapsedMs": 2771,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "5709492b358a39ea0b8bb2d2da007b170e226722885b688e4ef715bcb1ec12c5",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/industry-graph.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2771,
+          "passed": true,
+          "log": "industry-graph-5709492b358a39ea0b8bb2d2da007b170e226722885b688e4ef715bcb1ec12c5-1798851477926-0.log",
+          "logSha256": "dc94cd20c7e105607805194c45831a257846c84b2930778779d63c87369e6d55"
+        }
+      ],
+      "estimatedSeconds": 6,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2139,
+      "hashMsAfter": 372,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/industry-graph-5709492b358a39ea0b8bb2d2da007b170e226722885b688e4ef715bcb1ec12c5.json"
+    },
+    {
+      "id": "demolition-contract",
+      "status": "failed",
+      "elapsedMs": 1191,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "2351d15b08fe08ae4b27f3554b688f1728390ebc0f7cfba36bfe05de1dea5c2b",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/demolition-rule.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1191,
+          "passed": true,
+          "log": "demolition-contract-2351d15b08fe08ae4b27f3554b688f1728390ebc0f7cfba36bfe05de1dea5c2b-1798851482439-0.log",
+          "logSha256": "4287465eac37d0cddfa0e3e9d2b90cc4ef6f96fd505b749ce40b27617ff2a204"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2175,
+      "hashMsAfter": 387,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/demolition-contract-2351d15b08fe08ae4b27f3554b688f1728390ebc0f7cfba36bfe05de1dea5c2b.json"
+    },
+    {
+      "id": "depot-ring",
+      "status": "failed",
+      "elapsedMs": 2398,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "db279401bcdfb9f8670fd94abf68699a31485adc0456588abd47de059e9d64a9",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/depot-ring.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2398,
+          "passed": true,
+          "log": "depot-ring-db279401bcdfb9f8670fd94abf68699a31485adc0456588abd47de059e9d64a9-1798851487968-0.log",
+          "logSha256": "52c2294e23b01dc7ff8bbc8531eab93dd68bd2a4b8dc6e0cb5669d26cd8249be"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2013,
+      "hashMsAfter": 364,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/depot-ring-db279401bcdfb9f8670fd94abf68699a31485adc0456588abd47de059e9d64a9.json"
+    },
+    {
+      "id": "stone-road",
+      "status": "failed",
+      "elapsedMs": 9188,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "5d41adc82e2fb40f201018f0d511b463fac85540a8921c6921890711d13704b3",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/stone-road.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 1141,
+          "passed": false,
+          "log": "stone-road-5d41adc82e2fb40f201018f0d511b463fac85540a8921c6921890711d13704b3-1798851492470-0.log",
+          "logSha256": "28593e861246ee4ac63e66fe0f0908d74dc6c617b9f3dfffecb71f66f040513a"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/stone-road-strategy-experiment.mjs",
+            "--out=/tmp/stone-road-strategy-latest.json"
+          ],
+          "status": 1,
+          "elapsedMs": 383,
+          "passed": false,
+          "log": "stone-road-5d41adc82e2fb40f201018f0d511b463fac85540a8921c6921890711d13704b3-1798851492864-1.log",
+          "logSha256": "baebb170e0bd1ea8418e0005b071c599a2976d0f6fcc98cdd24e62dd31a2f573"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/d-logistics-batch-experiment.mjs",
+            "--seeds=77",
+            "--years=1",
+            "--modes=l0",
+            "--road-cost=speed",
+            "--out=/tmp/stone-road-dlog-smoke.json"
+          ],
+          "status": 0,
+          "elapsedMs": 7664,
+          "passed": true,
+          "log": "stone-road-5d41adc82e2fb40f201018f0d511b463fac85540a8921c6921890711d13704b3-1798851500541-2.log",
+          "logSha256": "1e6ac15d34e35a9cf782e05bd134355ce55d1d3d46faa17160dc4bdf6746a3c8"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2245,
+      "hashMsAfter": 424,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/stone-road-5d41adc82e2fb40f201018f0d511b463fac85540a8921c6921890711d13704b3.json"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "api",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "arena",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "persistence",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "snapshot",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "site",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "fields",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "worker",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "rules",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "core",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "material-full",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "economy-full",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "python-contracts",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-smoke",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-hud",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-pages",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-farm",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-guidance",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-build",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-build-area",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-roads",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-mobile",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-management",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-controls",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-production",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-food",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-market",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-save",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-runtime",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-geometry",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-world",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-panels",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-inspector",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-visual",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "release-longrun",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "release-bootstrap",
+      "reason": "not selected; no new pass claim"
+    }
+  ],
+  "deferred": [],
+  "failed": 20,
+  "buildMs": 253,
+  "diagnostics": {
+    "referenceGroups": 49,
+    "referenceSeconds": 1264,
+    "selectedGroups": 23,
+    "selectedSeconds": 105,
+    "selectionSavings": 0.9169303797468354,
+    "cacheEligibleGroups": 22,
+    "cacheEligibleSeconds": 104,
+    "cacheHitRate": 0,
+    "reusedGroups": 0,
+    "executedGroups": 23,
+    "executedEstimateSeconds": 105,
+    "executedActualMs": 129355,
+    "comprehensiveSavings": 0.9169303797468354,
+    "reusedSeconds": 0,
+    "cacheSavedSeconds": 0,
+    "cacheSavedOriginalMs": 0,
+    "eligibleSeconds": 104,
+    "wallMs": 205060,
+    "buildMs": 253,
+    "flightWaitMs": 100,
+    "cpuWaitMs": 0,
+    "cpuBudget": {
+      "slots": 4,
+      "parallelism": 4,
+      "maxGroupWeight": 1
+    },
+    "queueWaitMs": 100,
+    "hashMs": {
+      "beforeTotal": 46280,
+      "afterTotal": 8817
+    },
+    "invalidations": [
+      {
+        "group": "selector",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html"
+        ],
+        "inputScope": "isolated",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "budget",
+        "reason": "noReuse",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "depot-wide-guard",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "forest-space-index",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "target-projection",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 4
+      },
+      {
+        "group": "production-readiness",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "path-priority",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 6
+      },
+      {
+        "group": "housing-info",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "road-facts",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "site-spatial-facts",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "food-forecast",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "building-access",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 4
+      },
+      {
+        "group": "production-facts",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      },
+      {
+        "group": "zero-start",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "economy-quick",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 12
+      },
+      {
+        "group": "labor-ledger",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      },
+      {
+        "group": "legal-free-contract",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html"
+        ],
+        "inputScope": "isolated",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "challenge-contract",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 5
+      },
+      {
+        "group": "architecture-isolation",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 16
+      },
+      {
+        "group": "industry-graph",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 6
+      },
+      {
+        "group": "demolition-contract",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "depot-ring",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "stone-road",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "code": "cache-abnormal",
+      "message": "可缓存部分命中率 0%（<90%）；depot-wide-guard:previous-failed, forest-space-index:previous-failed, target-projection:previous-failed, production-readiness:previous-failed, path-priority:previous-failed, housing-info:previous-failed, road-facts:previous-failed, site-spatial-facts:previous-failed, food-forecast:previous-failed, building-access:previous-failed, production-facts:previous-failed, zero-start:previous-failed, economy-quick:previous-failed, labor-ledger:previous-failed, challenge-contract:previous-failed, architecture-isolation:previous-failed, industry-graph:previous-failed, demolition-contract:previous-failed, depot-ring:previous-failed, stone-road:previous-failed 的已有凭证未被复用；检查日志/失败凭证/配置",
+      "groups": [
+        "depot-wide-guard",
+        "forest-space-index",
+        "target-projection",
+        "production-readiness",
+        "path-priority",
+        "housing-info",
+        "road-facts",
+        "site-spatial-facts",
+        "food-forecast",
+        "building-access",
+        "production-facts",
+        "zero-start",
+        "economy-quick",
+        "labor-ledger",
+        "challenge-contract",
+        "architecture-isolation",
+        "industry-graph",
+        "demolition-contract",
+        "depot-ring",
+        "stone-road"
+      ],
+      "invalidations": [
+        {
+          "group": "depot-wide-guard",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "forest-space-index",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "target-projection",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 4
+        },
+        {
+          "group": "production-readiness",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "path-priority",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 6
+        },
+        {
+          "group": "housing-info",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "road-facts",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "site-spatial-facts",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 2
+        },
+        {
+          "group": "food-forecast",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "building-access",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 4
+        },
+        {
+          "group": "production-facts",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 8
+        },
+        {
+          "group": "zero-start",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 2
+        },
+        {
+          "group": "economy-quick",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 12
+        },
+        {
+          "group": "labor-ledger",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 8
+        },
+        {
+          "group": "challenge-contract",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 5
+        },
+        {
+          "group": "architecture-isolation",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 16
+        },
+        {
+          "group": "industry-graph",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 6
+        },
+        {
+          "group": "demolition-contract",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 1
+        },
+        {
+          "group": "depot-ring",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 2
+        },
+        {
+          "group": "stone-road",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 8
+        }
+      ],
+      "estimatedSeconds": 104,
+      "suggestion": "检查缓存目录权限、日志是否被截断，以及失败凭证是否未失效。"
+    },
+    {
+      "code": "dependency-scope",
+      "message": "连续 10 轮增量测试可复用部分时间加权命中率 0%（<30%，0/1040s）；常见失效原因：inputs-changed×134, noReuse×10, previous-failed×81",
+      "rounds": 10,
+      "rate": 0,
+      "estimatedSeconds": 1040,
+      "suggestion": "检查缓存依赖闭包与矩阵分组；优先为纯函数/独立脚本声明 cacheInputs，而不是减少必要覆盖。"
+    }
+  ]
+}

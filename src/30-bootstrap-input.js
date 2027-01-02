@@ -385,7 +385,7 @@ function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const id=makeWorldInstanceId(s);
- upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,frontierVersion:1,hasSave:false,
+ upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,frontierVersion:1,terrainVersion:defaultTerrainVersion(w,h),hasSave:false,
   updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false});
  store.activeId=id;
  writeWorldStore(store);
@@ -406,7 +406,7 @@ function resetCurrentWorld(confirmedRecovery=false){
  const store=readWorldStore();
  const existing=store.worlds.find(w=>w.id===WORLD.id);
  upsertWorldRecord(store,{
-  id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,
+  id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,terrainVersion:TERRAIN_VERSION,
   name:WORLD.name||existing?.name||nextWorldName(store),
   hasSave:false,updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false,
  });

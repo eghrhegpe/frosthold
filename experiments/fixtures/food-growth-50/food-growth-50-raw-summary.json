@@ -1,0 +1,4289 @@
+{
+  "kind": "frosthold-food-growth-50",
+  "generatedAt": "2027-01-02T02:02:03.788Z",
+  "source": {
+    "save": "pop29-g2-legacy-save-4320.json",
+    "seed": 2027,
+    "t0": 4320,
+    "maxYears": 15,
+    "targetPop": 50
+  },
+  "stop": {
+    "reason": "reached50-and-stable-3y",
+    "t": 6480,
+    "elapsed": 2160,
+    "pop": 53,
+    "wallMs": 160404.72,
+    "finalSave": {
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+      "bytes": 160783,
+      "t": 6480,
+      "pop": 53
+    }
+  },
+  "reached50": {
+    "t": 5280,
+    "elapsed": 960,
+    "yi": 2,
+    "seasonIndex": 2,
+    "pop": 50,
+    "saved": {
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+      "bytes": 161041,
+      "t": 5280,
+      "pop": 50
+    },
+    "growthBlock": {
+      "code": "food",
+      "text": "安家后须留下至少 12 粮并够吃一秋",
+      "timerEligible": true
+    }
+  },
+  "stability": {
+    "startT": 5280,
+    "startElapsed": 960,
+    "seconds": 1200,
+    "minPop": 50,
+    "minFood": 80.795,
+    "zeroSec": 0,
+    "minFirewoodPhysical": 9.459200000000772,
+    "minToolCoverage": 0.5,
+    "minActualCoverage": 1,
+    "minHealth": 69.46587592749158
+  },
+  "initial": {
+    "pop": 29,
+    "popCap": 29,
+    "food": 229.99,
+    "storage": {
+      "food": 229.99,
+      "flour": 10,
+      "flourCached": 2,
+      "millGrain": 0,
+      "used": 241.99,
+      "cap": 270,
+      "utilization": 0.896
+    },
+    "wood": 341,
+    "stone": 7,
+    "tools": {
+      "stock": 18,
+      "posts": 23,
+      "cap": 30,
+      "coverage": 0.783,
+      "mult": 1,
+      "planCoverage": 0.783,
+      "planMult": 0.913,
+      "actualUsers": 0,
+      "actualCoverage": 1,
+      "actualMult": 1,
+      "toolWear": 23.1,
+      "wearPerTool": 40,
+      "wearRemainingToLoss": 16.91506946802311
+    },
+    "buildings": {
+      "hall": 1,
+      "gather": 3,
+      "plot": 57,
+      "woodcutter": 3,
+      "lumber": 3,
+      "watch": 1,
+      "house": 16,
+      "mill": 1,
+      "mine": 1,
+      "blacksmith": 2,
+      "bakery": 1,
+      "granary": 2
+    },
+    "ground": {
+      "foodLots": 8,
+      "foodAmount": 26.764,
+      "rawGrainLots": 5,
+      "rawGrainAmount": 20.764,
+      "woodLots": 5,
+      "woodAmount": 5,
+      "stoneLots": 0,
+      "stoneAmount": 0,
+      "oreLots": 1,
+      "oreAmount": 1,
+      "otherLots": 1,
+      "otherAmount": 1,
+      "totalLots": 15
+    },
+    "gather": [
+      {
+        "id": 2,
+        "x": 2,
+        "z": 4,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 1,
+          "matureTrees": 1,
+          "seasonCapacity": 0.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 0.5
+        }
+      },
+      {
+        "id": 34,
+        "x": 6,
+        "z": 10,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 0,
+          "matureTrees": 0,
+          "seasonCapacity": 0,
+          "seasonUsed": 0,
+          "seasonRemaining": 0
+        }
+      },
+      {
+        "id": 56,
+        "x": -6,
+        "z": -3,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 6,
+          "matureTrees": 13,
+          "seasonCapacity": 5.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 5.5
+        }
+      }
+    ]
+  },
+  "final": {
+    "t": 6480,
+    "elapsed": 2160,
+    "year": 19,
+    "seasonIndex": 0,
+    "seasonTime": 0,
+    "pop": 53,
+    "popCap": 53,
+    "housing": {
+      "beds": 53,
+      "occupied": 53,
+      "unhoused": 0,
+      "freeBeds": 0,
+      "hall": {
+        "nominalBeds": 5,
+        "usableBeds": 5,
+        "occupants": 5,
+        "freeBeds": 0,
+        "complete": true
+      }
+    },
+    "health": 84.3,
+    "happiness": 85,
+    "growthBlock": {
+      "code": "housing",
+      "text": "住房已满：53/53，完工新民居后才能继续增长。"
+    },
+    "resources": {
+      "food": 355.55,
+      "grain": 220.06,
+      "flour": 2,
+      "bread": 57.55,
+      "wood": 550,
+      "stone": 2,
+      "firewood": 0,
+      "tools": 20,
+      "ore": 1,
+      "leather": 0,
+      "clothes": 0
+    },
+    "storage": {
+      "food": 355.55,
+      "flour": 2,
+      "flourCached": 0,
+      "millGrain": 6,
+      "used": 363.55,
+      "cap": 510,
+      "utilization": 0.713
+    },
+    "firewood": {
+      "global": 0,
+      "housingStock": 10.08,
+      "winterTarget": 57.24,
+      "coverage": 0.176,
+      "shortfall": 47.16
+    },
+    "firewoodPhysical": 11.083,
+    "tools": {
+      "stock": 20,
+      "posts": 32,
+      "cap": 32,
+      "coverage": 0.625,
+      "mult": 1,
+      "planCoverage": 0.625,
+      "planMult": 0.85,
+      "actualUsers": 5,
+      "actualCoverage": 1,
+      "actualMult": 1,
+      "toolWear": 1.8,
+      "wearPerTool": 40,
+      "wearRemainingToLoss": 38.241807773037316
+    },
+    "wood": {
+      "central": 550,
+      "constructionReserved": 0,
+      "playerReserved": 0,
+      "available": 550
+    },
+    "ground": {
+      "foodLots": 8,
+      "foodAmount": 26.764,
+      "rawGrainLots": 5,
+      "rawGrainAmount": 20.764,
+      "woodLots": 5,
+      "woodAmount": 5,
+      "stoneLots": 0,
+      "stoneAmount": 0,
+      "oreLots": 1,
+      "oreAmount": 1,
+      "otherLots": 1,
+      "otherAmount": 1,
+      "totalLots": 15
+    },
+    "fields": {
+      "plotTotal": 57,
+      "plotComplete": 57,
+      "sownBeds": 0,
+      "standing": 0
+    },
+    "gather": [
+      {
+        "id": 2,
+        "x": 2,
+        "z": 4,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 1,
+          "matureTrees": 1,
+          "seasonCapacity": 0.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 0.5
+        }
+      },
+      {
+        "id": 34,
+        "x": 6,
+        "z": 10,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 0,
+          "matureTrees": 0,
+          "seasonCapacity": 0,
+          "seasonUsed": 0,
+          "seasonRemaining": 0
+        }
+      },
+      {
+        "id": 56,
+        "x": -6,
+        "z": -3,
+        "complete": true,
+        "active": true,
+        "crew": 0,
+        "forage": {
+          "forestCells": 6,
+          "matureTrees": 13,
+          "seasonCapacity": 5.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 5.5
+        }
+      }
+    ],
+    "gatherTotalCapacity": 6,
+    "buildings": {
+      "hall": 1,
+      "gather": 3,
+      "plot": 57,
+      "woodcutter": 3,
+      "lumber": 3,
+      "watch": 1,
+      "house": 16,
+      "mill": 1,
+      "mine": 1,
+      "blacksmith": 2,
+      "bakery": 1,
+      "granary": 2
+    },
+    "laborSummary": {
+      "total": 53,
+      "ready": 53,
+      "working": 2,
+      "traveling": 22,
+      "idle": 29,
+      "planned": 13,
+      "buildingsWithOpenJobs": 3
+    },
+    "deliverables": {
+      "food": 654.4999999999993,
+      "flour": 182,
+      "wood": 963,
+      "stone": 38,
+      "firewood": 592,
+      "ore": 155,
+      "tools": 76,
+      "leather": 0,
+      "clothes": 0,
+      "rawGrain": 4109.235555555329
+    }
+  },
+  "expansions": [
+    {
+      "seq": 1,
+      "type": "granary",
+      "buildingId": 55,
+      "x": 4,
+      "z": -4,
+      "reason": "初始春初 食物仓储扩建：当前仓容 270，在建粮仓待完工容量 0，预计仓容 270（目标≥人口×8+80=480），已用 241.99（89.6%），仓内 229.99 + 面粉 10 + 本地缓存 2，地面可食 39.107；补 1 座粮仓（+120 仓容，5 木）。",
+      "placedAt": 4320,
+      "completedAt": 4512,
+      "constructionElapsed": 192,
+      "costActual": {
+        "wood": 5,
+        "stone": 0
+      },
+      "materialsDelivered": 5,
+      "materialsRequired": 5,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 367,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 126,
+      "sampledHaulSeconds": 27,
+      "sampledToBuildSeconds": 39,
+      "obstacleTrees": 16,
+      "obstacleRocks": 0,
+      "clearedWood": 16,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 2,
+      "type": "gather",
+      "buildingId": 56,
+      "x": -6,
+      "z": -3,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年，现有耕地 34×8=272 + 采集年化 6；选择合法采集容量最高候选 (-6,-3) cap=17/季（规划）；目标补采集产能。",
+      "placedAt": 4320,
+      "completedAt": 4432,
+      "constructionElapsed": 112,
+      "costActual": {
+        "wood": 3,
+        "stone": 0
+      },
+      "materialsDelivered": 3,
+      "materialsRequired": 3,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 338,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 36,
+      "sampledHaulSeconds": 39,
+      "sampledToBuildSeconds": 37,
+      "obstacleTrees": 1,
+      "obstacleRocks": 0,
+      "clearedWood": 1,
+      "plannedForage": {
+        "forestCells": 18,
+        "matureTrees": 64,
+        "seasonCapacity": 17
+      },
+      "finalForage": {
+        "forestCells": 11,
+        "matureTrees": 45,
+        "seasonCapacity": 11,
+        "seasonUsed": 0,
+        "seasonRemaining": 11
+      },
+      "complete": true
+    },
+    {
+      "seq": 3,
+      "type": "plot",
+      "buildingId": 57,
+      "x": -5,
+      "z": 1,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 1/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4347,
+      "constructionElapsed": 27,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 339,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 9,
+      "sampledHaulSeconds": 10,
+      "sampledToBuildSeconds": 6,
+      "obstacleTrees": 1,
+      "obstacleRocks": 0,
+      "clearedWood": 1,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 4,
+      "type": "plot",
+      "buildingId": 58,
+      "x": -5,
+      "z": 0,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 2/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4378,
+      "constructionElapsed": 58,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 311,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 16,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 3,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 5,
+      "type": "plot",
+      "buildingId": 59,
+      "x": -5,
+      "z": -1,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 3/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4407,
+      "constructionElapsed": 87,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 321,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 19,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 6,
+      "type": "plot",
+      "buildingId": 60,
+      "x": -6,
+      "z": 2,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 4/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4381,
+      "constructionElapsed": 61,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 310,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 39,
+      "sampledHaulSeconds": 8,
+      "sampledToBuildSeconds": 13,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 7,
+      "type": "plot",
+      "buildingId": 61,
+      "x": -6,
+      "z": 1,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 5/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4393,
+      "constructionElapsed": 73,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 310,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 28,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 8,
+      "type": "plot",
+      "buildingId": 62,
+      "x": -6,
+      "z": 3,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 6/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4384,
+      "constructionElapsed": 64,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 308,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 34,
+      "sampledHaulSeconds": 21,
+      "sampledToBuildSeconds": 8,
+      "obstacleTrees": 5,
+      "obstacleRocks": 0,
+      "clearedWood": 5,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 9,
+      "type": "plot",
+      "buildingId": 63,
+      "x": -6,
+      "z": 0,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 7/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4395,
+      "constructionElapsed": 75,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 311,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 18,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 10,
+      "type": "plot",
+      "buildingId": 64,
+      "x": -6,
+      "z": 4,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 8/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4392,
+      "constructionElapsed": 72,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 309,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 22,
+      "sampledHaulSeconds": 18,
+      "sampledToBuildSeconds": 21,
+      "obstacleTrees": 3,
+      "obstacleRocks": 0,
+      "clearedWood": 3,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 11,
+      "type": "plot",
+      "buildingId": 65,
+      "x": -6,
+      "z": -1,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 1/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4406,
+      "constructionElapsed": 86,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 319,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 26,
+      "sampledToBuildSeconds": 18,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 12,
+      "type": "plot",
+      "buildingId": 66,
+      "x": -6,
+      "z": 5,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 2/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4376,
+      "constructionElapsed": 56,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 312,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 16,
+      "sampledHaulSeconds": 19,
+      "sampledToBuildSeconds": 19,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 13,
+      "type": "plot",
+      "buildingId": 67,
+      "x": -6,
+      "z": 6,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 3/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4371,
+      "constructionElapsed": 51,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 314,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 9,
+      "sampledHaulSeconds": 20,
+      "sampledToBuildSeconds": 21,
+      "obstacleTrees": 1,
+      "obstacleRocks": 0,
+      "clearedWood": 1,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 14,
+      "type": "plot",
+      "buildingId": 68,
+      "x": -6,
+      "z": 7,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 4/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4394,
+      "constructionElapsed": 74,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 311,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 22,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 15,
+      "type": "plot",
+      "buildingId": 69,
+      "x": -3,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 5/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4365,
+      "constructionElapsed": 45,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 320,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 8,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 16,
+      "type": "plot",
+      "buildingId": 70,
+      "x": -4,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 6/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4383,
+      "constructionElapsed": 63,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 308,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 1,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 17,
+      "type": "plot",
+      "buildingId": 71,
+      "x": -2,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 7/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4371,
+      "constructionElapsed": 51,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 314,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 18,
+      "type": "plot",
+      "buildingId": 72,
+      "x": -1,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 8/8 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4371,
+      "constructionElapsed": 51,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 314,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 15,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 19,
+      "type": "plot",
+      "buildingId": 73,
+      "x": 0,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 50×8=400 + 采集年化 67.2=467.2，缺 12.8/年；补第 1/2 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4390,
+      "constructionElapsed": 70,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 309,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 15,
+      "sampledHaulSeconds": 24,
+      "sampledToBuildSeconds": 30,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 20,
+      "type": "plot",
+      "buildingId": 74,
+      "x": 1,
+      "z": 8,
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 50×8=400 + 采集年化 67.2=467.2，缺 12.8/年；补第 2/2 块耕地（+8/年）。",
+      "placedAt": 4320,
+      "completedAt": 4369,
+      "constructionElapsed": 49,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 316,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 16,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 21,
+      "type": "house",
+      "buildingId": 75,
+      "x": 3,
+      "z": 8,
+      "reason": "初始春初 住房扩建：人口 29/29 床位已满，增长阻塞=housing；目标 50 人还差 21 床；补第 1/2 座民居（+3 床，7 木）。",
+      "placedAt": 4320,
+      "completedAt": 4401,
+      "constructionElapsed": 81,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 312,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 37,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 22,
+      "type": "house",
+      "buildingId": 76,
+      "x": 8,
+      "z": -1,
+      "reason": "初始春初 住房扩建：人口 29/29 床位已满，增长阻塞=housing；目标 50 人还差 21 床；补第 2/2 座民居（+3 床，7 木）。",
+      "placedAt": 4320,
+      "completedAt": 4420,
+      "constructionElapsed": 100,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 332,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 138,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 23,
+      "type": "granary",
+      "buildingId": 77,
+      "x": -2,
+      "z": -4,
+      "reason": "第1年春季初 食物仓储扩建：当前仓容 270，在建粮仓待完工容量 120，预计仓容 390（目标≥人口×8+80=480），已用 235.2（87.1%），仓内 223.2 + 面粉 10 + 本地缓存 2，地面可食 0；补 1 座粮仓（+120 仓容，5 木）。",
+      "placedAt": 4410,
+      "completedAt": 4582,
+      "constructionElapsed": 172,
+      "costActual": {
+        "wood": 5,
+        "stone": 0
+      },
+      "materialsDelivered": 5,
+      "materialsRequired": 5,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 380,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 119,
+      "sampledHaulSeconds": 28,
+      "sampledToBuildSeconds": 24,
+      "obstacleTrees": 15,
+      "obstacleRocks": 0,
+      "clearedWood": 15,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 24,
+      "type": "woodcutter",
+      "buildingId": 78,
+      "x": 7,
+      "z": -3,
+      "reason": "第1年春季初 燃料扩建：季节=夏 木柴 0(含住房/本地 5.6)，冬季目标 31.32，覆盖 0.179，缺口 25.72；现有劈柴场 1 座；补 1 座劈柴场（4 木，1 岗）。",
+      "placedAt": 4410,
+      "completedAt": 4594,
+      "constructionElapsed": 184,
+      "costActual": {
+        "wood": 4,
+        "stone": 0
+      },
+      "materialsDelivered": 4,
+      "materialsRequired": 4,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 383,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 103,
+      "sampledHaulSeconds": 55,
+      "sampledToBuildSeconds": 25,
+      "obstacleTrees": 12,
+      "obstacleRocks": 0,
+      "clearedWood": 12,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 25,
+      "type": "plot",
+      "buildingId": 79,
+      "x": -5,
+      "z": 8,
+      "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 1/3 块耕地（+8/年）。",
+      "placedAt": 4500,
+      "completedAt": 4538,
+      "constructionElapsed": 38,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 370,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 17,
+      "sampledToBuildSeconds": 8,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 26,
+      "type": "plot",
+      "buildingId": 80,
+      "x": -6,
+      "z": 8,
+      "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 2/3 块耕地（+8/年）。",
+      "placedAt": 4500,
+      "completedAt": 4554,
+      "constructionElapsed": 54,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 374,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 39,
+      "sampledToBuildSeconds": 1,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 27,
+      "type": "plot",
+      "buildingId": 81,
+      "x": 1,
+      "z": 9,
+      "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 3/3 块耕地（+8/年）。",
+      "placedAt": 4500,
+      "completedAt": 4525,
+      "constructionElapsed": 25,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 371,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 28,
+      "type": "house",
+      "buildingId": 82,
+      "x": 9,
+      "z": 2,
+      "reason": "第1年秋季初 住房扩建：人口 35/35 床位已满，增长阻塞=housing；目标 50 人还差 15 床；补第 1/2 座民居（+3 床，7 木）。",
+      "placedAt": 4590,
+      "completedAt": 4719,
+      "constructionElapsed": 129,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 374,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 101,
+      "sampledToBuildSeconds": 37,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 29,
+      "type": "house",
+      "buildingId": 83,
+      "x": -1,
+      "z": 9,
+      "reason": "第1年秋季初 住房扩建：人口 35/35 床位已满，增长阻塞=housing；目标 50 人还差 15 床；补第 2/2 座民居（+3 床，7 木）。",
+      "placedAt": 4590,
+      "completedAt": 4677,
+      "constructionElapsed": 87,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 374,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 54,
+      "sampledToBuildSeconds": 17,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 30,
+      "type": "woodcutter",
+      "buildingId": 84,
+      "x": 2,
+      "z": -6,
+      "reason": "第1年秋季初 燃料扩建：季节=冬 木柴 8(含住房/本地 41.6)，冬季目标 37.8，覆盖 1.101，缺口 0；现有劈柴场 2 座；补 1 座劈柴场（4 木，1 岗）。",
+      "placedAt": 4590,
+      "completedAt": 4671,
+      "constructionElapsed": 81,
+      "costActual": {
+        "wood": 4,
+        "stone": 0
+      },
+      "materialsDelivered": 4,
+      "materialsRequired": 4,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 374,
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 28,
+      "sampledHaulSeconds": 48,
+      "sampledToBuildSeconds": 3,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 31,
+      "type": "blacksmith",
+      "buildingId": 85,
+      "x": 0,
+      "z": -6,
+      "reason": "第2年春季初 工具产业扩建：工具库存 14，岗位 30，备货覆盖 0.467，执行覆盖 1，倍率 1，磨损 14.4，工具上限 30，矿石 0，石料 7。 补 1 座铁匠铺（7 木 5 石，1 岗）提高工具产能。",
+      "placedAt": 4680,
+      "completedAt": 4739,
+      "constructionElapsed": 59,
+      "costActual": {
+        "wood": 7,
+        "stone": 5
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": -5
+      },
+      "woodStockAtComplete": 372,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 57,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 32,
+      "type": "house",
+      "buildingId": 86,
+      "x": 4,
+      "z": -6,
+      "reason": "第2年夏季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 1/2 座民居（+3 床，7 木）。",
+      "placedAt": 4860,
+      "completedAt": 4976,
+      "constructionElapsed": 116,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 378,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 104,
+      "sampledToBuildSeconds": 23,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 33,
+      "type": "house",
+      "buildingId": 87,
+      "x": -4,
+      "z": -4,
+      "reason": "第2年夏季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 2/2 座民居（+3 床，7 木）。",
+      "placedAt": 4860,
+      "completedAt": 5062,
+      "constructionElapsed": 202,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 384,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 125,
+      "sampledHaulSeconds": 73,
+      "sampledToBuildSeconds": 33,
+      "obstacleTrees": 15,
+      "obstacleRocks": 0,
+      "clearedWood": 15,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 34,
+      "type": "house",
+      "buildingId": 88,
+      "x": 7,
+      "z": -5,
+      "reason": "第2年秋季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 1/2 座民居（+3 床，7 木）。",
+      "placedAt": 4950,
+      "completedAt": 5028,
+      "constructionElapsed": 78,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 384,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 92,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 35,
+      "type": "house",
+      "buildingId": 89,
+      "x": -3,
+      "z": 9,
+      "reason": "第2年秋季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 2/2 座民居（+3 床，7 木）。",
+      "placedAt": 4950,
+      "completedAt": 4997,
+      "constructionElapsed": 47,
+      "costActual": {
+        "wood": 7,
+        "stone": 0
+      },
+      "materialsDelivered": 7,
+      "materialsRequired": 7,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 384,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 25,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 36,
+      "type": "plot",
+      "buildingId": 90,
+      "x": 2,
+      "z": 9,
+      "reason": "第2年秋季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 55×8=440 + 采集年化 30=470，缺 10/年；补第 1/2 块耕地（+8/年）。",
+      "placedAt": 4950,
+      "completedAt": 4968,
+      "constructionElapsed": 18,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 378,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    },
+    {
+      "seq": 37,
+      "type": "plot",
+      "buildingId": 91,
+      "x": 2,
+      "z": 10,
+      "reason": "第2年秋季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 55×8=440 + 采集年化 30=470，缺 10/年；补第 2/2 块耕地（+8/年）。",
+      "placedAt": 4950,
+      "completedAt": 4987,
+      "constructionElapsed": 37,
+      "costActual": {
+        "wood": 1,
+        "stone": 0
+      },
+      "materialsDelivered": 1,
+      "materialsRequired": 1,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 380,
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 30,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
+    }
+  ],
+  "yearRows": [
+    {
+      "yi": 0,
+      "label": "Y1",
+      "gameYear": 13,
+      "tStart": 4320,
+      "tEnd": 4680,
+      "relStart": 0,
+      "relEnd": 360,
+      "days": 360,
+      "population": {
+        "start": 29,
+        "end": 35,
+        "min": 29,
+        "max": 35,
+        "startCap": 29,
+        "endCap": 38,
+        "growthAdmittedPeople": 6,
+        "growthFoodCost": 60,
+        "healthMin": 83.33,
+        "healthEnd": 85,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "food",
+          "text": "预计收成到账仍不足：当前 201，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 298 食物（含安家费用）。"
+        }
+      },
+      "food": {
+        "startStored": 229.99,
+        "endStored": 201.13,
+        "minStored": 104.087,
+        "maxStored": 277.987,
+        "physicalStart": 269.097,
+        "physicalEnd": 206.13,
+        "minPhysical": 125.121,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 270,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 211.13,
+        "storageUtilizationEnd": 0.414,
+        "groundFoodEnd": 5,
+        "groundRawEnd": 4,
+        "foodTypesEnd": {
+          "grain": 88.39,
+          "bread": 53.53,
+          "flour": 0
+        }
+      },
+      "flows": {
+        "primary": 285.107,
+        "farmGrain": 263.107,
+        "farmVeg": 0,
+        "farmTotal": 263.107,
+        "gather": 22,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 22,
+        "bakeryBread": 24,
+        "grainToMill": 14,
+        "processingNet": 10,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 295.107,
+        "dailyRequested": 263.968,
+        "dailyTaken": 263.968,
+        "dailyUnmet": 0,
+        "growthTaken": 60,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 337.968,
+        "addGained": 309.107,
+        "flowDelta": -28.861,
+        "structuralBalanceVsDemand": -28.861,
+        "structuralBalanceVsActual": -42.861,
+        "addBySource": {
+          "farm": 263.107,
+          "gather": 22,
+          "bakery": 24
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 229.99,
+        "storedFoodEnd": 201.13,
+        "actualStoredDelta": -28.86,
+        "flowDelta": -28.8609,
+        "residual": 0.0009,
+        "physicalStart": 269.097,
+        "physicalEnd": 206.13,
+        "physicalDelta": -62.967
+      },
+      "fields": {
+        "plotBuildingsEnd": 55,
+        "plotBuildingsAllEnd": 55,
+        "sownPlotIds": 28,
+        "harvestedPlotIds": 28,
+        "sowCompletionRate": 0.5091,
+        "harvestCompletionRate": 1,
+        "sowEvents": 28,
+        "harvestEvents": 28,
+        "rawGrainHarvested": 224,
+        "frostBeds": 0,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 55,
+          "plotComplete": 55,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 1,
+            "forage": {
+              "forestCells": 12,
+              "matureTrees": 42,
+              "seasonCapacity": 11.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 11.5
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 12,
+        "totalMatureTrees": 43,
+        "totalForestCells": 13
+      },
+      "materials": {
+        "start": {
+          "wood": 341,
+          "stone": 7,
+          "ore": 0,
+          "tools": 18,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 374,
+          "stone": 7,
+          "ore": 0,
+          "tools": 14,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": -28.86,
+          "flourish": -10,
+          "grain": -52.65,
+          "bread": 1.78,
+          "wood": 33,
+          "stone": 0,
+          "firewood": 0,
+          "tools": -4,
+          "ore": 0
+        },
+        "deliveryDelta": {
+          "food": 46,
+          "flour": 10,
+          "wood": 110,
+          "firewood": 40,
+          "ore": 4,
+          "tools": 1,
+          "rawGrain": 263.107
+        },
+        "groundEnd": {
+          "foodLots": 2,
+          "foodAmount": 5,
+          "rawGrainLots": 1,
+          "rawGrainAmount": 4,
+          "woodLots": 9,
+          "woodAmount": 9,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 1,
+          "oreAmount": 1,
+          "otherLots": 0,
+          "otherAmount": 0,
+          "totalLots": 12
+        },
+        "haulSeconds": 6652.45,
+        "transportHaulSeconds": 6652.45,
+        "foodTransportHaulSeconds": 4853.6,
+        "constructionSupplyHaulSeconds": 888.5,
+        "haulByRole": {
+          "transport:clearing": 2573.15,
+          "transport:plot": 817.1,
+          "transport:lumber": 803.55,
+          "input:house": 441.7,
+          "construction-supply:plot": 378.1,
+          "transport:gather": 335.4,
+          "construction-supply:house": 313.65,
+          "input:mill": 233.25,
+          "transport:mine": 215.25,
+          "input:bakery": 128,
+          "construction-supply:woodcutter": 102.35,
+          "transport:bakery": 58.3,
+          "construction-supply:granary": 55.25,
+          "transport:mill": 45.95,
+          "construction-supply:gather": 39.15,
+          "input:blacksmith": 36,
+          "input:woodcutter": 35.95,
+          "input:hall": 35.45,
+          "transport:blacksmith": 2.75,
+          "transport:woodcutter": 2.15
+        },
+        "laborClassSeconds": {
+          "work": 2449.15,
+          "walk": 1885.4,
+          "haul": 6652.45,
+          "wait": 56.95,
+          "idle": 474.55,
+          "other": 179.7
+        },
+        "populationSeconds": 11698.2,
+        "roleTopByWork": {
+          "farm": 700.55,
+          "lumber": 578.3,
+          "construction:plot": 277.65,
+          "construction:granary": 244.75,
+          "gather": 220.1,
+          "construction:woodcutter": 129.8,
+          "construction:house": 97.9,
+          "woodcutter": 60,
+          "bakery": 48.4,
+          "construction:gather": 34.75,
+          "mine": 30.25,
+          "mill": 15.15
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 18,
+          "posts": 23,
+          "cap": 30,
+          "coverage": 0.783,
+          "mult": 1,
+          "planCoverage": 0.783,
+          "planMult": 0.913,
+          "actualUsers": 0,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 23.1,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 16.91506946802311
+        },
+        "end": {
+          "stock": 14,
+          "posts": 30,
+          "cap": 30,
+          "coverage": 0.467,
+          "mult": 1,
+          "planCoverage": 0.467,
+          "planMult": 0.787,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 14.4,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 25.614835549895034
+        },
+        "minPlanCoverageSeason": 0.652,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 23,
+        "stockMinSeason": 15
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 5.6,
+          "winterTarget": 31.32,
+          "coverage": 0.179,
+          "shortfall": 25.72
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 8.02,
+          "winterTarget": 37.8,
+          "coverage": 0.212,
+          "shortfall": 29.78
+        },
+        "physicalMin": 8.025,
+        "physicalEnd": 8.025,
+        "heatDemand": 37.8,
+        "heatBurn": 33.575,
+        "heatShortfallSeconds": 60.95,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 53.53,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 0
+      },
+      "cpu": {
+        "wallMs": 10201.3,
+        "wallMsPerSimSecond": 28.337
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 55,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 12,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 1,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": [
+        {
+          "seq": 1,
+          "buildingId": 55,
+          "type": "granary",
+          "placedAt": 4320,
+          "completedAt": 4512,
+          "constructionElapsed": 192,
+          "sampledWorkSeconds": 126,
+          "costActual": {
+            "wood": 5,
+            "stone": 0
+          },
+          "reason": "初始春初 食物仓储扩建：当前仓容 270，在建粮仓待完工容量 0，预计仓容 270（目标≥人口×8+80=480），已用 241.99（89.6%），仓内 229.99 + 面粉 10 + 本地缓存 2，地面可食 39.107；补 1 座粮仓（+120 仓容，5 木）。"
+        },
+        {
+          "seq": 2,
+          "buildingId": 56,
+          "type": "gather",
+          "placedAt": 4320,
+          "completedAt": 4432,
+          "constructionElapsed": 112,
+          "sampledWorkSeconds": 36,
+          "costActual": {
+            "wood": 3,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年，现有耕地 34×8=272 + 采集年化 6；选择合法采集容量最高候选 (-6,-3) cap=17/季（规划）；目标补采集产能。"
+        },
+        {
+          "seq": 3,
+          "buildingId": 57,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4347,
+          "constructionElapsed": 27,
+          "sampledWorkSeconds": 9,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 1/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 4,
+          "buildingId": 58,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4378,
+          "constructionElapsed": 58,
+          "sampledWorkSeconds": 16,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 2/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 5,
+          "buildingId": 59,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4407,
+          "constructionElapsed": 87,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 3/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 6,
+          "buildingId": 60,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4381,
+          "constructionElapsed": 61,
+          "sampledWorkSeconds": 39,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 4/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 7,
+          "buildingId": 61,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4393,
+          "constructionElapsed": 73,
+          "sampledWorkSeconds": 4,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 5/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 8,
+          "buildingId": 62,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4384,
+          "constructionElapsed": 64,
+          "sampledWorkSeconds": 34,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 6/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 9,
+          "buildingId": 63,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4395,
+          "constructionElapsed": 75,
+          "sampledWorkSeconds": 40,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 7/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 10,
+          "buildingId": 64,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4392,
+          "constructionElapsed": 72,
+          "sampledWorkSeconds": 22,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 34×8=272 + 采集年化 67.2=339.2，缺 140.8/年；补第 8/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 11,
+          "buildingId": 65,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4406,
+          "constructionElapsed": 86,
+          "sampledWorkSeconds": 40,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 1/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 12,
+          "buildingId": 66,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4376,
+          "constructionElapsed": 56,
+          "sampledWorkSeconds": 16,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 2/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 13,
+          "buildingId": 67,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4371,
+          "constructionElapsed": 51,
+          "sampledWorkSeconds": 9,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 3/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 14,
+          "buildingId": 68,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4394,
+          "constructionElapsed": 74,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 4/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 15,
+          "buildingId": 69,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4365,
+          "constructionElapsed": 45,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 5/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 16,
+          "buildingId": 70,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4383,
+          "constructionElapsed": 63,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 6/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 17,
+          "buildingId": 71,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4371,
+          "constructionElapsed": 51,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 7/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 18,
+          "buildingId": 72,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4371,
+          "constructionElapsed": 51,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 42×8=336 + 采集年化 67.2=403.2，缺 76.8/年；补第 8/8 块耕地（+8/年）。"
+        },
+        {
+          "seq": 19,
+          "buildingId": 73,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4390,
+          "constructionElapsed": 70,
+          "sampledWorkSeconds": 15,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 50×8=400 + 采集年化 67.2=467.2，缺 12.8/年；补第 1/2 块耕地（+8/年）。"
+        },
+        {
+          "seq": 20,
+          "buildingId": 74,
+          "type": "plot",
+          "placedAt": 4320,
+          "completedAt": 4369,
+          "constructionElapsed": 49,
+          "sampledWorkSeconds": 4,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 50×8=400 + 采集年化 67.2=467.2，缺 12.8/年；补第 2/2 块耕地（+8/年）。"
+        },
+        {
+          "seq": 21,
+          "buildingId": 75,
+          "type": "house",
+          "placedAt": 4320,
+          "completedAt": 4401,
+          "constructionElapsed": 81,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "初始春初 住房扩建：人口 29/29 床位已满，增长阻塞=housing；目标 50 人还差 21 床；补第 1/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 22,
+          "buildingId": 76,
+          "type": "house",
+          "placedAt": 4320,
+          "completedAt": 4420,
+          "constructionElapsed": 100,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "初始春初 住房扩建：人口 29/29 床位已满，增长阻塞=housing；目标 50 人还差 21 床；补第 2/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 23,
+          "buildingId": 77,
+          "type": "granary",
+          "placedAt": 4410,
+          "completedAt": 4582,
+          "constructionElapsed": 172,
+          "sampledWorkSeconds": 119,
+          "costActual": {
+            "wood": 5,
+            "stone": 0
+          },
+          "reason": "第1年春季初 食物仓储扩建：当前仓容 270，在建粮仓待完工容量 120，预计仓容 390（目标≥人口×8+80=480），已用 235.2（87.1%），仓内 223.2 + 面粉 10 + 本地缓存 2，地面可食 0；补 1 座粮仓（+120 仓容，5 木）。"
+        },
+        {
+          "seq": 24,
+          "buildingId": 78,
+          "type": "woodcutter",
+          "placedAt": 4410,
+          "completedAt": 4594,
+          "constructionElapsed": 184,
+          "sampledWorkSeconds": 103,
+          "costActual": {
+            "wood": 4,
+            "stone": 0
+          },
+          "reason": "第1年春季初 燃料扩建：季节=夏 木柴 0(含住房/本地 5.6)，冬季目标 31.32，覆盖 0.179，缺口 25.72；现有劈柴场 1 座；补 1 座劈柴场（4 木，1 岗）。"
+        },
+        {
+          "seq": 25,
+          "buildingId": 79,
+          "type": "plot",
+          "placedAt": 4500,
+          "completedAt": 4538,
+          "constructionElapsed": 38,
+          "sampledWorkSeconds": 4,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 1/3 块耕地（+8/年）。"
+        },
+        {
+          "seq": 26,
+          "buildingId": 80,
+          "type": "plot",
+          "placedAt": 4500,
+          "completedAt": 4554,
+          "constructionElapsed": 54,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 2/3 块耕地（+8/年）。"
+        },
+        {
+          "seq": 27,
+          "buildingId": 81,
+          "type": "plot",
+          "placedAt": 4500,
+          "completedAt": 4525,
+          "constructionElapsed": 25,
+          "sampledWorkSeconds": 4,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "第1年夏季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 52×8=416 + 采集年化 46=462，缺 18/年；补第 3/3 块耕地（+8/年）。"
+        },
+        {
+          "seq": 29,
+          "buildingId": 83,
+          "type": "house",
+          "placedAt": 4590,
+          "completedAt": 4677,
+          "constructionElapsed": 87,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第1年秋季初 住房扩建：人口 35/35 床位已满，增长阻塞=housing；目标 50 人还差 15 床；补第 2/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 30,
+          "buildingId": 84,
+          "type": "woodcutter",
+          "placedAt": 4590,
+          "completedAt": 4671,
+          "constructionElapsed": 81,
+          "sampledWorkSeconds": 28,
+          "costActual": {
+            "wood": 4,
+            "stone": 0
+          },
+          "reason": "第1年秋季初 燃料扩建：季节=冬 木柴 8(含住房/本地 41.6)，冬季目标 37.8，覆盖 1.101，缺口 0；现有劈柴场 2 座；补 1 座劈柴场（4 木，1 岗）。"
+        }
+      ]
+    },
+    {
+      "yi": 1,
+      "label": "Y2",
+      "gameYear": 14,
+      "tStart": 4680,
+      "tEnd": 5040,
+      "relStart": 360,
+      "relEnd": 720,
+      "days": 360,
+      "population": {
+        "start": 35,
+        "end": 41,
+        "min": 35,
+        "max": 41,
+        "startCap": 38,
+        "endCap": 50,
+        "growthAdmittedPeople": 6,
+        "growthFoodCost": 60,
+        "healthMin": 66.22,
+        "healthEnd": 70.3,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "food",
+          "text": "预计收成到账仍不足：当前 281，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 346 食物（含安家费用）。"
+        }
+      },
+      "food": {
+        "startStored": 201.13,
+        "endStored": 281.96,
+        "minStored": 28.373,
+        "maxStored": 351.544,
+        "physicalStart": 206.13,
+        "physicalEnd": 285.379,
+        "minPhysical": 44.282,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 510,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 290.54,
+        "storageUtilizationEnd": 0.57,
+        "groundFoodEnd": 3.419,
+        "groundRawEnd": 0,
+        "foodTypesEnd": {
+          "grain": 252.71,
+          "bread": 6.95,
+          "flour": 0
+        }
+      },
+      "flows": {
+        "primary": 456,
+        "farmGrain": 424,
+        "farmVeg": 0,
+        "farmTotal": 424,
+        "gather": 32,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 32,
+        "bakeryBread": 18,
+        "grainToMill": 14,
+        "processingNet": 4,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 460,
+        "dailyRequested": 319.173,
+        "dailyTaken": 319.173,
+        "dailyUnmet": 0,
+        "growthTaken": 60,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 393.173,
+        "addGained": 474,
+        "flowDelta": 80.827,
+        "structuralBalanceVsDemand": 80.827,
+        "structuralBalanceVsActual": 66.827,
+        "addBySource": {
+          "gather": 32,
+          "bakery": 18,
+          "farm": 424
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 201.13,
+        "storedFoodEnd": 281.96,
+        "actualStoredDelta": 80.83,
+        "flowDelta": 80.8267,
+        "residual": 0.0033,
+        "physicalStart": 206.13,
+        "physicalEnd": 285.379,
+        "physicalDelta": 79.249
+      },
+      "fields": {
+        "plotBuildingsEnd": 57,
+        "plotBuildingsAllEnd": 57,
+        "sownPlotIds": 55,
+        "harvestedPlotIds": 53,
+        "sowCompletionRate": 0.9649,
+        "harvestCompletionRate": 0.9636,
+        "sowEvents": 55,
+        "harvestEvents": 53,
+        "rawGrainHarvested": 424,
+        "frostBeds": 2,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 57,
+          "plotComplete": 57,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 1,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 1,
+            "forage": {
+              "forestCells": 8,
+              "matureTrees": 22,
+              "seasonCapacity": 7.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 7.5
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 8,
+        "totalMatureTrees": 23,
+        "totalForestCells": 9
+      },
+      "materials": {
+        "start": {
+          "wood": 374,
+          "stone": 7,
+          "ore": 0,
+          "tools": 14,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 388,
+          "stone": 2,
+          "ore": 1,
+          "tools": 14,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": 80.83,
+          "flourish": 0,
+          "grain": 164.32,
+          "bread": -46.58,
+          "wood": 14,
+          "stone": -5,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 1
+        },
+        "deliveryDelta": {
+          "food": 50,
+          "flour": 6,
+          "wood": 64,
+          "firewood": 48,
+          "ore": 9,
+          "tools": 5,
+          "rawGrain": 424
+        },
+        "groundEnd": {
+          "foodLots": 1,
+          "foodAmount": 3.419,
+          "rawGrainLots": 0,
+          "rawGrainAmount": 0,
+          "woodLots": 2,
+          "woodAmount": 2,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 2,
+          "oreAmount": 2,
+          "otherLots": 0,
+          "otherAmount": 0,
+          "totalLots": 5
+        },
+        "haulSeconds": 5948,
+        "transportHaulSeconds": 5948,
+        "foodTransportHaulSeconds": 4236.05,
+        "constructionSupplyHaulSeconds": 414.15,
+        "haulByRole": {
+          "transport:plot": 1238.9,
+          "transport:lumber": 1159.25,
+          "transport:gather": 560.9,
+          "transport:mine": 533.5,
+          "transport:clearing": 466.05,
+          "input:house": 465.4,
+          "input:mill": 376.55,
+          "construction-supply:house": 314.65,
+          "input:bakery": 143.1,
+          "input:blacksmith": 121.95,
+          "transport:mill": 116.35,
+          "input:woodcutter": 106.45,
+          "input:hall": 84.35,
+          "transport:bakery": 84.2,
+          "construction-supply:blacksmith": 56.45,
+          "transport:woodcutter": 55.95,
+          "construction-supply:plot": 43.05,
+          "transport:blacksmith": 20.95
+        },
+        "laborClassSeconds": {
+          "work": 3072.75,
+          "walk": 2445.45,
+          "haul": 5948,
+          "wait": 59.45,
+          "idle": 2558.15,
+          "other": 179.7
+        },
+        "populationSeconds": 14263.5,
+        "roleTopByWork": {
+          "farm": 1452.3,
+          "lumber": 711.8,
+          "gather": 427.05,
+          "construction:house": 218.3,
+          "woodcutter": 78.4,
+          "mine": 66.75,
+          "bakery": 37.2,
+          "construction:blacksmith": 28.6,
+          "blacksmith": 26.9,
+          "mill": 18.75,
+          "construction:plot": 6.7,
+          "no-task": 0
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 14,
+          "posts": 30,
+          "cap": 30,
+          "coverage": 0.467,
+          "mult": 1,
+          "planCoverage": 0.467,
+          "planMult": 0.787,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 14.4,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 25.614835549895034
+        },
+        "end": {
+          "stock": 14,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.438,
+          "mult": 1,
+          "planCoverage": 0.438,
+          "planMult": 0.775,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 13.4,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 26.600231105748747
+        },
+        "minPlanCoverageSeason": 0.452,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 31,
+        "stockMinSeason": 14
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 8.02,
+          "winterTarget": 37.8,
+          "coverage": 0.212,
+          "shortfall": 29.78
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 9.27,
+          "winterTarget": 44.28,
+          "coverage": 0.209,
+          "shortfall": 35.01
+        },
+        "physicalMin": 8.025,
+        "physicalEnd": 11.273,
+        "heatDemand": 44.28,
+        "heatBurn": 38.752,
+        "heatShortfallSeconds": 25.1,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 6.95,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 0
+      },
+      "cpu": {
+        "wallMs": 13595.84,
+        "wallMsPerSimSecond": 37.766
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 57,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 16,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 2,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": [
+        {
+          "seq": 28,
+          "buildingId": 82,
+          "type": "house",
+          "placedAt": 4590,
+          "completedAt": 4719,
+          "constructionElapsed": 129,
+          "sampledWorkSeconds": 40,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第1年秋季初 住房扩建：人口 35/35 床位已满，增长阻塞=housing；目标 50 人还差 15 床；补第 1/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 31,
+          "buildingId": 85,
+          "type": "blacksmith",
+          "placedAt": 4680,
+          "completedAt": 4739,
+          "constructionElapsed": 59,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 5
+          },
+          "reason": "第2年春季初 工具产业扩建：工具库存 14，岗位 30，备货覆盖 0.467，执行覆盖 1，倍率 1，磨损 14.4，工具上限 30，矿石 0，石料 7。 补 1 座铁匠铺（7 木 5 石，1 岗）提高工具产能。"
+        },
+        {
+          "seq": 32,
+          "buildingId": 86,
+          "type": "house",
+          "placedAt": 4860,
+          "completedAt": 4976,
+          "constructionElapsed": 116,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第2年夏季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 1/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 34,
+          "buildingId": 88,
+          "type": "house",
+          "placedAt": 4950,
+          "completedAt": 5028,
+          "constructionElapsed": 78,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第2年秋季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 1/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 35,
+          "buildingId": 89,
+          "type": "house",
+          "placedAt": 4950,
+          "completedAt": 4997,
+          "constructionElapsed": 47,
+          "sampledWorkSeconds": 29,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第2年秋季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 2/2 座民居（+3 床，7 木）。"
+        },
+        {
+          "seq": 36,
+          "buildingId": 90,
+          "type": "plot",
+          "placedAt": 4950,
+          "completedAt": 4968,
+          "constructionElapsed": 18,
+          "sampledWorkSeconds": 4,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "第2年秋季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 55×8=440 + 采集年化 30=470，缺 10/年；补第 1/2 块耕地（+8/年）。"
+        },
+        {
+          "seq": 37,
+          "buildingId": 91,
+          "type": "plot",
+          "placedAt": 4950,
+          "completedAt": 4987,
+          "constructionElapsed": 37,
+          "sampledWorkSeconds": 3,
+          "costActual": {
+            "wood": 1,
+            "stone": 0
+          },
+          "reason": "第2年秋季初 食物产能扩建：50人年需求 400×1.2=480/年；当前预期耕地 55×8=440 + 采集年化 30=470，缺 10/年；补第 2/2 块耕地（+8/年）。"
+        }
+      ]
+    },
+    {
+      "yi": 2,
+      "label": "Y3",
+      "gameYear": 15,
+      "tStart": 5040,
+      "tEnd": 5400,
+      "relStart": 720,
+      "relEnd": 1080,
+      "days": 360,
+      "population": {
+        "start": 41,
+        "end": 50,
+        "min": 41,
+        "max": 50,
+        "startCap": 50,
+        "endCap": 53,
+        "growthAdmittedPeople": 9,
+        "growthFoodCost": 90,
+        "healthMin": 69.47,
+        "healthEnd": 72.7,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "food",
+          "text": "预计收成到账仍不足：当前 288，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 418 食物（含安家费用）。"
+        }
+      },
+      "food": {
+        "startStored": 281.96,
+        "endStored": 288.57,
+        "minStored": 49.702,
+        "maxStored": 383.846,
+        "physicalStart": 285.379,
+        "physicalEnd": 300.57,
+        "minPhysical": 74.448,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 510,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 288.57,
+        "storageUtilizationEnd": 0.566,
+        "groundFoodEnd": 12,
+        "groundRawEnd": 0,
+        "foodTypesEnd": {
+          "grain": 242.84,
+          "bread": 15.94,
+          "flour": 0
+        }
+      },
+      "flows": {
+        "primary": 472,
+        "farmGrain": 448,
+        "farmVeg": 0,
+        "farmTotal": 448,
+        "gather": 24,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 24,
+        "bakeryBread": 18,
+        "grainToMill": 12,
+        "processingNet": 6,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 478,
+        "dailyRequested": 381.389,
+        "dailyTaken": 381.389,
+        "dailyUnmet": 0,
+        "growthTaken": 90,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 483.389,
+        "addGained": 490,
+        "flowDelta": 6.611,
+        "structuralBalanceVsDemand": 6.611,
+        "structuralBalanceVsActual": -5.389,
+        "addBySource": {
+          "gather": 24,
+          "bakery": 18,
+          "farm": 448
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 281.96,
+        "storedFoodEnd": 288.57,
+        "actualStoredDelta": 6.61,
+        "flowDelta": 6.6107,
+        "residual": -0.0007,
+        "physicalStart": 285.379,
+        "physicalEnd": 300.57,
+        "physicalDelta": 15.191
+      },
+      "fields": {
+        "plotBuildingsEnd": 57,
+        "plotBuildingsAllEnd": 57,
+        "sownPlotIds": 57,
+        "harvestedPlotIds": 56,
+        "sowCompletionRate": 1,
+        "harvestCompletionRate": 0.9825,
+        "sowEvents": 57,
+        "harvestEvents": 56,
+        "rawGrainHarvested": 448,
+        "frostBeds": 1,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 57,
+          "plotComplete": 57,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 1,
+            "forage": {
+              "forestCells": 5,
+              "matureTrees": 9,
+              "seasonCapacity": 4,
+              "seasonUsed": 0,
+              "seasonRemaining": 4
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 4.5,
+        "totalMatureTrees": 10,
+        "totalForestCells": 6
+      },
+      "materials": {
+        "start": {
+          "wood": 388,
+          "stone": 2,
+          "ore": 1,
+          "tools": 14,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 417,
+          "stone": 2,
+          "ore": 1,
+          "tools": 16,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": 6.61,
+          "flourish": 0,
+          "grain": -9.87,
+          "bread": 8.99,
+          "wood": 29,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 2,
+          "ore": 0
+        },
+        "deliveryDelta": {
+          "food": 42,
+          "flour": 12,
+          "wood": 44,
+          "firewood": 56,
+          "ore": 16,
+          "tools": 7,
+          "rawGrain": 448
+        },
+        "groundEnd": {
+          "foodLots": 2,
+          "foodAmount": 12,
+          "rawGrainLots": 0,
+          "rawGrainAmount": 0,
+          "woodLots": 4,
+          "woodAmount": 4,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 2,
+          "oreAmount": 2,
+          "otherLots": 1,
+          "otherAmount": 1,
+          "totalLots": 9
+        },
+        "haulSeconds": 6559.9,
+        "transportHaulSeconds": 6559.9,
+        "foodTransportHaulSeconds": 4418.65,
+        "constructionSupplyHaulSeconds": 0,
+        "haulByRole": {
+          "transport:plot": 1485.95,
+          "transport:lumber": 1123.15,
+          "input:house": 1013.9,
+          "transport:mine": 815.35,
+          "transport:gather": 495.05,
+          "input:blacksmith": 487.9,
+          "input:woodcutter": 224.55,
+          "input:bakery": 216.45,
+          "input:mill": 182.65,
+          "transport:blacksmith": 158.1,
+          "transport:woodcutter": 150.25,
+          "transport:bakery": 121.7,
+          "transport:mill": 69.1,
+          "input:hall": 15.8
+        },
+        "laborClassSeconds": {
+          "work": 2878.1,
+          "walk": 2671.5,
+          "haul": 6559.9,
+          "wait": 60.2,
+          "idle": 4513.9,
+          "other": 269.55
+        },
+        "populationSeconds": 16953.15,
+        "roleTopByWork": {
+          "farm": 1557.55,
+          "lumber": 748.85,
+          "gather": 243.7,
+          "woodcutter": 96.75,
+          "mine": 96.6,
+          "blacksmith": 51.4,
+          "bakery": 44.05,
+          "construction:house": 21.05,
+          "mill": 18.15,
+          "no-task": 0,
+          "transport:lumber": 0,
+          "input:woodcutter": 0
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 14,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.438,
+          "mult": 1,
+          "planCoverage": 0.438,
+          "planMult": 0.775,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 13.4,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 26.600231105748747
+        },
+        "end": {
+          "stock": 16,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.5,
+          "mult": 1,
+          "planCoverage": 0.5,
+          "planMult": 0.8,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 5.3,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 34.67047288102675
+        },
+        "minPlanCoverageSeason": 0.438,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 32,
+        "stockMinSeason": 13
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 9.27,
+          "winterTarget": 44.28,
+          "coverage": 0.209,
+          "shortfall": 35.01
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 8.3,
+          "winterTarget": 57.24,
+          "coverage": 0.145,
+          "shortfall": 48.94
+        },
+        "physicalMin": 11.273,
+        "physicalEnd": 12.298,
+        "heatDemand": 57.24,
+        "heatBurn": 48.976,
+        "heatShortfallSeconds": 40.95,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 15.94,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 0
+      },
+      "cpu": {
+        "wallMs": 22560.53,
+        "wallMsPerSimSecond": 62.668
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 57,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 16,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 2,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": [
+        {
+          "seq": 33,
+          "buildingId": 87,
+          "type": "house",
+          "placedAt": 4860,
+          "completedAt": 5062,
+          "constructionElapsed": 202,
+          "sampledWorkSeconds": 125,
+          "costActual": {
+            "wood": 7,
+            "stone": 0
+          },
+          "reason": "第2年夏季初 住房扩建：人口 41/41 床位已满，增长阻塞=housing；目标 50 人还差 9 床；补第 2/2 座民居（+3 床，7 木）。"
+        }
+      ]
+    },
+    {
+      "yi": 3,
+      "label": "Y4",
+      "gameYear": 16,
+      "tStart": 5400,
+      "tEnd": 5760,
+      "relStart": 1080,
+      "relEnd": 1440,
+      "days": 360,
+      "population": {
+        "start": 50,
+        "end": 53,
+        "min": 50,
+        "max": 53,
+        "startCap": 53,
+        "endCap": 53,
+        "growthAdmittedPeople": 3,
+        "growthFoodCost": 30,
+        "healthMin": 72.68,
+        "healthEnd": 78.5,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "housing",
+          "text": "住房已满：53/53，完工新民居后才能继续增长。"
+        }
+      },
+      "food": {
+        "startStored": 288.57,
+        "endStored": 309.32,
+        "minStored": 80.795,
+        "maxStored": 409.798,
+        "physicalStart": 300.57,
+        "physicalEnd": 320.256,
+        "minPhysical": 101.351,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 510,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 310.38,
+        "storageUtilizationEnd": 0.609,
+        "groundFoodEnd": 10.936,
+        "groundRawEnd": 0,
+        "foodTypesEnd": {
+          "grain": 238.47,
+          "bread": 28.47,
+          "flour": 1.06
+        }
+      },
+      "flows": {
+        "primary": 466,
+        "farmGrain": 448,
+        "farmVeg": 0,
+        "farmTotal": 448,
+        "gather": 18,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 18,
+        "bakeryBread": 18,
+        "grainToMill": 12,
+        "processingNet": 6,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 472,
+        "dailyRequested": 421.253,
+        "dailyTaken": 421.253,
+        "dailyUnmet": 0,
+        "growthTaken": 30,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 463.253,
+        "addGained": 484,
+        "flowDelta": 20.747,
+        "structuralBalanceVsDemand": 20.747,
+        "structuralBalanceVsActual": 8.747,
+        "addBySource": {
+          "gather": 18,
+          "bakery": 18,
+          "farm": 448
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 288.57,
+        "storedFoodEnd": 309.32,
+        "actualStoredDelta": 20.75,
+        "flowDelta": 20.7467,
+        "residual": 0.0033,
+        "physicalStart": 300.57,
+        "physicalEnd": 320.256,
+        "physicalDelta": 19.686
+      },
+      "fields": {
+        "plotBuildingsEnd": 57,
+        "plotBuildingsAllEnd": 57,
+        "sownPlotIds": 56,
+        "harvestedPlotIds": 56,
+        "sowCompletionRate": 0.9825,
+        "harvestCompletionRate": 1,
+        "sowEvents": 56,
+        "harvestEvents": 56,
+        "rawGrainHarvested": 448,
+        "frostBeds": 0,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 57,
+          "plotComplete": 57,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 5,
+              "matureTrees": 12,
+              "seasonCapacity": 4,
+              "seasonUsed": 0,
+              "seasonRemaining": 4
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 4.5,
+        "totalMatureTrees": 13,
+        "totalForestCells": 6
+      },
+      "materials": {
+        "start": {
+          "wood": 417,
+          "stone": 2,
+          "ore": 1,
+          "tools": 16,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 457,
+          "stone": 2,
+          "ore": 0,
+          "tools": 17,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": 20.75,
+          "flourish": 1.06,
+          "grain": -4.37,
+          "bread": 12.53,
+          "wood": 40,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 1,
+          "ore": -1
+        },
+        "deliveryDelta": {
+          "food": 36,
+          "flour": 13.064,
+          "wood": 52,
+          "firewood": 56,
+          "ore": 11,
+          "tools": 6,
+          "rawGrain": 448
+        },
+        "groundEnd": {
+          "foodLots": 2,
+          "foodAmount": 10.936,
+          "rawGrainLots": 0,
+          "rawGrainAmount": 0,
+          "woodLots": 7,
+          "woodAmount": 7,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 5,
+          "oreAmount": 5,
+          "otherLots": 0,
+          "otherAmount": 0,
+          "totalLots": 14
+        },
+        "haulSeconds": 6746.6,
+        "transportHaulSeconds": 6746.6,
+        "foodTransportHaulSeconds": 4738.6,
+        "constructionSupplyHaulSeconds": 0,
+        "haulByRole": {
+          "transport:lumber": 1562.2,
+          "transport:plot": 1504.9,
+          "input:house": 788.1,
+          "transport:mine": 775.45,
+          "input:blacksmith": 568.25,
+          "transport:gather": 428.6,
+          "input:woodcutter": 261.3,
+          "input:bakery": 171.5,
+          "input:mill": 170.75,
+          "transport:woodcutter": 164.85,
+          "transport:blacksmith": 131.85,
+          "transport:mill": 110.4,
+          "transport:bakery": 60.35,
+          "input:hall": 48.1
+        },
+        "laborClassSeconds": {
+          "work": 2741.15,
+          "walk": 2969.4,
+          "haul": 6746.6,
+          "wait": 105.8,
+          "idle": 6272.7,
+          "other": 89.85
+        },
+        "populationSeconds": 18925.5,
+        "roleTopByWork": {
+          "farm": 1473.65,
+          "lumber": 763.15,
+          "gather": 244.9,
+          "woodcutter": 87.95,
+          "mine": 87.45,
+          "bakery": 37.85,
+          "blacksmith": 31.05,
+          "mill": 15.15,
+          "input:woodcutter": 0,
+          "transport:lumber": 0,
+          "transport:mine": 0,
+          "transport:mill": 0
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 16,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.5,
+          "mult": 1,
+          "planCoverage": 0.5,
+          "planMult": 0.8,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 5.3,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 34.67047288102675
+        },
+        "end": {
+          "stock": 17,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.531,
+          "mult": 1,
+          "planCoverage": 0.531,
+          "planMult": 0.813,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 8,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 32.04369120322551
+        },
+        "minPlanCoverageSeason": 0.5,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 32,
+        "stockMinSeason": 15
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 8.3,
+          "winterTarget": 57.24,
+          "coverage": 0.145,
+          "shortfall": 48.94
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 5.46,
+          "winterTarget": 57.24,
+          "coverage": 0.095,
+          "shortfall": 51.78
+        },
+        "physicalMin": 9.459,
+        "physicalEnd": 9.459,
+        "heatDemand": 57.24,
+        "heatBurn": 52.838,
+        "heatShortfallSeconds": 34.45,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 28.47,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 1.06
+      },
+      "cpu": {
+        "wallMs": 24488.84,
+        "wallMsPerSimSecond": 68.025
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 57,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 16,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 2,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": []
+    },
+    {
+      "yi": 4,
+      "label": "Y5",
+      "gameYear": 17,
+      "tStart": 5760,
+      "tEnd": 6120,
+      "relStart": 1440,
+      "relEnd": 1800,
+      "days": 360,
+      "population": {
+        "start": 53,
+        "end": 53,
+        "min": 53,
+        "max": 53,
+        "startCap": 53,
+        "endCap": 53,
+        "growthAdmittedPeople": 0,
+        "growthFoodCost": 0,
+        "healthMin": 78.51,
+        "healthEnd": 81.2,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "housing",
+          "text": "住房已满：53/53，完工新民居后才能继续增长。"
+        }
+      },
+      "food": {
+        "startStored": 309.32,
+        "endStored": 336.15,
+        "minStored": 127.257,
+        "maxStored": 423.641,
+        "physicalStart": 320.256,
+        "physicalEnd": 349.814,
+        "minPhysical": 156.408,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 510,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 346.15,
+        "storageUtilizationEnd": 0.679,
+        "groundFoodEnd": 13.664,
+        "groundRawEnd": 11.664,
+        "foodTypesEnd": {
+          "grain": 238.04,
+          "bread": 36.12,
+          "flour": 4
+        }
+      },
+      "flows": {
+        "primary": 445.836,
+        "farmGrain": 424.336,
+        "farmVeg": 0,
+        "farmTotal": 424.336,
+        "gather": 21.5,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 21.5,
+        "bakeryBread": 15,
+        "grainToMill": 10,
+        "processingNet": 5,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 450.836,
+        "dailyRequested": 424,
+        "dailyTaken": 424,
+        "dailyUnmet": 0,
+        "growthTaken": 0,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 434,
+        "addGained": 460.836,
+        "flowDelta": 26.836,
+        "structuralBalanceVsDemand": 26.836,
+        "structuralBalanceVsActual": 16.836,
+        "addBySource": {
+          "gather": 21.5,
+          "bakery": 15,
+          "farm": 424.336
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 309.32,
+        "storedFoodEnd": 336.15,
+        "actualStoredDelta": 26.83,
+        "flowDelta": 26.8356,
+        "residual": -0.0056,
+        "physicalStart": 320.256,
+        "physicalEnd": 349.814,
+        "physicalDelta": 29.558
+      },
+      "fields": {
+        "plotBuildingsEnd": 57,
+        "plotBuildingsAllEnd": 57,
+        "sownPlotIds": 55,
+        "harvestedPlotIds": 55,
+        "sowCompletionRate": 0.9649,
+        "harvestCompletionRate": 1,
+        "sowEvents": 55,
+        "harvestEvents": 55,
+        "rawGrainHarvested": 436,
+        "frostBeds": 0,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 57,
+          "plotComplete": 57,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 6,
+              "matureTrees": 14,
+              "seasonCapacity": 5.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 5.5
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 6,
+        "totalMatureTrees": 15,
+        "totalForestCells": 7
+      },
+      "materials": {
+        "start": {
+          "wood": 457,
+          "stone": 2,
+          "ore": 0,
+          "tools": 17,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 497,
+          "stone": 2,
+          "ore": 0,
+          "tools": 20,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": 26.83,
+          "flourish": 2.94,
+          "grain": -0.43,
+          "bread": 7.65,
+          "wood": 40,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 3,
+          "ore": 0
+        },
+        "deliveryDelta": {
+          "food": 36.5,
+          "flour": 20.936,
+          "wood": 56,
+          "firewood": 56,
+          "ore": 16,
+          "tools": 8,
+          "rawGrain": 424.336
+        },
+        "groundEnd": {
+          "foodLots": 4,
+          "foodAmount": 13.664,
+          "rawGrainLots": 3,
+          "rawGrainAmount": 11.664,
+          "woodLots": 9,
+          "woodAmount": 9,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 5,
+          "oreAmount": 5,
+          "otherLots": 0,
+          "otherAmount": 0,
+          "totalLots": 18
+        },
+        "haulSeconds": 8288.25,
+        "transportHaulSeconds": 8288.25,
+        "foodTransportHaulSeconds": 5813.8,
+        "constructionSupplyHaulSeconds": 0,
+        "haulByRole": {
+          "transport:plot": 1914.4,
+          "transport:lumber": 1755.85,
+          "transport:mine": 1086.6,
+          "input:house": 982.5,
+          "input:blacksmith": 690.85,
+          "transport:gather": 453.75,
+          "input:woodcutter": 336.2,
+          "transport:woodcutter": 207.6,
+          "transport:blacksmith": 203.9,
+          "input:bakery": 192.2,
+          "input:hall": 139.7,
+          "input:mill": 133,
+          "transport:bakery": 96.3,
+          "transport:mill": 95.4
+        },
+        "laborClassSeconds": {
+          "work": 2676.35,
+          "walk": 2806.1,
+          "haul": 8288.25,
+          "wait": 48.6,
+          "idle": 5260.7,
+          "other": 0
+        },
+        "populationSeconds": 19080,
+        "roleTopByWork": {
+          "farm": 1403.9,
+          "lumber": 746.15,
+          "gather": 248.05,
+          "woodcutter": 95.65,
+          "mine": 92.1,
+          "blacksmith": 50.15,
+          "bakery": 30.25,
+          "mill": 10.1,
+          "input:woodcutter": 0,
+          "transport:mine": 0,
+          "transport:mill": 0,
+          "transport:lumber": 0
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 17,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.531,
+          "mult": 1,
+          "planCoverage": 0.531,
+          "planMult": 0.813,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 8,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 32.04369120322551
+        },
+        "end": {
+          "stock": 20,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.625,
+          "mult": 1,
+          "planCoverage": 0.625,
+          "planMult": 0.85,
+          "actualUsers": 4,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 22.2,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 17.764951377818306
+        },
+        "minPlanCoverageSeason": 0.531,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 32,
+        "stockMinSeason": 16
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 5.46,
+          "winterTarget": 57.24,
+          "coverage": 0.095,
+          "shortfall": 51.78
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 6.84,
+          "winterTarget": 57.24,
+          "coverage": 0.119,
+          "shortfall": 50.4
+        },
+        "physicalMin": 9.459,
+        "physicalEnd": 9.84,
+        "heatDemand": 57.24,
+        "heatBurn": 50.619,
+        "heatShortfallSeconds": 90,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 36.12,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 4
+      },
+      "cpu": {
+        "wallMs": 54038.12,
+        "wallMsPerSimSecond": 150.106
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 57,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 16,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 2,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": []
+    },
+    {
+      "yi": 5,
+      "label": "Y6",
+      "gameYear": 18,
+      "tStart": 6120,
+      "tEnd": 6480,
+      "relStart": 1800,
+      "relEnd": 2160,
+      "days": 360,
+      "population": {
+        "start": 53,
+        "end": 53,
+        "min": 53,
+        "max": 53,
+        "startCap": 53,
+        "endCap": 53,
+        "growthAdmittedPeople": 0,
+        "growthFoodCost": 0,
+        "healthMin": 81.24,
+        "healthEnd": 84.3,
+        "happinessEnd": 85,
+        "growthBlockEnd": {
+          "code": "housing",
+          "text": "住房已满：53/53，完工新民居后才能继续增长。"
+        }
+      },
+      "food": {
+        "startStored": 336.15,
+        "endStored": 355.55,
+        "minStored": 162.411,
+        "maxStored": 407.308,
+        "physicalStart": 349.814,
+        "physicalEnd": 382.314,
+        "minPhysical": 193.908,
+        "zeroFoodSeconds": 0,
+        "low20Seconds": 0,
+        "storageCapStart": 510,
+        "storageCapEnd": 510,
+        "storageUsedEnd": 363.55,
+        "storageUtilizationEnd": 0.713,
+        "groundFoodEnd": 26.764,
+        "groundRawEnd": 20.764,
+        "foodTypesEnd": {
+          "grain": 220.06,
+          "bread": 57.55,
+          "flour": 2
+        }
+      },
+      "flows": {
+        "primary": 435.4,
+        "farmGrain": 412.9,
+        "farmVeg": 0,
+        "farmTotal": 412.9,
+        "gather": 22.5,
+        "hunt": 0,
+        "fish": 0,
+        "wild": 22.5,
+        "bakeryBread": 26,
+        "grainToMill": 18,
+        "processingNet": 8,
+        "addOther": 0,
+        "otherNet": 0,
+        "supplyNet": 443.4,
+        "dailyRequested": 424,
+        "dailyTaken": 424,
+        "dailyUnmet": 0,
+        "growthTaken": 0,
+        "raidTaken": 0,
+        "unlabeledTaken": 0,
+        "totalDemand": 442,
+        "addGained": 461.4,
+        "flowDelta": 19.4,
+        "structuralBalanceVsDemand": 19.4,
+        "structuralBalanceVsActual": 1.4,
+        "addBySource": {
+          "farm": 412.9,
+          "gather": 22.5,
+          "bakery": 26
+        }
+      },
+      "conservation": {
+        "storedFoodStart": 336.15,
+        "storedFoodEnd": 355.55,
+        "actualStoredDelta": 19.4,
+        "flowDelta": 19.4,
+        "residual": 0,
+        "physicalStart": 349.814,
+        "physicalEnd": 382.314,
+        "physicalDelta": 32.5
+      },
+      "fields": {
+        "plotBuildingsEnd": 57,
+        "plotBuildingsAllEnd": 57,
+        "sownPlotIds": 54,
+        "harvestedPlotIds": 53,
+        "sowCompletionRate": 0.9474,
+        "harvestCompletionRate": 0.9815,
+        "sowEvents": 54,
+        "harvestEvents": 53,
+        "rawGrainHarvested": 420,
+        "frostBeds": 1,
+        "frostEvents": 1,
+        "fieldsEnd": {
+          "plotTotal": 57,
+          "plotComplete": 57,
+          "sownBeds": 0,
+          "standing": 0
+        }
+      },
+      "forest": {
+        "gatherHuts": [
+          {
+            "id": 2,
+            "x": 2,
+            "z": 4,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 1,
+              "matureTrees": 1,
+              "seasonCapacity": 0.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 0.5
+            }
+          },
+          {
+            "id": 34,
+            "x": 6,
+            "z": 10,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 0,
+              "matureTrees": 0,
+              "seasonCapacity": 0,
+              "seasonUsed": 0,
+              "seasonRemaining": 0
+            }
+          },
+          {
+            "id": 56,
+            "x": -6,
+            "z": -3,
+            "complete": true,
+            "active": true,
+            "crew": 0,
+            "forage": {
+              "forestCells": 6,
+              "matureTrees": 13,
+              "seasonCapacity": 5.5,
+              "seasonUsed": 0,
+              "seasonRemaining": 5.5
+            }
+          }
+        ],
+        "completedHuts": 3,
+        "totalSeasonCapacity": 6,
+        "totalMatureTrees": 14,
+        "totalForestCells": 7
+      },
+      "materials": {
+        "start": {
+          "wood": 497,
+          "stone": 2,
+          "ore": 0,
+          "tools": 20,
+          "firewood": 0
+        },
+        "end": {
+          "wood": 550,
+          "stone": 2,
+          "ore": 1,
+          "tools": 20,
+          "firewood": 0
+        },
+        "stockDelta": {
+          "food": 19.4,
+          "flourish": -2,
+          "grain": -17.98,
+          "bread": 21.43,
+          "wood": 53,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 1
+        },
+        "deliveryDelta": {
+          "food": 48.5,
+          "flour": 12,
+          "wood": 67,
+          "firewood": 64,
+          "ore": 13,
+          "tools": 6,
+          "rawGrain": 412.9
+        },
+        "groundEnd": {
+          "foodLots": 8,
+          "foodAmount": 26.764,
+          "rawGrainLots": 5,
+          "rawGrainAmount": 20.764,
+          "woodLots": 5,
+          "woodAmount": 5,
+          "stoneLots": 0,
+          "stoneAmount": 0,
+          "oreLots": 1,
+          "oreAmount": 1,
+          "otherLots": 1,
+          "otherAmount": 1,
+          "totalLots": 15
+        },
+        "haulSeconds": 8497.75,
+        "transportHaulSeconds": 8497.75,
+        "foodTransportHaulSeconds": 5904.05,
+        "constructionSupplyHaulSeconds": 0,
+        "haulByRole": {
+          "transport:plot": 2109.3,
+          "transport:lumber": 1887,
+          "input:house": 967.3,
+          "transport:mine": 605,
+          "input:mill": 580.55,
+          "transport:gather": 528.45,
+          "input:blacksmith": 507.65,
+          "transport:bakery": 331.2,
+          "input:bakery": 283.9,
+          "input:woodcutter": 209.55,
+          "transport:woodcutter": 178.45,
+          "transport:blacksmith": 169.25,
+          "transport:mill": 95.4,
+          "input:hall": 44.75
+        },
+        "laborClassSeconds": {
+          "work": 2707.8,
+          "walk": 2774.3,
+          "haul": 8497.75,
+          "wait": 94.5,
+          "idle": 5005.65,
+          "other": 0
+        },
+        "populationSeconds": 19080,
+        "roleTopByWork": {
+          "farm": 1370.7,
+          "lumber": 832.4,
+          "gather": 209.3,
+          "woodcutter": 101.85,
+          "bakery": 66.9,
+          "mine": 62,
+          "blacksmith": 44.3,
+          "mill": 20.35,
+          "transport:lumber": 0,
+          "transport:plot": 0,
+          "transport:mine": 0,
+          "no-task": 0
+        }
+      },
+      "tools": {
+        "start": {
+          "stock": 20,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.625,
+          "mult": 1,
+          "planCoverage": 0.625,
+          "planMult": 0.85,
+          "actualUsers": 4,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 22.2,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 17.764951377818306
+        },
+        "end": {
+          "stock": 20,
+          "posts": 32,
+          "cap": 32,
+          "coverage": 0.625,
+          "mult": 1,
+          "planCoverage": 0.625,
+          "planMult": 0.85,
+          "actualUsers": 5,
+          "actualCoverage": 1,
+          "actualMult": 1,
+          "toolWear": 1.8,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 38.241807773037316
+        },
+        "minPlanCoverageSeason": 0.625,
+        "shortageEnd": true,
+        "actualCoverageEnd": 1,
+        "minActualCoverageSeason": 1,
+        "postsMaxSeason": 32,
+        "stockMinSeason": 20
+      },
+      "firewood": {
+        "start": {
+          "global": 0,
+          "housingStock": 6.84,
+          "winterTarget": 57.24,
+          "coverage": 0.119,
+          "shortfall": 50.4
+        },
+        "end": {
+          "global": 0,
+          "housingStock": 10.08,
+          "winterTarget": 57.24,
+          "coverage": 0.176,
+          "shortfall": 47.16
+        },
+        "physicalMin": 9.84,
+        "physicalEnd": 11.083,
+        "heatDemand": 57.24,
+        "heatBurn": 52.757,
+        "heatShortfallSeconds": 45,
+        "foodShortfallSeconds": 0
+      },
+      "processing": {
+        "breadBakedEnd": 57.55,
+        "bakery": 1,
+        "mill": 1,
+        "flourEnd": 2
+      },
+      "cpu": {
+        "wallMs": 33789.04,
+        "wallMsPerSimSecond": 93.858
+      },
+      "buildingsEnd": {
+        "hall": 1,
+        "gather": 3,
+        "plot": 57,
+        "woodcutter": 3,
+        "lumber": 3,
+        "watch": 1,
+        "house": 16,
+        "mill": 1,
+        "mine": 1,
+        "blacksmith": 2,
+        "bakery": 1,
+        "granary": 2
+      },
+      "newCompletedThisYear": []
+    }
+  ],
+  "stableFullYears": [
+    {
+      "yi": 3,
+      "label": "Y4",
+      "popStart": 50,
+      "popEnd": 53,
+      "minStored": 80.795,
+      "primary": 466,
+      "dailyUnmet": 0,
+      "sowRate": 0.9825,
+      "harvestRate": 1,
+      "storageUtilizationEnd": 0.609,
+      "toolsPlanCoverageEnd": 0.531,
+      "firewoodCoverageEnd": 0.095
+    },
+    {
+      "yi": 4,
+      "label": "Y5",
+      "popStart": 53,
+      "popEnd": 53,
+      "minStored": 127.257,
+      "primary": 445.836,
+      "dailyUnmet": 0,
+      "sowRate": 0.9649,
+      "harvestRate": 1,
+      "storageUtilizationEnd": 0.679,
+      "toolsPlanCoverageEnd": 0.625,
+      "firewoodCoverageEnd": 0.119
+    },
+    {
+      "yi": 5,
+      "label": "Y6",
+      "popStart": 53,
+      "popEnd": 53,
+      "minStored": 162.411,
+      "primary": 435.4,
+      "dailyUnmet": 0,
+      "sowRate": 0.9474,
+      "harvestRate": 0.9815,
+      "storageUtilizationEnd": 0.713,
+      "toolsPlanCoverageEnd": 0.625,
+      "firewoodCoverageEnd": 0.176
+    }
+  ],
+  "cpu": {
+    "totalWallMs": 160404.72,
+    "simulatedSeconds": 2160,
+    "wallMsPerSimSecond": 74.261,
+    "wallMsPerYear": [
+      10201.3,
+      13595.84,
+      22560.53,
+      24488.84,
+      54038.12,
+      33789.04
+    ],
+    "note": "wallMs 包含每秒密集库存采样、施工采样、每季 api.observe() 与经营决策；同一进程内测量，不是独立基准。"
+  },
+  "actionsCount": 37,
+  "rejectedCount": 0,
+  "managerDecisions": [
+    {
+      "t": 4320,
+      "action": "build-gather",
+      "reason": "初始春初 食物产能扩建：50人年需求 400×1.2=480/年，现有耕地 34×8=272 + 采集年化 6；选择合法采集容量最高候选 (-6,-3) cap=17/季（规划）；目标补采集产能。",
+      "buildingId": 56
+    },
+    {
+      "t": 4770,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 14，岗位 22，备货覆盖 0.636，执行覆盖 1，倍率 1，磨损 16.8，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 4860,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 14，岗位 31，备货覆盖 0.452，执行覆盖 1，倍率 1，磨损 2.6，工具上限 31，矿石 1，石料 2。"
+    },
+    {
+      "t": 4950,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 14，岗位 22，备货覆盖 0.636，执行覆盖 1，倍率 1，磨损 31.6，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 5040,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 14，岗位 32，备货覆盖 0.438，执行覆盖 1，倍率 1，磨损 13.4，工具上限 32，矿石 1，石料 2。"
+    },
+    {
+      "t": 5130,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 13，岗位 22，备货覆盖 0.591，执行覆盖 1，倍率 1，磨损 8.1，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 5220,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 15，岗位 32，备货覆盖 0.469，执行覆盖 1，倍率 1，磨损 32.2，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 5400,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 16，岗位 32，备货覆盖 0.5，执行覆盖 1，倍率 1，磨损 5.3，工具上限 32，矿石 1，石料 2。"
+    },
+    {
+      "t": 5580,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 17，岗位 31，备货覆盖 0.548，执行覆盖 1，倍率 1，磨损 25.5，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 5760,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 17，岗位 32，备货覆盖 0.531，执行覆盖 1，倍率 1，磨损 8，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 5940,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 19，岗位 31，备货覆盖 0.613，执行覆盖 1，倍率 1，磨损 34.2，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 6120,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 20，岗位 32，备货覆盖 0.625，执行覆盖 1，倍率 1，磨损 22.2，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 6300,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 20，岗位 31，备货覆盖 0.645，执行覆盖 1，倍率 1，磨损 10，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 6480,
+      "action": "skip-tools",
+      "reason": "工具覆盖不足但石料<5；工具库存 20，岗位 32，备货覆盖 0.625，执行覆盖 1，倍率 1，磨损 1.8，工具上限 32，矿石 1，石料 2。"
+    }
+  ],
+  "toolPolicyLog": [
+    {
+      "t": 4770,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 14，岗位 22，备货覆盖 0.636，执行覆盖 1，倍率 1，磨损 16.8，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 4860,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 14，岗位 31，备货覆盖 0.452，执行覆盖 1，倍率 1，磨损 2.6，工具上限 31，矿石 1，石料 2。"
+    },
+    {
+      "t": 4950,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 14，岗位 22，备货覆盖 0.636，执行覆盖 1，倍率 1，磨损 31.6，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 5040,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 14，岗位 32，备货覆盖 0.438，执行覆盖 1，倍率 1，磨损 13.4，工具上限 32，矿石 1，石料 2。"
+    },
+    {
+      "t": 5130,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 13，岗位 22，备货覆盖 0.591，执行覆盖 1，倍率 1，磨损 8.1，工具上限 30，矿石 0，石料 2。"
+    },
+    {
+      "t": 5220,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 15，岗位 32，备货覆盖 0.469，执行覆盖 1，倍率 1，磨损 32.2，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 5400,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 16，岗位 32，备货覆盖 0.5，执行覆盖 1，倍率 1，磨损 5.3，工具上限 32，矿石 1，石料 2。"
+    },
+    {
+      "t": 5580,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 17，岗位 31，备货覆盖 0.548，执行覆盖 1，倍率 1，磨损 25.5，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 5760,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 17，岗位 32，备货覆盖 0.531，执行覆盖 1，倍率 1，磨损 8，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 5940,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 19，岗位 31，备货覆盖 0.613，执行覆盖 1，倍率 1，磨损 34.2，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 6120,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 20，岗位 32，备货覆盖 0.625，执行覆盖 1，倍率 1，磨损 22.2，工具上限 32，矿石 0，石料 2。"
+    },
+    {
+      "t": 6300,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 20，岗位 31，备货覆盖 0.645，执行覆盖 1，倍率 1，磨损 10，工具上限 31，矿石 0，石料 2。"
+    },
+    {
+      "t": 6480,
+      "action": "skip-tools-stone-short",
+      "detail": "工具库存 20，岗位 32，备货覆盖 0.625，执行覆盖 1，倍率 1，磨损 1.8，工具上限 32，矿石 1，石料 2。"
+    }
+  ]
+}

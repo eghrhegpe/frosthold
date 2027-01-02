@@ -55,32 +55,8 @@ test('U1 新建石路对已有木路原地升级：只扣石、保留木路通�
  assert.equal(t2.roadStone,true);assert.equal(t2.roadMesh?.userData?.stone,true);assert.equal(h2.sim.hasStoneRoad,true);
 });
 
-test('U2 旧材料世界：升级退一半木材；施工期读档保留升级任务，取消只退石',()=>{
- const {api,sim}=bootGame(11,{legacyMaterialFixture:true});
- sim.resources.wood=10;sim.resources.stone=10;
- const t1=grassTile(sim);
- assert.equal(sim.pave([t1],true),true);assert.equal(sim.resources.wood,8);
- assert.equal(sim.pave([t1],true,{stone:true}),true);
- assert.equal(sim.resources.stone,8);assert.equal(sim.resources.wood,9,'旧材料 2 木升级退 1 木');
- assert.equal(t1.roadStone,true);assert.equal(t1.roadPaidWood,0);
- // 施工中存档/取消
- const t2=sim.grid.find(x=>x!==t1&&x.type==='grass'&&!x.build&&!x.road&&!x.roadSite&&sim.roadLand(x));
- sim.resources.wood=10;assert.equal(sim.pave([t2],true),true);assert.equal(sim.resources.wood,8);
- sim.resources.stone=10;
- assert.equal(sim.pave([t2],false,{stone:true}),true);assert.equal(sim.resources.stone,8);
- assert.equal(t2.road,true);assert.equal(t2.roadUpgrade,true);assert.equal(t2.roadSite,false);
- assert.equal(sim.save(),true);const raw=JSON.parse(sim.savedRaw);
- assert.equal(raw.roadJobs.length,1);assert.equal(raw.roadJobs[0].upgrade,true);assert.equal(raw.roadJobs[0].stone,true);
- const h2=bootGame(11,{legacyMaterialFixture:true});
- h2.sim.setSavedRawForWorkTest(sim.savedRaw);assert.equal(h2.sim.load(),true,h2.sim.persistenceLoadError);
- const u=h2.sim.grid[t2.z*h2.sim.GRID_W+t2.x];
- assert.equal(u.road,true);assert.equal(u.roadStone,false);assert.equal(u.roadUpgrade,true);assert.equal(u.roadSite,false);
- assert.equal(h2.sim.roadJobs.length,1);assert.equal(h2.sim.roadJobs[0].upgrade,true);
- assert.equal(h2.api.execute({type:'cancelRoad',x:t2.x,z:t2.z}).ok,true);
- assert.equal(h2.sim.resources.stone,10);
- assert.equal(h2.sim.resources.wood,8,'取消升级不退木，原木路仍在；此前 8 是 10-2 建木路');
- assert.equal(u.road,true);assert.equal(u.roadStone,false);assert.equal(u.roadUpgrade,undefined);assert.equal(u.roadSite,false);
-});
+// U2 旧材料世界用例已删除：V1 材料经济移除后 game-api 拒绝 legacyMaterialFixture，
+// 升级退料/读档/取消契约由 U1、U4 在 V2 世界覆盖。
 
 test('U3 混合路径：新铺石路+升级木路+穿过木桥，不升级木桥',()=>{
  const {sim}=fresh();sim.resources.wood=20;sim.resources.stone=20;
@@ -123,24 +99,7 @@ test('U4 施工期间工人可走到并继续升级；取消升级释放工人�
  assert.equal(v,undefined,'取消后不应留下道路工人状态');
 });
 
-test('U5 拆除升级中的木路：退石并拆掉原木路，不留下悬空任务',()=>{
- const {api,sim}=bootGame(11,{legacyMaterialFixture:true});
- sim.resources.wood=20;sim.resources.stone=20;
- const t=grassTile(sim);
- assert.equal(sim.pave([t],true),true); // wood 18
- assert.equal(sim.pave([t],false,{stone:true}),true); // stone 18, upgrade job
- assert.equal(t.roadUpgrade,true);
- const s0=sim.resources.stone,w0=sim.resources.wood;
- const q=sim.demolishTilesQuote([t]);
- assert.equal(q.pendingRoads.includes(t),true);
- assert.equal(q.pendingRoadRefundStone,sim.roadPriceStone(false));
- assert.equal(q.pendingRoadRefund,1,'旧材料木路拆一半退 1');
- assert.equal(sim.applyDemolishTiles([t]),true);
- assert.equal(sim.roadJobs.length,0);
- assert.equal(t.road,false);assert.equal(!!t.roadStone,false);assert.equal(t.roadUpgrade,undefined);assert.equal(t.roadSite,false);
- assert.equal(sim.resources.stone,s0+sim.roadPriceStone(false));
- assert.equal(sim.resources.wood,w0+1);
-});
+// U5 旧材料世界拆除用例已删除：同上，V1 拆除退半契约不再存在。
 
 test('U6 GameAPI roadPath 在木路上返回升级目标，planRoad from/to 与 summary 一致',()=>{
  const {api,sim}=fresh();sim.resources.wood=20;sim.resources.stone=20;
@@ -172,4 +131,4 @@ test('U6 GameAPI roadPath 在木路上返回升级目标，planRoad from/to 与 
  const pu=o.roads.pendingSites;assert.equal(pu,1,'pendingSites 只统计新铺道路工地');
 });
 
-console.log(`road-upgrade: ${passed}/6 passed`);
+console.log(`road-upgrade: ${passed}/4 passed`);

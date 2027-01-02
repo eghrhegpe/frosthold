@@ -1,0 +1,9 @@
+PASS H1 kitchen lock may satisfy physical stock but not heat supply; automatic cutter open, bakery remains closed
+PASS H2 occupied in-transit and unbound output count once, kitchen/empty local and incoming do not
+PASS H3 no jump across synthetic unbound/occupied deliveries, physical total invariant
+PASS H4 enough unbound output suppresses duplicate production before delivery
+PASS H5 manual stopAt is the player global-stock limit, not physical or heat-supply stock
+PASS H6 auto cutter covers an active bakery local firewood buffer above heat reserve, and stops once that buffer is full
+PASS H7 winter heating reserve follows remaining season heat need instead of a fixed full-season constant
+PASS H8 winter fuel-locked bakery pauses new flour demand while preserving in-machine batches; non-winter demand unchanged
+HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)

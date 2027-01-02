@@ -1,0 +1,11 @@
+PASS B1 every recipe-bearing building is covered by balance contract
+PASS B2 base work interval matches balance contract
+PASS B3 tool cap floor applies with no tool-using posts
+PASS B4 tool wear limit spends exactly one tool at the threshold
+PASS B5 zero tools preserve historical wear remainder without negative stock
+PASS B6 building buffer table matches balance contract
+PASS B7 bed constants, descriptions and per-building capacity match balance contract
+PASS B8 shared forage policy matches balance contract
+PASS B9 storage capacities, derived totals and descriptions match balance contract
+PASS B10 building/upgrade costs match balance contract
+BALANCE-CONTRACTS 10/10

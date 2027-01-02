@@ -1,0 +1,211 @@
+{
+  "file": "experiments/fixtures/perf-p1-2027-01-02/first-tick-summary.json",
+  "samples": 54567,
+  "sampledTotalMs": 16262.2,
+  "categories": [
+    {
+      "name": "pathfinding",
+      "ms": 11064.3,
+      "pct": 68
+    },
+    {
+      "name": "villager_ai",
+      "ms": 3306.1,
+      "pct": 20.3
+    },
+    {
+      "name": "gc",
+      "ms": 863.4,
+      "pct": 5.3
+    },
+    {
+      "name": "scene_defs",
+      "ms": 558,
+      "pct": 3.4
+    },
+    {
+      "name": "inventory_buffers",
+      "ms": 125.4,
+      "pct": 0.8
+    },
+    {
+      "name": "node_internal_or_other",
+      "ms": 87,
+      "pct": 0.5
+    },
+    {
+      "name": "mod:__appended_patch_or_hook__",
+      "ms": 53.3,
+      "pct": 0.3
+    },
+    {
+      "name": "mod:49-economy.js",
+      "ms": 49.3,
+      "pct": 0.3
+    },
+    {
+      "name": "farm_fields",
+      "ms": 37.4,
+      "pct": 0.2
+    },
+    {
+      "name": "tools_ledger",
+      "ms": 34.9,
+      "pct": 0.2
+    },
+    {
+      "name": "headless_stub",
+      "ms": 13.8,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:48-first-30.js",
+      "ms": 12.3,
+      "pct": 0.1
+    },
+    {
+      "name": "production_targets",
+      "ms": 9.4,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:buildings/core/registry.js",
+      "ms": 8.6,
+      "pct": 0.1
+    }
+  ],
+  "modules": [
+    {
+      "name": "40-pathfinding.js",
+      "ms": 11064.3,
+      "pct": 68
+    },
+    {
+      "name": "45-villager-ai.js",
+      "ms": 3306.1,
+      "pct": 20.3
+    },
+    {
+      "name": "__appended_patch_or_hook__",
+      "ms": 917,
+      "pct": 5.6
+    },
+    {
+      "name": "00-scene.js",
+      "ms": 445.5,
+      "pct": 2.7
+    },
+    {
+      "name": "12c-building-buffers.js",
+      "ms": 125.4,
+      "pct": 0.8
+    },
+    {
+      "name": "10-defs-buildings.js",
+      "ms": 112.5,
+      "pct": 0.7
+    },
+    {
+      "name": "node:inspector",
+      "ms": 86.8,
+      "pct": 0.5
+    },
+    {
+      "name": "49-economy.js",
+      "ms": 49.3,
+      "pct": 0.3
+    },
+    {
+      "name": "16-fields.js",
+      "ms": 37.4,
+      "pct": 0.2
+    },
+    {
+      "name": "12-p2-tools.js",
+      "ms": 34.6,
+      "pct": 0.2
+    },
+    {
+      "name": "game-api.mjs",
+      "ms": 13.8,
+      "pct": 0.1
+    },
+    {
+      "name": "48-first-30.js",
+      "ms": 12.3,
+      "pct": 0.1
+    }
+  ],
+  "nearestPhase": [
+    {
+      "id": "unmatched",
+      "ms": 16247.8,
+      "pct": 99.9,
+      "note": "leaf samples without a requested boundary"
+    },
+    {
+      "id": "step_world_without_villagers",
+      "ms": 14.4,
+      "pct": 0.1,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    }
+  ],
+  "keyInclusive": {
+    "stepWorld": 15310.8,
+    "stepVillagers": 15296.4,
+    "withTickDispatchCache": 15296.4,
+    "stepVillagersImpl": 15282.5,
+    "assignIdle": 15174.2,
+    "chooseIdleTask": 15164.4,
+    "assignProduction": 13971.6,
+    "reachableApproach": 10128,
+    "reachableApproachPruned": 9778.3,
+    "lumberApproach": 7640.8,
+    "buildingApproach": 6659.1,
+    "buildingLegacyApproach": 6652.6,
+    "forestryPlan": 3074.2,
+    "forestTreeAllowed": 2944.8,
+    "forestRange": 2033.1,
+    "withDispatchReadCache": 1397.1,
+    "offerBuildingInputSupply": 952.9,
+    "offerBuildingInputLot": 950,
+    "forestTarget": 743.5,
+    "dispatchStationFree": 699,
+    "stationFreeFor": 547.5,
+    "productionQueue": 446,
+    "productionQueueImpl": 413.4,
+    "memoDispatchRead": 344.6,
+    "forestLand": 296,
+    "ensureWorkStationIndex": 228.5,
+    "loadCounts": 160,
+    "workSpots": 156.9,
+    "forestryCandidates": 126.8,
+    "sendVillager": 110.2,
+    "productionCandidates": 76.8,
+    "productionTargets": 20.5,
+    "firewoodProcessingReserve": 16.6,
+    "freeStation": 10.3,
+    "buildingInputTotal": 9.5,
+    "forestReservedIds": 9.5,
+    "firewoodHousingStock": 8.3,
+    "resetWorkStationIndex": 8.1,
+    "p2ToolPosts": 6.4,
+    "oreSupplyState": 6,
+    "jobPriority": 3.3,
+    "buildingInputIncoming": 2.1,
+    "syncVillagerInstance": 0.9,
+    "findPath": 0.8,
+    "invalidateDispatchRoleCounts": 0.8,
+    "commitVillagerInstances": 0.3,
+    "gameSnapshotClone": 0,
+    "collectSaveData": 0,
+    "reachableApproachLegacy": 0,
+    "buildingWorkerApproachPruned": 0,
+    "buildingAccessChoose": 0,
+    "buildingAccessCells": 0,
+    "buildingAccessRawCells": 0,
+    "markDispatchDirty": 0,
+    "forestMatureIn": 0,
+    "Array.sort": 0
+  }
+}

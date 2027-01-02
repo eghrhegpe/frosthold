@@ -1,0 +1,88 @@
+{
+  "baselineCommit": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+  "branch": "exp/perf-p6-2027-01-02",
+  "testPlanBaselineAnnotation": "tools/test-plan.mjs 未发现通用 baseline-known/expected-failure 标注机制；当前只有缓存凭证、resultOK 输出契约和专用集成 baseline。因此本清单只做文档/证据记录，不把失败伪装成通过。",
+  "confirmedBaselineFailures": [
+    {
+      "id": "housing-info-legacy-v1",
+      "command": "node tests/housing-info.mjs",
+      "observed": "HFI1-HFI3 通过后，legacyMaterialFixture 分支在 bootGame 抛错：V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture。",
+      "baselineEvidence": "git show 4e9e7e8:experiments/game-api.mjs 已有同样 guard；tests/housing-info.mjs 仍请求 legacyMaterialFixture。",
+      "classification": "V1 材料经济删除后的旧契约/夹具迁移问题，不是本轮 src 性能改动引入。",
+      "recommendedAction": "由经济/测试负责人决定删除 V1 历史分支、迁移到合法 materialV2/historical frontier 夹具，或显式 skip 并保留原因；不能把崩溃解释成通过。"
+    },
+    {
+      "id": "stone-road-legacy-v1",
+      "command": "node tests/stone-road.mjs",
+      "observed": "R1/R2/R4/R5/R6 通过；R3 旧材料世界在 legacyMaterialFixture 启动时抛 V1 guard，stone-road 5/6。",
+      "baselineEvidence": "git show 4e9e7e8:experiments/game-api.mjs 与 tests/stone-road.mjs 均为同样代码。",
+      "classification": "V1 旧材料成本/退款契约过期。",
+      "recommendedAction": "迁移 R3 的旧成本断言到当前材料模型，或把旧 V1 用例移到独立历史归档/显式 skip；本轮不修改经济语义。"
+    },
+    {
+      "id": "stone-road-strategy-experiment-legacy-v1",
+      "command": "node experiments/stone-road-strategy-experiment.mjs --out=/tmp/stone-road-strategy-latest.json",
+      "observed": "materialPrices 启动 legacyMaterialFixture 时抛 V1 guard；脚本仍包含 legacyV1 对照路径。",
+      "baselineEvidence": "git show 4e9e7e8:experiments/stone-road-strategy-experiment.mjs 与 game-api guard 相同。",
+      "classification": "旧实验对照脚本依赖已删除 V1 经济。",
+      "recommendedAction": "保留历史结果但让脚本在 V1 不可用时明确跳过/标注，或迁移到 materialV2；不能删除断言后静默通过。"
+    },
+    {
+      "id": "access-point-selftest-front-tile",
+      "command": "node experiments/access-point-selftest.mjs",
+      "observed": "A1 通过，A2 失败：B with open front should end on a front tile, got 7,6。",
+      "baselineEvidence": "本轮未修改 experiments/access-point-selftest.mjs 或 src 访问面几何；失败在干净 4e9e7e8 代码路径上复现（test-plan quick 与直接运行一致）。",
+      "classification": "访问点几何/期望与当前实现不一致，可能是访问面重构后的测试未更新或真实回归；需要几何契约负责人判定。",
+      "recommendedAction": "先做最小几何对拍/历史回放，确认是测试期望过期还是 front tile 选择回归；不要在未确认前改 src 或掩盖断言。"
+    },
+    {
+      "id": "core-lesson30-7-not-0",
+      "command": "node tests/core.mjs --lesson30",
+      "observed": "experiments/first-30.mjs:86 断言失败：7 !== 0。",
+      "baselineEvidence": "git show 4e9e7e8:experiments/first-30.mjs 与 tests/core.mjs 相同；test-plan quick 的 challenge-contract 组记录该命令 exit 1。",
+      "classification": "第 30 课挑战契约/初始世界状态问题；与 P6 性能夹具无关。",
+      "recommendedAction": "由课程/挑战契约负责人确认 7 个残留对象是否为预期；不得用全量 core 通过替代该子命令。"
+    }
+  ],
+  "fixedInP6TestTooling": [
+    {
+      "id": "balance-contracts-stale-parser",
+      "files": ["tools/test-plan.mjs", "tests/test-plan.mjs"],
+      "before": "test-plan resultOK 仍要求 BALANCE-CONTRACTS 9/9 与 B1-B9；实际契约已为 B1-B10，因此命令 exit 0、输出 10/10 却被 test-plan 标 passed=false。",
+      "after": "parser 与 selector 自测同步为 B1-B10/10/10；node tests/test-plan.mjs 67/67 通过；直接 node tests/balance-contracts.mjs 10/10、exit 0。"
+    },
+    {
+      "id": "building-access-stale-parser",
+      "files": ["tools/test-plan.mjs"],
+      "before": "resultOK 仍要求 BUILDING-ACCESS-CONTRACTS 8/8 与 BA1-BA8；实际 tests/building-access.mjs 为 BA1-BA9/9/9 且 exit 0。",
+      "after": "parser 同步为 BA1-BA9/9/9。注意 experiments/access-point-selftest.mjs 仍是另一个独立真实失败，未被修复或掩盖。"
+    },
+    {
+      "id": "heating-fuel-stale-parser",
+      "files": ["tools/test-plan.mjs", "tests/test-plan.mjs"],
+      "before": "resultOK 仍要求 HEATING-FUEL-CONTRACTS 6/6 与 H1-H6；实际 tests/heating-fuel.mjs 为 H1-H8/8/8 且 exit 0，导致 economy-quick 组在命令 exit 0 时仍被标记 passed=false。",
+      "after": "parser 与 selector 自测同步为 8/8/H1-H8；直接运行 heating-fuel exit 0，node tests/test-plan.mjs 67/67 通过。"
+    }
+  ],
+  "flakyOrParallelObservation": {
+    "id": "economy-quick-parallel",
+    "note": "用户记录的 economy-quick 并行偶发在本轮没有复现到独立的非确定性命令失败：balance-contracts、economy-conservation、heating-fuel、work-progress 等输出均通过；之前组级 FAIL 主要由过期 balance parser 和 test-plan 聚合/日志交错造成。最终 quick 仍因 housing/access/lesson30/stone-road 等已知失败退出 1。"
+  },
+  "fullCore": {
+    "command": "node tests/core.mjs",
+    "exitCode": 0,
+    "summary": "CORE SUMMARY: 523/523 passed; booted 421 fresh sims; 114885 ms total"
+  },
+  "evidence": [
+    "experiments/fixtures/perf-p6-2027-01-02/test-plan/quick.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-plan/quick-postparser.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-plan/quick-final.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-plan/quick-final2.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-plan/quick-final2.exit",
+    "experiments/fixtures/perf-p6-2027-01-02/test-runs/core.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-runs/heating-fuel.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-runs/test-plan-selector-after-heating.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-runs/balance-contracts.log",
+    "experiments/fixtures/perf-p6-2027-01-02/test-runs/test-plan-selector.log"
+  ]
+}

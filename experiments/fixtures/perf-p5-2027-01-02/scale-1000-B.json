@@ -1,0 +1,150 @@
+{
+  "kind": "perf-p5-scale",
+  "pop": 1000,
+  "arm": "B",
+  "size": 64,
+  "dt": 0.05,
+  "seconds": 10,
+  "staffCap": 2,
+  "bootMs": 383.89,
+  "setupMs": 334.14,
+  "completedBuildings": 1,
+  "town": {
+    "counts": {
+      "house": 334,
+      "gather": 67,
+      "lumber": 50,
+      "woodcutter": 34,
+      "mine": 25,
+      "blacksmith": 23,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 10,
+      "barn": 7
+    },
+    "placed": {
+      "gather": 67,
+      "lumber": 50,
+      "woodcutter": 34,
+      "mine": 25,
+      "blacksmith": 23,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 10,
+      "barn": 7,
+      "house": 98
+    },
+    "staffCap": 2,
+    "cappedBuildings": 201
+  },
+  "firstTick": {
+    "wallMs": 12139.55,
+    "cpuUserMs": 12578.33,
+    "cpuSystemMs": 49.46,
+    "idleReady": 760,
+    "nominalSlots": {
+      "slots": 402,
+      "workers": 234
+    },
+    "stepVillagersMs": 12133.34,
+    "resolverMs": 11987.31,
+    "enqueued": 998,
+    "matched": 234,
+    "pathChecks": 234,
+    "pathFails": 0,
+    "counters": {
+      "calls": {
+        "assignIdle": 1000,
+        "buildingApproach": 148,
+        "reachableApproach": 254,
+        "reserveLot": 6,
+        "productionCandidates": 210029,
+        "productionQueue": 209031,
+        "lumberApproach": 100,
+        "forestCutSpend": 99
+      },
+      "queueLenSum": 12938959,
+      "queueLenMax": 117,
+      "queueLenSamples": 209031,
+      "lumberApproach": 0,
+      "reserveAttempts": 0,
+      "reserveSuccess": 6,
+      "assignIdleOk": 1000,
+      "assignIdleFail": 0,
+      "taskOffers": {
+        "refill": 2,
+        "supply": 764,
+        "haul": 760,
+        "road": 760,
+        "heating": 760
+      },
+      "productionCandidatesLen": 24573393,
+      "productionCandidatesSamples": 210029
+    }
+  },
+  "steady": {
+    "ticks": 200,
+    "wallMs": 6967.37,
+    "perTickMs": 34.837,
+    "cpuUserMs": 7673.84,
+    "cpuSystemMs": 44.68,
+    "idleReadyMean": 763.65,
+    "idleReadyMax": 766,
+    "retryPendingMean": 148.2,
+    "nominalSlots": {
+      "slots": 402,
+      "workers": 234
+    },
+    "stepVillagersMs": 6395.75,
+    "stepCalls": 200,
+    "resolverMs": 0,
+    "enqueued": 0,
+    "matched": 0,
+    "pathChecks": 0,
+    "pathFails": 0,
+    "retryDelayed": 0,
+    "emptyDispatch": 123084,
+    "counters": {
+      "calls": {
+        "buildingApproach": 4,
+        "reachableApproach": 4,
+        "findPath": 1120,
+        "assignIdle": 123084,
+        "productionCandidates": 246168,
+        "productionQueue": 123084
+      },
+      "queueLenSum": 0,
+      "queueLenMax": 0,
+      "queueLenSamples": 123084,
+      "lumberApproach": 0,
+      "reserveAttempts": 0,
+      "reserveSuccess": 0,
+      "assignIdleOk": 0,
+      "assignIdleFail": 123084,
+      "taskOffers": {
+        "haul": 3051
+      },
+      "productionCandidatesLen": 28801656,
+      "productionCandidatesSamples": 246168,
+      "reserveFail": 0
+    }
+  },
+  "digest": "16447b3279dfe95a",
+  "digestNote": null,
+  "integrity": {
+    "duplicateWorkerMembership": 0,
+    "workerJobDrift": 0,
+    "farmPostRegionMismatch": 0,
+    "workingWithoutJob": 0,
+    "retryPendingAtEnd": 0
+  },
+  "final": {
+    "time": 10.05,
+    "pop": 1000,
+    "states": {
+      "idle": 766,
+      "toWork": 230,
+      "working": 4
+    }
+  }
+}

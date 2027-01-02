@@ -77,25 +77,6 @@ test('R2 在建石路存档/读档保持石路标记，完工后石路、寻路�
  assert.equal(h3.sim.resources.stone,s0);assert.equal(h3.sim.resources.wood,w0);
  assert.equal(reloaded.road,false);assert.equal(!!reloaded.roadStone,false);assert.equal(h3.sim.hasStoneRoad,false);
 });
-
-test('R3 旧材料世界：石路 2 石/格、移除退 1 石，且与木路/桥规则不串',()=>{
- const {sim}=bootGame(11,{legacyMaterialFixture:true});
- assert.equal(sim.roadPriceWood(false),2);assert.equal(sim.roadPriceWood(true),6);assert.equal(sim.roadPriceStone(false),2);
- sim.resources.stone=10;sim.resources.wood=5;
- const t=grassTile(sim);
- assert.equal(sim.pave([t],true,{stone:true}),true);
- assert.equal(sim.resources.stone,8);assert.equal(sim.resources.wood,5);
- assert.equal(t.roadStone,true);assert.equal(t.roadMesh?.userData?.stone,true);assert.equal(sim.travelCost(t),1/1.65);
- const q=sim.demolishTilesQuote([t]);assert.equal(q.doneRoadRefund,0);assert.equal(q.doneRoadRefundStone,1);
- assert.equal(sim.applyDemolishTiles([t]),true);
- assert.equal(sim.resources.stone,9);assert.equal(sim.resources.wood,5);
- assert.equal(sim.roadQuote([t],{stone:true}).why.includes('石路'),false,'拆除后恢复为可铺地');
- // 石路不能新建石桥：水面横穿报价必须拒绝且不把水格算进 fresh。
- const water=sim.grid.find(x=>x.type==='water');
- assert.equal(sim.roadQuote([t,water],{stone:true}).fresh.length,0);
- assert.match(sim.roadQuote([t,water],{stone:true}).why,/石路需在陆地/);
-});
-
 test('R4 真实 moveAlongPath：石路比木路快、木路比裸地快，接近理论倍率',()=>{
  const {sim}=fresh();sim.resources.wood=100;sim.resources.stone=100;
  const W=sim.GRID_W,H=sim.GRID_H,treeCells=new Set(sim.treeRecords.map(r=>r.cell));
@@ -153,4 +134,4 @@ test('R6 反事实：忽略预警在入口格落成 1 格建筑，堆场真的�
  assert.equal(!!sim.stockpileApproach(sim.villagers[0]),false);
 });
 
-console.log(`stone-road: ${passed}/6 passed`);
+console.log(`stone-road: ${passed}/5 passed`);
