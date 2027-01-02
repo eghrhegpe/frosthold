@@ -47,6 +47,9 @@ function gameSnapshotCaptureRuntime(){
    homeX:v.homeX??0,homeZ:v.homeZ??0,homeHouseKey:v.homeHouseKey??null,readyAt:v.readyAt??0,
    treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,bed:v.bed??null,farmAction:v.farmAction??null,cropBatchId:v.cropBatchId??null,
    checkHarvestAt:v.checkHarvestAt??null,retryAt:v.retryAt??0,routeRetryAt:v.routeRetryAt??0,pickupRetry:v.pickupRetry??0,
+   // Only the branch snapshot preserves current deliveries. Cold load still refunds construction cargo.
+   ...(Number.isFinite(v.woodSourceStore?.id)?{woodSourceStoreId:v.woodSourceStore.id}:{}),
+   ...(Number.isFinite(v.blockedHaulSince)?{blockedHaulSince:v.blockedHaulSince}:{}),
    lastBlockReason:v.lastBlockReason??'',lastClaim:v.lastClaim??null,lastInterrupt:v.lastInterrupt?gameSnapshotClone(v.lastInterrupt):null,
    wandering:!!v.wandering,forage:v.forage&&typeof v.forage==='object'?gameSnapshotClone(v.forage):null,
    job:jobRef(v.job),postId:gameSnapshotBuildingRef(v.post),farmPostId:gameSnapshotBuildingRef(v.farmPost),lotId:v.lot?.id??null,
@@ -90,10 +93,8 @@ function gameSnapshotState(root){
   return {ok:false,error:'不是有效的 Frosthold 分支快照',code:'badSnapshot'};
  const w=root.state.world;
  if(!w||typeof w!=='object')return {ok:false,error:'快照缺少世界元数据',code:'badSnapshot'};
- try{if(savedMaterialVersion(root.state)!==MATERIAL_ECONOMY_VERSION||savedFrontierVersion(root.state)!==FRONTIER_VERSION||savedTerrainVersion(root.state)!==TERRAIN_VERSION)return {ok:false,error:'快照材料单位与当前世界不一致',code:'worldMismatch'}}catch(error){return {ok:false,error:String(error.message||error),code:'badSnapshot'}}
- if((w.seed>>>0)!==(WORLD.seed>>>0))return {ok:false,error:`快照世界种子 ${w.seed} 与当前世界种子 ${WORLD.seed} 不一致`,code:'worldMismatch'};
- const width=w.width??GRID_W,height=w.height??GRID_H;
- if(width!==GRID_W||height!==GRID_H)return {ok:false,error:`快照地图尺寸 ${width}×${height} 与当前世界 ${GRID_W}×${GRID_H} 不一致`,code:'worldMismatch'};
+ try{const mismatch=worldIdentityMismatch(root.state,WORLD,true);if(mismatch)return mismatch}
+ catch(error){return {ok:false,error:String(error.message||error),code:'badSnapshot'}}
  if(!Array.isArray(root.runtime?.villagers)||!root.runtime.timers||typeof root.runtime.timers!=='object')
   return {ok:false,error:'快照缺少运行时状态',code:'badSnapshot'};
  if(!Array.isArray(root.state.buildings)||!root.state.resources||typeof root.state.resources!=='object'||!Number.isFinite(root.state.rngState))
@@ -166,6 +167,9 @@ function gameSnapshotApplyRuntime(root,rt){
   p.treeId=Number.isInteger(rv.treeId)?rv.treeId:-1;p.planting=!!rv.planting;p.bed=rv.bed??null;if(rv.farmAction)p.farmAction=rv.farmAction;else delete p.farmAction;if(rv.cropBatchId!=null)p.cropBatchId=rv.cropBatchId;else delete p.cropBatchId;
   if(rv.checkHarvestAt!==null&&rv.checkHarvestAt!==undefined)p.checkHarvestAt=rv.checkHarvestAt;else delete p.checkHarvestAt;
   p.retryAt=rv.retryAt||0;p.routeRetryAt=rv.routeRetryAt||0;p.pickupRetry=rv.pickupRetry||0;p.lastBlockReason=rv.lastBlockReason||'';
+  const woodSource=bById.get(rv.woodSourceStoreId);
+  if(woodSource?.type==='warehouse')p.woodSourceStore=woodSource;else delete p.woodSourceStore;
+  if(Number.isFinite(rv.blockedHaulSince))p.blockedHaulSince=rv.blockedHaulSince;else delete p.blockedHaulSince;
   if(rv.lastClaim===null||rv.lastClaim===undefined)delete p.lastClaim;else p.lastClaim=rv.lastClaim;
   if(rv.lastInterrupt)p.lastInterrupt=gameSnapshotClone(rv.lastInterrupt);else delete p.lastInterrupt;
   p.wandering=!!rv.wandering;p.forage=rv.forage?gameSnapshotClone(rv.forage):null;
@@ -262,6 +266,9 @@ function gameSnapshotCompare(a,b){
   let out=state;
   const w=state?.world;
   if(w&&typeof w==='object'&&!Object.hasOwn(w,'terrainVersion'))out={...out,world:{...w,terrainVersion:savedTerrainVersion(state)}};
+  // 旧 F4 快照没有领土列表：读档会恢复为初始中央四块，比较时规范到同一视图。
+  if(w&&typeof w==='object'&&savedTerrainVersion(state)===TERRAIN_VERSION_F4&&!Object.hasOwn(w,'territories'))
+   out={...out,world:{...w,territories:F4_INITIAL_TERRITORY_COORDS.map(p=>p.slice())}};
   if(out&&typeof out==='object'&&!Object.hasOwn(out,'watchTierVersion'))out={...out,watchTierVersion:2};
   return out;
  };

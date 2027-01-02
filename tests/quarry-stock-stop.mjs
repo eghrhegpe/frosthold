@@ -16,7 +16,8 @@ const d=()=>api.legalActions({types:['setStopAt']}).actions.find(a=>a.buildingId
 assert.equal(sim.resources.tools,0);assert.equal(sim.resources.stone,0);
 assert.equal(d().key,'stone');assert.equal(d().current,null);
 assert.equal(facts().stop.reached,false);assert.equal(facts().stop.target,null);
-assert.equal(facts().stop.stoneSupply.undergroundRemaining,60);
+const initialReserve=facts().stop.stoneSupply.undergroundRemaining;
+assert.ok(initialReserve>0);
 assert.equal(facts().stop.stoneSupply.publicAvailable,0);
 assert.equal(ui.inspect(b),true); assert.equal(set(-1).code,'badArguments');
 b.progress=.5;assert.equal(ui.inspect(b),true);
@@ -39,7 +40,7 @@ assert.equal(lot.amount,1);assert.equal(sim.resources.stone,0);
 assert.equal(facts().stop.stock,5);assert.equal(facts().reason.code,'stockReached');
 assert.equal(facts().stop.stoneSupply.publicAvailable,4);
 assert.equal(facts().stop.stoneSupply.pending,1);
-assert.equal(facts().stop.stoneSupply.undergroundRemaining,59);
+assert.equal(facts().stop.stoneSupply.undergroundRemaining,initialReserve-1);
 assert.equal(facts().stop.stoneSupply.unpaidConstruction,0);
 assert.match(ui.details(b)[3],/公共可用石料 4/);
 assert.equal(facts().stop.stored,0);assert.equal(facts().stop.basis,'committedStone');

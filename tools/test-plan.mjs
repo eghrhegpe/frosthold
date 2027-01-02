@@ -7,6 +7,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {economyReceiptOK} from '../tests/economy-receipt-contract.mjs';
 import {acquireFileLock,atomicWriteFile,cpuBudgetInfo,gitCommonDir as sharedGitCommonDir,sha256,sharedCacheRoot} from './shared-cache.mjs';
 const cpuExec=path.join(path.dirname(fileURLToPath(import.meta.url)),'cpu-budget-exec.mjs');
 const own=fileURLToPath(import.meta.url),root=path.dirname(path.dirname(own));
@@ -37,7 +38,16 @@ export function select(files,mode='changed',m=matrix){
  if(mode==='quick'||mode==='full'||mode==='release'){put(m[mode==='quick'?'quick':'full'],'explicit '+mode);if(mode==='release')put(m.release,'release-only actual long/browser gates');}
  else if(mode==='changed'){
   for(const p of files){if(!validPath(p)||(/^src\/[^/]+\.js$/.test(p)&&!m.knownTopLevelSource.includes(p))){unknown.push(String(p));continue;}
-   const matches=m.rules.filter(r=>new RegExp(r.match).test(p));if(!matches.length){unknown.push(p);continue;}
+   const matches=m.rules.filter(r=>new RegExp(r.match).test(p));
+   if(!matches.length){
+    // Explicit impact rules take precedence. A direct registered suite entry
+    // owns its script without requiring a second regex for that path.
+    const owners=/^tests\/.+\.(?:mjs|js|py)$/.test(p)?m.groups.filter(g=>(m.quick.includes(g.id)||m.full.includes(g.id))&&
+     g.commands?.some(([exe,entry])=>entry===p&&['node','python3'].includes(exe))):[];
+    if(owners.length)put(owners.map(g=>g.id),p+': registered test entry point');
+    else unknown.push(p);
+    continue;
+   }
    for(const r of matches){put(r.groups,p+': '+r.reason);if(r.scope==='full')put(m.full,p+': '+r.reason);if(r.conservative)conservative=true;}
   }
   if(unknown.length) {put(m.full,'unmapped/invalid paths: '+unknown.join(', '));put(['browser'],'unmapped path may impact browser');}
@@ -135,28 +145,18 @@ export function resultOK(argv,status,output){
   try{return JSON.stringify(JSON.parse(rows[0][1]))===JSON.stringify(names);}catch{return false;}
  }
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
- if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
- if(argv.includes('tests/economy-conservation.mjs')){
-  const short=!argv.includes('--long-only'),long=!argv.includes('--quick');
-  if(!short&&!long)return false;
-  const rows=[...output.matchAll(/^ECONOMY-CONSERVATION-PARTITION (.+)$/gm)];
-  const checks=[...output.matchAll(/^PASS (EC[^\n]+)$/gm)].map(m=>m[1]);
-  const expected=short?['short']:[];if(long)expected.push('long');
-  try{
-   const partitions=rows.map(m=>JSON.parse(m[1]));
-   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?70:7)))return false;
-   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
-   if(long){
-    const summary=output.match(/^ECONOMY-CONSERVATION-SUMMARY (.+)$/m);
-    if(!summary||partitions.find(r=>r.partition==='long').boots!==1)return false;
-    const stats=JSON.parse(summary[1]);
-    if(stats.actualTicks!==36000||stats.yearLoads!==5)return false;
-    for(let i=1;i<=7;i++)if(checks.filter(c=>c.startsWith('EC3.'+i+' ')).length!==1)return false;
-   }
-   const total=(short?70:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
-   return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
-  }catch{return false;}
+ if(argv.includes('experiments/f3-production-parity.mjs')){
+  try{const r=JSON.parse(output);return r.schema==='frosthold-f3-production-parity-v1'&&r.pass===true&&r.results.exactParityWithCalibratedF3===true&&r.results.deterministic===true&&r.results.legacy36.reloadedOriginalGridAndTrees===true&&r.results.default22.legacy22===true;}catch{return false;}
  }
+ if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
+ if(argv.includes('tests/f4-mineral-oracle.mjs')||argv.includes('tests/f4-terrain-integration.mjs')){
+  const mineral=argv.includes('tests/f4-mineral-oracle.mjs');
+  const labels=mineral?['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2']:Array.from({length:9},(_,i)=>'F4.T'+(i+1));
+  const title=mineral?'F4 MINERAL ORACLE SUMMARY:':'F4 INTEGRATION SUMMARY:';
+  const lines=output.trimEnd().split(/\r?\n/),rows=lines.filter(l=>l.startsWith('PASS '));
+  return lines.at(-1)===title+' '+labels.length+'/'+labels.length+' passed'&&lines.filter(l=>l.startsWith(title)).length===1&&rows.length===labels.length&&rows.every((l,i)=>l.startsWith('PASS '+labels[i]+' '));
+ }
+ if(argv.includes('tests/economy-conservation.mjs'))return economyReceiptOK(argv,output);
  if(argv.includes('tests/save-reliability.mjs')){
   const lines=output.trimEnd().split(/\r?\n/), rows=lines.filter(l=>/^PASS(?:\s|:)/.test(l));
   const expected=[
@@ -251,6 +251,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 8\/8 passed$/gm)].length===1;}
 if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 11\/11$/gm)].length===1;}
+ if(argv.includes('tests/warehouse-economy-accounting.mjs'))return [...output.matchAll(/^PASS warehouse economy oracle: deposit, withdraw\/refund, consume, cold read, demolition$/gm)].length===1;
  if(argv.includes('tests/industrial-warehouse.mjs')){
   const rows=[...output.matchAll(/^ok (\d+) /gm)].map(m=>Number(m[1]));
   return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11,12,13'&&[...output.matchAll(/^industrial warehouse V1 tests passed$/gm)].length===1;

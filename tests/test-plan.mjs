@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {ECONOMY_RECEIPT_CASES,economyLabel} from './economy-receipt-contract.mjs';
 import {extractTests,scanTests,scanFiles} from '../tools/dedupe-scan.mjs';
 import {runFrontierOracleContracts,runUnifiedFoodOracleContracts} from './zero-frontier-accounting.mjs';
 import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
@@ -24,6 +25,74 @@ const cases=[
  ['7b4021c',['docs/game-api-and-autonomous.md','tests/snapshot.mjs'],['snapshot']]
 ];
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
+test('F4 terrain and mineral suites preserve focused, formal and unknown coverage',()=>{
+ const id='f4-terrain-integration',entry='tests/f4-terrain-integration.mjs';
+ assert.deepEqual(matrix.groups.find(g=>g.id===id).commands,[['node',entry]]);
+ assert.deepEqual(ids([entry]),[id]);
+ const source='src/00-f4-terrain.js';
+ assert.deepEqual(select([source]).unknown,[]);
+ must([source],[id,'core','browser']);
+ for(const p of ['src/00-scenario.js','src/00-scene.js'])must([p],[id,'terrain-parity','persistence']);
+ assert.deepEqual(ids(['experiments/F4_TERRAIN_INTEGRATION.md']),[]);
+ const mineral='f4-mineral-oracle',entry2='tests/'+mineral+'.mjs';
+ assert.deepEqual(ids([entry2]),[mineral]);
+ for(const p of [source,'src/00-scenario.js','src/00-scene.js','src/12b-stone.js','src/12-p2-tools.js','src/61-game-api.js','src/60-persistence-loop.js','experiments/economy-accounting.mjs','experiments/game-api.mjs','tests/balance-contracts.mjs'])must([p],[mineral]);
+ for(const g of [id,mineral]){
+  assert.ok(!ids([],'quick').includes(g));
+  for(const mode of ['full','release'])assert.ok(ids([],mode).includes(g));
+ }
+ const manifest='tests/economy-receipt-contract.mjs';
+ assert.deepEqual(ids([manifest]),['selector','economy-quick','economy-full']);
+ assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(manifest));
+ for(const [command,labels,summary] of [
+  [entry,Array.from({length:9},(_,i)=>'F4.T'+(i+1)),'F4 INTEGRATION SUMMARY: 9/9 passed'],
+  [entry2,['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2'],'F4 MINERAL ORACLE SUMMARY: 4/4 passed']
+ ]){
+  const rows=labels.map(k=>'PASS '+k+' case'),cmd=['node',command];
+  const ok=lines=>resultOK(cmd,0,lines.join('\n'));
+  assert.ok(ok([...rows,summary]));
+  assert.ok(!ok([...rows.slice(1),summary]));
+  assert.ok(!ok([rows[0],...rows,summary]));
+  assert.ok(!ok([summary,...rows]));
+ }
+ const unknown='src/00-f4-terrain-copy.js';
+ assert.deepEqual(select([unknown]).unknown,[unknown]);
+ must([unknown],['core','browser']);
+});
+test('registered test entry points and staged research avoid the unknown-path penalty',()=>{
+ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+ for(const g of matrix.groups.filter(g=>matrix.full.includes(g.id)||matrix.quick.includes(g.id)))for(const [exe,p] of g.commands){
+  if(!['node','python3'].includes(exe)||!/^tests\/.+\.(?:mjs|js|py)$/.test(p))continue;
+  assert.deepEqual(select([p]).unknown,[],p+' is already registered as an executable test');
+ }
+ for(const [test,group] of [['farm-task-binding','fields'],['world-identity','persistence'],['warehouse-economy-accounting','industrial-warehouse'],['logistics-hot-snapshot','snapshot']]){
+  assert.deepEqual(ids(['tests/'+test+'.mjs']),[group]);
+ }
+ must(['src/00-scenario.js'],['persistence','terrain-parity']);must(['src/62-game-snapshot.js'],['snapshot','persistence']);
+ must(['experiments/economy-accounting.mjs'],['economy-quick','industrial-warehouse']);
+ assert.deepEqual(ids(['tests/agriculture-irrigation.mjs']),['fields']);
+ assert.deepEqual(ids(['tests/fixed-farm-option.mjs']),['api']);
+ assert.deepEqual(ids(['tests/workshop-production-utilization.mjs']),['production-facts']);
+ must(['src/16-irrigation.js'],['fields','economy-quick','browser-farm']);
+ assert.deepEqual(select(['src/16-irrigation.js']).unknown,[]);
+ assert.deepEqual(ids(['experiments/f3-production-parity.mjs']),['terrain-parity']);
+ const f3=matrix.groups.find(g=>g.id==='terrain-parity').commands[0];
+ const receipt={schema:'frosthold-f3-production-parity-v1',pass:true,results:{exactParityWithCalibratedF3:true,deterministic:true,legacy36:{reloadedOriginalGridAndTrees:true},default22:{legacy22:true}}};
+ assert.ok(resultOK(f3,0,JSON.stringify(receipt)));
+ assert.ok(!resultOK(f3,0,JSON.stringify({...receipt,pass:false})));
+ for(const script of ['experiments/staged-growth.mjs','experiments/stage-1-5-to-8.mjs']){
+  assert.deepEqual(ids([script]),['selector']);execFileSync(process.execPath,['--check',path.join(root,script)]);
+ }
+ const fixture='experiments/fixtures/staged-growth-seed11.json';
+ assert.deepEqual(ids([fixture]),['selector']);
+ const historical=JSON.parse(fs.readFileSync(path.join(root,fixture),'utf8'));
+ assert.equal(historical.kind,'staged-growth-candidate');
+ assert.match(historical.source,/^[0-9a-f]{40}$/);
+ assert.ok(historical.stages.length&&Array.isArray(historical.actions));
+ for(const p of ['tests/agriculture-irrigation-new.mjs','src/16-irrigation-new.js','experiments/f3-production-parity.mjs.bak']){
+  const s=select([p]);assert.deepEqual(s.unknown,[p]);assert.ok(s.selected.some(g=>g.id==='browser'));assert.ok(s.selected.some(g=>g.id==='core'));
+ }
+});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
  const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
@@ -121,8 +190,8 @@ test('shared test oracle changes select real short consumers and report pending 
  const rules=matrix.groups.find(g=>g.id==='rules');
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
- assert.deepEqual(allGroups([balance]),['production-readiness','production-facts','economy-quick','industry-graph','rules']);
- assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
+ assert.deepEqual(allGroups([balance]),['f4-mineral-oracle','production-readiness','production-facts','economy-quick','industry-graph','rules']);
+ assert.deepEqual(allGroups([accounting]),['selector','f4-mineral-oracle','industrial-warehouse','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
  assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
  assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
  assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(accounting));
@@ -220,7 +289,23 @@ test('granular browser groups compress hot UI changes without core or full brows
   // independently verified native information contracts have their own small
   // additive budget; do not hide them inside the old estimated seconds.
   const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast','housing-info']);
-  const secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  let secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  if(got.includes('fields')){
+   // Retain the original 140-second UI/core ceiling. Separate the four added,
+   // independently necessary field checks from it: 192f1ef increased fields
+   // from 15 to 27 seconds for seasonal handoff, d30bad8 from 27 to 32
+   // for irrigation, the farm binding contract adds 1 second (measured 0.729s),
+   // and 5317719 adds an estimated second for the cistern upgrade contract.
+   // These named command budgets are not a blanket increase.
+   const fields=s.selected.find(g=>g.id==='fields');
+   const extensions=[['tests/seasonal-field-handoff.mjs',12],['tests/agriculture-irrigation.mjs',5],['tests/farm-task-binding.mjs',1],['tests/agriculture-cistern.mjs',1]];
+   for(const [entry] of extensions)assert.equal(fields.commands.filter(c=>c.length===2&&c[0]==='node'&&c[1]===entry).length,1,entry+' must execute exactly once');
+   const extensionSeconds=extensions.reduce((n,[,seconds])=>n+seconds,0);
+   assert.ok(fields.seconds>=extensionSeconds&&fields.seconds-extensionSeconds<=15,'legacy field group exceeds 15 estimate seconds after named extensions: '+fields.seconds);
+   assert.equal(extensionSeconds,19);
+   assert.ok(secs<=max+extensionSeconds,file+' total legacy and field-extension budget exceeds ' +(max+extensionSeconds));
+   secs-=extensionSeconds;
+  }
   const added=s.selected.filter(g=>nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
   assert.ok(added<=19,file+' added information checks exceed 19 estimate seconds: '+added);
   for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));
@@ -282,7 +367,7 @@ test('economy long supplement selects exactly one short and one long partition, 
  for(const [flags,wanted] of [[[],['short','long']],[['--quick'],['short']],[['--long-only'],['long']]]){
   const output=execFileSync(process.execPath,[path,...flags,'--plan'],{encoding:'utf8'});
   const p=JSON.parse(output.trim().slice('ECONOMY-CONSERVATION-PLAN '.length));
-  assert.deepEqual(p.partitions,wanted);assert.equal(p.plannedLongTicks,wanted.includes('long')?36000:0);assert.equal(p.plannedYearLoads,wanted.includes('long')?5:0);
+  assert.deepEqual(p.partitions,wanted);assert.deepEqual(p.expectedChecks,Object.fromEntries(wanted.map(part=>[part,ECONOMY_RECEIPT_CASES[part].length])));assert.equal(p.plannedLongTicks,wanted.includes('long')?36000:0);assert.equal(p.plannedYearLoads,wanted.includes('long')?5:0);
  }
  assert.throws(()=>execFileSync(process.execPath,[path,'--quick','--long-only','--plan'],{stdio:'pipe'}));
  const g=matrix.groups.find(g=>g.id==='economy-full'),old={...g,commands:[['node',path]]};
@@ -290,13 +375,20 @@ test('economy long supplement selects exactly one short and one long partition, 
 });
 test('economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs',()=>{
  const path='tests/economy-conservation.mjs',short=['node',path,'--quick'],long=['node',path,'--long-only'];
- const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
- const longCases=Array.from({length:7},(_,i)=>'PASS EC3.'+(i+1)+' exact');
- const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":70,"failed":0,"boots":42}\n';
- const longBody=longCases.join('\n')+'\nECONOMY-CONSERVATION-SUMMARY {"actualTicks":36000,"yearLoads":5}\nECONOMY-CONSERVATION-PARTITION {"partition":"long","passed":7,"failed":0,"boots":1}\n';
- const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 70/70 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
+ const {short:shortNames,long:longNames}=ECONOMY_RECEIPT_CASES;
+ const shortCases=shortNames.map(name=>'PASS '+name),longCases=longNames.map(name=>'PASS '+name);
+ const marker=(partition,passed,boots)=>'ECONOMY-CONSERVATION-PARTITION '+JSON.stringify({partition,passed,failed:0,boots});
+ const finish=(parts,n)=>`${economyLabel(parts)}: ${n}/${n} passed`;
+ const stats='ECONOMY-CONSERVATION-SUMMARY {"actualTicks":36000,"yearLoads":5}';
+ const shortBody=[...shortCases,marker('short',shortCases.length,42),''].join('\n');
+ const longBody=[...longCases,stats,marker('long',longCases.length,1),''].join('\n');
+ const shortLog=shortBody+finish(['short'],shortCases.length),longLog=longBody+finish(['long'],longCases.length);
  assert.ok(resultOK(short,0,shortLog));assert.ok(resultOK(long,0,longLog));
- assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 77/77 passed'));
+ assert.ok(resultOK(['node',path],0,shortBody+longBody+finish(['short','long'],shortCases.length+longCases.length)));
+ assert.ok(!resultOK(short,0,shortLog.replace(shortCases[0],shortCases[0]+' fake')),'same-prefix replacement');
+ assert.ok(!resultOK(short,0,shortLog+'\n'+finish(['short'],shortCases.length)),'duplicate final');
+ assert.ok(!resultOK(long,0,longLog.replace(stats,stats+'\n'+stats)),'duplicate long evidence');
+ assert.ok(!resultOK(short,0,shortLog.replace(shortCases[0]+'\n','').replace(finish(['short'],shortCases.length),shortCases[0]+'\n'+finish(['short'],shortCases.length))),'late case following partition');
  for(const bad of [shortLog.replace(shortCases[0]+'\n',''),shortLog.replace(shortCases[0],shortCases[1]),shortLog.replace(shortCases[0],'PASS EC4 replaced'),shortLog.replace('"partition":"short"','"partition":"long"')])assert.ok(!resultOK(short,0,bad));
  for(const bad of [longLog.replace('36000','35999'),longLog.replace('"yearLoads":5','"yearLoads":4'),longLog.replace(longCases[0]+'\n',''),longLog.replace(longCases[0],longCases[1]),shortBody+longLog])assert.ok(!resultOK(long,0,bad));
  assert.ok(!resultOK(long,0,shortLog));assert.ok(!resultOK(short,0,longLog));assert.ok(!resultOK(long,1,longLog));
@@ -750,8 +842,12 @@ test('formal warehouse suites are selected, not replaced by prototype receipts',
  assert.ok(select([],'full').selected.some(g=>g.id===id));
  assert.ok(select([],'release').selected.some(g=>g.id===id));
  assert.ok(select(['src/42-harvest.js']).deferred.some(g=>g.id===id));
- const group=matrix.groups.find(g=>g.id===id);assert.equal(group.commands.length,2);
- const [warehouse,index]=group.commands;
+ const group=matrix.groups.find(g=>g.id===id);
+ const physical=['node','tests/warehouse-economy-accounting.mjs'],warehouse=['node','tests/industrial-warehouse.mjs'],index=['node','tests/warehouse-reserved-index.mjs'];
+ assert.deepEqual(group.commands,[physical,warehouse,index]);
+ assert.deepEqual(ids([physical[1]]),[id]);
+ const physicalSummary='PASS warehouse economy oracle: deposit, withdraw/refund, consume, cold read, demolition';
+ assert.ok(resultOK(physical,0,physicalSummary));assert.ok(!resultOK(physical,0,'PASS partial fixture'));assert.ok(!resultOK(physical,0,physicalSummary+'\n'+physicalSummary));
  const rows=Array.from({length:13},(_,i)=>'ok '+(i+1)+' fixture'),summary='industrial warehouse V1 tests passed';
  assert.ok(resultOK(warehouse,0,[...rows,summary].join('\n')));
  assert.ok(!resultOK(warehouse,0,[...rows.slice(1),summary].join('\n')));

@@ -69,8 +69,8 @@ const legacyLoadOk = !!legacyReload.sim.api &&
 const legacyDiffersFromF3 = JSON.stringify(legacyGrid) !== JSON.stringify(prodGrid);
 
 // Same-seed 22x22 remains on legacy F and still gets the frontier layout.
-const d22 = bootGame(seed, { search: `?new=1&seed=${seed}&tutorial=0` });
-const legacy22 = d22.sim.api.observe().terrainVersion === 1 && !!d22.sim.grid.frontierLayoutPlan;
+const d22 = bootGame(seed, { search: `?new=1&seed=${seed}&size=22&tutorial=0` });
+const legacy22 = d22.sim.grid.length === 22 * 22 && d22.sim.api.observe().terrainVersion === 1 && !!d22.sim.grid.frontierLayoutPlan;
 
 const out = {
   schema: 'frosthold-f3-production-parity-v1',

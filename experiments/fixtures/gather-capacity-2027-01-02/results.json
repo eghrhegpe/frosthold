@@ -1,0 +1,282 @@
+{
+  "fresh": [
+    {
+      "seed": 11,
+      "camps": 1,
+      "time": 460,
+      "gatherBuilt": 1,
+      "deliveredFood": 76,
+      "perCampFood": 76,
+      "pop": 5,
+      "foodStock": 6,
+      "health": 54.9,
+      "campsDetail": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 3,
+          "frontier": true,
+          "complete": true,
+          "crew": 2,
+          "seasonCapacity": 254,
+          "seasonUsed": 1,
+          "seasonRemaining": 253
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "camps": 2,
+      "time": 460,
+      "gatherBuilt": 2,
+      "deliveredFood": 125,
+      "perCampFood": 62.5,
+      "pop": 5,
+      "foodStock": 53.9,
+      "health": 70,
+      "campsDetail": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 3,
+          "frontier": true,
+          "complete": true,
+          "crew": 1,
+          "seasonCapacity": 252,
+          "seasonUsed": 4,
+          "seasonRemaining": 248
+        },
+        {
+          "id": 3,
+          "x": 0,
+          "z": 3,
+          "frontier": false,
+          "complete": true,
+          "crew": 2,
+          "seasonCapacity": 276,
+          "seasonUsed": 4,
+          "seasonRemaining": 272
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "camps": 1,
+      "time": 460,
+      "gatherBuilt": 1,
+      "deliveredFood": 77,
+      "perCampFood": 77,
+      "pop": 5,
+      "foodStock": 7.5,
+      "health": 55.1,
+      "campsDetail": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 3,
+          "frontier": true,
+          "complete": true,
+          "crew": 2,
+          "seasonCapacity": 275.5,
+          "seasonUsed": 2,
+          "seasonRemaining": 273.5
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "camps": 2,
+      "time": 460,
+      "gatherBuilt": 2,
+      "deliveredFood": 123,
+      "perCampFood": 61.5,
+      "pop": 5,
+      "foodStock": 51.7,
+      "health": 70,
+      "campsDetail": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 3,
+          "frontier": true,
+          "complete": true,
+          "crew": 2,
+          "seasonCapacity": 273.5,
+          "seasonUsed": 3,
+          "seasonRemaining": 270.5
+        },
+        {
+          "id": 3,
+          "x": 0,
+          "z": 3,
+          "frontier": false,
+          "complete": true,
+          "crew": 2,
+          "seasonCapacity": 273,
+          "seasonUsed": 3,
+          "seasonRemaining": 270
+        }
+      ]
+    }
+  ],
+  "pop32": {
+    "baseline": {
+      "upgraded": false,
+      "targetId": 29,
+      "isolatedBuildingsOff": 45,
+      "toolsBefore": {
+        "stock": 13,
+        "posts": 14,
+        "coverage": 0.929
+      },
+      "toolsActualAtWarmup": {
+        "actualUsers": 5,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9240,
+        "to": 9420,
+        "seconds": 180
+      },
+      "upgrade": null,
+      "batchesGathered": 18,
+      "seasonResets": 2,
+      "deliveredFoodDelta": 167.2,
+      "campEnd": {
+        "forestCells": 168,
+        "matureTrees": 511,
+        "seasonCapacity": 166.5,
+        "seasonUsed": 5,
+        "seasonRemaining": 161.5
+      },
+      "campCrewEnd": 2,
+      "campStatusEnd": "工作中 · 在岗 2/2",
+      "variantEnd": null,
+      "cycleMultiplier": 1,
+      "popEnd": 32,
+      "foodStockEnd": 256.8
+    },
+    "upgraded": {
+      "upgraded": true,
+      "targetId": 29,
+      "isolatedBuildingsOff": 45,
+      "toolsBefore": {
+        "stock": 13,
+        "posts": 14,
+        "coverage": 0.929
+      },
+      "toolsActualAtWarmup": {
+        "actualUsers": 3,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9240,
+        "to": 9420,
+        "seconds": 180
+      },
+      "upgrade": {
+        "startedAt": 9152,
+        "completedAt": 9192,
+        "doneAtWarmup": true
+      },
+      "batchesGathered": 19,
+      "seasonResets": 2,
+      "deliveredFoodDelta": 166.6,
+      "campEnd": {
+        "forestCells": 170,
+        "matureTrees": 512,
+        "seasonCapacity": 167,
+        "seasonUsed": 6,
+        "seasonRemaining": 161
+      },
+      "campCrewEnd": 2,
+      "campStatusEnd": "工作中 · 在岗 2/2",
+      "variantEnd": "sortingShelf",
+      "cycleMultiplier": 0.8,
+      "popEnd": 32,
+      "foodStockEnd": 258.6
+    }
+  },
+  "pop53": {
+    "lowCap": {
+      "baseline": {
+        "upgraded": false,
+        "targetId": 34,
+        "isolatedBuildingsOff": 59,
+        "toolsBefore": {
+          "stock": 20,
+          "posts": 32,
+          "coverage": 0.625
+        },
+        "toolsActualAtWarmup": {
+          "actualUsers": 8,
+          "actualCoverage": 1,
+          "actualMult": 1
+        },
+        "window": {
+          "from": 6482,
+          "to": 6570,
+          "seconds": 88
+        },
+        "upgrade": null,
+        "batchesGathered": 4,
+        "seasonResets": 1,
+        "deliveredFoodDelta": 4,
+        "campEnd": {
+          "forestCells": 13,
+          "matureTrees": 47,
+          "seasonCapacity": 12,
+          "seasonUsed": 0,
+          "seasonRemaining": 12
+        },
+        "campCrewEnd": 2,
+        "campStatusEnd": "工作中 · 在岗 2/2",
+        "variantEnd": null,
+        "cycleMultiplier": 1,
+        "popEnd": 53,
+        "foodStockEnd": 289.8
+      }
+    },
+    "midCap": {
+      "baseline": {
+        "upgraded": false,
+        "targetId": 56,
+        "isolatedBuildingsOff": 59,
+        "toolsBefore": {
+          "stock": 20,
+          "posts": 32,
+          "coverage": 0.625
+        },
+        "toolsActualAtWarmup": {
+          "actualUsers": 8,
+          "actualCoverage": 1,
+          "actualMult": 1
+        },
+        "window": {
+          "from": 6482,
+          "to": 6570,
+          "seconds": 88
+        },
+        "upgrade": null,
+        "batchesGathered": 7.5,
+        "seasonResets": 1,
+        "deliveredFoodDelta": 10,
+        "campEnd": {
+          "forestCells": 28,
+          "matureTrees": 105,
+          "seasonCapacity": 24.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 24.5
+        },
+        "campCrewEnd": 2,
+        "campStatusEnd": "前往岗位 · 在岗 2/2",
+        "variantEnd": null,
+        "cycleMultiplier": 1,
+        "popEnd": 53,
+        "foodStockEnd": 295.8
+      }
+    }
+  }
+}

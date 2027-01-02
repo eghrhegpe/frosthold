@@ -30,7 +30,8 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
-  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
+  get territory(){return territorySnapshot()},
+  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get worldBoot(){return WORLD_BOOT}, get terrainVersion(){return TERRAIN_VERSION}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime}, get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v}, get watchRange(){return watchStatsFor('stone').range}, get watchDps(){return watchStatsFor('stone').dps}, get WATCH_STATS(){return WATCH_STATS}, watchStatsFor, watchTier, watchLabelForVariant, watchInterceptForecast, watchInterceptText,

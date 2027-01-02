@@ -1,4 +1,17 @@
 let trafficHeatOn=false;
+let mineralMapOn=false;
+const mineralMapStone=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffdc7a,size:5,sizeAttenuation:false,depthTest:false,depthWrite:false}));
+const mineralMapOre=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0x81dbff,size:5,sizeAttenuation:false,depthTest:false,depthWrite:false}));
+for(const marker of [mineralMapStone,mineralMapOre]){
+ marker.visible=false;marker.renderOrder=20;scene.add(marker);
+}
+function refreshMineralMap(){
+ const visible=mineralMapOn&&mode==='select';
+ for(const [type,marker,offset] of [['stonePit',mineralMapStone,-.14],['mine',mineralMapOre,.14]]){
+  marker.visible=visible;
+  if(visible)drawRangeMarkers(marker,grid.filter(t=>mineralRemaining(type,t)>0).map(t=>({x:t.wx+offset,z:t.wz})));
+ }
+}
 function trafficHeatText(){let total=0,loaded=0,cells=0;for(let k=0;k<trafficCounts.length;k++){if(trafficCounts[k]){cells++;total+=trafficCounts[k];loaded+=trafficLoaded[k]}}return `交通热力：${cells} 格 · 通行 ${total} 次 · 载货 ${loaded} 次（蓝=低频，橙/红=高频；只统计村民实际跨格）`;}
 function refreshTrafficHeat(){
  if(!trafficHeatOn||mode!=='select')return;
@@ -24,6 +37,43 @@ rangeOverlay.add(boundary,markers,plantMarkers);
 rangeOverlay.visible=false;
 rangeOverlay.renderOrder=20;
 scene.add(rangeOverlay);
+// F4 territory boundary overlay: visible only in land management or build
+// placement, hidden during normal select-mode play to keep the landscape clean.
+const territoryOverlay=new THREE.Group();
+territoryOverlay.visible=false;
+territoryOverlay.renderOrder=89;
+ground.add(territoryOverlay);
+let territoryOverlayBuiltRevision=-1;
+const territoryOwnedLineMat=new THREE.LineBasicMaterial({color:0xb8f28f,transparent:true,opacity:.98,depthTest:false,depthWrite:false,toneMapped:false});
+const territoryUnlockLineMat=new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false});
+function territoryLineGeometry(keys){
+ const size=F4Terrain.TERRITORY_SIZE,y=.16,pts=[];
+ for(const [tx,tz] of keys){
+  const x0=tx*size,x1=(tx+1)*size,z0=tz*size,z1=(tz+1)*size;
+  pts.push(new THREE.Vector3(x0,y,z0),new THREE.Vector3(x1,y,z0),new THREE.Vector3(x1,y,z0),new THREE.Vector3(x1,y,z1),
+   new THREE.Vector3(x1,y,z1),new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z0));
+ }
+ return new THREE.BufferGeometry().setFromPoints(pts);
+}
+function rebuildTerritoryOverlay(){
+ const owned=ownedTerritories(),unlock=typeof f4UnlockableTerritories==='function'?f4UnlockableTerritories():[];
+ for(const child of [...territoryOverlay.children]){territoryOverlay.remove(child);child.geometry?.dispose?.()}
+ const add=(keys,mat)=>{
+  if(!keys.length)return;
+  const geo=territoryLineGeometry(keys),line=new THREE.LineSegments(geo,mat);
+  line.renderOrder=89;line.frustumCulled=false;territoryOverlay.add(line);
+ };
+ add(owned,territoryOwnedLineMat);
+ add(unlock,territoryUnlockLineMat);
+ territoryOverlayBuiltRevision=territoryOverlayRevision;
+}
+function refreshTerritoryOverlay(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return;
+ const open=typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open');
+ const show=mode!=='select'||(open&&typeof activePage!=='undefined'&&(activePage==='land'||activePage==='build'));
+ if(territoryOverlayBuiltRevision!==territoryOverlayRevision)rebuildTerritoryOverlay();
+ territoryOverlay.visible=show;
+}
 function forestCandidateText({cut,plant}){
  return `可采伐候选 ${cut.length} 棵（实际采伐受储备、额度及认领限制） · 可种植 ${plant.length} 处`;
 }
@@ -41,8 +91,8 @@ function drawRangeMarkers(cloud,points){
  cloud.frustumCulled=false;
 }
 function showWorkRange(x,z){
- const mine=mode==='mine',lumber=mode==='lumber',watch=mode==='watch';
- const radius=watch?watchStatsFor('wooden').range:mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:mode==='gather'?FOREST_FOOD_RADIUS:mode==='hunter'?4.5:0;
+ const mineral=Object.hasOwn(MINERAL_DEPOSITS,mode),lumber=mode==='lumber',watch=mode==='watch';
+ const radius=watch?watchStatsFor('wooden').range:mineral?MINERAL_DEPOSITS[mode].radius:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:mode==='gather'?FOREST_FOOD_RADIUS:mode==='hunter'?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
@@ -57,9 +107,9 @@ function showWorkRange(x,z){
   plants=candidates.plant;
   const mature=treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(b,id)&&!footprint.has(grid[p.cell])?1:0),0);
   label=`范围内成树 ${mature} 棵 · 金色可采伐候选 ${points.length} 棵（非保证可采伐） · 绿色可种植 ${plants.length} 处`;
- }else if(mine){
-  points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
-  label=`🪨 ${points.length}`;
+ }else if(mineral){
+  points=mineralCells(mode,x,z).map(t=>({x:t.wx,z:t.wz}));
+  label=mineralStockText(mode,x,z);
  }else if(mode==='hunter'){
   const q=huntingStatus(b,footprint);points=q.liveCellKeys.map(k=>({x:grid[k].wx,z:grid[k].wz}));label=huntingRangeText(q);
  }else if(mode==='fisher'){
@@ -124,6 +174,7 @@ function clearingQuote(tiles,tool,{clearedCells=null}={}){
  for(const t of tiles){
   const ignored=!!clearedCells?.has(t);
   if(!t||((t.build||t.road||t.roadSite)&&!ignored)||busy.has(t)||jobs.has(t)||t.type==='water')continue;
+  if(typeof tileInOwnedTerritory==='function'&&!tileInOwnedTerritory(t))continue;
   const ids=trees.get(t);
   const job={t,key:t.z*GRID_W+t.x,progress:0,workTime:0,worker:null};
   if(t.type==='rock'&&tool!=='fell'){
@@ -517,7 +568,7 @@ function updatePreview({x,z},why){
  const access=typeof buildingAccessFacts==='function'?buildingAccessFacts({type:mode,x,z,rot:rotation},'*'):null;
  const accessCells=access&&access.hasAccessDef?access.cells:[];
  const accessByKey=new Map(accessCells.map(c=>[c.gz*GRID_W+c.gx,c]));
- const overlay=[...cells,...(mode==='mine'?grid.filter(t=>ironSite(t)&&!cells.includes(t)):[]),...zone,...critTiles];
+ const overlay=[...cells,...zone,...critTiles];
  const seen=new Set(overlay.map(t=>t&&t.z*GRID_W+t.x));
  for(const c of accessCells){
   const t=grid[c.gz*GRID_W+c.gx];
@@ -529,7 +580,7 @@ function updatePreview({x,z},why){
   if(cells.includes(t))return why?planBad:(inCrit.has(t)?0xff9b42:planGood);
   if(inCrit.has(t))return 0xff9b42;
   if(inZone.has(t))return sealHit?planBad:0xffd94a;
-  return mode==='mine'?planRock:planGood;
+  return planGood;
  };
  showCells(overlay,tintCell,accessCells.map(c=>grid[c.gz*GRID_W+c.gx]).filter(Boolean));
 }
@@ -612,7 +663,7 @@ function describePlan(plan,touch){
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
    why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?' · 拖动微调':' · 点击放置');
   if(!why&&buildingDefs[mode]?.beds)text+=' · '+houseOrderBudgetText();
-  if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
+
   if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
   if(!why&&preview){
    const b={type:mode,x:end.x,z:end.z,rot:rotation},footprint=new Set(footprintCells(mode,end.x,end.z,rotation));
@@ -689,6 +740,7 @@ function stagePlacement(p){
 }
 // Inventory or a site condition can change while the finger is off the map.
 function refreshPlacement(){
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  const plan=pendingPlacement;
  if(!plan){
   if(preview?.visible){

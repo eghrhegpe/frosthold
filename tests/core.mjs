@@ -158,7 +158,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   get plantedTreeIds(){return plantedTreeIds}, get groundLots(){return groundLots}, get workOptions(){return workOptions},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
-  get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
+  get removedForest(){return removedForest}, stoneSeconds,mineralStock,mineralCells,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
@@ -1425,16 +1425,18 @@ for(const cancel of [false,true]){
  sim.resources.tools=20;
  check('Equipped mining takes 12 seconds',sim.stoneSeconds()===12);
  const [x,z]=firstSpot(sim,'stonePit');
- const cells=sim.footprintCells('stonePit',x,z,0);
+ const cells=sim.mineralCells('stonePit',x,z);
+ const initial=sim.mineralStock('stonePit',x,z);
  for(const b of sim.buildings)b.active=false;
  sim.placeBuilding('stonePit',x,z,0,true);
  const pit=sim.buildings.at(-1);
  sim.fast(90);
- const left=sim.pitStock(cells);
- check('Pit depletes only on real output',left<60&&60-left===sim.deliveries.stone+sim.groundLots.filter(l=>l.source==='stonePit').reduce((n,l)=>n+l.amount,0),{left,stone:sim.deliveries.stone});
+ const left=sim.mineralStock('stonePit',x,z);
+ check('Pit depletes only on real output',left<initial&&initial-left===sim.deliveries.stone+sim.groundLots.filter(l=>l.source==='stonePit').reduce((n,l)=>n+l.amount,0),{left,stone:sim.deliveries.stone});
  sim.save();
  const restored=boot();restored.savedRaw=sim.savedRaw;restored.load();
- check('Underground stock survives reload',restored.pitStock(restored.footprintCells('stonePit',x,z,0))===left);
+ check('Underground stock survives reload',restored.mineralStock('stonePit',x,z)===left);
+ sim.resources.pitLeft??={};
  for(const t of cells)sim.resources.pitLeft[sim.grid.indexOf(t)]=0;
  check('Exhausted pit stops hiring',!sim.p2.jobs.stonePit.canAssign(pit));
  sim.inspect(pit);sim.demolish();
@@ -2756,7 +2758,7 @@ if (includeStrategy) {
     { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2), felled, noGatherJobs });
 }
 
-// ---- T9.1 ore -> tool chain: mine rock adjacency / deactivation + blacksmith 2 ore + 1 wood -> 1 tool ----
+// ---- T9.1 ore -> tool chain: shared underground ore reserve / deactivation + blacksmith 2 ore + 1 wood -> 1 tool ----
 {
   const sim = boot(); simCount++;
   sim.resources.wood=72; // fund both construction sites with logging disabled
@@ -2765,13 +2767,17 @@ if (includeStrategy) {
     for (const t of sim.grid) {
       if (t.type === 'water' || t.build) continue;
       const x = Math.round(t.wx), z = Math.round(t.wz);
-      if (sim.grid.some(c => c.type === 'rock' && Math.hypot(c.wx - x, c.wz - z) <= 2.0)) continue;
       const cells = sim.footprintCells('mine', x, z, 0);
       if (cells.length && cells.every(c => c && c.type !== 'water' && !c.build)
         && Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) <= 0.42) return [x, z];
     }
     return null;
   })();
+  // Isolate the candidate from underground reserve to assert the placement gate on a depleted site.
+  if (noRockSpot) {
+    sim.resources.oreLeft ??= {};
+    for (const c of sim.mineralCells('mine', noRockSpot[0], noRockSpot[1])) sim.resources.oreLeft[sim.grid.indexOf(c)] = 0;
+  }
   const rejectedFar = !!noRockSpot && sim.canPlace('mine', noRockSpot[0], noRockSpot[1], 0) === false;
 
   // silence other producers so ore can only come from the mine
@@ -2796,9 +2802,10 @@ if (includeStrategy) {
   const oreGain = sim.resources.ore - ore0, delOreGain = sim.deliveries.ore - delOre0;
   const mineDelivered = oreGain > 0 && delOreGain > 0 && near(oreGain, delOreGain, 1e-6);
 
-  // clear every rock within 2.0 of the mine -> miner releases and nobody keeps a mine job
+  // deplete the shared underground reserve in the mine's 8-cell range -> miner releases and nobody keeps a mine job
   let cleared = 0;
-  for (const t of sim.grid) if (t.type === 'rock' && Math.hypot(t.wx - mine.x, t.wz - mine.z) <= 2.0) { t.type = 'grass'; cleared++; }
+  sim.resources.oreLeft ??= {};
+  for (const t of sim.mineralCells('mine', mine.x, mine.z)) { sim.resources.oreLeft[sim.grid.indexOf(t)] = 0; cleared++; }
   for (let wait=0; wait<2400 && sim.villagers.some(v=>v.job?.type==='mine'); wait++) sim.stepWorld(0.05);
   const noMineJobs = sim.villagers.every(v => !v.job || v.job.type !== 'mine');
 
@@ -2848,7 +2855,7 @@ if (includeStrategy) {
     // 在途补料可以抵达把本地缓存补得更满；关键是工具满额时既不生产、也不扣本地矿/木。
     capOk = capDetail.tools === 30 && capDetail.ore === 10 && capDetail.wood === 100 && capDetail.localOre >= 4 && capDetail.localWood >= 2 && capDetail.delDelta === 0;
   }
-  check('T9.1 mine requires rock (reject open ground, accept near rock), hauls ore, stops when rock cleared; blacksmith turns 2 ore + 1 wood into 1 tool and caps at 30',
+  check('T9.1 mine requires underground ore reserve (reject depleted ground, accept near reserve), hauls ore, stops when deposit depleted; blacksmith turns 2 ore + 1 wood into 1 tool and caps at 30',
     rejectedFar && nearOk && placedMine && mineBuilt && mineDelivered && cleared > 0 && noMineJobs
     && placedBs && bsBuilt && !!first && !!second && first.oreTotal === baseOreTotal-2*(1+first.pending) && first.woodTotal === baseWoodTotal-(1+first.pending) && first.tools === 21
     && dOre === -2*(2+outstanding) && dWood === -(2+outstanding) && dTools === 2 && capOk,

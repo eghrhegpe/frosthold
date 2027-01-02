@@ -249,11 +249,13 @@ function quickPanel(content,page){
  const items=quickItems(page),selected=items.find(i=>i.key===activeKey)||null,item=economy?(selected||items[0]):selected;
  const detailId=economy?'economyDetail':'quickInfo';
  const settlement=page==='overview';
- const keys=items.map(i=>i.key).join(',');
+ const territoryKey=page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?'|T'+territorySnapshot().ownedCount:'';
+ const keys=items.map(i=>i.key).join(',')+territoryKey;
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
    content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}">
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p><p class="quickBuckets pageSub"></p>':''}
+     ${page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?`<div class="quickTerritory" data-territory-quick>${territoryUnlockPanelHtml()}</div>`:''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
      <div class="toolInfo quickInfo" id="${detailId}" role="region" data-ui-surface="contextual" aria-labelledby="quickTitle" ${economy?'':'hidden'}><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
      ${page==='land'?'<div class="pageActions"><button data-open-build-group="land">打开土地工具</button><button data-traffic-heat="1">交通热力</button></div>':''}

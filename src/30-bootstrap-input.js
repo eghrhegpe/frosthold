@@ -70,6 +70,8 @@ function toolHint(){
 function setMode(m){
  stopGestures();closeInspect();clearPlacement();
  mode=m;
+ refreshMineralMap();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  document.body.dataset.buildMode=m;
  document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));
  makePreview();
@@ -344,11 +346,15 @@ function demolishSelected(){
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
 // keepChallenge 只用于“同一个世界”的重置/恢复；新建世界和切换世界永远以目标世界自己的存档为准，
 // 不能把当前世界的五年挑战任务靠 URL 参数带到另一个世界（否则新世界会直接进入挑战、进不了自由经营）。
-function worldBootQuery(seed,worldId,width,height,keepChallenge=false){
+function worldBootQuery(seed,worldId,width,height,keepChallenge=false,terrainVersion=TERRAIN_VERSION){
  const parts=[];if(keepChallenge&&first30)parts.push('first30=1');
  parts.push('new=1','seed='+((seed>>>0)));
- const w=validWorldDimension(width)?width:WORLD_DEFAULT_WIDTH,h=validWorldDimension(height)?height:WORLD_DEFAULT_HEIGHT;
- const nonDefault=w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;
+ const tv=validTerrainVersion(terrainVersion)??TERRAIN_VERSION;
+ const base=tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_WIDTH;
+ const ok=terrainSupportsDimensions(tv,width,height);
+ const w=ok?width:base,h=ok?height:(tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_HEIGHT);
+ if(tv===TERRAIN_VERSION_F4)parts.push('terrain=f4');
+ const nonDefault=tv===TERRAIN_VERSION_F4||w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;
  if(nonDefault){parts.push('w='+w,'h='+h);}
  if(worldId)parts.push('world='+encodeURIComponent(worldId));
  return '?'+parts.join('&');
@@ -357,23 +363,28 @@ function freshWorldSeed(){
  const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
  return mixed||1;
 }
-function startFreshWorld(seed,worldId=null,confirmedRecovery=false,width=null,height=null){
+function startFreshWorld(seed,worldId=null,confirmedRecovery=false,width=null,height=null,terrainVersion=null){
  // 兼容恢复对话框的 startFreshWorld(seed, true)：第二个布尔参数表示“玩家已明确确认清理存档”。
  if(typeof worldId==='boolean'){confirmedRecovery=worldId;worldId=null;}
  if(persistenceLoading||(persistenceLoadBlocked&&!confirmedRecovery))return false;
- const w=validWorldDimension(width)?width:(WORLD.width||WORLD_DEFAULT_WIDTH);
- const h=validWorldDimension(height)?height:(WORLD.height||WORLD_DEFAULT_HEIGHT);
+ const tv=validTerrainVersion(terrainVersion)??validTerrainVersion(WORLD.terrainVersion)??TERRAIN_VERSION;
+ const curW=WORLD.width||(tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_WIDTH),curH=WORLD.height||(tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_HEIGHT);
+ const ok=terrainSupportsDimensions(tv,width,height);
+ const w=ok?width:curW,h=ok?height:curH;
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  resettingSave=true;
- location.search=worldBootQuery(seed,worldId,w,h,true);
+ location.search=worldBootQuery(seed,worldId,w,h,true,tv);
  return true;
 }
-function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
+function newWorld(seed,width=null,height=null,terrainVersion=null){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
  const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
- const w=Number(width),h=Number(height);
- if(!validWorldDimensions(w,h)){message(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数。`);return false;}
+ const tv=terrainVersion==null?defaultTerrainVersion(width??WORLD_DEFAULT_WIDTH,height??WORLD_DEFAULT_HEIGHT):Number(terrainVersion);
+ if(validTerrainVersion(tv)!==tv){message('地形生成版本不受支持。');return false;}
+ const defSize=tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_WIDTH;
+ const w=Number(width==null?defSize:width),h=Number(height==null?defSize:height);
+ if(!terrainSupportsDimensions(tv,w,h)){message(terrainDimensionError(tv,w,h)+'。');return false;}
  // 新建世界前把当前世界最新快照写入归档槽（不先改写统一槽：若随后清槽失败，原档字节保持原样）。
  if(WORLD&&WORLD.id){
   try{
@@ -386,12 +397,12 @@ function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const id=makeWorldInstanceId(s);
- upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,frontierVersion:1,terrainVersion:defaultTerrainVersion(w,h),hasSave:false,
+ upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,frontierVersion:1,terrainVersion:tv,hasSave:false,
   updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false});
  store.activeId=id;
  writeWorldStore(store);
  resettingSave=true;
- location.search=worldBootQuery(s,id,w,h);
+ location.search=worldBootQuery(s,id,w,h,false,tv);
  return s;
 }
 function requestResetCurrentWorld(){
@@ -414,7 +425,7 @@ function resetCurrentWorld(confirmedRecovery=false){
  store.activeId=WORLD.id;
  writeWorldStore(store);
  resettingSave=true;
- location.search=worldBootQuery(WORLD.seed,WORLD.id,WORLD.width,WORLD.height,true);
+ location.search=worldBootQuery(WORLD.seed,WORLD.id,WORLD.width,WORLD.height,true,TERRAIN_VERSION);
  return true;
 }
 function switchWorld(id){

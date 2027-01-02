@@ -269,6 +269,10 @@ def smoke(args):
         var_ok = any(v.get("key") == "stone" and v.get("label") == "石基住宅" for v in vars_house)
         print("variants(house):", "PASS" if var_ok else "FAIL", vars_house)
         if not var_ok: failures.append("variants")
+        vars_well = page.evaluate("() => window.__viewer.variants('well')")
+        well_ok = any(v.get("key") == "cistern" and v.get("label") == "蓄水井" and v.get("upgradeOnly") for v in vars_well)
+        print("variants(well):", "PASS" if well_ok else "FAIL", vars_well)
+        if not well_ok: failures.append("variants-well")
         # 分料架已进入正式游戏，预览器应直接使用正式变体，不再重复登记预制。
         vars_smithy = page.evaluate("() => window.__viewer.variants('blacksmith')")
         smithy_ok = sum(v.get("key") == "sortingRack" for v in vars_smithy) == 1 and any(

@@ -50,13 +50,13 @@ function gameApiSiteDependencySignature(type,base){
   s+='|W'+Number(wildlifeEnabled());
   if(wildlifeEnabled())s+='|H'+herds.map(h=>h.id+':'+Number(h.population>0)+':'+h.habitatCellKeys.join(',')).join(';')+'|L'+[...herdLiveForestKeys()].sort((a,b)=>a-b).join(',');
  }
- if(type==='stonePit'){
-  s+='|P';const pit=resources.pitLeft||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
+ if(Object.hasOwn(MINERAL_DEPOSITS,type)){
+  s+='|P';const pit=resources[MINERAL_DEPOSITS[type].ledger]||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
   for(const k of keys)s+=k+':'+pit[k]+',';
  }
  return s;
 }
-function gameApiSiteAnchor(t){return !!t&&t.type!=='water'&&!t.build;}
+function gameApiSiteAnchor(t){return !!t&&t.type!=='water'&&!t.build&&tileInOwnedTerritory(t);}
 function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
  const sig=gameApiSiteDependencySignature(type,base);
  const hit=GAME_API_SITE_CACHE.get(type);
@@ -382,6 +382,7 @@ function gameApiObserve(){
  const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
  return {
   version:GAME_API_VERSION,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,terrainVersion:TERRAIN_VERSION,frontierCampAvailable:frontierCampAvailable(),...(strictFrontierEnabled()?{frontierLayout:grid.frontierLayoutPlan??null}:{}),
+  territory:territorySnapshot(),
   revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),housing:housingSummary(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
@@ -617,6 +618,14 @@ function gameApiExecute(action){
  const type=action.type;
  if(typeof type!=='string'||!type)return gameApiFail('动作缺少 type','badArguments');
  if(type==='coverFrost')return p2.frost.cover();
+ if(type==='unlockTerritory'){
+  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return gameApiFail('仅 F4 世界支持领土扩张','unsupported');
+  if(!Number.isInteger(action.tx)||!Number.isInteger(action.tz))return gameApiFail('unlockTerritory 需要整数坐标 tx tz','badArguments');
+  const r=typeof unlockF4Territory==='function'?unlockF4Territory(action.tx,action.tz):{ok:false,code:'unsupported',error:'领土扩张不可用'};
+  if(!r.ok)return gameApiFail(r.error,r.code||'rejected');
+  refreshHUD();
+  return {ok:true,result:r.result};
+ }
  if(type==='build'){
   const buildType=action.building??action.buildingType;
   if(typeof buildType!=='string'||!buildType)return gameApiFail('build 需要 building','badArguments');
@@ -1138,6 +1147,76 @@ function gameApiTraffic(){
  cells.sort((a,b)=>b.count-a.count||a.z-b.z||a.x-b.x);
  return {ok:true,time:gameTime,total,loaded,cells};
 }
+// Live opening audit for F4 integration experiments: candidate anchors are
+// counted with the real canPlace/footprint checks, resource capacity comes
+// from forageRangeStats (the shared seasonal quota), and labor capacity is a
+// mechanical upper bound from the live gather cycle (bare/full tool), never a
+// prediction of delivered food. Candidate anchor counts are not simultaneous
+// building capacity (anchors may overlap).
+function gameApiOpeningAudit(options={}){
+ const workers=Number.isFinite(Number(options.workers))?Math.max(0,Number(options.workers)):2;
+ const workShare=Number.isFinite(Number(options.workShare))?Math.max(0,Math.min(1,Number(options.workShare))):0.6;
+ const countCell=t=>tileInOwnedTerritory(t);
+ const typeCounts={water:0,forest:0,grass:0,rock:0,dry:0},forestCells=new Set();
+ let matureTrees=0,clearableTrees=0,clearWood=0,visibleRockCells=0,surfaceStone=0,forestTreeCount=0;
+ for(const t of grid){
+  if(!t||!countCell(t))continue;
+  if(t.type==='forest')forestCells.add(t.z*GRID_W+t.x);
+  if(t.type==='rock'){visibleRockCells++;surfaceStone+=typeof surfaceRockRemaining==='function'?surfaceRockRemaining(t):(t.rockRemaining||0);}
+ }
+ for(const p of treePositions){
+  if(!p)continue;const t=grid[p.cell];if(!t||!countCell(t))continue;forestTreeCount++;
+  if(treeStateOf(p)!=='mature')continue;matureTrees++;
+  if(!t.build){clearableTrees++;clearWood+=typeof clearingTreeWood==='function'?clearingTreeWood(p.id):0;}
+ }
+ function anchorList(type,needStats=false){
+  const out=[];
+  for(const t of grid){
+   if(!gameApiSiteAnchor(t)||!countCell(t))continue;
+   const x=Math.round(t.wx),z=Math.round(t.wz);
+   let ok=false;for(const rot of [0,1,2,3]){if(canPlace(type,x,z,rot)){ok=true;break}}
+   if(!ok)continue;
+   const item={x,z,distanceToDepot:gameApiRound(Math.hypot(x-depotCenter.x,z-depotCenter.z),3)};
+   if(needStats)item.forage=forageRangeStats({x,z,type});
+   out.push(item);
+  }
+  return out;
+ }
+ const houseSites=anchorList('house');
+ const gatherSites=anchorList('gather',true);
+ let bestGather=null;
+ for(const s of gatherSites){
+  const st=s.forage;
+  if(!bestGather||st.seasonCapacity>bestGather.forage.seasonCapacity||(st.seasonCapacity===bestGather.forage.seasonCapacity&&s.distanceToDepot<bestGather.distanceToDepot))bestGather=s;
+ }
+ const farmSites=anchorList('farm'),plotSites=anchorList('plot');
+ const baseCycle=typeof p2!=='undefined'&&p2&&typeof p2.workInterval==='function'?Number(p2.workInterval(null))||6:6;
+ const bareCycle=baseCycle/P2_NO_TOOL_MULT,fullCycle=baseCycle,batchYield=Number(buildingDefs.gather?.recipe?.outputs?.food||1);
+ const season=FARM_SEASON_SECONDS;
+ const capacity=bestGather?bestGather.forage.seasonCapacity:0;
+ const laborFullPerWorker=season/fullCycle*batchYield;
+ const laborBarePerWorker=season/bareCycle*batchYield;
+ const laborExample=workers*season*workShare/bareCycle*batchYield;
+ const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
+ return {
+  terrainVersion:TERRAIN_VERSION,territory:territorySnapshot(),
+  geography:{ownedCells:grid.filter(countCell).length,water:grid.filter(t=>t&&countCell(t)&&t.type==='water').length,
+   forestCells:forestCells.size,rockCells:visibleRockCells,grassCells:grid.filter(t=>t&&countCell(t)&&(t.type==='grass'||t.type==='dry')).length,
+   forestTrees:forestTreeCount,matureTrees,clearableMatureTrees:clearableTrees,clearWood:gameApiRound(clearWood,2),visibleRockCells,surfaceStone:gameApiRound(surfaceStone,2)},
+  sites:{
+   housing:{label:'住宅候选选址',candidateAnchors:houseSites.length,bedsPerHouse:buildingDefs.house?.beds??null,note:'候选锚点数量，不是可同时建设的住宅数量；锚点之间可能重叠'},
+   gather:{candidateAnchors:gatherSites.length,best:bestGather?{x:bestGather.x,z:bestGather.z,distanceToDepot:bestGather.distanceToDepot,forestCells:bestGather.forage.forestCells,matureTrees:bestGather.forage.matureTrees,seasonCapacity:gameApiRound(bestGather.forage.seasonCapacity,2),seasonRemaining:gameApiRound(bestGather.forage.seasonRemaining,2)}:null},
+   farm:{candidateAnchors:farmSites.length,note:'3×3 农田候选锚点数量，不是可同时建设的农田数量'},
+   plot:{candidateAnchors:plotSites.length,note:'单格耕地候选锚点数量'}
+  },
+  gather:{naturalCapacityPerSeason:gameApiRound(capacity,2),resourceCeiling:bestGather?'bestLegalGatherSiteSharedQuota':'none',
+   batchYield,bareCycleSeconds:gameApiRound(bareCycle,2),fullToolCycleSeconds:gameApiRound(fullCycle,2),
+   laborPerWorkerSeasonFullTool:gameApiRound(laborFullPerWorker,2),laborPerWorkerSeasonBare:gameApiRound(laborBarePerWorker,2),
+   example:{workers,workShare,seasonSeconds:season,perSeason:gameApiRound(Math.min(capacity,workers*season*workShare/bareCycle*batchYield),2),laborUpperBound:gameApiRound(laborExample,2)},
+   note:'naturalCapacityPerSeason 是共享林食资源上限；劳动值按当前采集周期机械换算，不含搬运/走动/换季中断'},
+  population:{count:villagers.length,cap:popCap(),annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(villagers.length),2),growthBlock:growth}
+ };
+}
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
@@ -1185,6 +1264,7 @@ const GameAPI={
  explain(target){return gameApiReadFarmCache(gameApiExplain,target)},
  sites(type,limit){return gameApiReadFarmCache(gameApiSites,type,limit)},
  siteCount(type){return gameApiReadFarmCache(gameApiSiteCount,type)},
+ openingAudit(options){return gameApiReadFarmCache(()=>gameApiOpeningAudit(options||{}))},
  executeBatch(actions){
   if(!Array.isArray(actions))return {ok:false,error:'actions 必须是数组',code:'badArguments',mode:'partial_sequential',rolledBack:false,completed:0,results:[]};
   const results=[];
