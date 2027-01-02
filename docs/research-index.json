@@ -2534,6 +2534,143 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "early-forest-economy-late-lumber-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "正式零库存 22×22 开局三年（t=1080、固定5人）四臂对照：先劈柴→护林 / 先护林→劈柴 / 三年不建护林 / 劈柴→矿铁→晚护林；5 seeds 11/23/37/88/5，GameAPI、劳动账本、木石对账、t=720/t=1080 快照与冷读档",
+      "codeCommit": "366e6987803f39ec7da30d0343e1bb601d9d1ebc",
+      "inputCommit": "a0bd2b8d216ad594fd6800fc6fd551c78edb843c",
+      "resultCommit": "366e6987803f39ec7da30d0343e1bb601d9d1ebc",
+      "report": "docs/early-forest-economy-late-lumber-2027-01-02.md",
+      "scripts": [
+        "experiments/early-forest-economy-late-lumber-2027-01-02.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/early-forest-economy-late-lumber-2027-01-02/three-year-arms.json",
+          "sha256": "b4c35c939b3d7c68e3b3cd3c5a1c6fae4670171d1905a81785726c8771603668",
+          "bytes": 786356
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "arms": [
+          "fuel_first",
+          "lumber_first",
+          "defer_lumber",
+          "late_lumber"
+        ],
+        "until": 1080
+      },
+      "keyFindings": {
+        "toolsAt720": {
+          "fuel_first": 9,
+          "lumber_first": 0,
+          "defer_lumber": 3,
+          "late_lumber": 5
+        },
+        "toolsAt1080": {
+          "fuel_first": 43,
+          "lumber_first": 44,
+          "defer_lumber": 2,
+          "late_lumber": 46
+        },
+        "firstToolMedianSeconds": {
+          "fuel_first": 697.5,
+          "lumber_first": 769.5,
+          "late_lumber": 718.75
+        },
+        "lumberCompleteMedianSeconds": {
+          "fuel_first": 261.5,
+          "lumber_first": 148,
+          "late_lumber": 948
+        },
+        "manualFelledWoodMean": {
+          "fuel_first": 18.2,
+          "lumber_first": 16.0,
+          "defer_lumber": 20.6,
+          "late_lumber": 32.0
+        },
+        "lumberWoodMean": {
+          "fuel_first": 18.4,
+          "lumber_first": 26.2,
+          "defer_lumber": 0,
+          "late_lumber": 4.4
+        },
+        "saplingMean": {
+          "fuel_first": 64.2,
+          "lumber_first": 35.2,
+          "defer_lumber": 0,
+          "late_lumber": 26.4
+        },
+        "maturePlusSaplingMean": {
+          "fuel_first": 183.0,
+          "lumber_first": 174.8,
+          "defer_lumber": 107.4,
+          "late_lumber": 118.0,
+          "initial": 128.0
+        },
+        "campCapacityDroppedSeeds": {
+          "fuel_first": 0,
+          "lumber_first": 0,
+          "defer_lumber": 0,
+          "late_lumber": 2
+        },
+        "heatShortfallSecondsBySeed": {
+          "fuel_first": [
+            3.35,
+            0,
+            3.35,
+            0,
+            0
+          ],
+          "lumber_first": [
+            0,
+            0,
+            26.8,
+            0,
+            0
+          ],
+          "defer_lumber": [
+            3.35,
+            0,
+            3.35,
+            3.35,
+            0
+          ],
+          "late_lumber": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "coldBalanceEqualRuns": 20,
+        "woodAndStoneResidualZeroRuns": 20
+      },
+      "notes": [
+        "晚护林在 t=1080 追到 8–10 件工具（均值同 fuel_first），但手伐 28–35 木、成熟树+树苗均值 118（fuel_first 183，初始 128），且 2/5 种子采集营地容量下降。",
+        "永久不建护林到 t=1080 仍只有 0–1 件工具、期末木 0 矿 6–10；铁匠铺有矿无木，平均空闲 1220.6 人秒。",
+        "fuel_first 在第三年出现 2/5 种子 3.35s 轻微供热缺口（defer_lumber 3/5），具体归因留待供热时间线专项；不据此改规则。"
+      ],
+      "unresolved": [
+        "winter-fuel-buffer-at-three-years",
+        "late-lumber-optimal-timing-variant",
+        "early-felling-site-distance-and-roads"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }
