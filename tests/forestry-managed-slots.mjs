@@ -97,4 +97,44 @@ check('modern historical 7 valid records survive native load; renderer cap/dupli
   v.setSavedRawForWorkTest(JSON.stringify(good));assert.ok(v.load());
  }
 });
+
+check('nursery upgrades future planting in place and preserves saved maturity countdowns',()=>{
+ for(const [seed,species,normal] of [[11,'oak',6],[37,'pine',4]]){
+  const {s,api,b,cell,t,v}=setup(seed);
+  b.plantSpecies=species;
+  const plant=()=>{
+   const cursor=s.treeRecords.length;
+   pose(s,b,v,~cell,true,t.wx,t.wz);
+   for(let i=0;i<160&&v.job===b;i++)step(s);
+   assert.equal(s.treeRecords.length,cursor+1);
+   return cursor;
+  };
+  const old=plant();
+  assert.equal(s.saplingIds.get(old),normal);
+  b.forestPlant=false;
+  s.resources.stone=3;
+  for(const worker of s.villagers){worker.retryAt=0;worker.wait=0;}
+  const action={type:'upgradeLumber',buildingId:b.id};
+  const view=()=>api.observe().buildings.find(site=>site.id===b.id);
+  assert.equal(api.execute(action).result.stone,3);
+  assert.equal(view().saplingSeasonReduction,0);
+  for(let i=0;i<2400&&b.upgradeProgress!=null;i++)s.stepWorld(.05);
+  assert.equal(view().variant,'seedlingYard');
+  assert.equal(view().saplingSeasonReduction,1);
+  assert.ok(s.footprintCells(b.type,b.x,b.z,b.rot).every(tile=>tile.build===b));
+  const oldRemaining=s.saplingIds.get(old);
+  assert.ok(oldRemaining>0);
+  idle(s);b.active=true;b.forestPlant=true;
+  const young=plant();
+  assert.equal(s.saplingIds.get(old),oldRemaining);
+  assert.equal(s.saplingIds.get(young),normal-1);
+  assert.ok(s.save());
+  const restored=boot(seed,{nativeRaw:s.savedRaw}).sim;
+  assert.equal(restored.saplingIds.get(young),normal-1);
+  for(let i=0;i<normal-2;i++)restored.forestProbe.growForest();
+  assert.equal(restored.saplingIds.get(young),1);
+  restored.forestProbe.growForest();
+  assert.equal(restored.forestProbe.treeStateOf(restored.treeRecords[young]),'mature');
+ }
+});
 console.log('FORESTRY-SLOT-CONTRACTS '+n+'/'+n);

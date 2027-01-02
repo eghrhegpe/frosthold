@@ -1,8 +1,6 @@
 // 只拼入独立建筑预览器。原型不进入游戏模型注册表、经济或存档。
 function installUpgradePrototypes() {
   for (const [type, key, label, build, accessPoints] of [
-    ['lumber', 'seedlingYard', '育苗护林小屋（预制）', seedlingYardForesterModel],
-    ['gather', 'sortingShelf', '分拣采集小屋（预制）', sortingShelfGatherModel],
     ['tradingPost', 'coveredDock', '带顶卸货贸易站（预制）', coveredDockTradingPostModel],
     ['hunter', 'hideFrame', '晾皮狩猎小屋（预制）', hideFrameHunterModel],
     ['lumber', 'timberCollect', '林边集材小屋（预制）', timberCollectForesterModel, [
@@ -19,97 +17,6 @@ function installUpgradePrototypes() {
     });
     registerBuildingVariant(type, key, { label, prototype: true, ...(accessPoints ? {accessPoints} : {}) });
   }
-}
-
-function seedlingYardForesterModel(g, { box, roofPart, gable, mats }) {
-  const cedar = cottagePaint(0x604731), boards = cottagePaint(0xa37b50), shake = cottagePaint(0x50654b);
-  const bark = cottagePaint(0x755137), endgrain = cottagePaint(0xc0935a);
-  const soil = cottagePaint(0x52432f), leaf = cottagePaint(0x476548), tips = cottagePaint(0x779156);
-  g.add(createSoilPad({width:1.94,depth:1.9,thickness:.082,material:mats.soil}));
-
-  // 左后还是护林工的架锯和整木，右前两行苗圃与采伐区分开。
-  g.add(createStonePlinth({width:1.14,depth:1.02,height:.115,material:mats.stone,x:-.306,z:-.37}));
-  box(1.05,.94,.11,boards,-.305,.595,-.79);
-  for (const x of [-.832,.215]) for (const z of [-.79,.105]) box(.094,1.01,.094,cedar,x,.617,z);
-  for (const x of [-.832,.215]) {
-    box(.117,.10,1.04,cedar,x,1.104,-.337);
-    box(.06,.42,.077,cedar,x,.944,-.020).rotation.x=-.58;
-  }
-  gable(1.05,.96,1.13,.44,.063,boards,shake,cedar,-.31,-.365);
-  roofPart(box(.26,.119,.062,cedar,-.31,1.298,.143));
-  roofPart(box(.14,.035,.016,tips,-.31,1.30,.181));
-
-  for (const x of [-.74,-.19]) {
-    for (const s of [-1,1]) box(.07,.398,.07,cedar,x,.31,.31+s*.075).rotation.x=s*.38;
-    box(.114,.073,.29,cedar,x,.49,.31);
-  }
-  box(.84,.19,.19,bark,-.452,.602,.31);
-  box(.038,.15,.15,endgrain,-.024,.601,.31);
-  box(.027,.47,.11,mats.stone,-.425,.72,.421).rotation.z=.19;
-  box(.096,.07,.15,cedar,-.465,.944,.421);
-  box(.23,.22,.23,bark,-.77,.196,.744);
-  box(.2,.043,.2,endgrain,-.77,.317,.744);
-
-  for (const z of [-.005,.536]) {
-    box(.56,.13,.378,boards,.632,.147,z);
-    box(.48,.033,.296,soil,.632,.217,z);
-    for (const x of [.49,.754]) {
-      const h = x>.6 ? .28 : .34;
-      box(.043,h,.043,cedar,x,.231+h/2,z);
-      box(.12,.074,.12,leaf,x,.27+h*.54,z);
-      box(.088,.064,.088,tips,x,.27+h*.72,z);
-      box(.051,.052,.051,tips,x,.27+h*.91,z);
-    }
-  }
-  // 苗牌与围栏只标出苗床边界，不新增林地或产量。
-  for (const z of [-.35,.82]) box(.064,.43,.064,cedar,.92,.289,z);
-  for (const y of [.23,.39]) box(.05,.06,1.18,boards,.92,y,.235);
-  box(.071,.61,.071,cedar,.43,.39,.812);
-  box(.24,.145,.052,boards,.43,.624,.84);
-  box(.11,.032,.026,leaf,.43,.628,.875);
-}
-
-function sortingShelfGatherModel(g, { box, roofPart, gable, mats }) {
-  const timber = cottagePaint(0x624731), clay = cottagePaint(0xb49c6f), straw = cottagePaint(0xc6a255);
-  const strawEdge = cottagePaint(0xa98444), weave = cottagePaint(0xc2955f), red = cottagePaint(0xb74847);
-  const herb = cottagePaint(0x658656), dried = cottagePaint(0x89945a), forest = cottagePaint(0x506b48);
-  g.add(createSoilPad({width:1.92,depth:1.88,thickness:.087,material:mats.soil}));
-
-  // 有背墙的开敞分拣棚，仍留一个小工作面，不画成种植园或仓库。
-  const cx=-.09, cz=-.278, eave=1.206;
-  box(1.54,.17,1.08,mats.stone,cx,.17,cz);
-  box(1.46,.93,.095,clay,cx,.72,-.747);
-  box(.094,.93,.96,clay,-.789,.72,-.286);
-  for (const x of [-.817,.637]) for (const z of [-.751,.242]) box(.095,1.006,.094,timber,x,.749,z);
-  for (const z of [-.751,.242]) box(1.57,.081,.098,timber,cx,1.187,z);
-  gable(1.47,1.0,eave,.56,.071,clay,straw,strawEdge,cx,cz);
-  // 前檐短束是茅草的体素边缘；不遮住正面货架。
-  for (let i=0;i<9;i++) {
-    const t=(i-4)*.168;
-    roofPart(box(.112,.061,.112,i%3===0?strawEdge:straw,cx+t,eave+.56*(1-Math.abs(t)/.735)+.025,.301));
-  }
-  for (const x of [-.701,.56]) box(.068,.398,.083,timber,x,1.01,.251).rotation.z=x<0?-.67:.67;
-
-  for (const x of [-.59,-.03,.51]) box(.065,.717,.105,timber,x,.61,-.246);
-  for (const y of [.405,.751]) box(1.23,.067,.398,mats.wood,-.047,y,-.207);
-  for (const [x,y,stock] of [[-.427,.784,red],[-.037,.784,herb],[.355,.784,dried],[-.261,.438,red],[.161,.438,herb]]) {
-    box(.29,.117,.267,weave,x,y+.056,-.177);
-    box(.313,.034,.285,strawEdge,x,y+.111,-.177);
-    for (const dx of [-.076,.011,.08]) box(.063,.054,.113,stock,x+dx,y+.137,-.165);
-  }
-  box(.595,.042,.042,timber,.177,1.109,.09);
-  for (const [x,mat] of [[-.03,herb],[.135,dried],[.30,herb],[.442,dried]]) {
-    box(.023,.072,.027,weave,x,1.071,.091);
-    box(.077,.084,.052,mat,x,1.010,.091);
-    box(.108,.063,.069,mat,x,.957,.092);
-  }
-  // 前院留一个采回来的篮子和一丛野果，用于识别用途。
-  box(.331,.171,.285,weave,-.55,.17,.522);
-  box(.352,.043,.304,strawEdge,-.55,.248,.522);
-  for (const x of [-.655,-.547,-.453]) box(.08,.081,.12,red,x,.288,.525);
-  box(.35,.229,.31,forest,.611,.187,.676);
-  box(.22,.16,.22,herb,.545,.331,.685);
-  for (const [x,z] of [[.483,.76],[.647,.708],[.748,.621]]) box(.075,.072,.072,red,x,.34,z);
 }
 
 function coveredDockTradingPostModel(g, { box, roofPart, gable, mats }) {

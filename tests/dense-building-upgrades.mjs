@@ -26,6 +26,7 @@ add('bakery');
 const workshops = [
   { b: add('mill'), action: 'upgradeMill', variant: 'twinMillstones', stone: 4, input: 'grain', output: 'flour' },
   { b: add('woodcutter'), action: 'upgradeWoodcutter', variant: 'dryingRack', stone: 3, input: 'wood', output: 'firewood' },
+  { b: add('gather'), action: 'upgradeGather', variant: 'sortingShelf', stone: 2, output: 'food', amount: 1 },
   { b: add('fisher'), action: 'upgradeFisher', variant: 'netShelter', stone: 3, output: 'food', amount: 1 },
   { b: add('mine'), action: 'upgradeMine', variant: 'bracedShaft', stone: 4, output: 'ore' },
   { b: add('stonePit'), action: 'upgradeStonePit', variant: 'derrickYard', stone: 3, output: 'stone' },
@@ -33,7 +34,7 @@ const workshops = [
 ];
 const apartment = { type: 'upgradeApartment', buildingId: house.id };
 assert.equal(api.execute(apartment).code, 'blocked');
-sim.resources.stone = 37;
+sim.resources.stone = 39;
 
 // Isolated mechanism fixture: start with one accepted batch and one worker already at work.
 // This deliberately measures processing, not routing, staffing policy or a legal settlement.
@@ -59,7 +60,9 @@ function prepareBatch(game, { b: original, input, output, amount }) {
 
 function runBatch(game, w, verifyHaul=false) {
   const {b, inputAmount, expected, batch} = prepareBatch(game,w);
-  const quota = b.type === 'fisher' ? game.sim.fisheryStats(b).seasonRemaining : null;
+  const quota = b.type === 'fisher' ? () => game.sim.fisheryStats(b).seasonRemaining
+    : b.type === 'gather' ? () => game.sim.forageRangeStats(b).seasonRemaining : null;
+  const priorQuota = quota?.();
   const pitDebit = () => Object.values(game.sim.resources.pitLeft ?? {}).reduce((sum, left) => sum + 15 - left, 0);
   const priorDebit = pitDebit();
   const ticks = batch.runToDrop(320); // 16 s ceiling for these full-tool, prepositioned workers
@@ -68,7 +71,7 @@ function runBatch(game, w, verifyHaul=false) {
   assert.equal(lot.produced,expected);
   if (w.input) assert.equal(b.type === 'mill' ? b.millGrain : b.inputs[w.input],0,
     `${b.type}: expected all ${inputAmount} accepted input units to be consumed`);
-  if (quota != null) assert.equal(game.sim.fisheryStats(b).seasonRemaining, quota - expected);
+  if (quota) assert.ok(Math.abs(quota() - (priorQuota - expected)) < 1e-7);
   if (b.type === 'stonePit') assert.equal(pitDebit(), priorDebit + expected);
   assert.equal(lot.received,0,'produced is not delivered');
   if (verifyHaul) {

@@ -62,8 +62,15 @@ const mineUpgrade={action:'upgradeMine',variant:'bracedShaft',label:'支护矿�
  workLabel:'矿道支护',duringWork:'施工期间按原工时生产'};
 const stonePitUpgrade={action:'upgradeStonePit',variant:'derrickYard',label:'吊架采石场',stone:3,cycleMultiplier:.8,
  workLabel:'吊架改造',duringWork:'施工期间按原工时生产'};
+const gatherUpgrade={action:'upgradeGather',variant:'sortingShelf',label:'分拣采集小屋',stone:2,cycleMultiplier:.8,
+ workLabel:'分拣架改造',duringWork:'施工期间照常采集'};
+const lumberUpgrade={action:'upgradeLumber',variant:'seedlingYard',label:'育苗护林小屋',stone:3,saplingSeasonReduction:1,
+ workLabel:'苗床改造',duringWork:'施工期间按原周期补种'};
+function lumberSaplingSeasonReduction(b){
+ return b?.variant===lumberUpgrade.variant?lumberUpgrade.saplingSeasonReduction:0;
+}
 const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade,
- mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade};
+ mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade};
 const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade].map(upgrade=>upgrade.action);
 function buildingCycleMultiplier(b){
  const upgrade=buildingUpgrades[b?.type];
@@ -81,13 +88,14 @@ function granaryCapacityFor(variant){
  return variant===granaryUpgrade.variant?Math.round(granaryCapacity*(1+granaryUpgrade.capacityBonusPct/100)):granaryCapacity;
 }
 function buildingUpgrade(b){
- if(!b||b.removed||!(b.progress>=1))return null;
+ if(!b||b.removed||b.frontierCamp||!(b.progress>=1))return null;
  const variant=houseVariant(b);
  if(b.type==='house'&&variant===houseUpgrade.variant)return apartmentUpgrade;
  if(variant)return null;
  return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
+ if(upgrade.saplingSeasonReduction)return `新补种苗木提前 ${upgrade.saplingSeasonReduction} 季成材`;
  if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
  if(upgrade===apartmentUpgrade)return `床位 ${buildingDefs.stoneHouse.beds} → ${apartmentHouseDef.beds} 人，占地仍为 2×2`;
  if(upgrade===bakeryUpgrade)return `单次面粉补料 ${BUILDING_BUFFERS.bakery.batch} → ${upgrade.refill.flour}`;
@@ -98,6 +106,10 @@ function buildingUpgradeEffect(upgrade){
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
+ if(upgrade.saplingSeasonReduction)return ['oak','pine'].map(species=>{
+  const tree=treeSpecies[species];
+  return {label:tree.label+'成材',from:String(tree.saplingSeasons),to:String(tree.saplingSeasons-upgrade.saplingSeasonReduction),unit:'季'};
+ });
  if(upgrade.cycleMultiplier)return [{label:'每批作业工时',from:'100',to:String(upgrade.cycleMultiplier*100),unit:'%'}];
  if(upgrade===apartmentUpgrade)return [
   {label:'床位',from:String(buildingDefs.stoneHouse.beds),to:String(apartmentHouseDef.beds),unit:'人'},

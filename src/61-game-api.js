@@ -184,6 +184,7 @@ function gameApiBuildingSummary(b,index,facts){
   o.variant=b.variant||null;
   if(o.variant===upgrade.variant)o.label=upgrade.label;
   if(upgrade.cycleMultiplier)o.cycleMultiplier=buildingCycleMultiplier(b);
+  if(upgrade.saplingSeasonReduction)o.saplingSeasonReduction=lumberSaplingSeasonReduction(b);
  }
  if(b.type==='market'){
   o.market={radius:marketRadius(b),yieldBonus:MARKET_YIELD_BONUS,staffed:marketStaffed(b)};
