@@ -3519,7 +3519,7 @@
         "tests": "node --check scripts; node build.mjs; building-access 11/11; logistics-hot-snapshot 2/2; storage-facts-shared 11/11; research-index-check OK"
       },
       "keyFindings": {
-        "roadAudit": "32p baseline 0 roads and 0 legal logistics sites touching roads (market/warehouse/barn/tradingPost 257 each, granary 332, mill 17); mill never touches any road in any of 6 saves with mill; only mill declares accessPoints; 77/89p saves 2/6 logistics touch main road (2 granaries), warehouse/mill others none",
+        "roadAudit": "32p baseline 0 roads and 0 legal logistics sites touching roads (market/warehouse/barn/tradingPost 257 each, granary 332, mill 17); mill never touches any road in any of 7 saves with mill; only mill declares accessPoints; 77/89p saves 2/6 logistics touch main road (2 granaries), warehouse/mill others none",
         "backlog": "field rawGrain backlog 1317.709 -> 1707.858..1716.409 (+390.149..398.700) in 2y; harvest 472..480 vs delivered 73.3..89.852; backlogChange matches harvest-delivered",
         "rawEligibility": "rawGrain needs 12 millOutputHeadroom + min(amount,2) room; 10s snapshots mean 5.58..5.88 eligible of ~196 unclaimed lots (2.84..2.99%), 72/74 snapshots zero; instant arm 74/74 zero; typical raw room -11.74 while foodRoom 14.26 and reserved 14",
         "queueOrder": "pickupQueueScan sorts kind==food before all others, so 1-unit gathered food claims scarce room first",
