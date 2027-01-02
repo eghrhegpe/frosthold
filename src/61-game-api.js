@@ -1000,8 +1000,9 @@ function gameApiRoadPath(from,to,opts={}){
  const stone=opts&&opts.stone===true;
  const okPt=p=>p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<GRID_W&&p.z<GRID_H;
  if(!okPt(from)||!okPt(to))return {ok:false,why:'起点和终点需要地图内整数坐标 x z',path:[],fresh:[],wood:0,bridges:0};
- const path=roadPathTiles(grid[from.z*GRID_W+from.x],grid[to.z*GRID_W+to.x],{stone});
- if(!path.length)return {ok:false,why:stone?'道路不通：石路需在陆地或已有道路上铺设，不能穿过建筑或水域，且不能新建石桥':'道路不通：起点和终点需在陆地或已有道路上，并避开建筑',path:[],fresh:[],wood:0,bridges:0};
+ const start=grid[from.z*GRID_W+from.x],end=grid[to.z*GRID_W+to.x];
+ const path=roadPathTiles(start,end,{stone});
+ if(!path.length)return {ok:false,why:roadBlockedReason([start,end],stone),path:[],fresh:[],wood:0,bridges:0};
  const q=roadQuote(path,{stone});
  return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
   upgrades:q.upgrades.map(t=>[t.x,t.z]),upgradeCount:q.upgrades.length,wood:q.wood,...(q.stone?{stone:q.stone}:{}),bridges:q.bridges,waiting:q.waiting.size};
