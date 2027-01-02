@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 
-const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationServiceFor,irrigationLockStillValid,lockIrrigationTask,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
+const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationServiceFor,irrigationLockStillValid,lockIrrigationTask,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,load,loadOnce,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
 const boot = (seed = 37) => bootGame(seed, { tutorial: false, experimentPatch: PROBE });
 const bootF4 = (seed = 2027) => bootGame(seed, { tutorial: false, experimentPatch: PROBE, search: `?new=1&seed=${seed}&terrain=f4&tutorial=0` });
 const bootF4Large = (seed = 2027) => bootGame(seed, { tutorial: false, experimentPatch: PROBE, search: `?new=1&seed=${seed}&terrain=f4&size=44&tutorial=0` });
@@ -651,6 +651,31 @@ check('B4 多水源选择与回退：水车优先8秒；停用水车回退井12�
   assign();
   assert.equal(v.irrigationSourceId, String(wellBuilding.id), 'next task falls back to well');
   assert.equal(v.irrigationBaseSeconds, 12);
+});
+
+check('B4b 同会话读档只恢复原锁定水源，不因新增更快水车丢进度', () => {
+ const {a,sim,ww,plot,v,tick,assign}=waterwheelFixture();
+ const p=sim.experimentProbe;
+ sim.seedBuild('well',plot.x,plot.z-2);
+ const well=sim.buildings.at(-1),key=String(well.id);
+ ww.active=false;
+ assign();tick(a,20);
+ const wait=v.wait;assert.ok(wait>.9);assert.equal(v.irrigationSourceId,key);
+ ww.active=true;
+ assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).sourceType,'waterwheel');
+ assert.ok(p.irrigationLockStillValid(v,plot));
+ sim.save();const raw=sim.savedRaw;
+ const saved=JSON.parse(raw),rec=saved.productionCycles[0];
+ assert.equal(rec.wait,wait);assert.equal(rec.irrigationSourceId,key);
+ assert.ok(p.load());
+ assert.equal(v.wait,wait);assert.equal(v.workCycleBasis,12);assert.equal(v.irrigationSourceId,key);
+ const hot=a.snapshot.capture();assert.ok(a.snapshot.restore(hot).ok);
+ const actor=sim.villagers[0];assert.equal(actor.wait,wait);assert.equal(actor.irrigationSourceId,key);
+ const cold=bootGame(2027,{experimentPatch:PROBE,nativeRaw:raw});
+ assert.ok(!cold.sim.villagers.some(w=>w.job?.id===plot.id&&w.wait>0),'fresh cold open redispatches');
+ saved.buildings.find(b=>b.id===well.id).active=false;
+ assert.ok(p.loadOnce(JSON.stringify(saved)));
+ assert.equal(sim.villagers[0].wait,0);assert.equal(sim.villagers[0].irrigationSourceId,undefined);
 });
 
 check('B5 水车原生存档读档后服务恢复，临水校验仍基于地形', () => {
