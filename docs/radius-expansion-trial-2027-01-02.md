@@ -41,3 +41,6 @@ node build.mjs
 node experiments/radius-trial.mjs --seed=7 --out=/tmp/radius-trial.json
 ```
 产物 JSON 在 `/tmp/radius-trial.json`（未入库）；本次只改研究脚本与文档，生产 `src/` 未改。
+
+## 后续决议（2027-01-02）
+讨论后用户指出“扩大半径后产量提高”暴露了生产模型问题：`forestCutBudget` 的额度恢复周期按当前成树数计算，导致森林面积直接变成建筑产能。已按用户要求**暂缓正式扩大护林半径**：`FORESTRY_RADIUS` 已回到 `4.8`，不采用 `7.0` 为正式参数、暂不加入 40% 密度阈值；本报告前面“建议先合入/试验 7.0”的内容保留为当时实验记录，不代表当前生产决定。后续先按 `docs/rated-capacity-review-2027-01-02.md` 研究额定产能模型。
