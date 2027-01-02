@@ -136,7 +136,10 @@ test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段�
 // a synthetic inventory, direct production callback or manually-set tree state.
 function matureClearingQuoteContract(){
  const ledger=makeLaborLedger(),h=bootGame(11,{tutorial:false,ledger}),{api,sim,snapshot}=h;
- const lumber=sim.buildings.find(b=>b.type==='lumber')||seedBuilding(sim,'lumber');assert.ok(lumber);
+ // clearingSites is a distance-ranked, capped public catalog. Put the fixture
+ // near that catalog rather than at the first row-major site on the map edge.
+ const [x,z]=api.sites('lumber',1)[0];sim.seedBuild('lumber',x,z);
+ const lumber=sim.buildings.at(-1);assert.equal(lumber.type,'lumber');
  assert.ok(api.execute({type:'setPriority',buildingId:lumber.id,priority:3}).ok);
  function cellClasses(){const by=new Map();for(const r of sim.treeRecords){const sap=sim.saplingIds.has(r.id),live=!sim.removedTrees.has(r.id);if(!sap&&!live)continue;const t=sim.grid[r.cell];if(!t||t.build||t.road||t.roadSite||t.type==='rock'||t.type==='water')continue;let c=by.get(r.cell);if(!c){c={t,ids:[],mature:0,saplings:0};by.set(r.cell,c);}c.ids.push(r.id);c.mature+=Number(live&&!sap);c.saplings+=Number(sap);}
   const listed=new Set(api.clearingSites('fell',64).map(p=>p.x+','+p.z));const cells=[...by.values()].filter(p=>listed.has(p.t.x+','+p.t.z));return [cells.find(c=>c.mature>0&&c.saplings===0),cells.find(c=>c.mature===0&&c.saplings>0),cells.find(c=>c.mature>0&&c.saplings>0)];}
