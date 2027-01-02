@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "14c34bac2befbc64b9ad675418c55a8e816e375e",
+  "snapshotCommit": "10c519a9d0f593bc9f1f3599ea7e24a5bff342d6",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -168,7 +168,7 @@
       "keyFindings": {
         "gatherCapacity": {
           "beforePlacement": 16.5,
-          "afterFootprint": 16.0,
+          "afterFootprint": 16,
           "completionTick": 13.5,
           "year3End": 14.5
         },
@@ -1608,7 +1608,7 @@
         "stateDigestEqual": true,
         "probeCountsEqual": true,
         "advanceSpeedupPct": 7.2,
-        "findPathSpeedupPct": 10.0
+        "findPathSpeedupPct": 10
       },
       "notes": [
         "候选补丁行为等价（去掉 savedAt 的快照 SHA-256、状态摘要、所有探针计数一致），但总推进仅快约 4.6%，未合入生产；剩余成本在 57,811 次搜索与每次约 190 次堆 push。",
@@ -1850,7 +1850,7 @@
         "e4FollowPopMean": 7.8,
         "e4FollowToolsMean": 11.2,
         "e4FollowG2PopMean": 7.2,
-        "e4FollowG2ToolsMean": 13.0,
+        "e4FollowG2ToolsMean": 13,
         "bFollowPopMean": 7.2,
         "bFollowToolsMean": 9.2,
         "nineReached": true,
@@ -2298,9 +2298,9 @@
         "snapshotHashEqual": true,
         "stateDigestEqual": true,
         "probeCountsEqual": true,
-        "heapAdvanceDeltaPct": -16.0,
+        "heapAdvanceDeltaPct": -16,
         "combinedAdvanceDeltaPct": -16.1,
-        "workspaceAdvanceDeltaPct": 2.0
+        "workspaceAdvanceDeltaPct": 2
       },
       "notes": [
         "四臂快照 SHA、状态摘要与全部探针计数一致；Generation Stamp 单独无收益，紧凑闭包数组堆约 -16% advance；未改生产。",
@@ -2498,7 +2498,7 @@
         "manualFellingSharePct": {
           "fuel_first": 65.9,
           "lumber_first": 61.5,
-          "defer_lumber": 100.0
+          "defer_lumber": 100
         },
         "saplingsAtEnd": {
           "fuel_first": [
@@ -2531,6 +2531,115 @@
         "late-lumber-after-blacksmith-arm",
         "early-forest-beyond-two-years-and-population-growth",
         "early-felling-site-distance-and-roads"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-f3-pickup-precheck",
+      "kind": "experiment",
+      "status": "production",
+      "implementation": "production",
+      "scope": "F3 36x36 合法 32 人存档 t9150，20 秒固定窗口；在 offerPickupScan 进入 pickupRoute 前预检查食物批次的 stockpileApproach 可交付性；含修复前 baseline、预检查、预检查+紧凑堆、正式生产源码修复后四组证据",
+      "codeCommit": "10c519a9d0f593bc9f1f3599ea7e24a5bff342d6",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "10c519a9d0f593bc9f1f3599ea7e24a5bff342d6",
+      "report": "docs/perf-f3-pickup-precheck-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-search-opt.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/baseline-off.json",
+          "sha256": "511ccc2987bcfbb54336897da3c1d3c146b7d6007dbd8e8258eb116537e726a7",
+          "bytes": 1047
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/baseline-on.json",
+          "sha256": "7c5782ec2ccec83840e746abbcf78e2ba8d21eef4389f4dbba822f9f6efdd0c4",
+          "bytes": 1422
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/precheck+heap-off.json",
+          "sha256": "b269c44660f684f5bf80268cdf28e824a900351baad9b448f3baeb38844bc531",
+          "bytes": 1050
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/precheck+heap-on.json",
+          "sha256": "5400c9700a88d19b853914f453dc8c36d4716293ba2911b43ace59764d748268",
+          "bytes": 1402
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/precheck-off.json",
+          "sha256": "48a94b752207988f4b9893aaac1f5d949b50760a7b635e5852881cb2fd6f6190",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/precheck-on.json",
+          "sha256": "15353b62371a7451c82f9cf44df9cb359b78c3d566dff2abecc9ddf3f4670467",
+          "bytes": 1398
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/production-off.json",
+          "sha256": "d99f62ea60fce3fd6666a4b06e7aff45753634810dbae8e55f0eb69a44589af4",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-precheck/production-on.json",
+          "sha256": "d627a0c4ca0514e2236e1a1c396bf228edf5f5b84bd24509e4de5e289e1c7cb5",
+          "bytes": 1398
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "seed": 719,
+        "variants": [
+          "baseline",
+          "precheck",
+          "precheck+heap",
+          "production"
+        ],
+        "probe": [
+          "off",
+          "on"
+        ]
+      },
+      "keyFindings": {
+        "baselineAdvanceMs": 20459,
+        "productionAdvanceMs": 2726,
+        "productionProbeOnAdvanceMs": 2694,
+        "speedupApprox": 7.5,
+        "findPathCallsBefore": 57811,
+        "findPathCallsAfter": 168,
+        "findPathCallsDeltaPct": -99.71,
+        "findPathMsBefore": 15722.9,
+        "findPathMsAfter": 10.3,
+        "heapPushesBefore": 11013198,
+        "heapPushesAfter": 27831,
+        "reachableCallsBefore": 115356,
+        "reachableCallsAfter": 115379,
+        "snapshotHashEqual": true,
+        "stateDigestEqual": true,
+        "probeCountsEqual": true,
+        "precheckHeapAdditionalWallGainMs": "noise (~44 ms, not adopted)"
+      },
+      "notes": [
+        "根因是食物批次在无可用堆场站位时先算完整 A* 再被 reserveLot 拒绝；20 秒窗口 57,811 次 findPath 中仅 21 次被采用。",
+        "在 offerPickupScan 两个分支先检查 l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}) 再调用 pickupRoute；不改认领/派工/存档内容。",
+        "首版实验补丁只匹配 facts 禁用分支（三空格缩进），运行时走 facts 启用分支（两空格）导致冒烟无变化；正则同时匹配两个分支后才复现收益。",
+        "生产修复后 20 秒推进 2,726 ms，snapshotSHA 75e02b7c... 与 stateDigest e8cb0e2e... 和修复前完全一致；此时再叠加紧凑堆无可分辨额外收益，未合入堆改写。"
+      ],
+      "unresolved": [
+        "industrial-warehouse-food-pickup-precheck-scope",
+        "f3-20s-multiround-median",
+        "quick-test-plan-preexisting-selector-mismatch"
       ],
       "supersedes": [],
       "supersededBy": []
