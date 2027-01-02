@@ -99,4 +99,58 @@ check('malformed native camp claim is rejected without deleting save',()=>{
   const bad=JSON.parse(JSON.stringify(raw));mutate(bad);const text=JSON.stringify(bad);sim.setSavedRawForWorkTest(text);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,text);assert.equal(sim.resources.wood,before);assert.equal(sim.resources.frontierCampUsed,true);
  }
 });
+
+// 开局发展建议（src/33-build-advice.js）与诊断（src/52-lesson-diagnostics.js）共享同一瓶颈：
+check('opening advice: strict zero-stock t0 recommends the free gather camp; diagnostics and tutorial share it',()=>{
+ const {sim,api}=bootGame(11,{tutorial:false});
+ const adv=sim.p2.buildAdvice.advice(),html=sim.p2.buildAdvice.hudHtml(adv),diag=api.observe().diagnostics.advice,tut=api.tutorial.advice();
+ assert.equal(sim.seasonIndex,0);assert.equal(adv.type,'gather');assert.equal(adv.id,'free-camp');assert.equal(adv.affordable,true);
+ assert.deepEqual(adv.action&&[adv.action.kind,adv.action.type],[ 'build','gather']);
+ assert.ok(/data-build-advice="gather"/.test(html)&&!/data-build-advice="gather" disabled/.test(html));
+ assert.deepEqual(diag,tut);assert.equal(diag.id,'free-camp');assert.equal(diag.level,'danger');assert.equal(diag.action.type,'gather');
+ assert.equal(adv.hint,'春播剩 90 秒：尚无耕地，春季结束前播下才赶得上今年收成');
+});
+check('opening advice: after the camp the spring window counts down with a wood prerequisite; window close clears hint and switches target',()=>{
+ const {sim,api}=bootGame(11,{tutorial:false});
+ const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp;assert.ok(api.execute({type:'build',building:'gather',x,z,rot:0}).ok);
+ let spring=null;for(let i=0;i<40&&!spring;i++){api.advance(.5);const a=sim.p2.buildAdvice.advice();if(a.id==='spring-plot')spring=a;}
+ assert.ok(spring,'春季无耕地时应推荐建耕地');assert.equal(spring.type,'plot');assert.equal(spring.affordable,false);
+ assert.match(spring.shortage,/可用木材还差 1/);assert.match(spring.prerequisite,/清障伐木/);assert.match(spring.hint,/尚无耕地/);
+ const html=sim.p2.buildAdvice.hudHtml(spring);assert.ok(html.includes('前置行动：清障伐木')&&/data-build-advice="plot" disabled/.test(html));
+ const diag=api.observe().diagnostics.advice;assert.equal(diag.title,'春播窗口');assert.equal(diag.level,'warn');assert.equal(api.tutorial.advice().title,'春播窗口');
+ for(let i=0;i<220&&sim.seasonIndex===0;i++)api.advance(.5);
+ assert.notEqual(sim.seasonIndex,0);
+ const a=sim.p2.buildAdvice.advice();assert.equal(a.hint,'');assert.ok(!/^spring-plot/.test(a.id||''));assert.notEqual(a.type,'plot');
+ assert.equal(sim.p2.buildAdvice.springInfo().hint,'');assert.notEqual(api.observe().diagnostics.advice.title,'春播窗口');
+});
+check('opening advice: pending plot keeps the countdown, and an existing plot does not block repeating the same type on real need',()=>{
+ const {sim,api}=bootGame(11,{tutorial:false});
+ const [cx,cz]=sim.grid.frontierLayoutPlan.selectedCamp;assert.ok(api.execute({type:'build',building:'gather',x:cx,z:cz,rot:0}).ok);
+ sim.resources.wood=40; // 测试态：只考察建议排序与重复推荐，不宣称这是可玩开局资源
+ const hs=api.sites('house',1)[0];assert.ok(api.execute({type:'build',building:'house',x:hs[0],z:hs[1],rot:hs[2]}).ok);
+ let spring=null;for(let i=0;i<40&&!spring;i++){api.advance(.5);const a=sim.p2.buildAdvice.advice();if(a.id==='spring-plot'&&a.affordable)spring=a;}
+ assert.ok(spring,'营地完工后春播建议应可执行');
+ const ps=api.sites('plot',1)[0];assert.ok(api.execute({type:'build',building:'plot',x:ps[0],z:ps[1],rot:ps[2]}).ok);
+ api.advance(.5);const pend=sim.p2.buildAdvice.advice();assert.equal(pend.hint&&/1 格耕地施工中/.test(pend.hint),true,JSON.stringify(pend.hint));
+ assert.notEqual(pend.id,'spring-plot');assert.equal(api.observe().diagnostics.advice.title,'春播窗口');
+ const plot=sim.buildings.find(b=>b.type==='plot');let sown=false;
+ for(let i=0;i<160&&!sown;i++){api.advance(.5);if(plot.progress>=1&&!sown)sown=api.execute({type:'setFieldCrop',buildingId:plot.id,crop:'beans'}).ok&&true;sown=plot.progress>=1&&!!(plot.sown&&plot.sown[0]);}
+ assert.ok(sown,'耕地应在春季内播下豆类');
+ assert.equal(sim.p2.buildAdvice.advice().hint===undefined||!/待播种|施工中/.test(sim.p2.buildAdvice.advice().hint||''),true);
+ // 现有耕地已播；把口粮清零让食物展望不安全：同一类建筑（plot）应再次进入建议列表
+ sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0};sim.resources.food=0;
+ const opts=sim.p2.buildAdvice.options();
+ const again=opts.find(o=>o.type==='plot'&&o.id==='spring-plot-more');
+ assert.ok(again&&sim.buildings.filter(b=>b.type==='plot'&&b.progress>=1).length===1,'已有一块耕地时仍应按真实缺口重复推荐同类型建筑');
+});
+check('opening advice: housing disappears once beds are free and repeats after the same house fills up',()=>{
+ const {sim}=bootGame(11,{historicalFrontierFixture:true});
+ sim.buildings.push({type:'gather',progress:1}); // 纯状态单测（同 core T12.3）：跳过起步链
+ let a=sim.p2.buildAdvice.advice();assert.equal(a.type,'house');assert.equal(a.affordable,true);
+ sim.buildings.push({type:'house',progress:1});
+ a=sim.p2.buildAdvice.advice();assert.notEqual(a.type,'house');assert.notEqual(a.id,'house','有空床后不应再推荐民居');
+ while(sim.villagers.length<sim.popCap())sim.spawnVillager();
+ assert.equal(sim.villagers.length,sim.popCap());
+ a=sim.p2.buildAdvice.advice();assert.equal(a.type,'house');assert.equal(a.id,'house','已有 1 栋民居但床位再次住满时应重复推荐同类建筑');
+});
 console.log('ZERO-START-CONTRACTS',count+'/'+count);

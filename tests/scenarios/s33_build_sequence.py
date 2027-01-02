@@ -52,9 +52,12 @@ BUILD_TWO_JS = r"""() => {
   const built = () => F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length;
   let steps = 0;
   for (; steps < 12000 && built() < 2; steps++) F.stepWorld(0.05);
+  F.raidTimer = 1e9; F.popTimer = 1e9;
+  // 走完首年春播窗口：时间窗建议（plot）让位给常规未建建筑（woodcutter）
+  for (let i = 0; i < 80 && F.seasonIndex === 0; i++) F.stepWorld(0.5);
   F.refreshHUD();
   F.setMode('select');
-  return {hp, gp, built: built(), steps};
+  return {hp, gp, built: built(), steps, season: F.seasonIndex};
 }"""
 
 HUD_JS = r"""() => {
@@ -93,18 +96,23 @@ def scenario(pw, url):
 
     hud1 = page.evaluate(HUD_JS)
     print("  task hud:", {k: hud1.get(k) for k in ("exists", "hidden", "guide", "stagePresent", "progPresent", "btnMode", "btnText", "hitSelf", "box")})
-    check("S33.1a persistent development HUD shows advice and gold 建民居 button, no stage/progress fields; card is pointer-transparent",
+    check("S33.1a strict zero-stock opening HUD recommends the free gather camp with spring countdown, no stage/progress fields; card is pointer-transparent",
           hud1.get("exists") and hud1.get("hidden") is False and hud1.get("guide") is True
           and hud1.get("stagePresent") is False and hud1.get("progPresent") is False
-          and "发展建议" in hud1.get("text", "") and "建议：民居 · 25 木材" in hud1.get("text", "")
-          and hud1.get("btnMode") == "house" and hud1.get("btnText") == "建民居"
+          and "发展建议" in hud1.get("text", "") and "建议：采集小屋 · 0 木材（首座营地，仅一次）" in hud1.get("text", "")
+          and "春播剩 90 秒：尚无耕地" in hud1.get("text", "")
+          and hud1.get("btnMode") == "gather" and hud1.get("btnText") == "建采集小屋"
           and hud1.get("hitSelf") is False, hud1)
 
-    page.locator('[data-build-card="house"]').click()
-    check("S33.1c house card enters placement without a popover", page.evaluate("window.__frost.mode") == "house")
+    page.evaluate("""() => {
+      document.querySelector('#navPages [data-page="build"]')?.click();
+      document.querySelector('#pageContent [data-category="food"]')?.click();
+    }""")
+    page.locator('[data-build-card="gather"]').click()
+    check("S33.1c free gather card enters placement without a popover", page.evaluate("window.__frost.mode") == "gather")
     page.evaluate("window.__frost.setMode('select')")
     page.locator('#taskHud [data-build-advice]').click()
-    check("S33.1d development HUD advice still opens house placement", page.evaluate("window.__frost.mode") == "house")
+    check("S33.1d development HUD advice still opens gather placement", page.evaluate("window.__frost.mode") == "gather")
     page.evaluate("window.__frost.setMode('select')")
 
     # ---- S33.2 资源不足禁用卡片；补足后可直接进入放置，不再被阶段拦截 ----
@@ -196,9 +204,9 @@ def scenario(pw, url):
     mhud = mpage.evaluate(HUD_JS)
     print("  mobile hud:", {k: mhud.get(k) for k in ("hidden", "guide", "btnMode", "hitSelf", "box")})
     mb = mhud.get("box") or {}
-    check("S33.6a mobile persistent HUD sits inside 390x844, shows 建民居 advice and does not intercept card-area pointer hits",
+    check("S33.6a mobile persistent HUD sits inside 390x844, shows the free-camp advice and does not intercept card-area pointer hits",
           mhud.get("hidden") is False and mhud.get("guide") is True and mhud.get("stagePresent") is False
-          and mhud.get("btnMode") == "house" and mhud.get("btnText") == "建民居" and mhud.get("hitSelf") is False
+          and mhud.get("btnMode") == "gather" and mhud.get("btnText") == "建采集小屋" and mhud.get("hitSelf") is False
           and mb.get("left", -1) >= 0 and mb.get("right", 999) <= 390 and mb.get("top", -1) >= 0 and mb.get("bottom", 999) <= 844,
           mhud)
     check("S33.6b mobile session produced no page errors", len(merrs) == 0, merrs[:3])
