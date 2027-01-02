@@ -855,3 +855,139 @@ check('C5 生命周期失效事件：水渠建成/拆除、水源启停、领土
 
 
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);
+function findReachableIrrigationPlot(sim, v, predicate = () => true) {
+  const candidates = sim.grid.filter(t => t.type !== 'water' && !t.build && !t.road && !t.roadSite)
+    .map(t => ({ t, ...gridAnchor(sim, t) }))
+    .filter(o => predicate(o) && sim.canPlace('plot', o.x, o.z, 0));
+  for (const { t, x, z } of candidates) {
+    sim.seedBuild('plot', x, z);
+    const p = sim.buildings.at(-1);
+    if (sim.buildingApproach(p, v, 'worker')?.path?.length) return p;
+    sim.buildings.pop(); t.build = null;
+  }
+  return null;
+}
+function prepareChannelWorker(sim) {
+  const v = sim.villagers[0];
+  for (const b of sim.buildings) b.workers = [];
+  for (const actor of sim.villagers) Object.assign(actor, { state: 'idle', job: null, path: [], retryAt: 0, readyAt: actor === v ? 0 : 10000 });
+  Object.assign(sim.resources, { happiness: 100, tools: 10, toolWear: 0, autoFarm: false });
+  const tick = (game, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      game.sim.stepVillagers(DT);
+      game.sim.setTimeForWorkTest(game.sim.gameTime + DT);
+      game.sim.setSeasonTimeForWorkTest(game.sim.seasonTime + DT);
+    }
+  };
+  const assign = (plot) => {
+    const cell = sim.nearestWalkableCell(plot.x + 1, plot.z + 1) || { x: plot.x, z: plot.z };
+    Object.assign(v, { state: 'idle', job: null, path: [], x: cell.x, z: cell.z, tx: cell.x, tz: cell.z });
+    assert.ok(sim.assignProduction(v, null, false, new Set()));
+    assert.equal(v.job, plot);
+    Object.assign(v, { state: 'working', wait: 0, path: [], x: plot.x + 1, z: plot.z + 1, tx: plot.x + 1, tz: plot.z + 1 });
+  };
+  const plantSummerCrop = (plot, batchId) => {
+    plot.sown = [{ id: 'barley', batchId, heat: 0, start: sim.gameTime, duration: 90 }];
+    plot.sownYears = [sim.year];
+    sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
+  };
+  return { v, tick, assign, plantSummerCrop };
+}
+function straightChannelPath(from, to) {
+  const pts = [];
+  let x = from.x, z = from.z;
+  const sx = Math.sign(to.x - x), sz = Math.sign(to.z - z);
+  while (x !== to.x) { x += sx; pts.push({ x, z }); }
+  while (z !== to.z) { z += sz; pts.push({ x, z }); }
+  return pts;
+}
+
+check('D1 水井+水渠执行：田在水井直供半径外、距水渠≤2格，农民按锁定的12秒完成灌溉并计磨损', () => {
+  const { sim } = bootF4(2027);
+  const { v, tick, assign, plantSummerCrop } = prepareChannelWorker(sim);
+  const plot = findReachableIrrigationPlot(sim, v);
+  assert.ok(plot, 'reachable plot');
+  plantSummerCrop(plot, 8101);
+  const well = { id: 930, type: 'well', x: plot.x - 6, z: plot.z, rot: 0, progress: 1, active: true };
+  const nodes = [1, 2, 3, 4].map(i => ({ id: 930 + i, type: 'channel', x: plot.x - 6 + i, z: plot.z, rot: 0, progress: 1, active: true }));
+  sim.buildings.push(well, ...nodes);
+  sim.p2.channels.markChannelNetworkDirty('D1');
+  const svc = sim.p2.irrigation.irrigationServiceFor(plot, { v });
+  assert.ok(svc, 'channel service exists');
+  assert.equal(svc.sourceType, 'well');
+  assert.equal(svc.viaChannel, true);
+  assert.equal(svc.baseWorkSeconds, 12);
+  assert.equal(svc.channelDistance, 2);
+  assert.ok(Math.hypot(plot.x - well.x, plot.z - well.z) > 4, 'outside direct well radius');
+  assign(plot);
+  assert.equal(v.farmAction, 'irrigate');
+  assert.equal(v.irrigationSourceId, '930');
+  assert.equal(v.irrigationSourceType, 'well');
+  assert.equal(v.irrigationBaseSeconds, 12);
+  let t = 0, ticks = 0;
+  while (!plot.sown[0].irrigated && ticks < 400) { tick({ sim }); t += DT; ticks++; }
+  assert.equal(plot.sown[0].irrigated, true, 'channel irrigation completes');
+  assert.ok(Math.abs(t - 12) <= 0.11, `channel well irrigation ~12s, got ${t.toFixed(2)}`);
+  assert.ok(sim.resources.toolWear > 0, 'tool wear charged');
+});
+
+check('D2 渠道中途断网：锁定渠道任务后拆除渠格，任务取消、进度归零、不把灌溉标记写入作物', () => {
+  const { sim } = bootF4(2027);
+  const { v, tick, assign, plantSummerCrop } = prepareChannelWorker(sim);
+  const plot = findReachableIrrigationPlot(sim, v);
+  assert.ok(plot);
+  plantSummerCrop(plot, 8102);
+  const well = { id: 931, type: 'well', x: plot.x - 6, z: plot.z, rot: 0, progress: 1, active: true };
+  const nodes = [1, 2, 3, 4].map(i => ({ id: 931 + i, type: 'channel', x: plot.x - 6 + i, z: plot.z, rot: 0, progress: 1, active: true }));
+  sim.buildings.push(well, ...nodes);
+  sim.p2.channels.markChannelNetworkDirty('D2');
+  assign(plot);
+  assert.equal(v.irrigationSourceId, '931');
+  tick({ sim }, 25);
+  assert.ok(v.wait > 1 && v.wait < 12, 'partial channel irrigation accrued');
+  // 拆除末段渠格：网络断开，服务消失，锁源失效必须取消并归零
+  const idx = sim.buildings.findIndex(b => b.id === 933 || b.x === plot.x - 2);
+  assert.ok(idx >= 0);
+  sim.buildings.splice(idx, 1);
+  sim.p2.channels.markChannelNetworkDirty('D2-demolish');
+  tick({ sim }, 1);
+  assert.equal(v.job, null, 'task cancelled after channel break');
+  assert.equal(v.wait, 0, 'progress reset');
+  assert.equal(v.irrigationSourceId, undefined, 'lock cleared');
+  assert.notEqual(plot.sown[0].irrigated, true, 'crop not marked irrigated');
+});
+
+check('D3 水车+水渠执行：河岸水车经渠道送水至半径6外农田，按8秒完成灌溉', () => {
+  const { sim } = bootF4(2027);
+  const bank = findRiverbank(sim);
+  assert.ok(bank);
+  const { v, tick, assign, plantSummerCrop } = prepareChannelWorker(sim);
+  const plot = findReachableIrrigationPlot(sim, v, o => {
+    const d = Math.hypot(o.x - bank.x, o.z - bank.z);
+    return d > 6.4 && d <= 18;
+  });
+  assert.ok(plot, 'reachable plot beyond waterwheel radius');
+  plantSummerCrop(plot, 8103);
+  const ww = { id: 940, type: 'waterwheel', x: bank.x, z: bank.z, rot: 0, progress: 1, active: true };
+  sim.buildings.push(ww);
+  const target = { x: plot.x, z: plot.z - 2 };
+  let pts = straightChannelPath(bank, target);
+  // 保证第一格紧邻水车锚点且路径连续；若目标恰在河岸线同列，直接 vertical 路径也可用
+  assert.ok(pts.length >= 2, 'channel path length');
+  const nodes = pts.map((p, i) => ({ id: 941 + i, type: 'channel', x: p.x, z: p.z, rot: 0, progress: 1, active: true }));
+  sim.buildings.push(...nodes);
+  sim.p2.channels.markChannelNetworkDirty('D3');
+  const svc = sim.p2.irrigation.irrigationServiceFor(plot, { v });
+  assert.ok(svc, 'waterwheel channel service');
+  assert.equal(svc.sourceType, 'waterwheel');
+  assert.equal(svc.viaChannel, true);
+  assert.equal(svc.baseWorkSeconds, 8);
+  assert.ok(svc.channelDistance <= 2);
+  assign(plot);
+  assert.equal(v.irrigationSourceId, '940');
+  assert.equal(v.irrigationBaseSeconds, 8);
+  let t = 0, ticks = 0;
+  while (!plot.sown[0].irrigated && ticks < 400) { tick({ sim }); t += DT; ticks++; }
+  assert.equal(plot.sown[0].irrigated, true);
+  assert.ok(Math.abs(t - 8) <= 0.11, `channel waterwheel irrigation ~8s, got ${t.toFixed(2)}`);
+});
