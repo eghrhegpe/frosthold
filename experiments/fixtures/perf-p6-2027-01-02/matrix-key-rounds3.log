@@ -1,0 +1,14 @@
+S3 r1: exit=0 wall=15965ms lock=12ms sim=14973.5ms digest=32efa71de2492756
+S3 r2: exit=0 wall=15715ms lock=11ms sim=14701.9ms digest=32efa71de2492756
+S3 r3: exit=0 wall=15957ms lock=11ms sim=14962.1ms digest=32efa71de2492756
+S5b r1: exit=0 wall=31221ms lock=10ms sim=27426.2ms digest=87b67e0e11b2a305
+S5b r2: exit=0 wall=31830ms lock=10ms sim=27915.1ms digest=87b67e0e11b2a305
+S5b r3: exit=0 wall=31766ms lock=11ms sim=27943.8ms digest=87b67e0e11b2a305
+S6 r1: exit=0 wall=41644ms lock=11ms sim=37711.9ms digest=ef54c0b4f140cc85
+S6 r2: exit=0 wall=42373ms lock=10ms sim=38515.8ms digest=ef54c0b4f140cc85
+S6 r3: exit=0 wall=40245ms lock=12ms sim=36444.3ms digest=ef54c0b4f140cc85
+S7 r1: exit=0 wall=58692ms lock=12ms sim=57206.90141100009ms digest=8ee7fd90c199559e
+S7 r2: exit=0 wall=58811ms lock=13ms sim=57428.514440999985ms digest=8ee7fd90c199559e
+S7 r3: exit=0 wall=58221ms lock=12ms sim=56836.696675000065ms digest=8ee7fd90c199559e
+wrote experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json
+wrote experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md

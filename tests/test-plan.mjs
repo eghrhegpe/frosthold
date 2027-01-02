@@ -305,8 +305,8 @@ test('heating fuel contract selected and cannot be green with truncated result',
  must(['tests/heating-fuel.mjs'],['economy-quick']);
  const g=matrix.groups.find(g=>g.id==='economy-quick'),cmd=['node','tests/heating-fuel.mjs'];
  assert.ok(g.commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const summary='HEATING-FUEL-CONTRACTS 6/6 (synthetic, 0 simulated seconds)';
- const complete=[1,2,3,4,5,6].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
+ const summary='HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)';
+ const complete=[1,2,3,4,5,6,7,8].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
  assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
@@ -353,8 +353,8 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
 test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6,7,8,9].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 9/9';
- assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact\n','').replace('9/9','8/8')));
+ const full=[1,2,3,4,5,6,7,8,9,10].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 10/10';
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact\n','').replace('10/10','9/9')));
  assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact','PASS B8 duplicate')));
  assert.ok(!resultOK(cmd,0,full+'\nPASS B9 duplicate'));
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B7 exact','')));

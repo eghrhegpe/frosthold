@@ -1,0 +1,2428 @@
+RUN selector 1s estimate
+FAIL selector node tests/test-plan.mjs 12388ms
+PASS historical 5e9d6eb
+PASS historical 0e70b0d
+PASS historical 72e0904
+PASS historical ba47c5a
+PASS historical 49dbcee
+PASS historical 3f12665
+PASS historical cada46d
+PASS historical ae791df
+PASS historical 7b4021c
+PASS known industry economics research selects short validation, unknown neighbours stay fail safe
+PASS shared test oracle changes select real short consumers and report pending formal gates
+PASS critical single-file causes do not need coincident test edits
+PASS changed-domain selector covers unified demolish, mobile planning and snapshot changes
+PASS granular browser groups compress hot UI changes without core or full browser
+PASS unknown source and unresolved Git enlarge, never guess safe
+PASS full browser audit folds only matching scoped subsets and requires execution evidence
+PASS release includes unchanged full and long cases with independent axes
+PASS actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun
+PASS economy long supplement selects exactly one short and one long partition, never duplicates the short fixture
+PASS economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs
+PASS heating fuel contract selected and cannot be green with truncated result
+PASS demolition authority contract covers each entry and rejects incomplete evidence
+PASS house upgrade receipt retains all original checks and whole-household relocation coverage
+PASS farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected
+PASS historical economy sample replay selected; truncated result rejected
+PASS actual tool coverage contract selected; shortened result rejected
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(resultOK(cmd,0,full))
+
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/test-plan.mjs:360:9
+    at test (file:///home/user/frosthold/_worktrees/perf-p6/tests/test-plan.mjs:12:38)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/test-plan.mjs:353:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+
+RUN budget 1s estimate
+PASS budget node tests/budget.mjs 635ms
+RUN depot-wide-guard 3s estimate
+PASS depot-wide-guard node tests/depot-wide-guard.mjs 1599ms
+RUN forest-space-index 3s estimate
+PASS forest-space-index node tests/forest-space-index.mjs 1231ms
+RUN target-projection 4s estimate
+PASS target-projection node tests/production-target-projection.mjs 1174ms
+RUN production-readiness 3s estimate
+PASS production-readiness node tests/production-readiness.mjs 1342ms
+RUN path-priority 6s estimate
+PASS path-priority node tests/path-priority.mjs 3417ms
+RUN housing-info 3s estimate
+FAIL housing-info node tests/housing-info.mjs 781ms
+PASS HFI1 strict hall blueprint has five unhoused residents and zero beds; finish hall first
+PASS HFI2 real hall completion makes five actual beds and rehouses starting residents
+PASS HFI3 entity CTA quotes use actual game price
+
+file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222
+    if(options.legacyMaterialFixture===true)throw new Error('V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture');
+                                                  ^
+
+Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at mk (file:///home/user/frosthold/_worktrees/perf-p6/tests/housing-info.mjs:11:19)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/housing-info.mjs:29:18
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+
+RUN road-facts 3s estimate
+PASS road-facts node tests/road-facts.mjs 529ms
+RUN site-spatial-facts 2s estimate
+PASS site-spatial-facts node tests/site-spatial-facts.mjs 683ms
+RUN food-forecast 3s estimate
+PASS food-forecast node tests/food-forecast.mjs 1159ms
+RUN building-access 4s estimate
+PASS building-access node tests/building-access.mjs 1806ms
+FAIL building-access node experiments/access-point-selftest.mjs 603ms
+PASS A1 rotated access face transforms with meshOffset and rotation
+PASS A2 mode A: front-blocked / front-open selection
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: B with open front should end on a front tile, got 7,6
+    at file:///home/user/frosthold/_worktrees/perf-p6/experiments/access-point-selftest.mjs:63:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+
+PASS building-access node tests/warehouse-prototype.mjs 2810ms
+RUN production-facts 8s estimate
+PASS production-facts node tests/production-facts.mjs 1778ms
+RUN zero-start 2s estimate
+PASS zero-start node tests/zero-start.mjs 3004ms
+RUN economy-quick 12s estimate
+PASS economy-quick node tests/balance-contracts.mjs 1187ms
+PASS economy-quick node tests/economy-conservation.mjs --quick 4386ms
+FAIL economy-quick node tests/heating-fuel.mjs 703ms
+PASS H1 kitchen lock may satisfy physical stock but not heat supply; automatic cutter open, bakery remains closed
+PASS H2 occupied in-transit and unbound output count once, kitchen/empty local and incoming do not
+PASS H3 no jump across synthetic unbound/occupied deliveries, physical total invariant
+PASS H4 enough unbound output suppresses duplicate production before delivery
+PASS H5 manual stopAt is the player global-stock limit, not physical or heat-supply stock
+PASS H6 auto cutter covers an active bakery local firewood buffer above heat reserve, and stops once that buffer is full
+PASS H7 winter heating reserve follows remaining season heat need instead of a fixed full-season constant
+PASS H8 winter fuel-locked bakery pauses new flour demand while preserving in-machine batches; non-winter demand unchanged
+HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)
+
+
+PASS economy-quick node tests/work-progress.mjs 1200ms
+PASS economy-quick node tests/economy-ledger-snapshot.mjs 449ms
+PASS economy-quick node tests/tool-coverage.mjs 1680ms
+PASS economy-quick node tests/woodcutter-speed.mjs 1962ms
+PASS economy-quick node tests/mine-speed.mjs 2944ms
+PASS economy-quick node tests/lumber-speed.mjs 1412ms
+PASS economy-quick node tests/forestry-managed-slots.mjs 1582ms
+PASS economy-quick node tests/forestry-stump-priority.mjs 545ms
+PASS economy-quick node tests/gather-speed.mjs 2347ms
+PASS economy-quick node tests/tool-wear-actions.mjs 1178ms
+PASS economy-quick node tests/tool-career-contracts.mjs 3677ms
+PASS economy-quick node tests/tool-career-economics.mjs 451ms
+PASS economy-quick node tests/forest-food-visibility.mjs 839ms
+PASS economy-quick node tests/forest-food-capacity.mjs 1281ms
+PASS economy-quick node tests/verify_fisher.mjs 1601ms
+PASS economy-quick node tests/material-pricing.mjs 1460ms
+PASS economy-quick node tests/material-entities.mjs 1643ms
+PASS economy-quick node tests/forage-existence.mjs 1555ms
+PASS economy-quick node tests/wildlife-herd-contract.mjs 4930ms
+RUN labor-ledger 8s estimate
+PASS labor-ledger node tests/labor-ledger.mjs 2910ms
+RUN legal-free-contract 1s estimate
+PASS legal-free-contract node tests/legal-free-contract.mjs 980ms
+RUN challenge-contract 5s estimate
+PASS challenge-contract node tests/challenge-contracts.test.mjs 277ms
+PASS challenge-contract node tests/free-reference.test.mjs 276ms
+FAIL challenge-contract node tests/core.mjs --lesson30 495ms
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+7 !== 0
+
+    at contracts (file:///home/user/frosthold/_worktrees/perf-p6/experiments/first-30.mjs:86:108)
+    at run (file:///home/user/frosthold/_worktrees/perf-p6/experiments/first-30.mjs:66:40)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/core.mjs:631:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 7,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
+
+RUN architecture-isolation 16s estimate
+PASS architecture-isolation node tests/architecture-isolation.mjs 11959ms
+RUN industry-graph 6s estimate
+PASS industry-graph node tests/industry-graph.mjs 2903ms
+RUN demolition-contract 1s estimate
+PASS demolition-contract node tests/demolition-rule.mjs 1139ms
+RUN depot-ring 2s estimate
+PASS depot-ring node tests/depot-ring.mjs 2362ms
+RUN stone-road 8s estimate
+FAIL stone-road node tests/stone-road.mjs 1104ms
+PASS R1 报价：新材料世界木路 1 木/桥 2 木，石路 1 石；只扣石料，可全额取消
+PASS R2 在建石路存档/读档保持石路标记，完工后石路、寻路成本、读档、拆除一致
+PASS R4 真实 moveAlongPath：石路比木路快、木路比裸地快，接近理论倍率
+PASS R5 预警→先铺路保留入口：把会围死堆场的 1 格入口铺成道路，仍可走且不能再建堵口
+PASS R6 反事实：忽略预警在入口格落成 1 格建筑，堆场真的进入 depot_sealed 高危且无法交付
+stone-road: 5/6 passed
+
+FAIL R3 旧材料世界：石路 2 石/格、移除退 1 石，且与木路/桥规则不串 Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:82:14
+    at test (file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:8:28)
+    at file:///home/user/frosthold/_worktrees/perf-p6/tests/stone-road.mjs:81:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+FAIL stone-road node experiments/stone-road-strategy-experiment.mjs --out=/tmp/stone-road-strategy-latest.json 379ms
+
+file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222
+    if(options.legacyMaterialFixture===true)throw new Error('V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture');
+                                                  ^
+
+Error: V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture
+    at bootGame (file:///home/user/frosthold/_worktrees/perf-p6/experiments/game-api.mjs:222:51)
+    at materialPrices (file:///home/user/frosthold/_worktrees/perf-p6/experiments/stone-road-strategy-experiment.mjs:118:15)
+    at file:///home/user/frosthold/_worktrees/perf-p6/experiments/stone-road-strategy-experiment.mjs:131:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+
+PASS stone-road node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=1 --modes=l0 --road-cost=speed --out=/tmp/stone-road-dlog-smoke.json 7373ms
+WARN [efficiency] cache-abnormal 可缓存部分命中率 0%（<90%）；housing-info:previous-failed, building-access:previous-failed, production-facts:previous-failed, economy-quick:previous-failed, challenge-contract:previous-failed, stone-road:previous-failed 的已有凭证未被复用；检查日志/失败凭证/配置
+WARN [efficiency] runtime-input-changed 可缓存部分命中率 0%；14 个组因 runtime 依赖闭包内文件变化失效：experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json, experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log, experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md, experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json, experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json；若这些测试已证明独立，请为对应组声明 cacheInputs
+WARN [efficiency] dependency-scope 连续 10 轮增量测试可复用部分时间加权命中率 0%（<30%，0/1040s）；常见失效原因：inputs-changed×114, noReuse×10, previous-failed×106
+TEST EFFICIENCY {"referenceSeconds":1264,"selectedSeconds":105,"selectionSavings":0.9169303797468354,"cacheEligibleSeconds":104,"cacheHitRate":0,"reusedGroups":0,"executedGroups":23,"executedActualMs":106108,"cacheSavedSeconds":0,"cacheSavedOriginalMs":0,"comprehensiveSavings":0.9169303797468354,"queueWaitMs":100,"cpuWaitMs":0,"cpuBudget":{"slots":4,"parallelism":4,"maxGroupWeight":1},"hashMs":{"beforeTotal":47793,"afterTotal":9348},"warnings":3,"invalidations":[{"group":"selector","reason":"inputs-changed","changedInputs":3},{"group":"budget","reason":"noReuse","changedInputs":0},{"group":"depot-wide-guard","reason":"inputs-changed","changedInputs":20},{"group":"forest-space-index","reason":"inputs-changed","changedInputs":20},{"group":"target-projection","reason":"inputs-changed","changedInputs":20},{"group":"production-readiness","reason":"inputs-changed","changedInputs":20},{"group":"path-priority","reason":"inputs-changed","changedInputs":20},{"group":"housing-info","reason":"previous-failed","changedInputs":0},{"group":"road-facts","reason":"inputs-changed","changedInputs":20},{"group":"site-spatial-facts","reason":"inputs-changed","changedInputs":20},{"group":"food-forecast","reason":"inputs-changed","changedInputs":20},{"group":"building-access","reason":"previous-failed","changedInputs":0},{"group":"production-facts","reason":"previous-failed","changedInputs":0},{"group":"zero-start","reason":"inputs-changed","changedInputs":20},{"group":"economy-quick","reason":"previous-failed","changedInputs":0},{"group":"labor-ledger","reason":"inputs-changed","changedInputs":20},{"group":"legal-free-contract","reason":"inputs-changed","changedInputs":3},{"group":"challenge-contract","reason":"previous-failed","changedInputs":0},{"group":"architecture-isolation","reason":"inputs-changed","changedInputs":20},{"group":"industry-graph","reason":"inputs-changed","changedInputs":20},{"group":"demolition-contract","reason":"inputs-changed","changedInputs":20},{"group":"depot-ring","reason":"inputs-changed","changedInputs":20},{"group":"stone-road","reason":"previous-failed","changedInputs":0}]}
+TEST PLAN RESULT {
+  "mode": "quick",
+  "head": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+  "base": "91cdfef1d67892ab93c1dd52e1032c4774202051",
+  "baseSource": "default",
+  "baselineFile": "/home/user/frosthold/.test-integration/main-baseline.json",
+  "baselineHead": null,
+  "selected": [
+    {
+      "id": "selector",
+      "status": "failed",
+      "elapsedMs": 12388,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "eef63c3711aa4fd08f56ca9942f8840e807e0c67c2a17db26b76bee85c11d9d6",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/test-plan.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 12388,
+          "passed": false,
+          "log": "selector-eef63c3711aa4fd08f56ca9942f8840e807e0c67c2a17db26b76bee85c11d9d6-1798852961225-0.log",
+          "logSha256": "6ddef22e5fc3556b9c74d12f856ddd50185afc898409cf6391e4ee8def8b321e"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "isolated",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "isolated",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html",
+          "tools/test-plan.mjs"
+        ]
+      },
+      "flightWaitMs": 7,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 1059,
+      "hashMsAfter": 334,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/selector-eef63c3711aa4fd08f56ca9942f8840e807e0c67c2a17db26b76bee85c11d9d6.json"
+    },
+    {
+      "id": "budget",
+      "status": "passed",
+      "elapsedMs": 635,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "857728c2764b0e3e91c2934d3ddd013257f31764a5a517a7a6f636e97fd50445",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/budget.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 635,
+          "passed": true,
+          "log": "budget-857728c2764b0e3e91c2934d3ddd013257f31764a5a517a7a6f636e97fd50445-1798852962266-0.log",
+          "logSha256": "5581b764782e753ec682c95bc989e2b7b8154848a46d91269b4bd9d97356749c"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "not-cacheable",
+        "reason": "noReuse",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 0,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 0,
+      "hashMsAfter": 0,
+      "receiptFile": null
+    },
+    {
+      "id": "depot-wide-guard",
+      "status": "failed",
+      "elapsedMs": 1599,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "432596363c5db45f1d37ef56304608175ba1043b4420e1d37a76e4766d0141c5",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/depot-wide-guard.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1599,
+          "passed": true,
+          "log": "depot-wide-guard-432596363c5db45f1d37ef56304608175ba1043b4420e1d37a76e4766d0141c5-1798852966840-0.log",
+          "logSha256": "130ac3c364e1af19f613d13453231f97cbcc79136a7375d7db6e0c3703a2eaf9"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2254,
+      "hashMsAfter": 387,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/depot-wide-guard-432596363c5db45f1d37ef56304608175ba1043b4420e1d37a76e4766d0141c5.json"
+    },
+    {
+      "id": "forest-space-index",
+      "status": "failed",
+      "elapsedMs": 1231,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "7b6f2363841de8210e8ebfc870459a5718ed4e68912eb82e6ca9b7cfa3804f45",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/forest-space-index.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1231,
+          "passed": true,
+          "log": "forest-space-index-7b6f2363841de8210e8ebfc870459a5718ed4e68912eb82e6ca9b7cfa3804f45-1798852971402-0.log",
+          "logSha256": "74139ba1fb4689e567e6a741237df281f9536961377d1a43e4e3de454b2d1ede"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2190,
+      "hashMsAfter": 389,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/forest-space-index-7b6f2363841de8210e8ebfc870459a5718ed4e68912eb82e6ca9b7cfa3804f45.json"
+    },
+    {
+      "id": "target-projection",
+      "status": "failed",
+      "elapsedMs": 1174,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "ce657762bef17b3c42c2eddb1afc789d7ebc71f96c7951f68d22183008eb8190",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-target-projection.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1174,
+          "passed": true,
+          "log": "target-projection-ce657762bef17b3c42c2eddb1afc789d7ebc71f96c7951f68d22183008eb8190-1798852976051-0.log",
+          "logSha256": "2f6f2f23368ce967682bcbeca643b68ca6bff2311b3048dc6c8826b03d06bc27"
+        }
+      ],
+      "estimatedSeconds": 4,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2317,
+      "hashMsAfter": 392,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/target-projection-ce657762bef17b3c42c2eddb1afc789d7ebc71f96c7951f68d22183008eb8190.json"
+    },
+    {
+      "id": "production-readiness",
+      "status": "failed",
+      "elapsedMs": 1342,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "73bcc1f64b8a21e0edb7e4d382f2b956ad4a730f495be0e84beb075a05324193",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-readiness.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1342,
+          "passed": true,
+          "log": "production-readiness-73bcc1f64b8a21e0edb7e4d382f2b956ad4a730f495be0e84beb075a05324193-1798852980709-0.log",
+          "logSha256": "798014a47e78553b44b5835d618cd9a0dceabc1ce68dafec170bdfa2354bef83"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2176,
+      "hashMsAfter": 371,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/production-readiness-73bcc1f64b8a21e0edb7e4d382f2b956ad4a730f495be0e84beb075a05324193.json"
+    },
+    {
+      "id": "path-priority",
+      "status": "failed",
+      "elapsedMs": 3417,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "0fb2fd799101b71d8d61916be06acc4f22794fddd16ccbd0f6d275b0e7b885b7",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/path-priority.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3417,
+          "passed": true,
+          "log": "path-priority-0fb2fd799101b71d8d61916be06acc4f22794fddd16ccbd0f6d275b0e7b885b7-1798852987474-0.log",
+          "logSha256": "58e4a1e9f2f40c4e0cc54a7e2f1373004d75f68282b458b3df0db1f2e603f285"
+        }
+      ],
+      "estimatedSeconds": 6,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2223,
+      "hashMsAfter": 394,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/path-priority-0fb2fd799101b71d8d61916be06acc4f22794fddd16ccbd0f6d275b0e7b885b7.json"
+    },
+    {
+      "id": "housing-info",
+      "status": "failed",
+      "elapsedMs": 781,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "4459a0bd6c390d1da9da0f9b7a7a85459a27710b9e0e6c421bfe3e74b8f383ea",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/housing-info.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 781,
+          "passed": false,
+          "log": "housing-info-4459a0bd6c390d1da9da0f9b7a7a85459a27710b9e0e6c421bfe3e74b8f383ea-1798852991771-0.log",
+          "logSha256": "480234a1df00a07953988a4ca63a582c57899b5ad051888fd489dcadb3830c62"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2336,
+      "hashMsAfter": 384,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/housing-info-4459a0bd6c390d1da9da0f9b7a7a85459a27710b9e0e6c421bfe3e74b8f383ea.json"
+    },
+    {
+      "id": "road-facts",
+      "status": "failed",
+      "elapsedMs": 529,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "bb7518a1aef17c5ae7115b6a9a12b2955709d3a111e2662366cbfe67e87eb869",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/road-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 529,
+          "passed": true,
+          "log": "road-facts-bb7518a1aef17c5ae7115b6a9a12b2955709d3a111e2662366cbfe67e87eb869-1798852995731-0.log",
+          "logSha256": "c2444d8a3f6f6c34acc61f010c552e3f70362880255fcc305a1940c3900ebe8e"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2260,
+      "hashMsAfter": 505,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/road-facts-bb7518a1aef17c5ae7115b6a9a12b2955709d3a111e2662366cbfe67e87eb869.json"
+    },
+    {
+      "id": "site-spatial-facts",
+      "status": "failed",
+      "elapsedMs": 683,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "ea2887bea04c99620e6d7e5d51ac6414f4fd03e38c703036a13dc82d3414cd72",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/site-spatial-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 683,
+          "passed": true,
+          "log": "site-spatial-facts-ea2887bea04c99620e6d7e5d51ac6414f4fd03e38c703036a13dc82d3414cd72-1798853000180-0.log",
+          "logSha256": "92ae8fdd56f1786d0b031e345f420cdf6a53b5ff11e503858c25ad5010150cce"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2468,
+      "hashMsAfter": 397,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/site-spatial-facts-ea2887bea04c99620e6d7e5d51ac6414f4fd03e38c703036a13dc82d3414cd72.json"
+    },
+    {
+      "id": "food-forecast",
+      "status": "failed",
+      "elapsedMs": 1159,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "f2b78738bf5a15b559edb2ffe38775e24289d9c5d3d2eb42713f7a02d3f5b7aa",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/food-forecast.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1159,
+          "passed": true,
+          "log": "food-forecast-f2b78738bf5a15b559edb2ffe38775e24289d9c5d3d2eb42713f7a02d3f5b7aa-1798853004852-0.log",
+          "logSha256": "98fd815a99f90621af6a72558ceaf3e7e6b287e6f5ee5d28e58ff764019f3854"
+        }
+      ],
+      "estimatedSeconds": 3,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2332,
+      "hashMsAfter": 396,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/food-forecast-f2b78738bf5a15b559edb2ffe38775e24289d9c5d3d2eb42713f7a02d3f5b7aa.json"
+    },
+    {
+      "id": "building-access",
+      "status": "failed",
+      "elapsedMs": 5219,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "ada2ef2f6192ac5c950b55dbae705b5f3468b076e5dbd73654b8685dc829b53d",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/building-access.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1806,
+          "passed": true,
+          "log": "building-access-ada2ef2f6192ac5c950b55dbae705b5f3468b076e5dbd73654b8685dc829b53d-1798853010072-0.log",
+          "logSha256": "5f56ffe81f1913079d075b1c65744f6871ff4c14b84095e3bc400bdb932681e3"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/access-point-selftest.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 603,
+          "passed": false,
+          "log": "building-access-ada2ef2f6192ac5c950b55dbae705b5f3468b076e5dbd73654b8685dc829b53d-1798853010687-1.log",
+          "logSha256": "780a176c83a2ec59128076f55d390c3eacba93140ec6ce52e2de71729a6f37cc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/warehouse-prototype.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2810,
+          "passed": true,
+          "log": "building-access-ada2ef2f6192ac5c950b55dbae705b5f3468b076e5dbd73654b8685dc829b53d-1798853013509-2.log",
+          "logSha256": "9932ee1cf020fbfb2ec9c7ccaaede27c1d37b6571c6e7fc4f69019963e06cf24"
+        }
+      ],
+      "estimatedSeconds": 4,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2231,
+      "hashMsAfter": 386,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/building-access-ada2ef2f6192ac5c950b55dbae705b5f3468b076e5dbd73654b8685dc829b53d.json"
+    },
+    {
+      "id": "production-facts",
+      "status": "failed",
+      "elapsedMs": 1778,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "7f8d27e8d2f3de53f502ff57ccb6f738e79e235ce4bdb828f235c1fb976c02c0",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/production-facts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1778,
+          "passed": true,
+          "log": "production-facts-7f8d27e8d2f3de53f502ff57ccb6f738e79e235ce4bdb828f235c1fb976c02c0-1798853018672-0.log",
+          "logSha256": "fb118e03fc6cd32b1244a5189a1bc085a4d6111aa853089cfe351813c1d19f4e"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2212,
+      "hashMsAfter": 398,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/production-facts-7f8d27e8d2f3de53f502ff57ccb6f738e79e235ce4bdb828f235c1fb976c02c0.json"
+    },
+    {
+      "id": "zero-start",
+      "status": "failed",
+      "elapsedMs": 3004,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "a86f1a15558f93f90340e91964667476199e0e473132207a68bc68ea854698da",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/zero-start.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3004,
+          "passed": true,
+          "log": "zero-start-a86f1a15558f93f90340e91964667476199e0e473132207a68bc68ea854698da-1798853025220-0.log",
+          "logSha256": "8c1e38d82155cdbb1fcef6d8c9047dbf0a43ed8543c222e3173ead772e6ed091"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2337,
+      "hashMsAfter": 400,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/zero-start-a86f1a15558f93f90340e91964667476199e0e473132207a68bc68ea854698da.json"
+    },
+    {
+      "id": "economy-quick",
+      "status": "failed",
+      "elapsedMs": 39012,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/balance-contracts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1187,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853030023-0.log",
+          "logSha256": "1612b363911ad43855e2c946e430c2d6bf0836054ba4be648e9ced122e22cff2"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/economy-conservation.mjs",
+            "--quick"
+          ],
+          "status": 0,
+          "elapsedMs": 4386,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853034419-1.log",
+          "logSha256": "0f180361a47d7f22e2f11ff5c72699d4d8169e7c7b67570f0057e086d92d99be"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/heating-fuel.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 703,
+          "passed": false,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853035134-2.log",
+          "logSha256": "b7d96d22f6c107b98d5d7c96f4f15eed17861e96e441342db091f30b5bec5149"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/work-progress.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1200,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853036346-3.log",
+          "logSha256": "dd110cbdf2c523285d6e105d950b48271aa82311cc9b99183f327aad4588777c"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/economy-ledger-snapshot.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 449,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853036807-4.log",
+          "logSha256": "322f768702a7f064c0ebad1b99548d9aab3ae27d05786e9f1234f4496109894e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-coverage.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1680,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853038501-5.log",
+          "logSha256": "29bddeaa50b05f9ebdf8282c49f5ab9694f53f59aa83e4b849ef672ce48957a7"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/woodcutter-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1962,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853040474-6.log",
+          "logSha256": "0e7ed0295991ed473c071a779d28aa87d4d6d12aa4411dea62ea83dc71ec18d3"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/mine-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2944,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853043433-7.log",
+          "logSha256": "decf5d084087a3b1a99ee30741f7858550f27222f734c9d1dfe215e96a7ae568"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/lumber-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1412,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853044857-8.log",
+          "logSha256": "e91a55dc185cd00638707e9d045919e19371456d3f7013263bbb36e009ea62cc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forestry-managed-slots.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1582,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853046452-9.log",
+          "logSha256": "f9df53e60fda0e418536ac6f230f9cb2fa6689cd320b855d65d5d2378ab40278"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forestry-stump-priority.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 545,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853047011-10.log",
+          "logSha256": "510b5ea54efb0ffe4f1f5788ad0cc51515cf5ac6380b2d756ff014a8f4a0a68e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/gather-speed.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2347,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853049373-11.log",
+          "logSha256": "e9fb3d781f65fb5207ef8f247e5430fd53d73e05f8ab19965a06f3083a624371"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-wear-actions.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1178,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853050566-12.log",
+          "logSha256": "28bd26e84247e778503289295cbf09e0f3be85edea07ac6e19149775be353b41"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-career-contracts.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 3677,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853054255-13.log",
+          "logSha256": "a24b620066290edde331f938d52bbf636f58b583080bb7f9157c995547cc9d63"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/tool-career-economics.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 451,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853054719-14.log",
+          "logSha256": "d2d96c3de1c5d7a4768daf63bed11b8438c5364a5ea9e45effe033c6a81d81d8"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forest-food-visibility.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 839,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853055570-15.log",
+          "logSha256": "ba21608f90f1762b6c93b17e0d7fe7c3c008d20aa752aacd0f24c9f126d6a378"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forest-food-capacity.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1281,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853056863-16.log",
+          "logSha256": "51674fc81b6eb2285d4d6f1b334b33f81ef61fbd4527f794b972fdf5f55a75bc"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/verify_fisher.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1601,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853058476-17.log",
+          "logSha256": "2976230907abdbd55182b59fd91516eda321762469027035333fcafd094cbfb2"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/material-pricing.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1460,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853059951-18.log",
+          "logSha256": "a9c708bcb26683dda77242de9a269c7744e9793c309b368c9d164aaf0323a57b"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/material-entities.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1643,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853061607-19.log",
+          "logSha256": "d672a81fad55659109bdcb20fe449a31e97d031b54c08fe6c2559df0f6415d5f"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/forage-existence.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1555,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853063177-20.log",
+          "logSha256": "3a5c3414f12faccb7b0e7f1361ff6958ce591a1be5d8e90044778ee8d93e5aa3"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/wildlife-herd-contract.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 4930,
+          "passed": true,
+          "log": "economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b-1798853068118-21.log",
+          "logSha256": "f05971808b8e8d6502c90f916439f40dcc47baef4bed71996a0ff097271aef6a"
+        }
+      ],
+      "estimatedSeconds": 12,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2397,
+      "hashMsAfter": 1064,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/economy-quick-f1ae9a9d0edc2414a49b5a710e9f5a1e21802c415d5d910e47e08b17538df74b.json"
+    },
+    {
+      "id": "labor-ledger",
+      "status": "failed",
+      "elapsedMs": 2910,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "fbe415d8676bb0e2b3c6a4ed9e9b2f972ed6a2314c9f894975589b3c1406e64d",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/labor-ledger.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2910,
+          "passed": true,
+          "log": "labor-ledger-fbe415d8676bb0e2b3c6a4ed9e9b2f972ed6a2314c9f894975589b3c1406e64d-1798853074611-0.log",
+          "logSha256": "262abf136ee3bfd2e790673757f0ee2c31ed97d0c09e3677e6c860776ddac027"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 1720,
+      "hashMsAfter": 422,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/labor-ledger-fbe415d8676bb0e2b3c6a4ed9e9b2f972ed6a2314c9f894975589b3c1406e64d.json"
+    },
+    {
+      "id": "legal-free-contract",
+      "status": "passed",
+      "elapsedMs": 980,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "682d34945f42292dd9bf1a6ea9b0a0869615c25f4cab8f2ba1f594ad378840fd",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/legal-free-contract.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 980,
+          "passed": true,
+          "log": "legal-free-contract-682d34945f42292dd9bf1a6ea9b0a0869615c25f4cab8f2ba1f594ad378840fd-1798853078582-0.log",
+          "logSha256": "5793111acd7518a8b8122fe65ef851f2a31b747e12f307f3a1b7edf6099853ff"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "isolated",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "isolated",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html",
+          "tools/test-plan.mjs"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 960,
+      "hashMsAfter": 345,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/legal-free-contract-682d34945f42292dd9bf1a6ea9b0a0869615c25f4cab8f2ba1f594ad378840fd.json"
+    },
+    {
+      "id": "challenge-contract",
+      "status": "failed",
+      "elapsedMs": 1048,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "87639b554d4a3e6e60cf262e6856868a4521ef234010811b75f706de41d0424c",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/challenge-contracts.test.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 277,
+          "passed": true,
+          "log": "challenge-contract-87639b554d4a3e6e60cf262e6856868a4521ef234010811b75f706de41d0424c-1798853082454-0.log",
+          "logSha256": "a9ed07d262b5ef051fde37633f37aacd82aa9eae727d6c804ee985a830ee9a62"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/free-reference.test.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 276,
+          "passed": true,
+          "log": "challenge-contract-87639b554d4a3e6e60cf262e6856868a4521ef234010811b75f706de41d0424c-1798853082743-1.log",
+          "logSha256": "ec032eb3740cd3103dd00be7df019c35dfb874eb54135b22be201037aa0ca14e"
+        },
+        {
+          "argv": [
+            "node",
+            "tests/core.mjs",
+            "--lesson30"
+          ],
+          "status": 1,
+          "elapsedMs": 495,
+          "passed": false,
+          "log": "challenge-contract-87639b554d4a3e6e60cf262e6856868a4521ef234010811b75f706de41d0424c-1798853083250-2.log",
+          "logSha256": "f7b825cccc2d5e1ca6a7beb71338223778d3b8bd895ef0130ebd1c2c768c4e5f"
+        }
+      ],
+      "estimatedSeconds": 5,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2468,
+      "hashMsAfter": 398,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/challenge-contract-87639b554d4a3e6e60cf262e6856868a4521ef234010811b75f706de41d0424c.json"
+    },
+    {
+      "id": "architecture-isolation",
+      "status": "failed",
+      "elapsedMs": 11959,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "bde3892d3ad2d590c2ba210a3ee78cb052fe26ce5b9ce160e9828580cd5e6991",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/architecture-isolation.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 11959,
+          "passed": true,
+          "log": "architecture-isolation-bde3892d3ad2d590c2ba210a3ee78cb052fe26ce5b9ce160e9828580cd5e6991-1798853098787-0.log",
+          "logSha256": "f85d43e108bb9e530c27b756a6b09d7d904b4e81037e49f51d1efd7544c5c522"
+        }
+      ],
+      "estimatedSeconds": 16,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2364,
+      "hashMsAfter": 409,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/architecture-isolation-bde3892d3ad2d590c2ba210a3ee78cb052fe26ce5b9ce160e9828580cd5e6991.json"
+    },
+    {
+      "id": "industry-graph",
+      "status": "failed",
+      "elapsedMs": 2903,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "b131d500705dc3428d392c26fb5ee9101544f09962e8d03741badd814a81aeda",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/industry-graph.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2903,
+          "passed": true,
+          "log": "industry-graph-b131d500705dc3428d392c26fb5ee9101544f09962e8d03741badd814a81aeda-1798853105226-0.log",
+          "logSha256": "dc94cd20c7e105607805194c45831a257846c84b2930778779d63c87369e6d55"
+        }
+      ],
+      "estimatedSeconds": 6,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2312,
+      "hashMsAfter": 393,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/industry-graph-b131d500705dc3428d392c26fb5ee9101544f09962e8d03741badd814a81aeda.json"
+    },
+    {
+      "id": "demolition-contract",
+      "status": "failed",
+      "elapsedMs": 1139,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "122b693033a4f045656a2593eb4fc869c53a2c75fcedb82151088757b9fb2d8e",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/demolition-rule.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 1139,
+          "passed": true,
+          "log": "demolition-contract-122b693033a4f045656a2593eb4fc869c53a2c75fcedb82151088757b9fb2d8e-1798853110059-0.log",
+          "logSha256": "4287465eac37d0cddfa0e3e9d2b90cc4ef6f96fd505b749ce40b27617ff2a204"
+        }
+      ],
+      "estimatedSeconds": 1,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 5,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2460,
+      "hashMsAfter": 390,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/demolition-contract-122b693033a4f045656a2593eb4fc869c53a2c75fcedb82151088757b9fb2d8e.json"
+    },
+    {
+      "id": "depot-ring",
+      "status": "failed",
+      "elapsedMs": 2362,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "d04851ec8cf2c7dacc725febacaf4dec374840155e90e948d453695404007a48",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/depot-ring.mjs"
+          ],
+          "status": 0,
+          "elapsedMs": 2362,
+          "passed": true,
+          "log": "depot-ring-d04851ec8cf2c7dacc725febacaf4dec374840155e90e948d453695404007a48-1798853115961-0.log",
+          "logSha256": "52c2294e23b01dc7ff8bbc8531eab93dd68bd2a4b8dc6e0cb5669d26cd8249be"
+        }
+      ],
+      "estimatedSeconds": 2,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "inputs-changed",
+        "inputScope": "runtime",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ]
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2358,
+      "hashMsAfter": 402,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/depot-ring-d04851ec8cf2c7dacc725febacaf4dec374840155e90e948d453695404007a48.json"
+    },
+    {
+      "id": "stone-road",
+      "status": "failed",
+      "elapsedMs": 8856,
+      "originHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "fingerprint": "b2a0426c2f66cc9e5ea9e99546d3c881ad2fc612da82dafc95f31a7cf1e27540",
+      "results": [
+        {
+          "argv": [
+            "node",
+            "tests/stone-road.mjs"
+          ],
+          "status": 1,
+          "elapsedMs": 1104,
+          "passed": false,
+          "log": "stone-road-b2a0426c2f66cc9e5ea9e99546d3c881ad2fc612da82dafc95f31a7cf1e27540-1798853120607-0.log",
+          "logSha256": "28593e861246ee4ac63e66fe0f0908d74dc6c617b9f3dfffecb71f66f040513a"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/stone-road-strategy-experiment.mjs",
+            "--out=/tmp/stone-road-strategy-latest.json"
+          ],
+          "status": 1,
+          "elapsedMs": 379,
+          "passed": false,
+          "log": "stone-road-b2a0426c2f66cc9e5ea9e99546d3c881ad2fc612da82dafc95f31a7cf1e27540-1798853120998-1.log",
+          "logSha256": "baebb170e0bd1ea8418e0005b071c599a2976d0f6fcc98cdd24e62dd31a2f573"
+        },
+        {
+          "argv": [
+            "node",
+            "experiments/d-logistics-batch-experiment.mjs",
+            "--seeds=77",
+            "--years=1",
+            "--modes=l0",
+            "--road-cost=speed",
+            "--out=/tmp/stone-road-dlog-smoke.json"
+          ],
+          "status": 0,
+          "elapsedMs": 7373,
+          "passed": true,
+          "log": "stone-road-b2a0426c2f66cc9e5ea9e99546d3c881ad2fc612da82dafc95f31a7cf1e27540-1798853128382-2.log",
+          "logSha256": "1e6ac15d34e35a9cf782e05bd134355ce55d1d3d46faa17160dc4bdf6746a3c8"
+        }
+      ],
+      "estimatedSeconds": 8,
+      "inputScope": "runtime",
+      "cache": {
+        "status": "executed",
+        "reason": "previous-failed",
+        "inputScope": "runtime",
+        "changedInputs": []
+      },
+      "flightWaitMs": 4,
+      "flightTimeout": false,
+      "cpuWaitMs": 0,
+      "cpuSlots": 4,
+      "cpuWeight": 1,
+      "hashMsBefore": 2359,
+      "hashMsAfter": 392,
+      "receiptFile": "/home/user/frosthold/.git/frosthold-test-cache/receipts/stone-road-b2a0426c2f66cc9e5ea9e99546d3c881ad2fc612da82dafc95f31a7cf1e27540.json"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "api",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "arena",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "persistence",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "snapshot",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "site",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "fields",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "worker",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "rules",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "core",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "material-full",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "economy-full",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "python-contracts",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-smoke",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-hud",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-pages",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-farm",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-guidance",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-build",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-build-area",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-roads",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-mobile",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-management",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-controls",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-production",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-food",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-market",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-save",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-runtime",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-geometry",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-world",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-panels",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-inspector",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser-visual",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "browser",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "release-longrun",
+      "reason": "not selected; no new pass claim"
+    },
+    {
+      "id": "release-bootstrap",
+      "reason": "not selected; no new pass claim"
+    }
+  ],
+  "deferred": [],
+  "failed": 21,
+  "buildMs": 271,
+  "diagnostics": {
+    "referenceGroups": 49,
+    "referenceSeconds": 1264,
+    "selectedGroups": 23,
+    "selectedSeconds": 105,
+    "selectionSavings": 0.9169303797468354,
+    "cacheEligibleGroups": 22,
+    "cacheEligibleSeconds": 104,
+    "cacheHitRate": 0,
+    "reusedGroups": 0,
+    "executedGroups": 23,
+    "executedEstimateSeconds": 105,
+    "executedActualMs": 106108,
+    "comprehensiveSavings": 0.9169303797468354,
+    "reusedSeconds": 0,
+    "cacheSavedSeconds": 0,
+    "cacheSavedOriginalMs": 0,
+    "eligibleSeconds": 104,
+    "wallMs": 182784,
+    "buildMs": 271,
+    "flightWaitMs": 100,
+    "cpuWaitMs": 0,
+    "cpuBudget": {
+      "slots": 4,
+      "parallelism": 4,
+      "maxGroupWeight": 1
+    },
+    "queueWaitMs": 100,
+    "hashMs": {
+      "beforeTotal": 47793,
+      "afterTotal": 9348
+    },
+    "invalidations": [
+      {
+        "group": "selector",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html",
+          "tools/test-plan.mjs"
+        ],
+        "inputScope": "isolated",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "budget",
+        "reason": "noReuse",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "depot-wide-guard",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "forest-space-index",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "target-projection",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 4
+      },
+      {
+        "group": "production-readiness",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "path-priority",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 6
+      },
+      {
+        "group": "housing-info",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "road-facts",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "site-spatial-facts",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "food-forecast",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 3
+      },
+      {
+        "group": "building-access",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 4
+      },
+      {
+        "group": "production-facts",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      },
+      {
+        "group": "zero-start",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "economy-quick",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 12
+      },
+      {
+        "group": "labor-ledger",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      },
+      {
+        "group": "legal-free-contract",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/game-api.mjs",
+          "frosthold-threejs.html",
+          "tools/test-plan.mjs"
+        ],
+        "inputScope": "isolated",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "challenge-contract",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 5
+      },
+      {
+        "group": "architecture-isolation",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 16
+      },
+      {
+        "group": "industry-graph",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 6
+      },
+      {
+        "group": "demolition-contract",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 1
+      },
+      {
+        "group": "depot-ring",
+        "reason": "inputs-changed",
+        "changedInputs": [
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r2.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r3.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r1.json.lockwait.json",
+          "experiments/fixtures/perf-p6-2027-01-02/runs/S3-r2.json"
+        ],
+        "inputScope": "runtime",
+        "estimatedSeconds": 2
+      },
+      {
+        "group": "stone-road",
+        "reason": "previous-failed",
+        "changedInputs": [],
+        "inputScope": "runtime",
+        "estimatedSeconds": 8
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "code": "cache-abnormal",
+      "message": "可缓存部分命中率 0%（<90%）；housing-info:previous-failed, building-access:previous-failed, production-facts:previous-failed, economy-quick:previous-failed, challenge-contract:previous-failed, stone-road:previous-failed 的已有凭证未被复用；检查日志/失败凭证/配置",
+      "groups": [
+        "housing-info",
+        "building-access",
+        "production-facts",
+        "economy-quick",
+        "challenge-contract",
+        "stone-road"
+      ],
+      "invalidations": [
+        {
+          "group": "housing-info",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 3
+        },
+        {
+          "group": "building-access",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 4
+        },
+        {
+          "group": "production-facts",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 8
+        },
+        {
+          "group": "economy-quick",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 12
+        },
+        {
+          "group": "challenge-contract",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 5
+        },
+        {
+          "group": "stone-road",
+          "reason": "previous-failed",
+          "changedInputs": [],
+          "inputScope": "runtime",
+          "estimatedSeconds": 8
+        }
+      ],
+      "estimatedSeconds": 104,
+      "suggestion": "检查缓存目录权限、日志是否被截断，以及失败凭证是否未失效。"
+    },
+    {
+      "code": "runtime-input-changed",
+      "message": "可缓存部分命中率 0%；14 个组因 runtime 依赖闭包内文件变化失效：experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json, experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log, experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md, experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json, experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json, experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json, experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json；若这些测试已证明独立，请为对应组声明 cacheInputs",
+      "groups": [
+        "depot-wide-guard",
+        "forest-space-index",
+        "target-projection",
+        "production-readiness",
+        "path-priority",
+        "road-facts",
+        "site-spatial-facts",
+        "food-forecast",
+        "zero-start",
+        "labor-ledger",
+        "architecture-isolation",
+        "industry-graph",
+        "demolition-contract",
+        "depot-ring"
+      ],
+      "changedInputs": [
+        "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json",
+        "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.log",
+        "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md",
+        "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json",
+        "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.log",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r1.json.lockwait.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r2.json.lockwait.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S1-r3.json.lockwait.json",
+        "experiments/fixtures/perf-p6-2027-01-02/runs/S2-r1.json"
+      ],
+      "estimatedSeconds": 104,
+      "suggestion": "核对变更文件是否真的影响这些测试；纯 UI/规则变更可优先拆分测试组或为独立组声明 cacheInputs。"
+    },
+    {
+      "code": "dependency-scope",
+      "message": "连续 10 轮增量测试可复用部分时间加权命中率 0%（<30%，0/1040s）；常见失效原因：inputs-changed×114, noReuse×10, previous-failed×106",
+      "rounds": 10,
+      "rate": 0,
+      "estimatedSeconds": 1040,
+      "suggestion": "检查缓存依赖闭包与矩阵分组；优先为纯函数/独立脚本声明 cacheInputs，而不是减少必要覆盖。"
+    }
+  ]
+}
