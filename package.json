@@ -4,6 +4,7 @@
   "description": "田园聚落 3D 经营原型：源码在 src/，构建为单文件 frosthold-threejs.html",
   "scripts": {
     "build": "node build.mjs",
+    "experiment:growth": "node experiments/staged-growth.mjs",
     "check": "node build.mjs --check",
     "test": "node tools/test-plan.mjs quick",
     "test:economy:quick": "node tests/economy-conservation.mjs --quick",

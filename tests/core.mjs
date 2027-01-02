@@ -378,7 +378,7 @@ function challengeReport(records,strict=false){
  return a;
 }
 if(args.includes('--update-challenge-golden')){
- console.error('Historic challenge reference is immutable; use --challenge-current for new balancing and --challenge-replay for the explicit strict historical check.');
+ console.error('Historic challenge reference is immutable; use npm run experiment:growth for current growth, --challenge-current for fixed historical strategy, and --challenge-replay for strict historical comparison.');
  process.exit(2);
 }
 
@@ -421,12 +421,14 @@ if(challengeCLI.length){
  const reference=challengeReference();
  if(challengeCLI[0]==='--challenge-plan'){
   console.log('CHALLENGE PLAN '+JSON.stringify({seeds:challengeSeeds,ticksPerSeed:36000,
+   role:'historical-fixed-strategy',growthBaseline:'npm run experiment:growth',
    official:'actual CHALLENGE_SPEC verdict',fixedStrategy:'won + five-year zero dry/cold + actual tools + all historical scheduled orders',
    advanced:'independent reported achievement',historical:reference.meta,currentIdentity:identity(),
    replay:'explicit strict comparison; ordinary core reports drift without failing the historical inventory check'}));
   process.exit(0);
  }
- // Standalone commands explicitly run all three current seeds (no historical receipt is reused).
+ // Fixed historical policy on current engine; all three seeds are actually run.
+ console.error('HISTORICAL FIXED STRATEGY: current engine with the original schedule, not current zero-stock growth. Use npm run experiment:growth for staged diagnosis.');
  const result=challengeReport(runRows(boot,runCampaign),challengeCLI[0]==='--challenge-replay');
  process.exit(result.ok?0:1);
 }
@@ -519,10 +521,16 @@ function interruptionReplay(delay=0){
  for(const kind of ['role','site']){
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
   for(const b of s.buildings)b.active=b===yard;
-  yard.staffLimit=2;
+  // 先只开放 1 个名额让第一名伐木工进入在岗状态，再扩到 2 个名额并派第二名出门；
+  // 半径扩大后两棵最近树可能距离相同，同时派工会让两人同 tick 到岗，无法构造
+  // 「一人在岗、一人赶路」的中断前提。减员后的断言保持原样。
   const [a,b]=s.villagers;
-  s.assignIdle(a);s.assignIdle(b);
+  yard.staffLimit=1;
+  s.assignIdle(a);
   for(let i=0;i<500&&!yard.workers.some(v=>v.state==='working'&&v.wait>.1);i++)s.stepWorld(.05);
+  yard.staffLimit=2;
+  s.assignIdle(b);
+  for(let i=0;i<50&&!yard.workers.some(v=>v.state==='toWork');i++)s.stepWorld(.05);
   const started=yard.workers.find(v=>v.state==='working');
   const incoming=yard.workers.find(v=>v.state==='toWork');
   if(!started||!incoming)throw Error('expected one working and one incoming lumberjack');
@@ -2676,8 +2684,10 @@ if (includeStrategy) {
   sim.resources.tools=20;
   // silence every existing food/wood producer so deliveries.food can only come from the gather hut
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
-  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  // 采集半径由规则决定（候选版从 4.5 扩到 10），夹具用实际 range 判定而不是写死旧半径。
+  const forestNear = (x, z) => new Set(sim.forestTrees({type:'gather', x, z}).map(i => sim.treePositions[i].cell)).size;
   let noForestSpot = null, placeSpot = null;
+  // 先在出生区附近找可建林地；空地拒绝样本可以来自地图上任意合法平地（扩大到 10 格后出生区可能处处见林）。
   for (const t of sim.grid) {
     if (Math.abs(t.wx)>4 || Math.abs(t.wz)>4 || t.type === 'water' || t.build) continue;
     const x = Math.round(t.wx), z = Math.round(t.wz);
@@ -2685,8 +2695,32 @@ if (includeStrategy) {
     if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
     if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
     const n = forestNear(x, z);
-    if (!noForestSpot && n < 3 && sim.canPlace('gather', x, z, 0) === false) noForestSpot = { x, z, forest: n };
     if (!placeSpot && n >= 3 && sim.canPlace('gather', x, z, 0) === true) placeSpot = { x, z, forest: n };
+  }
+  // 半径 10 时 22×22 旧图出生区几乎处处有 ≥3 片林；选一块离可建点最远的合法平地，
+  // 走真实 removeTreeInstance 路径清掉范围内树木后，再断言 canPlace 因缺林而拒绝。
+  let openCandidate = null;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    const cells = sim.footprintCells('gather', x, z, 0);
+    if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
+    if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
+    const n = forestNear(x, z);
+    if (n < 3 && sim.canPlace('gather', x, z, 0) === false) { noForestSpot = { x, z, forest: n }; break; }
+    if (!openCandidate && placeSpot && n >= 3 && sim.canPlace('gather', x, z, 0) === true) openCandidate = { x, z, forest: n };
+  }
+  if (!noForestSpot && openCandidate) {
+    const ids = sim.forestTrees({type:'gather', x:openCandidate.x, z:openCandidate.z});
+    const initialCanPlace = sim.canPlace('gather', openCandidate.x, openCandidate.z, 0);
+    for (const i of ids) {
+      const p = sim.treePositions[i];
+      sim.removeTreeInstance(i);
+      const cell = sim.grid[p.cell]; if (cell) cell.type = 'grass';
+    }
+    const afterForest = forestNear(openCandidate.x, openCandidate.z);
+    const rejectedAfterClear = initialCanPlace === true && sim.canPlace('gather', openCandidate.x, openCandidate.z, 0) === false;
+    if (rejectedAfterClear) noForestSpot = { x: openCandidate.x, z: openCandidate.z, forest: afterForest, cleared: ids.length };
   }
   const placedOk = !!placeSpot && sim.placeBuilding('gather', placeSpot.x, placeSpot.z, 0, true);
   const hut = sim.buildings[sim.buildings.length - 1];
@@ -2706,15 +2740,13 @@ if (includeStrategy) {
     if (winterCarry > 0 && sim.deliveries.food > winterBefore) break;
   }
   const winterDelivered = sim.deliveries.food - winterBefore;
-  // clear every live tree within 4.5 of the hut (same removal path as fellNearestTree: hide instances + removedForest)
+  // clear every live tree in the hut's actual gather range (same removal path as fellNearestTree)
   let felled = 0;
-  for (let i = 0; i < sim.treePositions.length; i++) {
+  for (const i of sim.forestTrees(hut)) {
     const p = sim.treePositions[i];
-    if (!sim.removedForest.has(i) && Math.hypot(p.x - hut.x, p.z - hut.z) <= 4.5) {
-      sim.removeTreeInstance(i);
-      const t = sim.grid[p.cell]; if (t) t.type = 'grass';
-      felled++;
-    }
+    sim.removeTreeInstance(i);
+    const t = sim.grid[p.cell]; if (t) t.type = 'grass';
+    felled++;
   }
   sim.fast(20, 0.05); // walk back + finish any 6 s cycle and hit the no-forest exit
   const noGatherJobs = sim.villagers.every(v => !v.job || v.job.type !== 'gather');
@@ -3588,11 +3620,11 @@ if (includeStrategy) {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','woodcutter'];
+ const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','well','woodcutter'];
  const registered=sim.listBuildingModels();
  // 面包房/工业堆场已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 23 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher 与工业堆场 warehouse，无预览候选）',
+ check('T12.8 注册表包含全部 24 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher、工业堆场 warehouse 与水井 well 实验原型，无预览候选）',
    expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
@@ -6731,11 +6763,13 @@ simCount+=8;
   const savedHasVersion=savedF3.world.terrainVersion===2;
   const reloaded=boot(null,false,null,{savedRaw:f3a.savedRaw,store:store36}); simCount++;
   const reloadOk=reloaded.load()&&reloaded.world.terrainVersion===2&&gridSig(reloaded)===gridSig(f3a)&&treeSig(reloaded)===treeSig(f3a);
-  const d22=boot(null,false,null,{search:'?new=1&seed=719',store:new Map()}); simCount++;
+  const dDefault=boot(null,false,null,{search:'?new=1&seed=719',store:new Map()}); simCount++;
+  const default36=dDefault.world.terrainVersion===2&&dDefault.world.width===36&&dDefault.world.height===36&&!dDefault.grid.frontierLayoutPlan;
+  const d22=boot(null,false,null,{search:'?new=1&seed=719&size=22',store:new Map()}); simCount++;
   const legacy22=d22.world.terrainVersion===1&&d22.world.width===22&&!!d22.grid.frontierLayoutPlan;
-  check('T63.12 正式地形入口：36×36 使用 F3(terrainVersion=2) 且同种子确定、存档写版本并可读回原图；22×22 缺省继续旧 F 与前沿布局',
-   deterministic&&f3MapOk&&savedHasVersion&&reloadOk&&legacy22,
-   {deterministic,f3MapOk,forest:f3a.grid.filter(t=>t.type==='forest').length,savedVersion:savedF3.world.terrainVersion,reloadOk,legacy22});
+  check('T63.12 正式地形入口：36×36 使用 F3(terrainVersion=2) 且同种子确定、存档写版本并可读回原图；默认 36 为 F3，显式 22×22 继续旧 F 与前沿布局',
+   deterministic&&f3MapOk&&savedHasVersion&&reloadOk&&default36&&legacy22,
+   {deterministic,f3MapOk,forest:f3a.grid.filter(t=>t.type==='forest').length,savedVersion:savedF3.world.terrainVersion,reloadOk,default36,legacy22});
  }
 }
 

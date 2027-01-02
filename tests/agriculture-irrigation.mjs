@@ -1,0 +1,311 @@
+// 农业集约化实验原型：水井服务覆盖 + 夏季单畦单次灌溉 + 复用农业执行器/工具磨损/存档。
+import assert from 'node:assert/strict';
+import { bootGame } from '../experiments/game-api.mjs';
+
+const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
+const boot = (seed = 37) => bootGame(seed, { tutorial: false, experimentPatch: PROBE });
+const DT = 0.05;
+let passed = 0;
+function check(name, fn) {
+  try { fn(); passed++; console.log('PASS', name); }
+  catch (e) { console.error('FAIL', name); throw e; }
+}
+
+check('I1 水井定义、建目录与 1×1 原型参数一致', () => {
+  const { sim } = boot();
+  const d = sim.buildingDefs.well;
+  assert.ok(d, 'well definition');
+  assert.deepEqual([d.w, d.d, d.jobs], [1, 1, 0]);
+  assert.equal(d.cost.wood, 2); assert.equal(d.cost.stone, 4);
+  assert.ok(sim.p2.pages.newBuild.some(r => r[0] === 'well'), 'well build row');
+  const g = sim.makeBuilding('well', 2, 1, 0, 1);
+  assert.equal(g?.userData?.type, 'well', 'well model registered');
+  assert.equal(sim.p2.irrigation.radius, 3);
+  assert.equal(sim.p2.irrigation.yieldMult, 1.5);
+  assert.equal(sim.p2.irrigation.actionSec, 12);
+});
+
+check('I2 水井覆盖：半径 3 欧氏距离、边界、完工/启用/未拆除约束', () => {
+  const { sim } = boot();
+  const { fieldHasIrrigation, irrigationCoveredBeds } = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { type: 'well', x: 0, z: 0, progress: 1, active: true };
+    const field = (x, z, type = 'plot') => ({ type, x, z, progress: 1, active: true, sown: [null, null] });
+    sim.buildings.push(well);
+    assert.equal(fieldHasIrrigation(field(3, 0)), true, 'x=3 boundary');
+    assert.equal(fieldHasIrrigation(field(3.01, 0)), false, 'just outside radius');
+    assert.equal(fieldHasIrrigation(field(2.2, 2.2)), false, 'euclidean 3.11 > 3');
+    assert.equal(fieldHasIrrigation(field(1, 1, 'farm')), true, 'farm center covered');
+    sim.buildings.push(field(1, 1, 'farm'));
+    assert.equal(irrigationCoveredBeds(well), 2, '3x3 farm counts 2 beds');
+    well.progress = 0.99; assert.equal(fieldHasIrrigation(field(1, 0)), false, 'unfinished well');
+    well.progress = 1; well.active = false; assert.equal(fieldHasIrrigation(field(1, 0)), false, 'paused well');
+    well.active = true; well.removed = true; assert.equal(fieldHasIrrigation(field(1, 0)), false, 'removed well');
+    well.removed = false;
+    sim.buildings.push({ ...well, x: 0, z: 0 });
+    assert.equal(sim.experimentProbe.irrigationCoveredBeds(well), 2, 'overlap must not double count');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('I3 fieldAction 唯一判定：春播/夏灌/秋收/已灌/成熟优先/无井', () => {
+  const { sim } = boot();
+  const p = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { type: 'well', x: 0, z: 0, progress: 1, active: true };
+    const field = { type: 'plot', x: 1, z: 0, progress: 1, active: true, sown: [null], sownYears: [] };
+    sim.buildings.push(well);
+    sim.setSeasonForWorkTest(0);
+    assert.equal(p.fieldAction(field, 0), 'sow');
+    sim.setSeasonForWorkTest(1);
+    field.sown = [{ id: 'barley', batchId: 9, heat: 0, start: sim.gameTime, duration: 90 }];
+    assert.equal(p.fieldAction(field, 0), 'irrigate');
+    field.sown[0].irrigated = true;
+    assert.equal(p.fieldAction(field, 0), null, 'already irrigated');
+    field.sown[0].irrigated = false; field.sown[0].heat = 90;
+    assert.equal(p.fieldAction(field, 0), 'harvest', 'mature crop must harvest, never irrigate');
+    field.sown[0].heat = 0; well.active = false;
+    assert.equal(p.fieldAction(field, 0), null, 'no active well');
+    well.active = true; sim.setSeasonForWorkTest(2); field.sown[0].heat = 90;
+    assert.equal(p.fieldAction(field, 0), 'harvest', 'autumn harvest');
+    assert.equal(p.irrigationYieldMult({ irrigated: true }), 1.5);
+    assert.equal(p.irrigationYieldMult({ irrigated: false }), 1);
+    assert.equal(p.irrigationYieldMult(null), 1);
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('I4 夏季自动编制：18 畦满工具 4 人 / 徒手 6 人；豆类 72 秒期限更紧且成熟后只算收割', () => {
+  const { sim } = boot();
+  const p = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const plots = Array.from({ length: 18 }, (_, i) => ({
+      type: 'plot', x: 0, z: 0, progress: 1, active: true, sownYears: [1],
+      sown: [{ id: i < 9 ? 'barley' : 'beans', batchId: i + 1, heat: 0, start: sim.gameTime, duration: 90 }],
+    }));
+    plots.forEach(t => { t.region = plots; });
+    const head = plots[0], well = { type: 'well', x: 0, z: 0, progress: 1, active: true };
+    sim.buildings.push(...plots, well);
+    sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
+    assert.equal(p.farmPendingBeds(head, 'summer'), 18);
+    assert.equal(p.fieldJobsAtSpeed(head, 1, 12), 4, '18 barley full tools: ceil(18*12/(90*.75))=4');
+    assert.equal(p.fieldJobsAtSpeed(head, 0.6, 12), 6, '18 barley bare hands: ceil(18*20/(90*.75))=6');
+    assert.equal(p.fieldJobsAtSpeed(head, 1, 12), 4, 'mixed 9 barley + 9 beans at t=0 still 4');
+    sim.setSeasonTimeForWorkTest(65);
+    plots.forEach(t => { t.sown[0].heat = 65; });
+    assert.equal(p.fieldJobsAtSpeed(head, 1, 12), 18, 'near maturity urgent demand capped at 18 beds');
+    plots.slice(9).forEach(t => { t.sown[0].heat = 72; });
+    assert.equal(p.fieldAction(plots[9], 0), 'harvest');
+    assert.equal(p.farmPendingBeds(head, 'summer'), 18, 'mature beans remain pending as harvest, not irrigate');
+    plots.forEach(t => { if (t.sown[0]) t.sown[0].irrigated = true; });
+    // 已灌溉但未成熟的大麦不再待办；成熟豆类仍需收割。
+    const pending = p.farmPendingBeds(head, 'summer');
+    assert.ok(pending >= 1 && pending <= 9, 'irrigated growing barley leaves summer queue; mature beans stay');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+function workingFixture(seed = 37) {
+  const { sim, api } = boot(seed);
+  // Use grass cells adjacent to the hall blueprint; seedBuild is the standard fixture path.
+  sim.seedBuild('well', 2, 1); const well = sim.buildings.at(-1);
+  sim.seedBuild('plot', 1, 2); const plot = sim.buildings.at(-1);
+  plot.active = true;
+  const crop = { id: 'barley', batchId: 9001, heat: 0, start: sim.gameTime, duration: 90 };
+  plot.sown = [crop]; plot.sownYears = [sim.year];
+  for (const b of sim.buildings) b.workers = [];
+  for (const v of sim.villagers) Object.assign(v, { job: null, state: 'idle', wait: 0, readyAt: 0, retryAt: 0, path: [], wandering: false });
+  sim.resources.happiness = 100; sim.resources.tools = 10; sim.resources.toolWear = 0; sim.resources.autoFarm = false;
+  sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
+  const v = sim.villagers[0];
+  const step = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      sim.stepVillagers(DT);
+      sim.setTimeForWorkTest(sim.gameTime + DT);
+      sim.setSeasonTimeForWorkTest(sim.seasonTime + DT);
+    }
+  };
+  const assign = (target, cropObj = plot.sown?.[0]) => {
+    if (cropObj) { cropObj.start = sim.gameTime; }
+    const ok = sim.assignProduction(v, null, false, new Set());
+    if (!ok) return false;
+    if (v.job !== target) { sim.releaseVillager(v); return false; }
+    if (!target.workers.includes(v)) target.workers.push(v);
+    Object.assign(v, { state: 'working', wait: 0, x: target.x + 1, z: target.z + 1, tx: target.x + 1, tz: target.z + 1, path: [] });
+    return true;
+  };
+  return { sim, api, well, plot, crop, v, step, assign };
+}
+
+check('I5 执行器：灌溉 12 秒完成、工具连续磨损一次、重复灌溉被拒绝', () => {
+  const { sim, well, plot, crop, v, step, assign } = workingFixture();
+  assert.equal(assign(plot), true, 'irrigation job assigned');
+  assert.equal(v.farmAction, 'irrigate');
+  assert.equal(v.cropBatchId, 9001);
+  let t = 0, ticks = 0;
+  while (!crop.irrigated && ticks < 400) { step(); t += DT; ticks++; }
+  assert.equal(crop.irrigated, true, 'crop irrigated flag set');
+  assert.ok(Math.abs(t - 12) <= 0.11, `standard irrigation duration ~12s, got ${t.toFixed(2)}`);
+  assert.ok(sim.resources.toolWear > 1.2 && sim.resources.toolWear < 1.5, `continuous wear ~12/9, got ${sim.resources.toolWear}`);
+  assert.equal(v.farmAction, undefined, 'action binding cleared');
+  assert.equal(v.job, null, 'no pending field action releases worker');
+  assert.equal(assign(plot), false, 'one irrigation per crop batch; duplicate rejected');
+  // Pausing/removing the well after completion must not revoke the earned yield.
+  well.active = false;
+  assert.equal(plot.sown[0].irrigated, true);
+});
+
+check('I6 收获结算：已灌溉 12 粮 / 未灌溉 8 粮；水井停用不撤销收益；预测同源', () => {
+  const { sim, api, well, plot, crop, v, step, assign } = workingFixture();
+  sim.seedBuild('plot', 2, 3); const second = sim.buildings.at(-1);
+  second.active = true; second.sown = [{ id: 'barley', batchId: 9002, heat: 0, start: sim.gameTime, duration: 90 }]; second.sownYears = [sim.year];
+  crop.irrigated = true; well.active = false; // 已灌溉收益保留
+  const forecast = sim.experimentProbe.fieldHarvestForecast();
+  const fIrr = forecast.items.find(x => x.buildingId === plot.id);
+  const fPlain = forecast.items.find(x => x.buildingId === second.id);
+  assert.equal(fIrr.raw, 12, 'forecast reads irrigated factor');
+  assert.equal(fPlain.raw, 8, 'forecast plain yield');
+  const grainTotal = () => sim.groundLots.filter(l => l.kind === 'rawGrain').reduce((s, l) => s + l.amount, 0)
+    + (sim.resources.foodTypes?.grain || 0);
+  const baseGrain = grainTotal();
+  // harvest plot (irrigated)
+  crop.heat = 90;
+  assert.equal(assign(plot), true, 'irrigated harvest assigned');
+  assert.equal(v.farmAction, 'harvest');
+  let n = 0; while (v.job && n < 400) { step(); n++; }
+  assert.equal(grainTotal() - baseGrain, 12, 'irrigated harvest amount 12');
+  // harvest second (plain)
+  second.sown[0].heat = 90;
+  assert.equal(assign(second, second.sown[0]), true, 'plain harvest assigned');
+  n = 0; while (v.job && n < 400) { step(); n++; }
+  assert.equal(grainTotal() - baseGrain, 20, 'plain harvest adds 8 (12 + 8)');
+});
+
+check('I7 成熟抢占：豆类在灌溉投入途中成熟时释放岗位，wait 不继承给收割；新任务从 0 开始', () => {
+  const { sim, well, plot, crop, v, step, assign } = workingFixture();
+  crop.id = 'beans'; crop.heat = 71.5; crop.batchId = 9010;
+  assert.equal(assign(plot), true, 'irrigation starts before maturity');
+  assert.equal(v.farmAction, 'irrigate');
+  // 0.5s until maturity; use growFields + stepVillagers so season clock stays under test control.
+  for (let i = 0; i < 12; i++) {
+    sim.experimentProbe.growFields(DT);
+    step();
+  }
+  assert.equal(sim.experimentProbe.cropStage(crop), 4, 'beans matured');
+  assert.notEqual(crop.irrigated, true, 'irrigation must not complete after maturity');
+  assert.equal(v.wait, 0, 'partial irrigation time discarded, not reused');
+  assert.notEqual(v.farmAction, 'irrigate', 'irrigation binding gone');
+  if (v.job) {
+    // 释放后同一 tick 的空闲派工可以立刻改派收割，但必须是新任务、从头计时。
+    assert.equal(v.job, plot);
+    assert.equal(v.farmAction, 'harvest');
+    assert.equal(v.state, 'toWork');
+    assert.equal(v.wait, 0, 'harvest starts from zero');
+  } else {
+    assert.equal(assign(plot), true, 'harvest job can be assigned now');
+    assert.equal(v.farmAction, 'harvest');
+    assert.equal(v.wait, 0, 'harvest starts from zero');
+  }
+});
+
+check('I8 水井中途停用：灌溉动作失效并释放，重新启用后从零开始', () => {
+  const { sim, well, plot, crop, v, step, assign } = workingFixture();
+  assert.equal(assign(plot), true);
+  step(40); // 2s
+  assert.ok(v.wait > 1.5 && !crop.irrigated);
+  well.active = false;
+  step(1);
+  assert.equal(v.job, null, 'paused well invalidates irrigation action');
+  assert.equal(v.wait, 0);
+  assert.ok(!crop.irrigated, 'partial irrigation not completed');
+  well.active = true;
+  assert.equal(assign(plot), true, 're-enabled well eligible again');
+  assert.equal(v.wait, 0, 'restarts at zero');
+});
+
+check('I9 生产周期记录：捕获 farmAction/cropBatch，旧记录缺 action 时不继承 wait', () => {
+  const { sim, plot, crop, v, step, assign } = workingFixture();
+  assert.equal(assign(plot), true);
+  step(100); // 5s
+  const p = sim.experimentProbe;
+  const record = p.captureProductionCycle(v);
+  assert.equal(record.farmAction, 'irrigate');
+  assert.equal(record.cropBatch, 9001);
+  assert.ok(Math.abs(record.wait - 5) < 0.2);
+  // 匹配记录可恢复 5 秒进度
+  v.wait = 0; v.workCycleBasis = 12;
+  p.restoreProductionCycle(v, record);
+  assert.ok(Math.abs(v.wait - record.wait) < 1e-9);
+  assert.equal(v.farmAction, 'irrigate');
+  // 旧档记录缺少 farmAction：绝不继承旧 wait
+  const legacy = { ...record }; delete legacy.farmAction;
+  v.wait = 0; p.restoreProductionCycle(v, legacy);
+  assert.equal(v.wait, 0, 'legacy record without action resets wait');
+  assert.equal(v.farmAction, undefined);
+  // 记录仍为灌溉，但作物已成熟：动作不匹配，同样不继承
+  v.wait = 0; crop.heat = 90;
+  p.restoreProductionCycle(v, record);
+  assert.equal(v.wait, 0, 'mismatched action resets wait');
+});
+
+check('I10 原生存档读档：灌溉中进度写入周期记录，冷读档按原语义重新派工，irrigated 标记持久化', () => {
+  const { sim, well, plot, crop, v, step, assign } = workingFixture();
+  crop.batchId = 777;
+  assert.equal(assign(plot), true);
+  step(100); // 5s
+  sim.save();
+  const raw = sim.savedRaw;
+  assert.ok(raw, 'saved raw exists');
+  const saved = JSON.parse(raw);
+  const rec = (saved.productionCycles || []).find(r => r && r.jobId === plot.id && r.farmAction === 'irrigate');
+  assert.ok(rec, 'save productionCycles includes farmAction=irrigate');
+  assert.ok(Math.abs(rec.wait - 5) < 0.25, `saved partial wait ~5s, got ${rec.wait}`);
+  assert.equal(rec.cropBatch, 777);
+  // 冷读档：原版不保存 actor 路径，worker 回到正常派工；作物批次与标记必须完整恢复。
+  const restored = bootGame(37, { nativeRaw: raw, experimentPatch: PROBE });
+  const rp = restored.sim.buildings.find(b => b.type === 'plot' && b.x === plot.x && b.z === plot.z);
+  const rc = rp?.sown?.[0];
+  assert.ok(rc && rc.id === 'barley' && rc.batchId === 777, 'crop batch persisted');
+  assert.ok(!rc.irrigated, 'mid-irrigation partial work did not mark crop irrigated');
+  assert.ok(!restored.sim.villagers.some(w => w.job === rp && w.wait > 0), 'cold reopen never carries old partial wait');
+  // 读档后重新派工并完成灌溉
+  const rv = restored.sim.villagers.find(w => !w.job) || restored.sim.villagers[0];
+  Object.assign(rv, { job: null, state: 'idle', wait: 0, readyAt: 0, retryAt: 0, path: [], wandering: false });
+  const ok = restored.sim.assignProduction(rv, null, false, new Set());
+  assert.equal(ok, true, 'irrigation can be redispatched after load');
+  assert.equal(rv.job, rp);
+  if (!rp.workers.includes(rv)) rp.workers.push(rv);
+  Object.assign(rv, { state: 'working', wait: 0, x: rp.x + 1, z: rp.z + 1, tx: rp.x + 1, tz: rp.z + 1, path: [] });
+  let n = 0;
+  while (!rc.irrigated && n < 400) {
+    restored.sim.stepVillagers(DT);
+    restored.sim.setTimeForWorkTest(restored.sim.gameTime + DT);
+    restored.sim.setSeasonTimeForWorkTest(restored.sim.seasonTime + DT);
+    n++;
+  }
+  assert.equal(rc.irrigated, true, 'irrigation completes after reload');
+  // 再次存档读档：已经完成的 irrigated 标记必须随 sown 持久化
+  restored.sim.save();
+  const reopened = bootGame(37, { nativeRaw: restored.sim.savedRaw, experimentPatch: PROBE });
+  const rp2 = reopened.sim.buildings.find(b => b.type === 'plot' && b.x === plot.x && b.z === plot.z);
+  assert.equal(rp2?.sown?.[0]?.irrigated, true, 'irrigated flag persisted across save/load');
+  assert.equal(rp2?.sown?.[0]?.batchId, 777);
+});
+
+check('I11 真实建造入口：水井可经 GameAPI 建造，检查面板/卡片不抛错', () => {
+  const { sim, api } = boot(37);
+  sim.resources.wood = 20; sim.resources.stone = 20;
+  const r = api.execute({ type: 'build', building: 'well', x: 2, z: 1, rot: 0 });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const well = sim.buildings.find(b => b.id === r.result.buildingId);
+  assert.equal(well.type, 'well');
+  // Completed fixture path for site inspector / HUD text (the build just placed is a blueprint).
+  well.progress = 1; well.active = true;
+  assert.ok(sim.buildingDefs.plot.desc.includes('水井实验原型'), 'plot card mentions optional irrigation');
+  const tiles = sim.siteStatTiles(well);
+  assert.ok(Array.isArray(tiles) && tiles.some(x => x.label === '覆盖农田'), 'well site tiles');
+  const info = sim.buildingInfo(well);
+  assert.ok(String(info?.detail || '').includes('半径 3 格'), 'well building info detail');
+});
+
+console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);

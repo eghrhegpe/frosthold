@@ -103,16 +103,43 @@ function cropStage(crop){
 function canSow(b,bed){
  return !b.fallow&&seasonIndex===0&&!b.sown?.[bed]&&b.sownYears?.[bed]!==year;
 }
+// 农田动作的唯一判定：播种、灌溉、收割都由这里给出；岗位候选、编制估算与实际执行器共享。
+// 灌溉是可选增益：只在夏季生长阶段、未灌溉且存在有效水井覆盖时可做，成熟后永远先收割。
+function cropMaturityRemainingSec(crop,si=seasonIndex,seasonLength=FARM_SEASON_SECONDS){
+ if(!crop)return Infinity;
+ if(cropStage(crop)===4)return 0;
+ const def=cropDefinition(crop);
+ if(crop.heat==null){
+  return Number.isFinite(crop.duration)&&Number.isFinite(crop.start)
+   ?Math.max(0,crop.start+crop.duration-gameTime):Infinity;
+ }
+ const rate=Number(def.growth?.[si])||0;
+ if(!(rate>0))return Infinity;
+ return Math.max(0,(def.maturity-(Number(crop.heat)||0))/rate);
+}
+function fieldAction(b,bed){
+ const crop=b?.sown?.[bed];
+ if(cropStage(crop)===4)return 'harvest';
+ if(canSow(b,bed))return 'sow';
+ if(seasonIndex===1&&crop&&!crop.irrigated&&typeof fieldHasIrrigation==='function'&&fieldHasIrrigation(b))return 'irrigate';
+ return null;
+}
 function fieldBedReady(b,bed){
- return cropStage(b.sown?.[bed])===4||canSow(b,bed);
+ return fieldAction(b,bed)!=null;
 }
 function claims(crew,v,key){
  return new Set(crew.filter(w=>w!==v&&onProduction(w)).map(w=>w[key]));
 }
 function availableFieldBed(b,v){
  const busy=claims(b.workers,v,'bed');
- return (b.type==='plot'?[0]:[0,1]).filter(i=>fieldBedReady(b,i)&&!busy.has(i))
-  .sort((a,z)=>cropStage(b.sown?.[z])-cropStage(b.sown?.[a]))[0];
+ const rank={harvest:0,irrigate:1,sow:2};
+ return (b.type==='plot'?[0]:[0,1]).filter(i=>fieldAction(b,i)&&!busy.has(i))
+  .sort((a,z)=>{
+   const aa=fieldAction(b,a),zz=fieldAction(b,z);
+   if(rank[aa]!==rank[zz])return rank[aa]-rank[zz];
+   if(aa==='irrigate')return cropMaturityRemainingSec(b.sown?.[a])-cropMaturityRemainingSec(b.sown?.[z]);
+   return cropStage(b.sown?.[z])-cropStage(b.sown?.[a]);
+  })[0];
 }
 function sowBed(b,bed){
  b.sown??=[];
@@ -278,16 +305,21 @@ function farmEstimateBaseSec(b){
 }
 function farmPhase(){
  if(seasonIndex===0)return 'spring';
+ if(seasonIndex===1)return 'summer';
  if(seasonIndex===2)return 'autumn';
  return 'other';
 }
-// 春：当前窗口内仍可播的畦；秋：已播种待收的畦（成熟前后都计入，成熟时刻由日历固定）。
+// 春：当前窗口内仍可播的畦；夏：待灌溉或待抢收的畦；秋：已播种待收的畦。
 function farmPendingBeds(b,phase){
  let n=0;
  for(const t of fieldGroup(b)){
   const beds=farmBeds(t);
   for(let bed=0;bed<beds;bed++){
    if(phase==='spring'){if(canSow(t,bed))n++;}
+   else if(phase==='summer'){
+    const action=fieldAction(t,bed);
+    if(action==='irrigate'||action==='harvest')n++;
+   }
    else if(phase==='autumn'){if(t.sown?.[bed])n++;}
   }
  }
@@ -304,6 +336,7 @@ if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
 function farmWindowSec(phase,defs=null){
  const seasonLength=farmSeasonLength();
  if(phase==='spring'&&seasonIndex===0)return Math.max(1,seasonLength-seasonTime);
+ if(phase==='summer'&&seasonIndex===1)return Math.max(1,seasonLength-seasonTime);
  if(phase==='autumn'&&seasonIndex===2){
   // 成熟前不计抢收窗；总抢收窗由当前在田作物日历推导（混合田取最短窗，保守估计）。
   // 季内已消耗的时间只缩短实际剩余窗口，窗口上限仍取日历总窗。
@@ -321,6 +354,26 @@ function farmLaborNeed(beds,windowSec,speed,baseSec){
  const duration=farmActionDuration(null,speed,baseSec);
  return Math.max(FARM_MIN_POSTS,Math.min(n,Math.ceil(n*duration/(w*FARM_TRAVEL_FACTOR))));
 }
+// 夏季同一批农民既可能要抢收已熟豆类，也可能要趁成熟前灌溉其他畦。
+// 逐畦按各自剩余期限累计需求，再夹在 [1, 待办畦数]；已熟作物在 fieldAction 中优先归收割，绝不再算灌溉。
+function farmSummerLaborNeed(b,speed,baseSec){
+ const duration=farmActionDuration(null,speed,baseSec);
+ const remainingSeason=Math.max(1,FARM_SEASON_SECONDS-seasonTime);
+ let pending=0,demand=0;
+ for(const t of fieldGroup(b))for(let bed=0;bed<farmBeds(t);bed++){
+  const action=fieldAction(t,bed);
+  if(action!=='irrigate'&&action!=='harvest')continue;
+  pending++;
+  let window=remainingSeason;
+  if(action==='irrigate'){
+   const left=cropMaturityRemainingSec(t.sown?.[bed]);
+   if(Number.isFinite(left))window=Math.min(remainingSeason,left);
+  }
+  demand+=duration/(Math.max(1,window)*FARM_TRAVEL_FACTOR);
+ }
+ if(pending<=0)return 0;
+ return Math.max(FARM_MIN_POSTS,Math.min(pending,Math.ceil(demand)));
+}
 // 兼容旧调用：按春季满窗、当前工具速度和全局工作节拍估算单组容量。
 function plotJobs(count){
  return farmLaborNeed(count,FARM_SPRING_WINDOW,farmPlanningToolSpeed(),farmBaseWorkInterval(null));
@@ -332,12 +385,12 @@ function maxJobs(b){
 function plannedFarmToolJobs(b){return fieldJobsAtSpeed(b,1,farmBaseWorkInterval(null));}
 function fieldJobsAtSpeed(b,speed,baseSec=farmEstimateBaseSec(b)){
  const phase=farmPhase();
- if(phase==='spring'||phase==='autumn'){
-  const beds=farmGroupBeds(b);
+ if(phase==='spring'||phase==='summer'||phase==='autumn'){
   const pending=farmPendingBeds(b,phase);
   // 本季动作已做完（无待办）时保留 1 个软岗，避免换季瞬间清空/抖动；
   // 真正的农闲释放由 updateFarmLaborCaps 按季节把自动编制下调。
   if(pending<=0)return FARM_MIN_POSTS;
+  if(phase==='summer')return farmSummerLaborNeed(b,speed,baseSec);
   const standing=[];
   for(const t of fieldGroup(b))for(const c of t.sown||[])if(c)standing.push(cropDefinition(c));
   return farmLaborNeed(
@@ -347,7 +400,7 @@ function fieldJobsAtSpeed(b,speed,baseSec=farmEstimateBaseSec(b)){
    baseSec
   );
  }
- // 夏/冬无播种与抢收窗口：自动编制降到最低软岗；手动编制不受此覆盖。
+ // 冬季无农事窗口：自动编制降到最低软岗；手动编制不受此覆盖。
  return FARM_MIN_POSTS;
 }
 // 季节切换、工具速度跨阈值或窗口剩余使整数需求变化时，刷新自动田区 staffLimit。
@@ -381,7 +434,7 @@ if(typeof p2!=='undefined'){
   baseWorkInterval:farmBaseWorkInterval,actionDuration:farmActionDuration,
   estimateCandidates:farmEstimateCandidates,estimateWorker:farmEstimateWorker,estimateBaseSec:farmEstimateBaseSec,
   toolSpeed:farmToolSpeed,planningToolSpeed:farmPlanningToolSpeed,plannedToolJobs:plannedFarmToolJobs,
-  farmWindowSec,farmLaborNeed,farmPhase,maxJobs,updateFarmLaborCaps
+  farmWindowSec,farmLaborNeed,farmSummerLaborNeed,fieldAction,cropMaturityRemainingSec,farmPhase,maxJobs,updateFarmLaborCaps
  };
  if(typeof p2.wellbeingStep==='function'){
   const __farmOriginalWellbeing=p2.wellbeingStep;
