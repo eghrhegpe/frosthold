@@ -30,7 +30,7 @@ deliveries.ore=0;
 deliveries.tools=0;
 
 Object.assign(buildingDefs,{
-  mine:{label:'矿场',cost:{wood:5,stone:5},w:2,d:2,desc:'开采 8 格内的地下铁矿，地表清障和建筑不影响储量',jobs:1,
+  mine:{label:'矿场',cost:{wood:5,stone:5},w:2,d:2,desc:`开采 ${MINERAL_RADIUS} 格内的地下铁矿，地表清障和建筑不影响储量`,jobs:1,
     recipe:{outputs:{ore:1}}},
   blacksmith:{label:'铁匠铺',cost:{wood:7,stone:5},w:2,d:2,desc:'铁矿石与木材锻造工具，本铺也按工具覆盖率缩短锻造工时',jobs:1,
     recipe:{inputs:{ore:P2_BLACKSMITH_ORE_COST,wood:P2_BLACKSMITH_WOOD_COST},outputs:{tools:1}}},
@@ -209,12 +209,12 @@ function p2ToolWearTick(v,dt){
 p2.toolWearTick=p2ToolWearTick;
 
 // ── UI 注册 ─────────────────────────────────────────────────────────────────────────
-p2.addBuildButton('mine','⛏ 矿场 · 20木10石');
+p2.addBuildButton('mine','⛏ 矿场 · '+buildCostText('mine'));
 p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
-p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','开采 8 格内的地下铁矿，地表清障和建筑不影响储量']);
+p2.pages.newBuild.push(['mine','矿场',buildCostText('mine'),buildingDefs.mine.desc]);
 p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具；本铺按工具覆盖率缩短工时']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场；作业时按工具覆盖率累计磨损';
+p2.pages.productionDesc.mine=buildingDefs.mine.desc+'；每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场；作业时按工具覆盖率累计磨损';
 p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约' + toolBareDuration(6) + '秒；作业按覆盖率累计磨损，满覆盖每' + P2_TOOL_WEAR_SECONDS_PER_POINT + '秒1点，工具上限按需工具岗位数增长）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(industrialStockTotal('ore'))} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 

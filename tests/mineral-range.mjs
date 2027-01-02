@@ -2,12 +2,27 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const seed = 719;
+const profile = process.argv.includes('--profile');
 const experimentPatch = `
- globalThis.__experimentProbe={mineralCells,mineralStock,mineralRemaining};
+ const mineralTiming={};
+ if(${profile}){
+   function timed(fn){
+     const stats=mineralTiming[fn.name]={calls:0,ms:0};
+     return (...args)=>{
+       const start=performance.now();
+       try{return fn(...args);}
+       finally{stats.calls++;stats.ms+=performance.now()-start;}
+     };
+   }
+   mineralStock=timed(mineralStock);
+   mineralCells=timed(mineralCells);
+   extractMineral=timed(extractMineral);
+ }
+ globalThis.__experimentProbe={mineralCells,mineralStock,mineralRemaining,mineralTiming};
 `;
 
 for (const [type, key, ledger, radius] of [
-  ['stonePit','stone','pitLeft',5],
+  ['stonePit','stone','pitLeft',8],
   ['mine','ore','oreLeft',8],
 ]) {
   const {sim,api} = bootGame(seed,{experimentPatch});
@@ -26,7 +41,7 @@ for (const [type, key, ledger, radius] of [
   assert.ok(pair,'two legal, distinct sites must reach the same non-footprint deposit');
   const {a,b,deposit} = pair;
   const originalReserve = mineralRemaining(type,deposit);
-  assert.ok(originalReserve>0);
+  assert.equal(originalReserve,type==='stonePit'?60:30);
   assert.ok(sim.removeBoulder(deposit));
   assert.equal(mineralRemaining(type,deposit),originalReserve);
   sim.seedBuild('house',deposit.wx,deposit.wz);
@@ -37,6 +52,40 @@ for (const [type, key, ledger, radius] of [
   for(const site of [a,b])assert.ok(sim.canPlace(type,site.x,site.z,0));
   for(const site of [a,b])sim.seedBuild(type,site.x,site.z);
   const [first,second] = sim.buildings.filter(site=>site.type===type);
+  if(type==='mine'){
+    assert.ok(sim.save());
+    const live=bootGame(seed,{experimentPatch,nativeRaw:sim.savedRaw}).sim;
+    const mines=live.buildings.filter(site=>site.type==='mine');
+    live.resources.oreLeft[sim.grid.indexOf(deposit)]=6;
+    for(const v of live.villagers){
+      live.releaseVillager(v);
+      Object.assign(v,{retryAt:0,readyAt:0,path:[],wandering:false});
+    }
+    for(const [index,mine] of mines.entries()){
+      const worker=live.villagers[index];
+      const approach=live.buildingApproach(mine,worker,'worker');
+      assert.ok(approach);
+      mine.workers=[worker];
+      Object.assign(worker,{job:mine,state:'working',wait:0,x:approach.x,z:approach.z,tx:approach.x,tz:approach.z});
+    }
+    const outputs=new Map();
+    live.installLaborEvents({
+      drop(_v,site,_job,lots){
+        for(const lot of lots)if(lot.kind==='ore')outputs.set(site.id,(outputs.get(site.id)||0)+lot.amount);
+      },
+      finishLot(){},sow(){},frost(){}
+    });
+    const timings=live.experimentProbe.mineralTiming;
+    for(const stats of Object.values(timings))Object.assign(stats,{calls:0,ms:0});
+    for(let tick=0;tick<6000&&(!mines.every(mine=>!live.p2.jobs.mine.canAssign(mine))||live.groundLots.some(lot=>lot.kind==='ore'));tick++){
+      live.stepWorld(.05);
+    }
+    if(profile)console.log('Timed shared-mine simulation (inclusive milliseconds)',JSON.stringify(timings));
+    assert.equal(outputs.size,2);
+    assert.equal([...outputs.values()].reduce((a,b)=>a+b,0),6);
+    assert.equal(live.resources.ore,6);
+    assert.ok(mines.every(mine=>!live.p2.jobs.mine.canAssign(mine)));
+  }
   for(const [index,site] of [first,second].entries()){
     assert.ok(sim.p2.jobs[type].work(sim.villagers[index],site));
     assert.equal(mineralStock(type,a.x,a.z),1-index);
