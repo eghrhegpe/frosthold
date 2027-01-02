@@ -99,7 +99,9 @@ export function createHasher(cwd=root){
   stats(){return {files:cache.size,reads,rehashes};}
  };
 }
-function includeRuntime(p){return !(/^(docs\/|README\.md$|REPORT\.md$|AGENTS\.md$|tests\/shots\/)/.test(p));}
+// Analysis notes/screenshots and IDE-pasted chat images are never read by runtime tests; keeping them in the
+// closure made every `_analysis` edit or new screenshot invalidate all 20 unscoped quick groups.
+function includeRuntime(p){return !(/^(docs\/|_analysis\/|\.qoder-input-images\/|README\.md$|REPORT\.md$|AGENTS\.md$|tests\/shots\/)/.test(p));}
 // Full runtime closure: the game is one concatenated JS scope, so any tracked/unignored test, experiment,
 // tool or non-doc input can affect runtime suites. Pure selector/worker/python contracts override this
 // with an explicit cacheInputs scope in tools/test-matrix.json.

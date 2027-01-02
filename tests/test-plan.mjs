@@ -741,6 +741,8 @@ test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent sin
    const rt={id:'runtime-fixture',seconds:2,commands:[['node','run.mjs']],coverage:{}};reset();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),1);
    write('docs/readme.md','d2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),1);
    write('unrelated.js','u3');commit();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('unrelated.js'));
+   write('_analysis/note.md','n1');write('.qoder-input-images/shot.png','png');r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),2);
+   write('_analysis/note.md','n2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),2);
   });
   test('tampered log, failed receipt and changed environment/context never create false reuse',()=>{
    reset();const g=fixtureGroup('guards');let r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),1);
