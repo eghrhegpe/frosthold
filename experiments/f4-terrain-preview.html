@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosthold F4 地理场预览器</title>
+<style>
+  :root{
+    --bg:#0f1714; --panel:#16211d; --panel-2:#1c2a25; --line:#2c4038;
+    --text:#e9f0e6; --muted:#a4b3a6; --accent:#e7c47a; --good:#8fd19e; --bad:#f0937c;
+    --water:#4d8fa8; --forest:#5d7d4d; --rock:#918b7d; --grass:#aebc78;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.45}
+  body{padding:20px clamp(12px,2.5vw,32px) 40px;max-width:1480px;margin:0 auto}
+  h1{font-size:clamp(20px,2.2vw,28px);letter-spacing:.02em;margin:0 0 4px}
+  h2{font-size:16px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .controls label{font-size:13px;color:var(--muted)}
+  input[type=text]{width:110px;background:#0d1412;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 9px;font:inherit;font-variant-numeric:tabular-nums}
+  input[type=text]:focus{outline:2px solid rgba(231,196,122,.45);outline-offset:1px}
+  button{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--accent);color:#fff}
+  button.primary{background:#34513c;border-color:#4d7357}
+  button.preset.active{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0 0 14px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .sw{width:11px;height:11px;border-radius:2px;display:inline-block}
+  .sw.line{background:none;border:2px solid var(--accent);border-radius:0;width:12px;height:12px}
+  .sw.cross{background:none;border-left:2px dashed #71d6d6;border-top:2px dashed #71d6d6;width:12px;height:12px;border-radius:0}
+  .status{font-size:12px;color:var(--muted);margin:0 0 12px;font-variant-numeric:tabular-nums}
+  .status.ok{color:var(--good)} .status.bad{color:var(--bad)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .panel-head .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:400}
+  .panel-stats{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .canvas-wrap{position:relative;width:100%;aspect-ratio:1/1;background:#0a100e;border-radius:8px;overflow:hidden;border:1px solid #24362f}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair}
+  .panel-foot{font-size:11.5px;color:var(--muted);margin-top:7px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .section h3{font-size:15px;margin:0 0 4px}
+  .section p.note{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+  @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted)}
+  .card b{display:block;color:var(--text);font-size:18px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .card .ok{color:var(--good)} .card .bad{color:var(--bad)}
+  .table-wrap{overflow-x:auto;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  th:first-child,td:first-child{text-align:left}
+  tr.total td{color:var(--accent)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:var(--good);border-color:#3f6a4f} .pill.bad{color:var(--bad);border-color:#6d413a}
+  .bar{display:inline-block;vertical-align:middle;height:7px;border-radius:4px;background:#2a3b34;width:70px;overflow:hidden;margin-left:6px}
+  .bar i{display:block;height:100%;background:var(--forest)}
+  .bar.rock i{background:var(--rock)} .bar.water i{background:var(--water)}
+  .toolbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  #tooltip{position:fixed;z-index:50;pointer-events:none;display:none;max-width:310px;background:#0a110fee;border:1px solid #4a6558;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55;box-shadow:0 8px 24px #0008;color:var(--text);font-variant-numeric:tabular-nums}
+  #tooltip b{color:var(--accent)}
+  .muted{color:var(--muted)}
+  .footnote{font-size:11.5px;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Frosthold F4 地理场预览器</h1>
+    <p class="sub">独立二维实验 · 不接入村民 AI / 经济 / Three.js · 旧 F3 源码与旧存档未改动 · 四个尺寸是同一无限空间场的嵌套裁剪</p>
+  </div>
+  <div class="controls" role="group" aria-label="种子控制">
+    <label for="seedInput">世界种子</label>
+    <input id="seedInput" type="text" inputmode="numeric" value="2027" aria-label="世界种子数字">
+    <button id="applySeed" class="primary" type="button">生成</button>
+    <span id="presets" class="controls" aria-label="预设种子"></span>
+    <button id="randomSeed" type="button">随机种子</button>
+    <button id="exportJson" type="button">导出统计 JSON</button>
+  </div>
+</header>
+
+<div class="legend" aria-label="图例">
+  <span><i class="sw" style="background:var(--grass)"></i>草地（可建）</span>
+  <span><i class="sw" style="background:var(--forest)"></i>森林底色</span>
+  <span><i class="sw" style="background:#b8c77a;border-radius:50%"></i>橡树</span>
+  <span><i class="sw" style="background:#2f6654;border-radius:50%"></i>松树</span>
+  <span><i class="sw" style="background:var(--rock)"></i>岩石</span>
+  <span><i class="sw" style="background:var(--water)"></i>水域 / 河流</span>
+  <span><i class="sw line"></i>初始 22×22 领土边界</span>
+  <span><i class="sw cross"></i>11×11 四块领土分界</span>
+  <span><i class="sw" style="background:#f5e8c9;border-radius:0;outline:1px solid #74684b"></i>村庄广场（草地）</span>
+</div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<main>
+  <section class="grid" id="maps" aria-label="四个尺寸地图对比"></section>
+
+  <section class="section" aria-labelledby="summaryTitle">
+    <h3 id="summaryTitle">当前种子概览</h3>
+    <p class="note">开局审计针对初始 22×22（484 格）：要求水域 ≥12、森林 ≥35、树 ≥50、岩石 ≥2、草地 ≥80，广场保持草地且河流不侵入广场。统计为纯函数结果，可复现。</p>
+    <div class="cards" id="summaryCards"></div>
+  </section>
+
+  <section class="section" aria-labelledby="sizeTitle">
+    <h3 id="sizeTitle">四尺寸地形统计对比</h3>
+    <p class="note">同一 seed 在 22/36/66/132 下生成；地图变大只增加外围区域，不会重新排名或改变已有地格。</p>
+    <div class="table-wrap"><table id="sizeTable"></table></div>
+  </section>
+
+  <section class="section" aria-labelledby="quadTitle">
+    <h3 id="quadTitle">初始 11×11 四块领土资源</h3>
+    <p class="note">四块领土各 121 格（共 484 格），边界按世界坐标 x∈[-11,0]/[0,11]、z∈[-11,0]/[0,11] 划分。所有尺寸下这四块完全一致（22×22 就是这四块）。</p>
+    <div class="table-wrap"><table id="quadTable"></table></div>
+    <div id="nestedLine" class="status" style="margin:10px 0 0"></div>
+  </section>
+</main>
+
+<div id="tooltip" role="tooltip"></div>
+<p class="footnote">边界说明：旧 F3 的规则与存档路径未改；本页只验证 F4 候选地理场。页面完全离线自包含（内联 CSS / JS），不含外部资源。生成器常量与源码说明见 <code>experiments/f4-terrain-core.js</code>。</p>
+
+<script>
+/* F4 standalone terrain field prototype (not wired into the game).
+ * Pure coordinate-local generation: the same seed + world coordinate produces
+ * the same tile at every map size. 22/36/66/132 maps are centered crops of one
+ * infinite field, so larger worlds never re-rank or reshuffle smaller ones.
+ */
+(function (root) {
+  'use strict';
+  const VERSION = 'f4-preview-0.1.0';
+  const S = Object.freeze({
+    elev: 11, moisture: 23, detail: 31, forest: 47, mineral: 59, rockDetail: 67,
+    riverWarp: 71, riverWidth: 79, bank: 83, treeA: 97, treeB: 101, treeC: 103,
+    treeD: 107, species: 109, pineRegion: 113, starter: 127
+  });
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+  const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  function hash32(seed, x, z, salt) {
+    let h = Math.imul(seed >>> 0, 0x9e3779b1) ^ Math.imul(x | 0, 0x85ebca6b) ^ Math.imul(z | 0, 0xc2b2ae35) ^ Math.imul(salt | 0, 0x27d4eb2f);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+    h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+    h ^= h >>> 15;
+    return h >>> 0;
+  }
+  function unit(seed, x, z, salt) { return hash32(seed, x, z, salt) / 4294967296; }
+  function valueNoise(seed, x, z, salt) {
+    const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+    const sx = smooth(fx), sz = smooth(fz);
+    const a = unit(seed, ix, iz, salt), b = unit(seed, ix + 1, iz, salt);
+    const c = unit(seed, ix, iz + 1, salt), d = unit(seed, ix + 1, iz + 1, salt);
+    return lerp(lerp(a, b, sx), lerp(c, d, sx), sz);
+  }
+  function fbm(seed, x, z, scale, octaves, salt) {
+    let n = 0, amp = 1, tot = 0, f = 1;
+    for (let o = 0; o < octaves; o++) {
+      n += valueNoise(seed, x * f / scale + o * 17.3, z * f / scale + o * 9.7, salt + o * 101) * amp;
+      tot += amp; amp *= 0.5; f *= 2.03;
+    }
+    return n / tot;
+  }
+  function rawRock(seed, x, z) {
+    return 0.72 * fbm(seed, x, z, 22, 3, S.mineral) + 0.28 * fbm(seed, x, z, 5.2, 2, S.rockDetail);
+  }
+  function seedCalibration(seed) {
+    // A seed-level constant sampled on a fixed world-space lattice. It is
+    // independent of map dimensions (so nested crops still match) and keeps
+    // a seed's whole 66/132 map from being uniformly barren or uniformly rock
+    // just because its coarse noise happened to start low/high.
+    let rock = 0, n = 0;
+    for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) {
+      rock += rawRock(seed, ix * 17 + 5.5, iz * 17 - 3.5); n++;
+    }
+    return { rock: rock / n };
+  }
+  function riverSpec(seed) {
+    const cal = seedCalibration(seed);
+    const angle = unit(seed, 17, 29, S.riverWarp) * Math.PI;
+    const nx = -Math.sin(angle), nz = Math.cos(angle); // across-river normal
+    const tx = Math.cos(angle), tz = Math.sin(angle);
+    const amp = 0.65 + unit(seed, 31, 37, S.riverWarp + 3) * 0.35;
+    const warp0 = (fbm(seed, 41.3, 3.7, 24, 3, S.riverWarp) - 0.5) * 2;
+    const side = unit(seed, 41, 43, S.riverWarp + 7) < 0.5 ? -1 : 1;
+    const wanted = side * (8.7 + unit(seed, 47, 53, S.riverWarp + 11) * 0.7);
+    // Keep the centerline at the origin at the chosen offset; only the
+    // meander away from the origin comes from noise.
+    const offset = wanted - amp * warp0;
+    // Local starter guarantee only inside the initial 22x22: a grove away
+    // from the river and a small rock outcrop on a tangent. Anchors are
+    // seed/coordinate local and do not change with map size.
+    const tangentSide = unit(seed, 59, 61, S.starter) < 0.5 ? -1 : 1;
+    const groveR = 6.7 + unit(seed, 63, 65, S.starter + 3) * 0.5;
+    const rockR = 7.1 + unit(seed, 67, 71, S.starter + 7) * 0.5;
+    const grove = { x: -side * nx * groveR + tx * tangentSide * 1.3, z: -side * nz * groveR + tz * tangentSide * 1.3 };
+    const rock = { x: tx * tangentSide * rockR - nx * side * 0.8, z: tz * tangentSide * rockR - nz * side * 0.8 };
+    return { angle, nx, nz, tx, tz, amp, offset, grove, rock, rockCal: cal.rock };
+  }
+  function blobBoost(worldX, worldZ, anchor, radius, strength) {
+    const dx = worldX - anchor.x, dz = worldZ - anchor.z;
+    const q = (dx * dx + dz * dz) / (radius * radius);
+    return q >= 1 ? 0 : Math.pow(1 - q, 1.5) * strength;
+  }
+  function riverAt(seed, x, z, spec) {
+    const t = x * spec.tx + z * spec.tz;
+    const across = x * spec.nx + z * spec.nz;
+    const warp = (fbm(seed, t + 41.3, 3.7, 24, 3, S.riverWarp) - 0.5) * 2;
+    const center = spec.offset + spec.amp * warp;
+    const dist = Math.abs(across - center);
+    const halfWidth = 1.08 + unit(seed, 61, 67, S.riverWidth) * 0.20 +
+      (valueNoise(seed, t * 0.17 + 5.1, 2.3, S.riverWidth + 5) - 0.5) * 0.36;
+    const bank = (valueNoise(seed, x * 0.42, z * 0.42, S.bank) - 0.5) * 0.50;
+    return { dist, halfWidth, edge: dist - (halfWidth + bank), t };
+  }
+
+  function tileAt(seed, worldX, worldZ, spec) {
+    const gx = Math.floor(worldX), gz = Math.floor(worldZ);
+    const plaza = Math.abs(worldX) < 4.5 && Math.abs(worldZ) < 4.5;
+    const elevation = fbm(seed, worldX, worldZ, 46, 3, S.elev);
+    const wetNoise = fbm(seed, worldX, worldZ, 29, 3, S.moisture);
+    const wetDetail = fbm(seed, worldX, worldZ, 8.5, 2, S.detail);
+    const river = riverAt(seed, worldX, worldZ, spec);
+    const riparian = river.edge <= 0 ? 1 : clamp(1 - river.edge / 5.2, 0, 1);
+    const moisture = clamp(0.56 * wetNoise + 0.24 * wetDetail + 0.10 + 0.30 * riparian * riparian, 0, 1);
+    const forestBase = fbm(seed, worldX, worldZ, 14.5, 3, S.forest);
+    const forestFine = fbm(seed, worldX, worldZ, 4.6, 2, S.forest + 9);
+    const groveBoost = blobBoost(worldX, worldZ, spec.grove, 5.0, 0.58);
+    const forestScore = 0.60 * forestBase + 0.24 * forestFine + 0.25 * moisture - 0.03 + groveBoost;
+    const mineral = fbm(seed, worldX, worldZ, 22, 3, S.mineral);
+    const rockFine = fbm(seed, worldX, worldZ, 5.2, 2, S.rockDetail);
+    // The guaranteed starter grove wins over stray ore, and natural ore is
+    // dampened inside the initial 22x22 so the starter outcrop stays small.
+    const r0 = Math.hypot(worldX, worldZ);
+    const starterRockDamp = 1 - smoothstep(7, 12, r0);
+    const rockScore = (0.72 * mineral + 0.28 * rockFine) - spec.rockCal + 0.5 -
+      0.16 * riparian - 0.05 * moisture +
+      blobBoost(worldX, worldZ, spec.rock, 2.6, 0.90) -
+      starterRockDamp * 0.16 - groveBoost * 1.2;
+    const water = !plaza && river.edge <= 0;
+    const rock = !plaza && !water && rockScore > 0.63;
+    const forest = !plaza && !water && !rock && forestScore > 0.565;
+    let type = plaza ? 'grass' : water ? 'water' : rock ? 'rock' : forest ? 'forest' : 'grass';
+    const trees = [];
+    if (type === 'forest') {
+      const density = smoothstep(0.565, 0.72, forestScore);
+      let count = 1;
+      if (unit(seed, gx, gz, S.treeA) < density) count++;
+      if (unit(seed, gx, gz, S.treeB) < density * 0.55) count++;
+      const regionalPine = fbm(seed, worldX, worldZ, 38, 2, S.pineRegion);
+      const pineProb = clamp(0.18 + (moisture - 0.45) * 0.7 + (regionalPine - 0.5) * 0.55, 0.05, 0.85);
+      for (let k = 0; k < count; k++) {
+        const a = unit(seed, gx, gz, S.treeC + k * 13), b = unit(seed, gx, gz, S.treeD + k * 13);
+        trees.push({
+          species: unit(seed, gx, gz, S.species + k * 17) < pineProb ? 'pine' : 'oak',
+          dx: (a - 0.5) * 0.62,
+          dz: (b - 0.5) * 0.62,
+          scale: 0.75 + unit(seed, gx, gz, S.starter + k * 19) * 0.55,
+        });
+      }
+    }
+    return {
+      type, plaza, worldX, worldZ, gx, gz,
+      elevation, moisture, mineral, forestScore, rockScore,
+      riverCenterDist: river.dist, riverEdge: river.edge, halfWidth: river.halfWidth,
+      trees, treeCount: trees.length,
+      oak: trees.filter(t => t.species === 'oak').length,
+      pine: trees.filter(t => t.species === 'pine').length,
+    };
+  }
+
+  function generateMap(seed, width, height = width) {
+    const s = seed >>> 0, spec = riverSpec(s);
+    const cells = [];
+    for (let z = 0; z < height; z++) for (let x = 0; x < width; x++) {
+      const worldX = x - width / 2 + 0.5, worldZ = z - height / 2 + 0.5;
+      const c = tileAt(s, worldX, worldZ, spec);
+      cells.push({ x, z, wx: worldX, wz: worldZ, ...c });
+    }
+    return { seed: s, width, height, cells };
+  }
+
+  function summarizeCells(cells) {
+    const out = { total: cells.length, water: 0, forest: 0, rock: 0, grass: 0, trees: 0, oak: 0, pine: 0 };
+    for (const c of cells) {
+      out[c.type] = (out[c.type] || 0) + 1;
+      out.trees += c.treeCount; out.oak += c.oak; out.pine += c.pine;
+    }
+    out.forestPct = out.total ? out.forest / out.total * 100 : 0;
+    out.rockPct = out.total ? out.rock / out.total * 100 : 0;
+    out.waterPct = out.total ? out.water / out.total * 100 : 0;
+    return out;
+  }
+  function summarizeMap(map) { return summarizeCells(map.cells); }
+
+  function centralCrop(map, size = 22) {
+    const h = size / 2, hh = map.height / 2;
+    return map.cells.filter(c => Math.abs(c.wx) <= h && Math.abs(c.wz) <= h && c.wx > -h && c.wz > -h);
+  }
+  function centralCellsAnySize(map) {
+    const hw = map.width / 2, hh = map.height / 2, R = 11;
+    return map.cells.filter(c => c.wx > -R && c.wx <= R && c.wz > -R && c.wz <= R &&
+      Math.abs(c.wx) <= hw && Math.abs(c.wz) <= hh);
+  }
+  function cropByWorld(map, x0, x1, z0, z1) {
+    return map.cells.filter(c => c.wx > x0 && c.wx <= x1 && c.wz > z0 && c.wz <= z1);
+  }
+  function territoryBlocks(map, blockSize = 11) {
+    if (map.width % blockSize || map.height % blockSize) return null;
+    const cols = map.width / blockSize, rows = map.height / blockSize, blocks = [];
+    for (let bz = 0; bz < rows; bz++) for (let bx = 0; bx < cols; bx++) {
+      const cells = [];
+      for (let z = bz * blockSize; z < (bz + 1) * blockSize; z++)
+        for (let x = bx * blockSize; x < (bx + 1) * blockSize; x++) cells.push(map.cells[z * map.width + x]);
+      const s = summarizeCells(cells);
+      blocks.push({ index: bz * cols + bx, bx, bz, cols, rows, ...s });
+    }
+    return blocks;
+  }
+  function initialTerritoryBlocks(cols) {
+    const c0 = cols / 2 - 1, r0 = cols / 2 - 1;
+    return [r0 * cols + c0, r0 * cols + c0 + 1, (r0 + 1) * cols + c0, (r0 + 1) * cols + c0 + 1];
+  }
+  function initialTerritoryQuadrants(map) {
+    const rects = [
+      { key: 'TL', label: '左上 (-x,-z)', x0: -11, x1: 0, z0: -11, z1: 0 },
+      { key: 'TR', label: '右上 (+x,-z)', x0: 0, x1: 11, z0: -11, z1: 0 },
+      { key: 'BL', label: '左下 (-x,+z)', x0: -11, x1: 0, z0: 0, z1: 11 },
+      { key: 'BR', label: '右下 (+x,+z)', x0: 0, x1: 11, z0: 0, z1: 11 },
+    ];
+    return rects.map(r => ({ ...r, counts: summarizeCells(cropByWorld(map, r.x0, r.x1, r.z0, r.z1)) }));
+  }
+  function riverDistanceFromPlaza(map) {
+    let min = Infinity;
+    for (const c of map.cells) if (c.plaza) min = Math.min(min, c.riverEdge);
+    return min;
+  }
+  function starterAudit(map) {
+    const central = centralCellsAnySize(map);
+    const s = summarizeCells(central);
+    const built = map.cells.find(c => c.x === map.width / 2 && c.z === map.height / 2); // unused guard
+    const plazaClean = central.filter(c => c.plaza).every(c => c.type === 'grass' && c.treeCount === 0);
+    return {
+      size: 22,
+      counts: s,
+      plazaClean,
+      plazaRiverMinDist: riverDistanceFromPlaza(map),
+      pass: s.total === 484 && s.water >= 12 && s.forest >= 35 && s.trees >= 50 &&
+        s.rock >= 2 && s.grass >= 80 && plazaClean && riverDistanceFromPlaza(map) > 0.4,
+    };
+  }
+  function nestedKey(c) {
+    return [Math.round(c.wx * 1000), Math.round(c.wz * 1000), c.type,
+      c.moisture.toFixed(4), c.mineral.toFixed(4), c.forestScore.toFixed(4), c.rockScore.toFixed(4),
+      c.trees.map(t => `${t.species}:${Math.round(t.dx * 1000)}:${Math.round(t.dz * 1000)}`).join(',')].join('|');
+  }
+  function checkNested(seed, sizes = [22, 36, 66, 132]) {
+    const maps = Object.fromEntries(sizes.map(n => [n, generateMap(seed, n)]));
+    const base = centralCellsAnySize(maps[22]).map(nestedKey).join(';');
+    const equal = {};
+    for (const n of sizes) {
+      const mini = generateMap(seed, n);
+      const sized = centralCellsAnySize(mini).map(nestedKey).join(';');
+      equal[n] = sized === base;
+    }
+    return { seed, equal, all: Object.values(equal).every(Boolean) };
+  }
+
+  const api = {
+    VERSION, S, hash32, unit, valueNoise, fbm, riverSpec, riverAt, tileAt,
+    generateMap, summarizeMap, summarizeCells, centralCrop, centralCellsAnySize,
+    cropByWorld, territoryBlocks, initialTerritoryBlocks, initialTerritoryQuadrants, riverDistanceFromPlaza,
+    starterAudit, nestedKey, checkNested,
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.F4Terrain = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const F = window.F4Terrain;
+  const SIZES = [22, 36, 66, 132];
+  const PRESETS = [2027, 11, 37, 719, 2028];
+  const TYPE_ZH = { grass:'草地', forest:'森林', rock:'岩石', water:'水域' };
+  const $ = id => document.getElementById(id);
+  const seedInput = $('seedInput'), statusEl = $('status'), tooltip = $('tooltip');
+  const state = { seed: 2027, maps: null, timing: {}, cache: new Map(), panels: [] };
+
+  const PALETTE = {
+    grass: ['#a6b571','#adbc79','#b4c180','#9faa69'],
+    forest: ['#56744a','#5d7d4d','#638450','#4f6c43'],
+    rock: ['#8a8476','#969082','#a19b8c','#807a6c'],
+    water: ['#4d8fa8','#579ab3','#63a6bd','#447f97'],
+  };
+  const TREE_COLORS = { oak: ['#b8c77a','#a9ba6c','#c5d287'], pine: ['#2f6654','#377460','#285a4a'] };
+  function colorFor(c) {
+    const q = v => Math.max(0, Math.min(3, Math.floor(v * 4)));
+    if (c.type === 'water') {
+      const t = c.riverEdge <= 0 ? Math.min(1, -c.riverEdge / Math.max(0.5, c.halfWidth + 0.25)) : 0.2;
+      return PALETTE.water[Math.min(3, q(t))];
+    }
+    if (c.type === 'forest') return PALETTE.forest[q((c.moisture - 0.15) / 0.65)];
+    if (c.type === 'rock') return PALETTE.rock[q((c.mineral - 0.2) / 0.55)];
+    return PALETTE.grass[q(((c.moisture - 0.15) * 0.7 + (c.elevation - 0.25) * 0.3) / 0.6)];
+  }
+
+  function parseSeed(raw) {
+    const s = String(raw).trim();
+    if (!/^\d+$/.test(s)) return null;
+    const n = Number(s);
+    if (!Number.isSafeInteger(n) || n < 0 || n > 4294967295) return null;
+    return n >>> 0;
+  }
+
+  function buildMaps(seed) {
+    if (state.cache.has(seed)) return state.cache.get(seed);
+    const maps = {}, timing = {};
+    for (const n of SIZES) {
+      const t0 = performance.now();
+      maps[n] = F.generateMap(seed, n);
+      timing[n] = performance.now() - t0;
+    }
+    const entry = { maps, timing };
+    state.cache.set(seed, entry);
+    return entry;
+  }
+
+  function nestedCheck(maps) {
+    const base = maps[22].cells.map(F.nestedKey).join(';');
+    const out = {};
+    for (const n of SIZES) out[n] = F.centralCellsAnySize(maps[n]).map(F.nestedKey).join(';') === base;
+    return out;
+  }
+
+  function fmtPct(v, total) { return total ? (v / total * 100).toFixed(1) + '%' : '—'; }
+
+  function drawMap(canvas, map) {
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(1, Math.round(rect.width || canvas.clientWidth || 360));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const px = Math.round(cssW * dpr);
+    if (canvas.width !== px || canvas.height !== px) { canvas.width = px; canvas.height = px; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cell = cssW / map.width;
+    ctx.clearRect(0, 0, cssW, cssW);
+    for (const c of map.cells) {
+      ctx.fillStyle = colorFor(c);
+      ctx.fillRect(c.x * cell, c.z * cell, cell + 0.6, cell + 0.6);
+    }
+    // trees
+    const factor = Math.max(0.55, Math.min(cell * 0.24, 3.0));
+    for (const c of map.cells) {
+      if (!c.treeCount) continue;
+      for (const t of c.trees) {
+        const cx = (c.x + 0.5 + t.dx) * cell, cy = (c.z + 0.5 + t.dz) * cell;
+        const r = Math.max(0.45, factor * t.scale);
+        ctx.fillStyle = TREE_COLORS[t.species][Math.floor(F.unit(state.seed, c.gx, c.gz, 223 + Math.round(t.scale * 100)) * 3) % 3];
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        if (cell >= 4) {
+          ctx.fillStyle = 'rgba(16,28,20,0.35)';
+          ctx.beginPath(); ctx.arc(cx + r * 0.95, cy + r * 1.05, r * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = TREE_COLORS[t.species][0];
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    // initial 22x22 territory border (always exactly world [-11,11])
+    const x0 = (map.width / 2 - 11) * cell, x1 = (map.width / 2 + 11) * cell;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(231,196,122,0.95)';
+    ctx.lineWidth = Math.max(1.4, Math.min(3, cell * 0.14));
+    const inset = ctx.lineWidth / 2;
+    ctx.strokeRect(x0 + inset, x0 + inset, (x1 - x0) - ctx.lineWidth, (x1 - x0) - ctx.lineWidth);
+    // 11x11 quadrant cross
+    if (map.width > 22) {
+      const mid = (map.width / 2) * cell;
+      ctx.strokeStyle = 'rgba(113,214,214,0.9)';
+      ctx.lineWidth = Math.max(1.1, Math.min(2.2, cell * 0.11));
+      ctx.setLineDash([Math.max(3, cell * 0.9), Math.max(2, cell * 0.55)]);
+      ctx.beginPath();
+      ctx.moveTo(mid, x0); ctx.lineTo(mid, x1);
+      ctx.moveTo(x0, mid); ctx.lineTo(x1, mid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // plaza marker (abs < 4.5)
+    const p0 = (map.width / 2 - 4.5) * cell, p1 = (map.width / 2 + 4.5) * cell;
+    ctx.strokeStyle = 'rgba(245,232,201,0.9)';
+    ctx.lineWidth = Math.max(1, Math.min(2, cell * 0.1));
+    ctx.strokeRect(p0, p0, p1 - p0, p1 - p0);
+    ctx.restore();
+    // outer map frame
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, cssW - 1, cssW - 1);
+  }
+
+  function makePanels() {
+    const wrap = $('maps');
+    wrap.innerHTML = '';
+    state.panels = SIZES.map(n => {
+      const art = document.createElement('article');
+      art.className = 'panel';
+      art.innerHTML =
+        '<div class="panel-head">' +
+          '<h2>' + n + '×' + n + '<span class="tag">' + (n === 22 ? '初始世界' : n === 132 ? '规模研究' : n === 66 ? '大型开发' : '标准经营') + '</span></h2>' +
+          '<div class="panel-stats" data-role="stats"></div>' +
+        '</div>' +
+        '<div class="canvas-wrap"><canvas aria-label="' + n + '×' + n + ' F4 地形图" tabindex="0"></canvas></div>' +
+        '<div class="panel-foot"><span data-role="left"></span><span data-role="right"></span></div>';
+      const canvas = art.querySelector('canvas');
+      const panel = { size: n, art, canvas, stats: art.querySelector('[data-role="stats"]'), left: art.querySelector('[data-role="left"]'), right: art.querySelector('[data-role="right"]') };
+      canvas.addEventListener('mousemove', ev => showTooltip(ev, panel));
+      canvas.addEventListener('mouseleave', hideTooltip);
+      canvas.addEventListener('blur', hideTooltip);
+      wrap.appendChild(art);
+      return panel;
+    });
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (state.maps) for (const p of state.panels) drawMap(p.canvas, state.maps[p.size]); });
+      ro.observe(wrap);
+    }
+  }
+
+  function showTooltip(ev, panel) {
+    if (!state.maps) return;
+    const map = state.maps[panel.size];
+    const r = panel.canvas.getBoundingClientRect();
+    const fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+    if (fx < 0 || fy < 0 || fx >= 1 || fy >= 1) { hideTooltip(); return; }
+    const x = Math.min(map.width - 1, Math.floor(fx * map.width));
+    const z = Math.min(map.height - 1, Math.floor(fy * map.height));
+    const c = map.cells[z * map.width + x];
+    const lines = [
+      '<b>世界坐标</b> (' + c.wx.toFixed(1) + ', ' + c.wz.toFixed(1) + ') · 格 (' + c.x + ', ' + c.z + ')',
+      '<b>类型</b> ' + TYPE_ZH[c.type] + (c.plaza ? ' · 村庄广场' : ''),
+      '<b>海拔场</b> ' + c.elevation.toFixed(3) + ' · <b>湿度场</b> ' + c.moisture.toFixed(3),
+      '<b>森林分</b> ' + c.forestScore.toFixed(3) + ' · <b>岩石分</b> ' + c.rockScore.toFixed(3),
+      '<b>距河岸边缘</b> ' + (c.riverEdge > 0 ? '+' : '') + c.riverEdge.toFixed(2) + ' 格（≤0 为水）',
+      '<b>树</b> ' + (c.treeCount ? c.treeCount + ' 棵（橡 ' + c.oak + ' / 松 ' + c.pine + '）' : '无'),
+    ];
+    tooltip.innerHTML = lines.join('<br>');
+    tooltip.style.display = 'block';
+    const tw = 320, th = tooltip.offsetHeight || 150;
+    const left = Math.min(window.innerWidth - tw - 10, ev.clientX + 14);
+    const top = ev.clientY + 14 + th > window.innerHeight ? ev.clientY - th - 12 : ev.clientY + 14;
+    tooltip.style.left = Math.max(8, left) + 'px';
+    tooltip.style.top = Math.max(8, top) + 'px';
+  }
+  function hideTooltip() { tooltip.style.display = 'none'; }
+
+  function renderAll() {
+    const maps = state.maps;
+    const seed = state.seed;
+    const nested = nestedCheck(maps);
+    const audit = F.starterAudit(maps[22]);
+    const quads = F.initialTerritoryQuadrants(maps[22]);
+
+    // panels
+    for (const p of state.panels) {
+      const map = maps[p.size];
+      const s = F.summarizeMap(map);
+      drawMap(p.canvas, map);
+      p.stats.textContent = '森林 ' + s.forestPct.toFixed(1) + '% · 岩石 ' + s.rockPct.toFixed(1) + '% · 水 ' + s.waterPct.toFixed(1) + '%';
+      p.left.textContent = '树 ' + s.trees + '（橡 ' + s.oak + ' / 松 ' + s.pine + '）';
+      p.right.textContent = '生成 ' + state.timing[p.size].toFixed(1) + ' ms · ' + s.total + ' 格';
+    }
+
+    // status
+    const allNested = SIZES.every(n => nested[n]);
+    statusEl.className = 'status ' + (allNested && audit.pass ? 'ok' : 'bad');
+    statusEl.textContent = '种子 ' + seed + ' · 生成器 ' + F.VERSION + ' · 嵌套一致性 ' + (allNested ? '通过（22/36/66/132 初始 22×22 逐格一致）' : '失败') +
+      ' · 22×22 开局审计 ' + (audit.pass ? '通过' : '未通过') + ' · 广场→河岸最小间距 ' + audit.plazaRiverMinDist.toFixed(2) + ' 格';
+
+    // summary cards
+    const qStats = quads.map(q => q.counts);
+    const qForest = qStats.map(q => q.forest), qRock = qStats.map(q => q.rock), qWater = qStats.map(q => q.water);
+    const range = arr => Math.min(...arr) + '–' + Math.max(...arr);
+    const cards = [
+      ['嵌套一致性', '<span class="' + (allNested ? 'ok' : 'bad') + '">' + (allNested ? '4/4 通过' : '存在差异') + '</span>', '同 seed 同世界坐标逐格比对（含树位置/树种）'],
+      ['初始 22×22 开局审计', '<span class="' + (audit.pass ? 'ok' : 'bad') + '">' + (audit.pass ? '通过' : '未通过') + '</span>', '水 ' + audit.counts.water + ' · 林 ' + audit.counts.forest + ' · 树 ' + audit.counts.trees + ' · 石 ' + audit.counts.rock + ' · 草 ' + audit.counts.grass],
+      ['四块领土差异', range(qForest) + ' 林 / ' + range(qRock) + ' 石 / ' + range(qWater) + ' 水', '每块 121 格；不同领土提供不同经营侧重'],
+      ['生成耗时', (SIZES.map(n => n + ':' + state.timing[n].toFixed(1)).join(' / ')) + ' ms', '纯 JS 单次生成，节点测量含在页面内（不含渲染）'],
+    ];
+    $('summaryCards').innerHTML = cards.map(c => '<div class="card">' + c[0] + '<b>' + c[1] + '</b><div style="margin-top:4px">' + c[2] + '</div></div>').join('');
+
+    // size table
+    let html = '<thead><tr><th>尺寸</th><th>总格数</th><th>草地</th><th>森林</th><th>岩石</th><th>水域</th><th>树木（橡 / 松）</th><th>与 22 嵌套一致</th></tr></thead><tbody>';
+    for (const n of SIZES) {
+      const s = F.summarizeMap(maps[n]);
+      html += '<tr' + (n === 22 ? ' class="total"' : '') + '>' +
+        '<td>' + n + '×' + n + '</td><td>' + s.total + '</td>' +
+        '<td>' + s.grass + ' <span class="muted">' + fmtPct(s.grass, s.total) + '</span></td>' +
+        '<td>' + s.forest + ' <span class="muted">' + fmtPct(s.forest, s.total) + '</span><span class="bar"><i style="width:' + Math.min(100, s.forestPct).toFixed(1) + '%"></i></span></td>' +
+        '<td>' + s.rock + ' <span class="muted">' + fmtPct(s.rock, s.total) + '</span><span class="bar rock"><i style="width:' + Math.min(100, s.rockPct).toFixed(1) + '%"></i></span></td>' +
+        '<td>' + s.water + ' <span class="muted">' + fmtPct(s.water, s.total) + '</span></td>' +
+        '<td>' + s.trees + ' <span class="muted">' + s.oak + ' / ' + s.pine + '</span></td>' +
+        '<td><span class="pill ' + (nested[n] ? 'ok' : 'bad') + '">' + (nested[n] ? '一致' : '不一致') + '</span></td></tr>';
+    }
+    $('sizeTable').innerHTML = html + '</tbody>';
+
+    // quadrants table
+    let qh = '<thead><tr><th>领土块（世界坐标）</th><th>格数</th><th>草地</th><th>森林</th><th>树木</th><th>岩石</th><th>水域</th><th>经营侧重</th></tr></thead><tbody>';
+    for (const q of quads) {
+      const c = q.counts;
+      const tags = [];
+      if (c.forest >= 55) tags.push('林产丰富'); else if (c.forest <= 15) tags.push('林地稀少');
+      if (c.rock >= 12) tags.push('石料富集'); else if (c.rock === 0) tags.push('无露岩');
+      if (c.water >= 18) tags.push('临水'); else if (c.water === 0) tags.push('不临水');
+      if (!tags.length) tags.push('均衡草地');
+      qh += '<tr><td>' + q.label + '</td><td>' + c.total + '</td><td>' + c.grass + ' <span class="muted">' + fmtPct(c.grass, c.total) + '</span></td>' +
+        '<td>' + c.forest + ' <span class="muted">' + fmtPct(c.forest, c.total) + '</span></td><td>' + c.trees + '</td>' +
+        '<td>' + c.rock + ' <span class="muted">' + fmtPct(c.rock, c.total) + '</span></td>' +
+        '<td>' + c.water + ' <span class="muted">' + fmtPct(c.water, c.total) + '</span></td><td>' + tags.join(' · ') + '</td></tr>';
+    }
+    $('quadTable').innerHTML = qh + '</tbody>';
+    $('nestedLine').className = 'status ' + (allNested ? 'ok' : 'bad');
+    $('nestedLine').textContent = '嵌套检验（逐格类型 + 树种 + 树偏移）：' + SIZES.map(n => n + '×' + n + ' ' + (nested[n] ? '✓' : '✗')).join(' · ') + ' —— 改尺寸只会露出更多外围地形，不会重排初始 22×22。';
+  }
+
+  function setSeed(raw, fromInput) {
+    const seed = parseSeed(raw);
+    if (seed === null) {
+      statusEl.className = 'status bad';
+      statusEl.textContent = '种子必须是 0–4294967295 的整数。';
+      return;
+    }
+    state.seed = seed;
+    seedInput.value = String(seed);
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('active', Number(b.dataset.seed) === seed));
+    hideTooltip();
+    const entry = buildMaps(seed);
+    state.maps = entry.maps; state.timing = entry.timing;
+    renderAll();
+    const url = new URL(window.location.href);
+    url.searchParams.set('seed', String(seed));
+    try { history.replaceState(null, '', url); } catch (_) {}
+  }
+
+  function init() {
+    // presets
+    const presetWrap = $('presets');
+    for (const p of PRESETS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'preset'; b.dataset.seed = String(p); b.textContent = String(p);
+      b.addEventListener('click', () => setSeed(p, false));
+      presetWrap.appendChild(b);
+    }
+    $('applySeed').addEventListener('click', () => setSeed(seedInput.value, true));
+    seedInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') setSeed(seedInput.value, true); });
+    $('randomSeed').addEventListener('click', () => setSeed(Math.floor(Math.random() * 4294967296), false));
+    $('exportJson').addEventListener('click', () => {
+      const maps = state.maps, seed = state.seed;
+      const payload = {
+        generator: F.VERSION, seed, generatedAt: new Date().toISOString(),
+        sizes: Object.fromEntries(SIZES.map(n => [n, F.summarizeMap(maps[n])])),
+        nested: nestedCheck(maps),
+        initial22Audit: F.starterAudit(maps[22]),
+        initialTerritoryQuadrants: F.initialTerritoryQuadrants(maps[22]),
+        generationMs: state.timing,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'f4-terrain-seed-' + seed + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    // focus tooltip from keyboard? canvas tabindex retained; pointer hover is primary
+    const qSeed = new URLSearchParams(window.location.search).get('seed');
+    makePanels();
+    setSeed(qSeed && parseSeed(qSeed) !== null ? parseSeed(qSeed) : 2027, false);
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (state.maps) for (const p of state.panels) drawMap(p.canvas, state.maps[p.size]); }, 100);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>

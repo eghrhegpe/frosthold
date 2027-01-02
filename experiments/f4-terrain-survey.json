@@ -1,0 +1,875 @@
+{
+  "generator": "f4-preview-0.1.0",
+  "generatedAt": "2027-01-02T08:05:57.207Z",
+  "checks": 774,
+  "seedCount": 200,
+  "nestedSeeds": [
+    0,
+    1,
+    7,
+    11,
+    37,
+    42,
+    123,
+    490,
+    719,
+    2027,
+    2028,
+    65535,
+    4294967295
+  ],
+  "presets": [
+    2027,
+    11,
+    37,
+    719,
+    2028
+  ],
+  "starterAudit": {
+    "passed": 200,
+    "total": 200,
+    "stats": {
+      "water": {
+        "min": 26,
+        "max": 58,
+        "mean": 38.505
+      },
+      "forest": {
+        "min": 38,
+        "max": 332,
+        "mean": 143.39
+      },
+      "trees": {
+        "min": 84,
+        "max": 684,
+        "mean": 263.915
+      },
+      "rock": {
+        "min": 6,
+        "max": 61,
+        "mean": 14.645
+      },
+      "grass": {
+        "min": 88,
+        "max": 396,
+        "mean": 287.46
+      },
+      "plazaRiverGap": {
+        "min": 2.559287331500781,
+        "max": 4.55437294120306,
+        "mean": 3.4066153223832605
+      }
+    }
+  },
+  "distributionOver40Seeds": {
+    "22": {
+      "forestPct": {
+        "min": 10.12396694214876,
+        "max": 64.87603305785123,
+        "mean": 31.255165289256205
+      },
+      "rockPct": {
+        "min": 1.4462809917355373,
+        "max": 12.603305785123966,
+        "mean": 3.243801652892562
+      },
+      "waterPct": {
+        "min": 5.371900826446281,
+        "max": 11.570247933884298,
+        "mean": 8.4245867768595
+      },
+      "trees": {
+        "min": 103,
+        "max": 676,
+        "mean": 286.4
+      },
+      "grassPct": {
+        "min": 25,
+        "max": 79.75206611570248,
+        "mean": 57.07644628099172
+      },
+      "quadrantForest": {
+        "min": 0,
+        "max": 103
+      },
+      "quadrantRock": {
+        "min": 0,
+        "max": 41
+      },
+      "quadrantWater": {
+        "min": 0,
+        "max": 33
+      }
+    },
+    "36": {
+      "forestPct": {
+        "min": 8.024691358024691,
+        "max": 61.49691358024691,
+        "mean": 32.831790123456805
+      },
+      "rockPct": {
+        "min": 0.5401234567901234,
+        "max": 18.82716049382716,
+        "mean": 4.193672839506172
+      },
+      "waterPct": {
+        "min": 5.401234567901234,
+        "max": 7.4074074074074066,
+        "mean": 6.548996913580247
+      },
+      "trees": {
+        "min": 165,
+        "max": 1597,
+        "mean": 735.275
+      },
+      "grassPct": {
+        "min": 27.546296296296298,
+        "max": 83.48765432098766,
+        "mean": 56.42554012345681
+      }
+    },
+    "66": {
+      "forestPct": {
+        "min": 17.67676767676768,
+        "max": 48.94398530762167,
+        "mean": 30.101010101010097
+      },
+      "rockPct": {
+        "min": 0.8494031221303948,
+        "max": 14.026629935720845,
+        "mean": 6.747015610651974
+      },
+      "waterPct": {
+        "min": 3.1680440771349865,
+        "max": 4.545454545454546,
+        "mean": 3.8056703397612486
+      },
+      "trees": {
+        "min": 1128,
+        "max": 3772,
+        "mean": 2123.85
+      },
+      "grassPct": {
+        "min": 40.65656565656566,
+        "max": 74.70156106519742,
+        "mean": 59.34630394857667
+      }
+    },
+    "132": {
+      "forestPct": {
+        "min": 18.468778696051423,
+        "max": 39.31932966023875,
+        "mean": 28.252123507805333
+      },
+      "rockPct": {
+        "min": 1.7619375573921028,
+        "max": 21.504820936639117,
+        "mean": 7.518078512396694
+      },
+      "waterPct": {
+        "min": 1.5955004591368227,
+        "max": 2.3129017447199267,
+        "mean": 1.9197658402203852
+      },
+      "trees": {
+        "min": 4782,
+        "max": 11447,
+        "mean": 7726.4
+      },
+      "grassPct": {
+        "min": 50.51078971533517,
+        "max": 76.3200183654729,
+        "mean": 62.31003213957761
+      }
+    }
+  },
+  "timing": {
+    "22": {
+      "minMs": 0.6354229999997187,
+      "medianMs": 0.7572390000004816,
+      "maxMs": 3.7467329999999492
+    },
+    "36": {
+      "minMs": 1.656263000000763,
+      "medianMs": 1.9076599999998507,
+      "maxMs": 5.021945000000414
+    },
+    "66": {
+      "minMs": 5.440238999999565,
+      "medianMs": 7.843461999999818,
+      "maxMs": 233.225727
+    },
+    "132": {
+      "minMs": 26.560167999999976,
+      "medianMs": 31.67407800000001,
+      "maxMs": 440.2236870000006
+    }
+  },
+  "presetDetails": {
+    "11": {
+      "audit": {
+        "size": 22,
+        "counts": {
+          "total": 484,
+          "water": 33,
+          "forest": 153,
+          "rock": 12,
+          "grass": 286,
+          "trees": 247,
+          "oak": 156,
+          "pine": 91,
+          "forestPct": 31.611570247933884,
+          "rockPct": 2.479338842975207,
+          "waterPct": 6.8181818181818175
+        },
+        "plazaClean": true,
+        "plazaRiverMinDist": 3.429448918484621,
+        "pass": true
+      },
+      "maps": {
+        "22": {
+          "total": 484,
+          "grass": 286,
+          "forest": 153,
+          "rock": 12,
+          "water": 33,
+          "trees": 247,
+          "oak": 156,
+          "pine": 91
+        },
+        "36": {
+          "total": 1296,
+          "grass": 740,
+          "forest": 433,
+          "rock": 43,
+          "water": 80,
+          "trees": 617,
+          "oak": 409,
+          "pine": 208
+        },
+        "66": {
+          "total": 4356,
+          "grass": 2515,
+          "forest": 1353,
+          "rock": 323,
+          "water": 165,
+          "trees": 1993,
+          "oak": 1398,
+          "pine": 595
+        },
+        "132": {
+          "total": 17424,
+          "grass": 11377,
+          "forest": 4190,
+          "rock": 1525,
+          "water": 332,
+          "trees": 5977,
+          "oak": 4491,
+          "pine": 1486
+        }
+      },
+      "quadrants": [
+        {
+          "key": "TL",
+          "label": "左上 (-x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 29,
+            "forest": 36,
+            "rock": 0,
+            "grass": 56,
+            "trees": 38,
+            "oak": 24,
+            "pine": 14,
+            "forestPct": 29.75206611570248,
+            "rockPct": 0,
+            "waterPct": 23.96694214876033
+          }
+        },
+        {
+          "key": "TR",
+          "label": "右上 (+x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 44,
+            "rock": 12,
+            "grass": 65,
+            "trees": 69,
+            "oak": 39,
+            "pine": 30,
+            "forestPct": 36.36363636363637,
+            "rockPct": 9.917355371900827,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "BL",
+          "label": "左下 (-x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 4,
+            "forest": 17,
+            "rock": 0,
+            "grass": 100,
+            "trees": 19,
+            "oak": 13,
+            "pine": 6,
+            "forestPct": 14.049586776859504,
+            "rockPct": 0,
+            "waterPct": 3.3057851239669422
+          }
+        },
+        {
+          "key": "BR",
+          "label": "右下 (+x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 56,
+            "rock": 0,
+            "grass": 65,
+            "trees": 121,
+            "oak": 80,
+            "pine": 41,
+            "forestPct": 46.28099173553719,
+            "rockPct": 0,
+            "waterPct": 0
+          }
+        }
+      ]
+    },
+    "37": {
+      "audit": {
+        "size": 22,
+        "counts": {
+          "total": 484,
+          "water": 45,
+          "forest": 74,
+          "rock": 10,
+          "grass": 355,
+          "trees": 141,
+          "oak": 92,
+          "pine": 49,
+          "forestPct": 15.289256198347106,
+          "rockPct": 2.066115702479339,
+          "waterPct": 9.297520661157025
+        },
+        "plazaClean": true,
+        "plazaRiverMinDist": 3.302815434653565,
+        "pass": true
+      },
+      "maps": {
+        "22": {
+          "total": 484,
+          "grass": 355,
+          "forest": 74,
+          "rock": 10,
+          "water": 45,
+          "trees": 141,
+          "oak": 92,
+          "pine": 49
+        },
+        "36": {
+          "total": 1296,
+          "grass": 797,
+          "forest": 391,
+          "rock": 22,
+          "water": 86,
+          "trees": 659,
+          "oak": 487,
+          "pine": 172
+        },
+        "66": {
+          "total": 4356,
+          "grass": 2634,
+          "forest": 1339,
+          "rock": 221,
+          "water": 162,
+          "trees": 2153,
+          "oak": 1562,
+          "pine": 591
+        },
+        "132": {
+          "total": 17424,
+          "grass": 11776,
+          "forest": 4286,
+          "rock": 1047,
+          "water": 315,
+          "trees": 6587,
+          "oak": 4987,
+          "pine": 1600
+        }
+      },
+      "quadrants": [
+        {
+          "key": "TL",
+          "label": "左上 (-x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 46,
+            "rock": 3,
+            "grass": 72,
+            "trees": 106,
+            "oak": 71,
+            "pine": 35,
+            "forestPct": 38.01652892561984,
+            "rockPct": 2.479338842975207,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "TR",
+          "label": "右上 (+x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 12,
+            "rock": 0,
+            "grass": 109,
+            "trees": 16,
+            "oak": 12,
+            "pine": 4,
+            "forestPct": 9.917355371900827,
+            "rockPct": 0,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "BL",
+          "label": "左下 (-x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 21,
+            "forest": 1,
+            "rock": 7,
+            "grass": 92,
+            "trees": 1,
+            "oak": 1,
+            "pine": 0,
+            "forestPct": 0.8264462809917356,
+            "rockPct": 5.785123966942149,
+            "waterPct": 17.355371900826448
+          }
+        },
+        {
+          "key": "BR",
+          "label": "右下 (+x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 24,
+            "forest": 15,
+            "rock": 0,
+            "grass": 82,
+            "trees": 18,
+            "oak": 8,
+            "pine": 10,
+            "forestPct": 12.396694214876034,
+            "rockPct": 0,
+            "waterPct": 19.834710743801654
+          }
+        }
+      ]
+    },
+    "719": {
+      "audit": {
+        "size": 22,
+        "counts": {
+          "total": 484,
+          "water": 38,
+          "forest": 98,
+          "rock": 16,
+          "grass": 332,
+          "trees": 211,
+          "oak": 188,
+          "pine": 23,
+          "forestPct": 20.24793388429752,
+          "rockPct": 3.3057851239669422,
+          "waterPct": 7.851239669421488
+        },
+        "plazaClean": true,
+        "plazaRiverMinDist": 3.6608760053319482,
+        "pass": true
+      },
+      "maps": {
+        "22": {
+          "total": 484,
+          "grass": 332,
+          "forest": 98,
+          "rock": 16,
+          "water": 38,
+          "trees": 211,
+          "oak": 188,
+          "pine": 23
+        },
+        "36": {
+          "total": 1296,
+          "grass": 903,
+          "forest": 241,
+          "rock": 62,
+          "water": 90,
+          "trees": 499,
+          "oak": 425,
+          "pine": 74
+        },
+        "66": {
+          "total": 4356,
+          "grass": 2917,
+          "forest": 755,
+          "rock": 522,
+          "water": 162,
+          "trees": 1177,
+          "oak": 1025,
+          "pine": 152
+        },
+        "132": {
+          "total": 17424,
+          "grass": 13093,
+          "forest": 3196,
+          "rock": 811,
+          "water": 324,
+          "trees": 4576,
+          "oak": 3747,
+          "pine": 829
+        }
+      },
+      "quadrants": [
+        {
+          "key": "TL",
+          "label": "左上 (-x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 34,
+            "rock": 0,
+            "grass": 87,
+            "trees": 86,
+            "oak": 73,
+            "pine": 13,
+            "forestPct": 28.09917355371901,
+            "rockPct": 0,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "TR",
+          "label": "右上 (+x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 45,
+            "rock": 16,
+            "grass": 60,
+            "trees": 89,
+            "oak": 81,
+            "pine": 8,
+            "forestPct": 37.1900826446281,
+            "rockPct": 13.223140495867769,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "BL",
+          "label": "左下 (-x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 11,
+            "forest": 0,
+            "rock": 0,
+            "grass": 110,
+            "trees": 0,
+            "oak": 0,
+            "pine": 0,
+            "forestPct": 0,
+            "rockPct": 0,
+            "waterPct": 9.090909090909092
+          }
+        },
+        {
+          "key": "BR",
+          "label": "右下 (+x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 27,
+            "forest": 19,
+            "rock": 0,
+            "grass": 75,
+            "trees": 36,
+            "oak": 34,
+            "pine": 2,
+            "forestPct": 15.702479338842975,
+            "rockPct": 0,
+            "waterPct": 22.31404958677686
+          }
+        }
+      ]
+    },
+    "2027": {
+      "audit": {
+        "size": 22,
+        "counts": {
+          "total": 484,
+          "water": 43,
+          "forest": 231,
+          "rock": 12,
+          "grass": 198,
+          "trees": 450,
+          "oak": 332,
+          "pine": 118,
+          "forestPct": 47.72727272727273,
+          "rockPct": 2.479338842975207,
+          "waterPct": 8.884297520661157
+        },
+        "plazaClean": true,
+        "plazaRiverMinDist": 3.651412022876336,
+        "pass": true
+      },
+      "maps": {
+        "22": {
+          "total": 484,
+          "grass": 198,
+          "forest": 231,
+          "rock": 12,
+          "water": 43,
+          "trees": 450,
+          "oak": 332,
+          "pine": 118
+        },
+        "36": {
+          "total": 1296,
+          "grass": 624,
+          "forest": 573,
+          "rock": 12,
+          "water": 87,
+          "trees": 1029,
+          "oak": 744,
+          "pine": 285
+        },
+        "66": {
+          "total": 4356,
+          "grass": 2384,
+          "forest": 1779,
+          "rock": 29,
+          "water": 164,
+          "trees": 3178,
+          "oak": 2171,
+          "pine": 1007
+        },
+        "132": {
+          "total": 17424,
+          "grass": 9760,
+          "forest": 5722,
+          "rock": 1610,
+          "water": 332,
+          "trees": 9370,
+          "oak": 6812,
+          "pine": 2558
+        }
+      },
+      "quadrants": [
+        {
+          "key": "TL",
+          "label": "左上 (-x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 70,
+            "rock": 0,
+            "grass": 51,
+            "trees": 137,
+            "oak": 96,
+            "pine": 41,
+            "forestPct": 57.85123966942148,
+            "rockPct": 0,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "TR",
+          "label": "右上 (+x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 66,
+            "rock": 12,
+            "grass": 43,
+            "trees": 141,
+            "oak": 116,
+            "pine": 25,
+            "forestPct": 54.54545454545454,
+            "rockPct": 9.917355371900827,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "BL",
+          "label": "左下 (-x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 20,
+            "forest": 27,
+            "rock": 0,
+            "grass": 74,
+            "trees": 46,
+            "oak": 31,
+            "pine": 15,
+            "forestPct": 22.31404958677686,
+            "rockPct": 0,
+            "waterPct": 16.528925619834713
+          }
+        },
+        {
+          "key": "BR",
+          "label": "右下 (+x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 23,
+            "forest": 68,
+            "rock": 0,
+            "grass": 30,
+            "trees": 126,
+            "oak": 89,
+            "pine": 37,
+            "forestPct": 56.19834710743802,
+            "rockPct": 0,
+            "waterPct": 19.00826446280992
+          }
+        }
+      ]
+    },
+    "2028": {
+      "audit": {
+        "size": 22,
+        "counts": {
+          "total": 484,
+          "water": 49,
+          "forest": 108,
+          "rock": 20,
+          "grass": 307,
+          "trees": 201,
+          "oak": 147,
+          "pine": 54,
+          "forestPct": 22.31404958677686,
+          "rockPct": 4.132231404958678,
+          "waterPct": 10.12396694214876
+        },
+        "plazaClean": true,
+        "plazaRiverMinDist": 4.339882717270363,
+        "pass": true
+      },
+      "maps": {
+        "22": {
+          "total": 484,
+          "grass": 307,
+          "forest": 108,
+          "rock": 20,
+          "water": 49,
+          "trees": 201,
+          "oak": 147,
+          "pine": 54
+        },
+        "36": {
+          "total": 1296,
+          "grass": 814,
+          "forest": 369,
+          "rock": 35,
+          "water": 78,
+          "trees": 645,
+          "oak": 547,
+          "pine": 98
+        },
+        "66": {
+          "total": 4356,
+          "grass": 3403,
+          "forest": 736,
+          "rock": 66,
+          "water": 151,
+          "trees": 1152,
+          "oak": 977,
+          "pine": 175
+        },
+        "132": {
+          "total": 17424,
+          "grass": 11158,
+          "forest": 4008,
+          "rock": 1952,
+          "water": 306,
+          "trees": 6225,
+          "oak": 5163,
+          "pine": 1062
+        }
+      },
+      "quadrants": [
+        {
+          "key": "TL",
+          "label": "左上 (-x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 26,
+            "forest": 6,
+            "rock": 7,
+            "grass": 82,
+            "trees": 6,
+            "oak": 6,
+            "pine": 0,
+            "forestPct": 4.958677685950414,
+            "rockPct": 5.785123966942149,
+            "waterPct": 21.487603305785125
+          }
+        },
+        {
+          "key": "TR",
+          "label": "右上 (+x,-z)",
+          "counts": {
+            "total": 121,
+            "water": 23,
+            "forest": 6,
+            "rock": 0,
+            "grass": 92,
+            "trees": 10,
+            "oak": 5,
+            "pine": 5,
+            "forestPct": 4.958677685950414,
+            "rockPct": 0,
+            "waterPct": 19.00826446280992
+          }
+        },
+        {
+          "key": "BL",
+          "label": "左下 (-x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 64,
+            "rock": 13,
+            "grass": 44,
+            "trees": 134,
+            "oak": 99,
+            "pine": 35,
+            "forestPct": 52.892561983471076,
+            "rockPct": 10.743801652892563,
+            "waterPct": 0
+          }
+        },
+        {
+          "key": "BR",
+          "label": "右下 (+x,+z)",
+          "counts": {
+            "total": 121,
+            "water": 0,
+            "forest": 32,
+            "rock": 0,
+            "grass": 89,
+            "trees": 51,
+            "oak": 37,
+            "pine": 14,
+            "forestPct": 26.446280991735538,
+            "rockPct": 0,
+            "waterPct": 0
+          }
+        }
+      ]
+    }
+  }
+}
