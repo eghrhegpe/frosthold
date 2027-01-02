@@ -471,7 +471,9 @@
         [
           "node",
           "tests/farm-calendar-quote.mjs"
-        ]
+        ],
+        ["node","tests/clearing-forage-quote.mjs"],
+        ["node","tests/watch-candidate-forecast.mjs"]
       ],
       "coverage": {
         "seed": [
@@ -2011,7 +2013,7 @@
       "reason": "CLI/search/snapshot experiments"
     },
     {
-      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel|farm-calendar-quote)\\.mjs$",
+      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel|farm-calendar-quote|clearing-forage-quote|watch-candidate-forecast)\\.mjs$",
       "groups": [
         "api"
       ],
