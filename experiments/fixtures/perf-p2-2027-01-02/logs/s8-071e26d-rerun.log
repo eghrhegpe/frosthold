@@ -1,0 +1,216 @@
+{
+  "scenario": "S8",
+  "mode": "default",
+  "gitHead": "071e26dc6350cd35fbb9f46e6193c04f9f0f5c85",
+  "htmlSha256": "e62607afa457558b2c3e3f3ef6b48bdb576ab695327e60cbebb46fddeb467dca",
+  "totalMs": 19266.07,
+  "firstTickMs": 6228.36,
+  "lastSecondAvgTickMs": 29.119,
+  "digest": "79c448593552711e",
+  "counters": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickup": 1191,
+    "reserveLot": 615,
+    "finishLot": 115,
+    "assignIdle": 806,
+    "pickupRoute": 1123,
+    "findPath": 1123,
+    "taskOffers": 1882,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 662,
+    "offerRefillTask": 806,
+    "offerUrgentFoodTask": 0
+  },
+  "calls": {
+    "offerPickup": 1191,
+    "reserveLot": 615,
+    "finishLot": 115,
+    "assignIdle": 806,
+    "pickupRoute": 1123,
+    "findPath": 1123,
+    "taskOffers": 1882,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 662,
+    "offerRefillTask": 806,
+    "offerUrgentFoodTask": 0
+  },
+  "dirty": {
+    "dirtyCalls": 3115,
+    "activeClears": 1345,
+    "clearsBySource": {
+      "offerBuildingInputLot": 86,
+      "reserveLot": 615,
+      "reserveFoodStore": 529,
+      "leaveLot": 115
+    },
+    "topClearedKeys": [
+      [
+        "buil#ingInputTotal:flour",
+        1197
+      ],
+      [
+        "reserve#Foo#Aggregate:v1",
+        1197
+      ],
+      [
+        "millGrainTotal:v1",
+        1197
+      ],
+      [
+        "storageFacts:v1",
+        1197
+      ],
+      [
+        "inputEntries:woo#cutter|",
+        731
+      ],
+      [
+        "inputEntries:blacksmith|",
+        709
+      ],
+      [
+        "heatingFuelSupply",
+        677
+      ],
+      [
+        "fuelCoverTarget",
+        677
+      ],
+      [
+        "fuelReserveGate",
+        677
+      ],
+      [
+        "inputEntries:gather|",
+        677
+      ],
+      [
+        "inputEntries:lumber|",
+        677
+      ],
+      [
+        "inputEntries:mine|",
+        677
+      ],
+      [
+        "inputEntries:mill|",
+        677
+      ],
+      [
+        "inputEntries:bakery|",
+        677
+      ],
+      [
+        "inputEntries:granary|",
+        677
+      ]
+    ]
+  },
+  "rebuild": {
+    "totalSelfMs": 3373.5,
+    "totalInclusiveMs": 4677.4,
+    "eligibleScanMs": 0,
+    "topSelf": [
+      [
+        "supplyCandidates:#:#",
+        1632.2418559999562
+      ],
+      [
+        "productionCandidates:#",
+        640.4669260000028
+      ],
+      [
+        "firewoodProcessingReserve",
+        186.10264300003814
+      ],
+      [
+        "reservedFoodAggregate:v#",
+        160.46090800003503
+      ],
+      [
+        "pickupQueue:#",
+        121.8116769999915
+      ],
+      [
+        "fuelCoverTarget",
+        107.83905399998685
+      ],
+      [
+        "buildingInputTotal:flour",
+        68.92253700004517
+      ],
+      [
+        "oreSupplyState:#|#|#|#",
+        59.35318900001471
+      ],
+      [
+        "storageFacts:v#",
+        55.76513699992552
+      ],
+      [
+        "heatingFuelSupply",
+        49.8229679999979
+      ]
+    ],
+    "topMisses": [
+      [
+        "buildingInputTotal:flour",
+        1197
+      ],
+      [
+        "reservedFoodAggregate:v#",
+        1197
+      ],
+      [
+        "millGrainTotal:v#",
+        1197
+      ],
+      [
+        "storageFacts:v#",
+        1197
+      ],
+      [
+        "storageCanStoreLot:#",
+        1123
+      ],
+      [
+        "hasRoom:#",
+        1123
+      ],
+      [
+        "supplyCandidates:#:#",
+        1086
+      ],
+      [
+        "inputEntries:woodcutter|",
+        731
+      ],
+      [
+        "inputEntries:blacksmith|",
+        709
+      ],
+      [
+        "heatingFuelSupply",
+        677
+      ]
+    ]
+  },
+  "lots": {
+    "claimed": 529,
+    "delivered": 53,
+    "reserveAttempts": 529,
+    "stillGround": 947
+  }
+}
