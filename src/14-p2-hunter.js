@@ -29,6 +29,12 @@ p2.jobs.hunter={
   if(wildlifeEnabled())({amount,leather}=harvestWildlife(b,requested));
   else {amount=forageConsume(v,b,requested);leather=amount/recipe.food*recipe.leather;}
   if(!(amount>1e-7)){releaseVillager(v);return false}
+  if(b.variant===hunterUpgrade.variant){
+   const threshold=hunterUpgrade.leatherPerBonus,total=(b.hideRecovery||0)+leather;
+   const bonus=Math.floor((total+1e-9)/threshold);
+   b.hideRecovery=Math.max(0,total-bonus*threshold);
+   leather+=bonus;
+  }
   dropGoods(v,b,'hunter',amount,leather);return true;
  }
 };

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
+import {BALANCE} from './balance-contracts.mjs';
+import {fixtureSite,prepositionWorkshopWorker,watchWorkshopBatch} from './workshop-batch-fixture.mjs';
 let passed=0,total=0;
 function check(name,fn){total++;try{fn();passed++;console.log('PASS '+name)}catch(e){console.error('FAIL '+name+' '+e.message);process.exitCode=1}}
 const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets};`;
@@ -78,6 +80,33 @@ function world(seed,options={}){
   assert.ok(p.jobLimit(mill)>0);assert.ok(!m.blockers.some(x=>x.code==='flourBufferFull'));
   assert.equal(hh.building.jobLimit,0);assert.ok(hh.blockers.some(x=>x.code==='flourBufferFull'||x.code==='noMillableGrain'));
   assert.match(p.buildingInfo(mill).state,/等待派工|工作中|前往岗位/);
+ });
+}
+{
+ // PF8: hall is a public handmill. An empty permanent-site roster does not
+ // mean that an explicitly bound handmill actor cannot finish a batch.
+ const h=world(37),{sim}=h,hall=sim.buildings.find(b=>b.type==='hall');
+ hall.progress=1; // completed-hall mechanism fixture, not a zero-start playthrough
+ const [x,z]=fixtureSite(h,'bakery');sim.seedBuild('bakery',x,z);
+ sim.resources.foodTypes={grain:40,vegetable:0,protein:0,fruit:0,bread:0};
+ sim.resources.happiness=100;sim.resources.tools=1;sim.resources.toolWear=0;
+ sim.resources.firewood=50;sim.resources.flour=0;
+ check('PF8 public handmill fixture distinguishes roster advisory from real blocking gates',()=>{
+  const waiting=watchWorkshopBatch(h,hall,sim.villagers[0],'flour');
+  assert.equal(waiting.status().reason,'waitingWorkers');
+  assert.throws(()=>waiting.runToDrop(1),/waitingWorkers/);
+  const v=prepositionWorkshopWorker(h,hall),batch=watchWorkshopBatch(h,hall,v,'flour');
+  const grain=sim.resources.foodTypes.grain;
+  assert.equal(sim.productionJobOpen(hall,v),true);assert.ok(sim.jobLimit(hall)>0);
+  assert.equal(batch.status().observationReason,'waitingWorkers');
+  assert.equal(batch.status().reason,null);
+  const ticks=batch.runToDrop(300);
+  const [lot]=batch.lots();assert.equal(batch.lots().length,1);
+  assert.equal(lot.produced,BALANCE.recipes.hall.outputs.flour);
+  assert.equal(sim.resources.foodTypes.grain,grain-BALANCE.recipes.hall.inputs.grain);
+  assert.equal(lot.received,0);
+  assert.equal(sim.resources.flour,0);
+  console.log('handmill native work ticks '+ticks);
  });
 }
 console.log(`PRODUCTION FACTS CONTRACTS ${passed}/${total} passed`);

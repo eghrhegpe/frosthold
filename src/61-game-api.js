@@ -184,6 +184,8 @@ function gameApiBuildingSummary(b,index,facts){
   o.variant=b.variant||null;
   if(o.variant===upgrade.variant)o.label=upgrade.label;
   if(upgrade.cycleMultiplier)o.cycleMultiplier=buildingCycleMultiplier(b);
+  if(upgrade.leatherPerBonus&&o.variant===upgrade.variant)
+   o.hideRecovery={baseLeather:b.hideRecovery||0,threshold:upgrade.leatherPerBonus,bonusLeather:1};
   if(upgrade.saplingSeasonReduction)o.saplingSeasonReduction=lumberSaplingSeasonReduction(b);
  }
  if(b.type==='market'){

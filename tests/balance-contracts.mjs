@@ -39,6 +39,7 @@ export const BALANCE = deepFreeze({
     dorm: { wood: 5 },
     warehouse: { wood: 8, stone: 5 },
   },
+  tradeQuotes: { wood_to_stone:[3,1], stone_to_wood:[4,1], food_to_wood:[8,1], food_to_stone:[6,1] },
   upgrades: { granary: { stone: 5 }, blacksmith: { stone: 2 } },
   roads: { woodLand: { wood: 1 }, woodBridge: { wood: 2 }, stoneLand: { stone: 1 } },
   workInterval: 6,

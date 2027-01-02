@@ -69,8 +69,10 @@ const lumberUpgrade={action:'upgradeLumber',variant:'seedlingYard',label:'育苗
 function lumberSaplingSeasonReduction(b){
  return b?.variant===lumberUpgrade.variant?lumberUpgrade.saplingSeasonReduction:0;
 }
+const hunterUpgrade={action:'upgradeHunter',variant:'hideFrame',label:'晾皮狩猎小屋',stone:3,leatherPerBonus:4,
+ workLabel:'晾皮架改造',duringWork:'施工期间照常狩猎'};
 const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade,
- mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade};
+ mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade,hunter:hunterUpgrade};
 const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade].map(upgrade=>upgrade.action);
 function buildingCycleMultiplier(b){
  const upgrade=buildingUpgrades[b?.type];
@@ -95,6 +97,7 @@ function buildingUpgrade(b){
  return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
+ if(upgrade.leatherPerBonus)return `每产出 ${upgrade.leatherPerBonus} 份猎获皮革，额外回收 1 份`;
  if(upgrade.saplingSeasonReduction)return `新补种苗木提前 ${upgrade.saplingSeasonReduction} 季成材`;
  if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
  if(upgrade===apartmentUpgrade)return `床位 ${buildingDefs.stoneHouse.beds} → ${apartmentHouseDef.beds} 人，占地仍为 2×2`;
@@ -106,6 +109,7 @@ function buildingUpgradeEffect(upgrade){
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
+ if(upgrade.leatherPerBonus)return [{label:`每 ${upgrade.leatherPerBonus} 份猎获皮革的总产出`,from:String(upgrade.leatherPerBonus),to:String(upgrade.leatherPerBonus+1),unit:'份'}];
  if(upgrade.saplingSeasonReduction)return ['oak','pine'].map(species=>{
   const tree=treeSpecies[species];
   return {label:tree.label+'成材',from:String(tree.saplingSeasons),to:String(tree.saplingSeasons-upgrade.saplingSeasonReduction),unit:'季'};
@@ -146,6 +150,8 @@ function normalizeSavedBuilding(b){
  if(out.upgradeProgress!==undefined&&(!buildingUpgrade(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('原地升级进度无效');
  // 旧版可直接下单石基住宅，允许这类在建工地读档后继续施工。
  if(resolved.variantMeta?.upgradeOnly&&!resolved.variantMeta.legacyConstruction&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
+ if(out.type!=='hunter'||out.variant!==hunterUpgrade.variant||!Number.isFinite(out.hideRecovery)
+   ||out.hideRecovery<0||out.hideRecovery>=hunterUpgrade.leatherPerBonus)delete out.hideRecovery;
  delete out.stone;
  return out;
 }

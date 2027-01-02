@@ -99,4 +99,40 @@ check('FC14 legacy native save retains built hunter and resources, old missing m
   assert.equal(saved.features.wildlife,false);assert.equal(saved.herds.length,0);assert.equal(o.building.hunting.mode,'legacy-forest');assert.ok(o.detail.includes('历史世界'));const fields=b=>[b.id,b.type,b.x,b.z,b.rot,b.progress,b.active,b.priority,b.staffLimit,b.materialsRequired,b.materialsDelivered,b.variant,b.inputs];assert.deepEqual(saved.buildings.map(fields),raw.buildings.map(fields));for(const k of ['food','wood','stone','tools','leather','ore','firewood','foodTypes','forestForage'])assert.deepEqual(saved.resources[k],raw.resources[k],k);
  }
 });
-console.log(`WILDLIFE-HERD-CONTRACT ${passed}/7`);if(passed!==7)process.exitCode=1;
+check('FC15 drying rack recovers one hide per four, persists progress, and preserves herd and meat accounting',()=>{
+ const {sim,api}=wild();
+ const [x,z]=api.sites('hunter',sim.grid.length).find(site=>site[2]===0);
+ sim.seedBuild('hunter',x,z);
+ const hut=sim.buildings.at(-1), initial=readWild(sim);
+ hut.staffLimit=0;
+ sim.resources.stone=3;
+ const action={type:'upgradeHunter',buildingId:hut.id};
+ assert.equal(api.execute(action).result.stone,3);
+ for(let i=0;i<1800&&hut.upgradeProgress!=null;i++)sim.stepWorld(.05);
+ assert.equal(hut.variant,'hideFrame');
+ assert.ok(sim.footprintCells('hunter',x,z,0).every(t=>t.build===hut));
+ // Compare the same starting world and herd, changing only the completed variant.
+ const upgraded=structuredClone(initial);
+ upgraded.buildings.find(b=>b.id===hut.id).variant=hut.variant;
+ const produce=(game,count)=>{
+  const {sim,api}=game,b=sim.buildings.find(b=>b.id===hut.id),v=sim.villagers[0];
+  for(let i=0;i<count;i++){
+   sim.releaseVillager(v);
+   assert.ok(sim.p2.jobs.hunter.work(v,b));
+  }
+  const lots=sim.groundLots.filter(l=>l.source==='hunter');
+  return {meat:Array.from(lots,l=>l.amount),leather:Array.from(lots,l=>l.leather),raw:readWild(sim),
+   recovery:api.observe().buildings.find(site=>site.id===hut.id).hideRecovery};
+ };
+ const base=produce(wildNative(initial),4);
+ const partial=produce(wildNative(upgraded),3);
+ assert.deepEqual({...partial.recovery},{baseLeather:3,threshold:4,bonusLeather:1});
+ const restored=produce(wildNative(partial.raw),1);
+ assert.deepEqual(restored.meat,base.meat);
+ assert.deepEqual(base.leather,[1,1,1,1]);
+ assert.deepEqual(restored.leather,[1,1,1,2]);
+ assert.equal(restored.recovery.baseLeather,0);
+ assert.deepEqual(restored.raw.herds,base.raw.herds);
+ assert.deepEqual(restored.raw.wildlifeLedger,base.raw.wildlifeLedger);
+});
+console.log(`WILDLIFE-HERD-CONTRACT ${passed}/8`);if(passed!==8)process.exitCode=1;

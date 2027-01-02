@@ -273,7 +273,11 @@ function buildingDetails(b,facts=null){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
 每棵成树基础产出 ${treeLumberYield({species:'oak'})} 木材；人工林每格最多 ${managedForestSlotCap()} 树位（成树、幼苗和树桩合计）。优先补种可达的未认领树桩，再采伐（已认领作业继续）。工具只缩短采伐工时，不影响补种。${seedlingReduction?` 新补种苗木提前 ${seedlingReduction} 季成材。`:''}`];
  }
- case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约' + toolBareDuration(6) + '秒）。'];}
+ case 'hunter':{
+  const q=huntingStatus(b),recovery=b.variant===hunterUpgrade.variant
+   ?` · 每累计 ${hunterUpgrade.leatherPerBonus} 份基础皮革多回收 1 份（当前 ${n(b.hideRecovery||0)} 份）`:'';
+  return [q.reason,huntingRangeText(q)+' · 工具只缩短工时（满6秒、零工具约'+toolBareDuration(6)+'秒）。'+recovery];
+ }
  case 'gather':{
   const q=forageRangeStats(b);
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)+(b.variant===gatherUpgrade.variant?' · '+buildingUpgradeEffect(gatherUpgrade):'')];

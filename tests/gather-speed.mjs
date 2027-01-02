@@ -84,14 +84,19 @@ check('GS8 native matching live task restore; cold reopen no stale basis',()=>{
  for(let i=0;i<20;i++)f.step();assert.ok(f.v.wait>elapsed);assert.ok(f.sim.load());assert.ok(near(f.v.wait,elapsed)&&near(f.v.workCycleBasis,basis));cycle(f);assert.equal(f.used(),GY);assert.equal(f.lot().amount,GY);
  const cold=bootGame(37,{nativeRaw:raw,tutorial:false});assert.ok(cold.sim.villagers.every(v=>v.workCycleBasis===undefined));assert.equal(cold.sim.resources.tools,0);
 });
-check('GS9 real paid gather from fresh zero-tool village',()=>{
- const {sim,api}=bootGame(37,{tutorial:false,historicalFrontierFixture:true});sim.resources.wood=28;const o=api.observe();
- assert.deepEqual([o.resources.wood,o.resources.stone,o.tools.stock],[28,0,0]);
+check('GS9 genuine zero-stock starter gather',()=>{
+ const {sim,api}=bootGame(37,{tutorial:false}); const o=api.observe();
+ assert.deepEqual([o.resources.wood,o.resources.stone,o.tools.stock,o.resources.food],[0,0,0,0]);
  const [x,z,rot]=api.sites('gather',1)[0];assert.ok(api.execute({type:'build',building:'gather',x,z,rot}).ok);
- const batches=[];sim.installLaborEvents({drop(v,b,j,lots){for(const l of lots)if(l.source==='gather')batches.push(l.amount);},finishLot(){},sow(){},frost(){}});
- for(let t=0;t<120&&sim.deliveries.food<GY;t+=5)assert.ok(api.advance(5).ok);
- console.log('GS BOOT OBSERVED',JSON.stringify({time:sim.gameTime,batches,delivered:sim.deliveries.food,stock:sim.resources.food,tools:sim.resources.tools}));
- assert.ok(sim.deliveries.food>=GY&&batches.length>0&&batches[0]===GY);
+ const batches=new Map();let receipt=null;
+ sim.installLaborEvents({
+   drop(v,b,j,lots){for(const l of lots)if(l.source==='gather')batches.set(l.id,l.amount);},
+   finishLot(v,l,remaining,d0,d1){if(receipt===null&&batches.has(l.id)&&d1.food>d0.food)receipt={id:l.id,amount:d1.food-d0.food};},
+   sow(){},frost(){}
+ });
+ for(let t=0;t<120&&!receipt;t+=5)assert.ok(api.advance(5).ok);
+ console.log('GS BOOT OBSERVED',JSON.stringify({time:sim.gameTime,batches:[...batches],receipt,stock:sim.resources.food,tools:sim.resources.tools}));
+ assert.ok(receipt&&receipt.amount===GY&&batches.get(receipt.id)===GY);
  assert.equal(sim.resources.tools,0);assert.equal(sim.resources.stone,0);assert.equal(sim.resources.toolWear,0);
 });
 console.log('GATHER-SPEED-CONTRACTS '+passes+'/'+(passes+failed));process.exitCode=failed?1:0;

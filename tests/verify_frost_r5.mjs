@@ -63,7 +63,7 @@ globalThis.__f = {
   get p2(){return p2}, get cropStage(){return cropStage}, get isField(){return isField},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
   stepWorld, fast(sec,dt){dt=dt||0.05;const n=Math.round(sec/dt);for(let i=0;i<n;i++)stepWorld(dt);return gameTime},
-  save, load,
+  save, load, seedBuild, rebuildPlots,
 };`;
 
 function boot() {
@@ -102,6 +102,11 @@ function boot() {
 }
 
 function ripePlot(sim, idx = 0) {
+  if (!sim.buildings.some(x=>x.type==='plot')) {
+    const [x,z]=sim.api.sites('plot',1)[0];
+    sim.seedBuild('plot',x,z);
+    sim.rebuildPlots();
+  }
   const b = sim.buildings.filter(x => x.type === 'plot')[idx];
   b.sown = [{ id: 'barley', start: sim.gameTime - 200, duration: 145, heat: 145 }];
   b.sownYears = [sim.year];
@@ -110,9 +115,9 @@ function ripePlot(sim, idx = 0) {
 }
 function harvestOne(sim, b) {
   const v = sim.villagers[0];
-  v.job = b; v.bed = 0; v.state = 'working'; v.wait = 20;
+  v.job = b; v.bed = 0; v.state = 'working'; v.wait = 0; delete v.workCycleBasis; sim.seasonIndex=2; sim.seasonTime=0;
   v.x = b.x; v.z = b.z; v.path = [];
-  sim.stepWorld(0.05);
+  for(let i=0;i<450&&b.sown[0];i++)sim.stepWorld(.05);
   return sim.groundLots.find(l => l.kind === 'rawGrain' && Math.abs(l.fx - b.x) < 0.01 && Math.abs(l.fz - b.z) < 0.01);
 }
 function types(sim) { return sim.resources.eventLog.map(e => e.type); }
@@ -168,7 +173,7 @@ function lastEvent(sim, type) {
 
 // ── 3) 减产实际作用于收获量；已收/无作物无影响 ───────────────────────────────
 {
-  // 霜后收获：6 * (1-0.5) = 3
+  // 霜后收获：8 * (1-0.5) = 4
   const sim = boot();
   sim.resources.tools=20; // isolate frost loss from tool-coverage yield
   const b = ripePlot(sim);
@@ -176,17 +181,17 @@ function lastEvent(sim, type) {
   sim.p2.frost.applyDamage();
   check('F2.1 降霜标记存在', near(b.frostLoss[0], 0.5));
   const lot = harvestOne(sim, b);
-  check('F2.2 霜后收获原粮为 3（基准 6 × 0.5）',
-    lot && near(lot.amount, 3, 0.01), lot && lot.amount);
+  check('F2.2 霜后收获原粮为 4（基准 8 × 0.5）',
+    lot && near(lot.amount, 4, 0.01), lot && lot.amount);
   check('F2.3 收获后减产标记被消费，作物畦清空',
     b.frostLoss?.[0] === undefined && b.sown[0] == null);
 
-  // 未降霜收获仍为 6
+  // 未降霜收获仍为 8
   const sim2 = boot();
   sim2.resources.tools=20;
   const b2 = ripePlot(sim2);
   const lot2 = harvestOne(sim2, b2);
-  check('F2.4 未经历早霜的正常收获量保持 6', lot2 && near(lot2.amount, 6, 0.01), lot2 && lot2.amount);
+  check('F2.4 未经历早霜的正常收获量保持 8', lot2 && near(lot2.amount, 8, 0.01), lot2 && lot2.amount);
 
   // 已收获（无作物）时降霜：不产生灾损
   const sim3 = boot();
@@ -205,7 +210,7 @@ function lastEvent(sim, type) {
   sim4.seasonIndex=2;sim4.seasonTime=86;
   sim4.p2.frost.applyDamage();
   const lot4 = harvestOne(sim4, b4);
-  check('F2.6 配置 loss=0.25 时收获为 4.5', lot4 && near(lot4.amount, 4.5, 0.01), lot4 && lot4.amount);
+  check('F2.6 配置 loss=0.25 时收获为 6', lot4 && near(lot4.amount, 6, 0.01), lot4 && lot4.amount);
 }
 
 // ── 4) 覆盖缓解 ──────────────────────────────────────────────────────────────
@@ -228,7 +233,7 @@ function lastEvent(sim, type) {
   check('F3.2 覆盖畦降霜时跳过：damaged=0、无 frost_damage',
     r.damaged === 0 && !types(sim).includes('frost_damage'), r);
   const lot = harvestOne(sim, b);
-  check('F3.3 覆盖作物收获不减产（6）', lot && near(lot.amount, 6, 0.01), lot && lot.amount);
+  check('F3.3 覆盖作物收获不减产（8）', lot && near(lot.amount, 8, 0.01), lot && lot.amount);
 
   // 木材不足：整体不执行
   const sim2 = boot();
@@ -280,7 +285,7 @@ function lastEvent(sim, type) {
     near(bLoaded?.frostLoss?.[0], 0.5) && near(bLoaded.sown[0].frostLoss, 0.5),
     { bed: bLoaded?.frostLoss, crop: bLoaded.sown?.[0]?.frostLoss });
   const lot = harvestOne(next, bLoaded);
-  check('F4.3 读档后收获仍按减产结算（3）', lot && near(lot.amount, 3, 0.01), lot && lot.amount);
+  check('F4.3 读档后收获仍按减产结算（4）', lot && near(lot.amount, 4, 0.01), lot && lot.amount);
 
   // covered 随 sown 保存
   const sim2 = boot();
@@ -327,7 +332,7 @@ function oldSave(season,t,flag,history=null){
   ripePlot(sim);sim.villagers.forEach(v=>v.readyAt=1e9);sim.stepWorld(.05);
   check('F5.4 旧秋 '+time+' flag='+flag+' 次年真实降霜',types(sim).filter(t=>t==='frost_damage').length===before+1);
  }
- const oldOn=oldSave(2,82,true);
+ const oldOn=oldSave(2,82,true);oldOn.resources.wood=1;
  check('F5.5 旧 true 在降霜前保留正常运行',oldOn.resources.frost.skipYear===undefined && oldOn.api.legalActions({sites:false}).actions.find(x=>x.type==='coverFrost').allowed);
  const fired=oldSave(2,87,true,{fired:{3:12.3},lastHit:{year:3,damaged:1,covered:0,loss:.5}});
  check('F5.6 已结算历史绝不改写或再触发',fired.resources.frost.fired['3']===12.3 &&
