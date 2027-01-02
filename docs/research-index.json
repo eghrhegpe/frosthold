@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "b102c720b72635cdf87b2b997931aac3f5b97eb6",
+  "snapshotCommit": "eee58758753d8f40c154e330faf44f8770e17504",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -2910,6 +2910,121 @@
         "industrialsupply-construction-forestry-funnels",
         "test-plan-orphan-workshop-production-utilization",
         "production-target-projection-fixture-mismatch"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-task-audit-funnel",
+      "kind": "experiment",
+      "status": "production",
+      "implementation": "production",
+      "scope": "主线 74e2284 之后的 A/B/C 专项：食物交付缓存依赖审计与失败→成功定向测试；seed77 warehouse 与 seed2027 legal-growth 77 人存档 20 秒任务漏斗与 heatingHeatFacts 共享 guard 优化；测试计划 orphan/快照迁移/projection oracle/CPU slot 锁租约与耗时拆分收口",
+      "codeCommit": "eee58758753d8f40c154e330faf44f8770e17504",
+      "inputCommit": "74e2284ea02735b32127259fbab7d079a7a9f96b",
+      "resultCommit": "eee58758753d8f40c154e330faf44f8770e17504",
+      "report": "docs/perf-task-audit-funnel-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-task-funnel.mjs",
+        "tests/pickup-board-local-invalidation.mjs",
+        "tests/cpu-budget.test.mjs",
+        "tests/production-target-projection.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198",
+          "bytes": 212990
+        },
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed77-warehouse-20s.json",
+          "sha256": "8e03e10e3fbaa21a345b528d569929532dc56d57c365ef7ae2c809ea5fc744c9",
+          "bytes": 14709
+        },
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed77-warehouse-20s.cpuprofile",
+          "sha256": "db84216d7e7f0dada3335d2d85a1e8c4e7aa49dac9fc1fbf857e5a9c62364a8c",
+          "bytes": 113729
+        },
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed77-warehouse-20s.profile.json",
+          "sha256": "64c1a57a4636c57a1a10e78669fab9706f6cc2e18f6febf20cd2552e5b680dc8",
+          "bytes": 67246
+        },
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed2027-legalgrowth50-20s.json",
+          "sha256": "64eaef84275006c6b318619e54da46337176263bc66e87e1cf6e3ad5852b3b4c",
+          "bytes": 16992
+        },
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed2027-legalgrowth50-20s.cpuprofile",
+          "sha256": "cb3855a05fea48a042d36794caaa0224c117dcfa23c943bfdf884a07e14df785",
+          "bytes": 209667
+        },
+        {
+          "path": "experiments/fixtures/perf-task-funnel/seed2027-legalgrowth50-20s.profile.json",
+          "sha256": "9c01368f9accac797ad352e1625253a27b189575c41ced5ee9ee952b1909cd75",
+          "bytes": 70407
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "fixtures": [
+          "warehouse-fixture-seed77-12y.json",
+          "legal-growth-50-100/final-save.json",
+          "f3-mid719-32.json"
+        ],
+        "repeats": 3,
+        "memo": "shared",
+        "probe": [
+          "off",
+          "on"
+        ]
+      },
+      "keyFindings": {
+        "seed2027BaselineMedianAdvanceMs": 2995,
+        "seed2027OptimizedMedianAdvanceMs": 1705,
+        "seed2027AdvanceDeltaPct": -43.1,
+        "seed2027GuardCallsBefore": 13700,
+        "seed2027GuardCallsAfter": 548,
+        "seed2027SigMsBefore": 1330.6,
+        "seed2027SigMsAfter": 59.7,
+        "seed2027SnapshotHashEqual": true,
+        "seed2027StateDigestEqual": true,
+        "seed77BaselineMedianAdvanceMs": 719,
+        "seed77OptimizedMedianAdvanceMs": 719,
+        "f3BaselineMedianAdvanceMs": 1739,
+        "f3FinalMedianAdvanceMs": 1761,
+        "f3SnapshotHashEqual": true,
+        "pickupInvalidationChecks": 9,
+        "cpuBudgetContracts": 8,
+        "targetProjectionChecks": 3,
+        "testPlanSelfChecks": 68,
+        "coreChecks": "526/526",
+        "testPlanQuick": "22/23 groups; only pre-existing PF3 fails"
+      },
+      "notes": [
+        "A：foodPickupApproachAvailable 缓存键带 workStationStateEpoch；拓扑/到位/sendVillager crowd point 移除/workingRoad/toSupply 退出递增，容量与认领写入继续由 markDispatchDirty 清空，reserveLot 保留最终实时校验。",
+        "B：heatingHeatFacts 单次逐屋统计内只调用一次 depotGuardState 并复用；不新增跨 tick 缓存，快照 SHA 69dba465... 与状态摘要 20a0a5c9... 基线/优化全部一致。",
+        "C：watchTierVersion 缺省迁移进入快照比较；projection oracle 对齐 fuelReserveGate；workshop-production-utilization 纳入 production-facts 矩阵；异主机锁按 mtime 30 分钟租约回收并记录 waitMs/execMs。",
+        "既存问题：tests/production-facts.mjs PF3 在 74e2284 同样失败（x.stop.stock 5.4 vs 8）；本轮未改其生产口径。"
+      ],
+      "unresolved": [
+        "production-facts-pf3-preexisting",
+        "naive-workstation-epoch-overhead-refined",
+        "inline-work-state-exit-audit"
       ],
       "supersedes": [],
       "supersededBy": []
