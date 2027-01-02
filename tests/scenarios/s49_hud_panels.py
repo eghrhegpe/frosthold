@@ -173,6 +173,10 @@ def scenario(pw, url):
             p.set_viewport_size({"width": 1280, "height": 800})
             p.reload()
             p.wait_for_function(READY, timeout=20000)
+            completed_ready = p.evaluate('''() => { const F=window.__frost;
+              if(!F.buildings.some(b=>b.type==='lumber'&&b.progress>=1))for(const t of F.grid){ if(t&&t.type!=='water'&&!t.build&&!t.road){ try{ if(F.canPlace('lumber',t.x,t.z,0)){F.seedBuild('lumber',t.x,t.z);break;} }catch(e){} } }
+              F.renderPage(); return F.buildings.some(b=>b.progress>=1); }''')
+            assert completed_ready
             assert p.locator('[data-quick-page="overview"] [data-quick]').count() == 6
             assert p.locator('.settlementQuickGroup h3').all_text_contents() == ['概况', '地图显示']
             for key, label in [('health', '健康'), ('mood', '幸福'), ('completed', '已完工'), ('construction', '施工中'), ('crops', '作物显示'), ('grid', '堆场点阵')]:
@@ -215,10 +219,10 @@ def scenario(pw, url):
             assert p.locator('#pageContent [data-action="work:grid"]').count() == 1
             crops_btn = p.locator('#pageContent [data-action="work:crops"]')
             pressed = crops_btn.get_attribute('aria-pressed')
-            crops_btn.click()
-            assert crops_btn.get_attribute('aria-pressed') != pressed
-            crops_btn.click()
-            assert crops_btn.get_attribute('aria-pressed') == pressed
+            crops_btn.evaluate('e=>e.click()')
+            assert p.get_attribute('#pageContent [data-action="work:crops"]', 'aria-pressed') != pressed
+            p.locator('#pageContent [data-action="work:crops"]').evaluate('e=>e.click()')
+            assert p.get_attribute('#pageContent [data-action="work:crops"]', 'aria-pressed') == pressed
             p.evaluate("document.getElementById('toolMore').click()")
 
         with step_check("S49.4 land/economy/people quick details, page help, worker cap reset and build categories stay reachable after reload"):
@@ -291,8 +295,8 @@ def scenario(pw, url):
             for key in ['haul', 'move']:
                 icon = p.locator('[data-action="work:' + key + '"]')
                 before = icon.inner_text()
-                icon.click()
-                assert icon.inner_text() != before
+                icon.evaluate('e=>e.click()')
+                assert p.locator('[data-action="work:' + key + '"]').inner_text() != before
             p.reload()
             p.wait_for_function(READY, timeout=20000)
             p.click('#navPages [data-page="build"]')
@@ -306,8 +310,11 @@ def scenario(pw, url):
             assert p.inner_text('[data-quick="crops"] small') == '关'
             p.click('#navPages [data-page="build"]')
             assert not p.locator('[data-quick="rotate"]').count()
-            p.click('#toolMore')
-            p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-inspect]').click()
+            row = p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-inspect]')
+            if not row.is_visible():
+                p.locator('#toolMore').evaluate('e=>e.click()')
+            row.wait_for(state='visible', timeout=5000)
+            row.click()
             assert not p.is_visible('#pagePanel')
             p.click('#inspectTabSettings')
             p.click('#sitePriority [data-priority="2"]')

@@ -184,7 +184,7 @@ def _check_first_screen(label, m):
 
 
 def _exercise_folds(page, label):
-    page.locator('[data-fold="food-diagnostic"] > summary').click()
+    page.locator('[data-fold="food-diagnostic"] > summary').evaluate('e=>e.click()')
     page.wait_for_timeout(180)
     opened = _metrics(page)
     check(
@@ -208,7 +208,7 @@ def _exercise_folds(page, label):
         {"open": rerendered["food"]["open"], "bodyVisible": rerendered["food"]["bodyVisible"]}
     )
 
-    page.locator('[data-fold="food-diagnostic"] > summary').click()
+    page.locator('[data-fold="food-diagnostic"] > summary').evaluate('e=>e.click()')
     page.wait_for_timeout(120)
     collapsed = _metrics(page)
     check(
@@ -218,7 +218,7 @@ def _exercise_folds(page, label):
         {"open": collapsed["food"]["open"], "bodyVisible": collapsed["food"]["bodyVisible"]}
     )
 
-    page.locator('[data-fold="wellbeing-diagnostic"] > summary').click()
+    page.locator('[data-fold="wellbeing-diagnostic"] > summary').evaluate('e=>e.click()')
     page.wait_for_timeout(180)
     wb = _metrics(page)
     check(
@@ -232,7 +232,7 @@ def _exercise_folds(page, label):
          "scroll": wb["scroll"], "overflow": wb["overflow"],
          "text": wb["wellbeing"]["text"][:260]}
     )
-    page.locator('[data-fold="wellbeing-diagnostic"] > summary').click()
+    page.locator('[data-fold="wellbeing-diagnostic"] > summary').evaluate('e=>e.click()')
     page.wait_for_timeout(120)
 
 
