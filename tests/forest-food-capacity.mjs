@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
-const fresh=()=>bootGame(37,{tutorial:false});
+const radiusProbe='globalThis.__experimentProbe={radius:()=>FOREST_FOOD_RADIUS};';
+const fresh=()=>bootGame(37,{tutorial:false,experimentPatch:radiusProbe});
 function legacyFresh(){const {sim}=fresh();assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw);raw.features.wildlife=false;raw.herds=[];raw.herdIdSeq=1;raw.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};return bootGame(37,{nativeRaw:JSON.stringify(raw),tutorial:false});}
 function cellFixture(density=3,legacy=false){
  const f=legacy?legacyFresh():fresh(),{sim}=f,groups=new Map();
@@ -29,7 +30,7 @@ check('FC1 one/two/three live trunks are capped at .5 per tree and 1 per cell',(
 });
 check('FC2 distinct partial-radius views still share one physical cell budget',()=>{
  const {sim,b,ids}=cellFixture();
- const choices=[];for(let a=0;a<360;a+=2)for(let dist=4.15;dist<4.85;dist+=.025){
+ const R=sim.experimentProbe.radius();const choices=[];for(let a=0;a<360;a+=2)for(let dist=R-.35;dist<R+.35;dist+=.025){
   const t={x:b.x+dist*Math.cos(a*Math.PI/180),z:b.z+dist*Math.sin(a*Math.PI/180)};
   const owned=sim.forestTrees(t);if(owned.length===1)choices.push({t,id:owned[0]});
  }
