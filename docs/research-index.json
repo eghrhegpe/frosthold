@@ -1619,6 +1619,320 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "opening-experience-calibration-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "4fd5c2a 基线；零库存 A-E 对照（360s 筛选 + 1800s 完整）+ 5 年挑战；5 种子；数字口径经 followup audit 纠正（E4 首座民居 3/5 在第 2 年、E4 期末人口均值 7.8 且 ≥8 为 4/5、challenge tools6 10/15、water16 0/15）",
+      "codeCommit": "ce9648283a95108a938e9fc061d8f09dd68862fa",
+      "inputCommit": "ce9648283a95108a938e9fc061d8f09dd68862fa",
+      "resultCommit": "ce9648283a95108a938e9fc061d8f09dd68862fa",
+      "report": "docs/opening-experience-calibration-2027-01-02.md",
+      "scripts": [
+        "experiments/opening-calibration.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/budget.json",
+          "sha256": "f0e64088d0d95b020ab0a081eb17db9a5635a94c89fc34c8aa0dc522752b7ab4",
+          "bytes": 3469
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/screen-360s.json",
+          "sha256": "fdf8ec5f3a5920f72cf6e381815d58e942a44bb6c0fe7b0eb72a882dac20778f",
+          "bytes": 649824
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/full-1800s.json",
+          "sha256": "68a7920cee499183c43050ec862a0d118c7099750b756ac26ae99d77b0a3cc4a",
+          "bytes": 896899
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/challenge-5y.json",
+          "sha256": "cb385179bc9eec3f7a510fa8d09f51cfebbf5cb2214b55e2500297d0ec599b7b",
+          "bytes": 561634
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "screenSeconds": 360,
+        "fullSeconds": 1800,
+        "challengeSeconds": 1800,
+        "arms": [
+          "A",
+          "B",
+          "C",
+          "D_barley",
+          "D_beans",
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      },
+      "keyFindings": {
+        "zeroStockFormal": true,
+        "e4FirstHouseSeconds": [
+          248.5,
+          444
+        ],
+        "e4EndPopMean": 7.8,
+        "e4PopGe8": 4,
+        "challengeTools6": "10/15",
+        "challengeWater16": "0/15",
+        "challengeWins": "0/15",
+        "e4MaxFoodZeroSeconds": 118.5
+      },
+      "notes": [
+        "报告中的旧口径（249–444s 全在首年、pop≥8 5/5、tools6 8/15、dry 最多 2s）已在 followup 阶段纠正；本条目输出为 ce96482 原始夹具。",
+        "复现：node experiments/opening-calibration.mjs --phase=budget|screen|full|challenge。"
+      ],
+      "unresolved": [
+        "challenge-goals-need-reset",
+        "p1-policy-ceiling-not-game-cap"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "opening-advice-fix-2027-01-02",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "零库存默认开局（frontierVersion=1）下：免费采集营地可被推荐、HUD/diagnostics/GameAPI 共享 buildSeqAdvice 瓶颈、同类建筑按需求重复推荐、春播窗口倒计时与关窗换挡；5 种子×360s×2 路径验证",
+      "codeCommit": "009698e608cb18b591e0a15d6b15be5a8f348c0d",
+      "inputCommit": "ce9648283a95108a938e9fc061d8f09dd68862fa",
+      "resultCommit": "4dd704f3056a49b0f863aa5c2cee7d34cff9fd13",
+      "report": "docs/opening-experience-followup-2027-01-02.md",
+      "scripts": [
+        "experiments/opening-advice-check.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/opening-advice-check-2027-01-02.json",
+          "sha256": "f2d71d5c25a8a21550586b4f9c98bc481d20bb900ee5ca949e833cefa6032356",
+          "bytes": 622412
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "seconds": 360,
+        "paths": [
+          "follow",
+          "window-close"
+        ],
+        "passes": "10/10"
+      },
+      "keyFindings": {
+        "freeCampRecommendedAtStart": true,
+        "tutorialAdviceEqualsDiagnostics": true,
+        "springCountdownHint": true,
+        "repeatableHouseAdvice": true,
+        "coreTests": "524/524",
+        "zeroStartTests": "17/17",
+        "browserS33S34": "23/23"
+      },
+      "notes": [
+        "源码改动：src/33-build-advice.js、src/52-lesson-diagnostics.js、src/61-game-api.js；测试：tests/zero-start.mjs、tests/ui-copy-contract.mjs、tests/scenarios/s33_build_sequence.py、s34_stage_warn.py。",
+        "正式初始资源核对：新世界默认严格零库存；legacy frontierVersion=0 为 7 木/86 粮/12 柴；CHALLENGE_SPEC.initial(28/86/12) 为无引用死字段。"
+      ],
+      "unresolved": [
+        "challenge-initial-spec-single-source"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "opening-followup-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "29ebbdf；audit（纠正旧报告口径）/ stalls（空床与 growthBlock 计时）/ sim（E4_follow、E4_follow_g2、B_follow × 5 种子 × 1800s，合法 GameAPI，仅放宽 P1 自设策略上限）；未改 src",
+      "codeCommit": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "inputCommit": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "resultCommit": "4dd704f3056a49b0f863aa5c2cee7d34cff9fd13",
+      "report": "docs/opening-experience-followup-2027-01-02.md",
+      "scripts": [
+        "experiments/opening-followup-2027-01-02.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/full-1800s.json",
+          "sha256": "68a7920cee499183c43050ec862a0d118c7099750b756ac26ae99d77b0a3cc4a",
+          "bytes": 896899
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/screen-360s.json",
+          "sha256": "fdf8ec5f3a5920f72cf6e381815d58e942a44bb6c0fe7b0eb72a882dac20778f",
+          "bytes": 649824
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/challenge-5y.json",
+          "sha256": "cb385179bc9eec3f7a510fa8d09f51cfebbf5cb2214b55e2500297d0ec599b7b",
+          "bytes": 561634
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/opening-followup-2027-01-02/audit.json",
+          "sha256": "3227fd665d86a12ccbe81223ca0f700484cde1ac9e8cfc2d014e5b8fe2c1dd1c",
+          "bytes": 17540
+        },
+        {
+          "path": "experiments/fixtures/opening-followup-2027-01-02/stalls.json",
+          "sha256": "a2c91f155e7acae6b212c61ae6f94d93ceaba22a75ceea599426305fde0694c1",
+          "bytes": 14059
+        },
+        {
+          "path": "experiments/fixtures/opening-followup-2027-01-02/sim.json",
+          "sha256": "83ffc4af670ada1d3e695caf87d9a31471f62b7c66f8b9e98ab75b60d7e3d65d",
+          "bytes": 466555
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "seconds": 1800,
+        "arms": [
+          "E4_follow",
+          "E4_follow_g2",
+          "B_follow"
+        ],
+        "phase": [
+          "audit",
+          "stalls",
+          "sim"
+        ]
+      },
+      "keyFindings": {
+        "e4EmptyBedsSecondsRange": [
+          1121,
+          1357
+        ],
+        "e4BlockFoodSecondsRange": [
+          1062,
+          1327
+        ],
+        "e4BlockHousingSecondsRange": [
+          442,
+          678
+        ],
+        "e4FollowEndPop": [
+          8,
+          8,
+          7,
+          9,
+          7
+        ],
+        "e4FollowPopMean": 7.8,
+        "e4FollowToolsMean": 11.2,
+        "e4FollowG2PopMean": 7.2,
+        "e4FollowG2ToolsMean": 13.0,
+        "bFollowPopMean": 7.2,
+        "bFollowToolsMean": 9.2,
+        "nineReached": true,
+        "millOrBakeryBuilt": false
+      },
+      "notes": [
+        "8 人是 P1 脚本策略自设上限而非生产硬上限：seed88 在 E4_follow 达到 9 人（2 采集营地 + 5 耕地）。",
+        "剩余真实瓶颈：安家持粮门槛（约 74–82 粮）、春播窗口播种能力、粮食年产出与劳动力；脚本未尝试水磨/面包房。"
+      ],
+      "unresolved": [
+        "stronger-policy-for-pop14",
+        "challenge-goal-redesign"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "wolf-raid-study-2027-01-02",
+      "kind": "research-audit",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "29ebbdf；狼群源码核对（raidTimer=150、190s 间隔、西侧 25.14s 破门、consume 按库存封顶 12、哨塔 9 格射程、现有 HUD 预警）+ 人口负担解析模型 + 旧夹具破门事件回放；未改正式规则",
+      "codeCommit": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "inputCommit": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "resultCommit": "4dd704f3056a49b0f863aa5c2cee7d34cff9fd13",
+      "report": "docs/opening-experience-followup-2027-01-02.md",
+      "scripts": [
+        "experiments/wolf-raid-study-2027-01-02.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/full-1800s.json",
+          "sha256": "68a7920cee499183c43050ec862a0d118c7099750b756ac26ae99d77b0a3cc4a",
+          "bytes": 896899
+        },
+        {
+          "path": "experiments/fixtures/opening-calibration-2027-01-02/screen-360s.json",
+          "sha256": "fdf8ec5f3a5920f72cf6e381815d58e942a44bb6c0fe7b0eb72a882dac20778f",
+          "bytes": 649824
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/wolf-raid-study-2027-01-02.json",
+          "sha256": "81a98aa83380fd92636348dbdc736d72182099cc78ffff72f31c8a75c763a22d",
+          "bytes": 29314
+        }
+      ],
+      "runParams": {
+        "pops": [
+          5,
+          8,
+          14,
+          20,
+          32,
+          50
+        ],
+        "limitedScaling": "clamp(round(1.2*pop),6,24)",
+        "proportional": "2.4*pop"
+      },
+      "keyFindings": {
+        "raidIntervalSeconds": 190,
+        "firstBreachSeconds": 175.14,
+        "watchKillAtSeconds": 158.19,
+        "existingInventoryCap": 12,
+        "existingHudWarning": true,
+        "annualLossFixed12": 22.74,
+        "sharePop5Pct": 56.8,
+        "sharePop8Pct": 35.5,
+        "sharePop14Pct": 20.3,
+        "bFullDrainedToZero": "7/10",
+        "bFullLimitedDrainedToZero": "4/10",
+        "bDelay60DrainedToZero": "5/5"
+      },
+      "notes": [
+        "现行规则已按库存封顶（最多 12，不足清零），并非无条件扣 12；回放中破门均发生在 t<400s、人口 5。",
+        "有限缩放仅做事件扣粮换算，未重跑断粮/健康/人口下游；不建议纯比例缩放。"
+      ],
+      "unresolved": [
+        "wolf-limited-scaling-full-sim",
+        "early-defense-options"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }
