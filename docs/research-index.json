@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+  "snapshotCommit": "c320311de1394fec538f47ab1be69e414f22f623",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -1155,6 +1155,231 @@
       "unresolved": [
         "real-warehouse-scale-cost",
         "industrial-warehouse-routing-topology"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "legal-growth-50-100",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "22x22 seed2027，从 53 人稳定合法存档 t6480 出发，固定 9000 秒只用公开 GameAPI 扩房/田/仓储/工业堆场，最终 77/77 并维持 5335 秒；单存档布局证据，不是 22x22 绝对上限",
+      "codeCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "inputCommit": "e4af4dea50fa77b520bde40ea868de9f505d2257",
+      "resultCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "report": "docs/legal-growth-50-100-2027-01-02.md",
+      "scripts": [
+        "experiments/legal-growth-50-100.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+          "sha256": "57537b7b579dda86402965ea6b4052603c51eac42bcdc5c929e2f821dc5f6e6b",
+          "bytes": 160787
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/result.json",
+          "sha256": "dd097bfccf866865bd4afd7388e1d03222b327569d92944615de3816f602ea90",
+          "bytes": 335245
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198",
+          "bytes": 212990
+        }
+      ],
+      "runParams": {
+        "seconds": 9000,
+        "target": 100,
+        "seed": 2027,
+        "noLedger": true,
+        "fixture": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json"
+      },
+      "keyFindings": {
+        "finalPop": 77,
+        "finalCap": 77,
+        "buildActionsOk": 53,
+        "buildActionsRejected": 0,
+        "buildWood": 144,
+        "buildStone": 15,
+        "finalFood": 492.45,
+        "finalWood": 949,
+        "finalStone": 49,
+        "finalStorage": "498.45/750",
+        "finalFirewoodCoverage": 0.193,
+        "growthBlock": "housing",
+        "houseSites": 0,
+        "houseCount": 24,
+        "plotCount": 89,
+        "warehouseOreAdd": 298,
+        "warehouseOreTake": 298,
+        "warehouseStoneAdd": 45,
+        "warehouseStoneTake": 0,
+        "perf22x22_53p_60sWallSec": 3.6,
+        "perfF3_32p_20sWallSec": 21.2,
+        "simWallMs": 684131
+      },
+      "notes": [
+        "原 9000 秒结果在 dd717b5 生成；当前脚本 c320311 增加自动终止与 boot/observe/advance/decide/snapshot 计时拆分，旧 result.json 保留原 runtime 字段。",
+        "复现：node build.mjs && node experiments/legal-growth-50-100.mjs --seconds=9000 --target=100 --no-ledger --out=... --final-save=...（约 11 分钟）。"
+      ],
+      "unresolved": [
+        "100p-highdensity-stone-and-sites",
+        "industrial-warehouse-net-labor-roi",
+        "fullday-25-100-growth"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "legal-highdensity-77-89",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "22x22 seed2027，从 77/77 期末合法存档 t15480 出发，仅用现有 upgradeHouse 原地升级 24 座民居中的可施工者并补 1x1 耕地；不扩图/不新增住宅机制/不注入资源，结构瓶颈后验证 3 个完整年度停止",
+      "codeCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "inputCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "resultCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "report": "docs/legal-highdensity-77-89-2027-01-02.md",
+      "scripts": [
+        "experiments/legal-growth-77-highdensity.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198",
+          "bytes": 212990
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/legal-growth-77-highdensity/result.json",
+          "sha256": "a9bf50247ba5bfcb0b20eab0e0b3913243246fbc86df6b53d6b04dc525101c94",
+          "bytes": 93394
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-77-highdensity/final-save.json",
+          "sha256": "07ecbb6026dc48b55663337ce1450247a2d30d90f3e5a144645be0d57c64869b",
+          "bytes": 220622
+        }
+      ],
+      "runParams": {
+        "seconds": 3600,
+        "target": 100,
+        "decision": 5,
+        "seed": 2027,
+        "noLedger": true,
+        "fixture": "experiments/fixtures/legal-growth-50-100/final-save.json"
+      },
+      "keyFindings": {
+        "finalPop": 89,
+        "finalCap": 89,
+        "stopReason": "structural_bottleneck_stable_3_years",
+        "simSecondsRun": 1340,
+        "housesTotal": 24,
+        "accessibleHouses": 23,
+        "inaccessibleHouseIds": [
+          21
+        ],
+        "upgradesStarted": 6,
+        "upgradesCompleted": 6,
+        "stoneUpgradeCost": 8,
+        "stoneSpent": 48,
+        "finalStone": 1,
+        "finalStoneHouses": 6,
+        "plotsAdded": 8,
+        "finalPlots": 97,
+        "houseSites": 0,
+        "stonePitSites": 0,
+        "existingStonePitStatus": "stoneExhausted",
+        "minHealth": 67.4,
+        "minFood": 76.15,
+        "minFirewoodCoverage": 0.143,
+        "maxStorageUtil": 0.655,
+        "wallMs": 139062,
+        "observeMs": 19257,
+        "advanceMs": 118006,
+        "decideMs": 1345
+      },
+      "notes": [
+        "理论 24 座全升 125 床在本存档不可达：1 座民居 id=21 (4,4) 无外部可走施工格；石料仅 49 只够 6 座升级，现有唯一采石场已耗尽且无合法 2x2 新采石场落点（sites=0）。",
+        "复现：node build.mjs && node experiments/legal-growth-77-highdensity.mjs --seconds=3600 --decision=5 --no-ledger --out=... --final-save=...（约 2 分 19 秒）。"
+      ],
+      "unresolved": [
+        "stone-supply-after-pit-exhaustion",
+        "inaccessible-house-upgrade-path",
+        "highdensity-100-with-replanning"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-f3-path-window",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "36x36 F3 合法 32 人存档 t9150，固定 20 秒窗口；只读探针统计 findPath/堆/通行性查询，内存候选补丁按拓扑 epoch 缓存逐格通行性与移动成本，不改 src",
+      "codeCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "inputCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "resultCommit": "c320311de1394fec538f47ab1be69e414f22f623",
+      "report": "docs/perf-f3-path-window-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-path-window.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-f3-path-window/baseline.json",
+          "sha256": "9f1c41ce3c04259067bd482644d554dc4e18236f8eb28f242c84e88bb6b474bb",
+          "bytes": 1338
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-path-window/candidate.json",
+          "sha256": "12e76d10fcd28cce50856fccdc668de47fc56d6437252ded96850e49f49a7b1c",
+          "bytes": 1338
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "seed": 719,
+        "variant": "baseline/candidate"
+      },
+      "keyFindings": {
+        "findPathCalls": 57811,
+        "findPathOk": 57811,
+        "findPathEmpty": 0,
+        "pathCells": 1498071,
+        "heapPushes": 11013198,
+        "heapPops": 8635107,
+        "pushesPerCall": 190.5,
+        "popsPerCall": 149.4,
+        "baselineAdvanceMs": 19253,
+        "candidateAdvanceMs": 18373,
+        "baselineFindPathMs": 14337.3,
+        "candidateFindPathMs": 13454.5,
+        "walkBlockReasonBaseline": 35372160,
+        "walkBlockReasonCandidate": 1229484,
+        "snapshotHashEqual": true,
+        "stateDigestEqual": true,
+        "probeCountsEqual": true
+      },
+      "notes": [
+        "候选补丁行为等价（去掉 savedAt 的快照 SHA-256、状态摘要、所有探针计数一致），但总推进仅快约 4.6%，未合入生产；剩余成本在 57,811 次搜索与每次约 190 次堆 push。",
+        "复现：node experiments/perf/f3-path-window.mjs --variant=baseline --out=...；--variant=candidate --out=...（每次约 19 秒）。"
+      ],
+      "unresolved": [
+        "repeated-path-query-reuse",
+        "search-workspace-and-heap-allocation",
+        "f3-20s-multiround-median"
       ],
       "supersedes": [],
       "supersededBy": []
