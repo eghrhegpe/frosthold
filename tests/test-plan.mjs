@@ -354,9 +354,9 @@ test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const full=[1,2,3,4,5,6,7,8,9,10].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 10/10';
- assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact\n','').replace('10/10','9/9')));
- assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact','PASS B8 duplicate')));
- assert.ok(!resultOK(cmd,0,full+'\nPASS B9 duplicate'));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B10 exact\n','').replace('10/10','9/9')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B10 exact','PASS B9 duplicate')));
+ assert.ok(!resultOK(cmd,0,full+'\nPASS B10 duplicate'));
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B7 exact','')));
 });
 test('woodcutter speed contract selected; missing half-coverage result rejected',()=>{
@@ -728,7 +728,7 @@ test('information facts select precise native groups and reject incomplete recei
   ['site-spatial-facts','S',3,'SITE-SPATIAL-FACTS 3/3'],
   ['road-facts','RFI',3,'ROAD-FACTS 3/3'],
   ['food-forecast','FF',4,'FOOD-FORECAST 4/4'],
-  ['housing-info','HFI',6,'HOUSING-INFO 6/6']
+  ['housing-info','HFI',5,'HOUSING-INFO 5/5']
  ];
  for(const [id,prefix,n,summary] of groups){
   const file='tests/'+id+'.mjs',cmd=['node',file],rows=Array.from({length:n},(_,i)=>'PASS '+prefix+(i+1)+' fixture'),full=[...rows,summary].join('\n');

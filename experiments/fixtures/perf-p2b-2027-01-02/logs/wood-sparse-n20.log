@@ -1,0 +1,24 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/wood-sparse-n20.json
+{
+  "kind": "wood",
+  "warehouses": 20,
+  "firstTickMs": 13828.761721,
+  "totalStepMs": 22008.468672999967,
+  "lastSecondAvgTickMs": 29.431567700000052,
+  "hasRoom": 415128,
+  "eligible": 1154,
+  "dirty": 2761,
+  "activeClears": 577,
+  "clearBySource": {
+    "reserveLot": 577
+  },
+  "warehousesCall": 980,
+  "room": 11943,
+  "reservedTotal": 11943,
+  "reservedIters": 11876043,
+  "stockpile": 773,
+  "reachable": 951,
+  "bind": 577,
+  "add": 78,
+  "digest": "bc034121dee5701b"
+}

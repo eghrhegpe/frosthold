@@ -1,0 +1,23 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/wood-n0.json
+{
+  "kind": "wood",
+  "warehouses": 0,
+  "firstTickMs": 4206.187248,
+  "totalStepMs": 9518.82522200001,
+  "lastSecondAvgTickMs": 14.140479200000026,
+  "hasRoom": 369145,
+  "eligible": 972,
+  "dirty": 2300,
+  "activeClears": 559,
+  "clearBySource": {
+    "offerBuildingInputLot": 29,
+    "reserveLot": 515,
+    "leaveLot": 15
+  },
+  "warehousesCall": 7188,
+  "pickSource": 29,
+  "stockpile": 524,
+  "reachable": 704,
+  "bind": 486,
+  "digest": "dfb10063783f9566"
+}

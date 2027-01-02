@@ -25,14 +25,15 @@ const mk=options=>bootGame(11,{tutorial:false,...options,experimentPatch:probe})
   assert.equal(o.population.housing.unhoused,0);assert.match(p.buildingInfo(sim.buildings[0]).detail,/入住 5 \/ 5/);
  });
 }
-for(const legacyMaterialFixture of [false,true]){
- const {api,sim}=mk(legacyMaterialFixture?{legacyMaterialFixture:true}:{}),p=sim.experimentProbe;
+{
+ // V1 材料经济已移除：旧材料世界的同项断言随之删除，只保留实体材料世界报价。
+ const {api,sim}=mk({}),p=sim.experimentProbe;
  // Isolated quote fixture: completed occupied hall, existing food, live
  // building definitions; no claims about a legit zero-resource opening.
  p.finishHall();p.setAutumn();sim.resources.foodTypes.grain=100;sim.resources.food=100;
  const [x,z,r]=api.sites('gather',1)[0];sim.seedBuild('gather',x,z,r);
  const cards=()=>p.goalState().blockers;
- check('HFI'+(legacyMaterialFixture?4:3)+' '+(legacyMaterialFixture?'legacy':'entity')+' CTA quotes use actual game price',()=>{
+ check('HFI3 entity CTA quotes use actual game price',()=>{
   const wants={firewood:'woodcutter',grain:'mill',housing:'house',tools:'blacksmith'};
   for(const [id,type] of Object.entries(wants)){
    const card=cards().find(c=>c.id===id);assert.ok(card,id);
@@ -49,7 +50,7 @@ for(const legacyMaterialFixture of [false,true]){
  p.finishHall();p.setAutumn();
  const site=api.sites('house',1)[0];sim.seedBuild('house',...site);const b=sim.buildings.at(-1);
  b.occupants=1;
- check('HFI5 selected house reports own inhabitants and own usable beds, not village ratio',()=>{
+ check('HFI4 selected house reports own inhabitants and own usable beds, not village ratio',()=>{
   const o=api.explain({buildingId:b.id}).building;
   assert.equal(o.housing.occupants,1);assert.equal(o.housing.usableBeds,3);
   assert.equal(p.siteStatTiles(b).find(t=>t.label==='已入住').value,'1/3');
@@ -65,7 +66,7 @@ for(const legacyMaterialFixture of [false,true]){
   sim.seedBuild('plot',...api.sites('plot',1)[0]);sim.buildings.at(-1).sown=[{id:'barley',heat:100}];
  }
  sim.resources.food=21.9;
- check('HFI6 growth timer eligibility does not claim final admission is allowed',()=>{
+ check('HFI5 growth timer eligibility does not claim final admission is allowed',()=>{
   assert.equal(p.naturalGrowthStatus(),'ready');
   assert.equal(p.admissionPlan(1).count,0);assert.equal(api.observe().population.growthBlock.code,'food');
   assert.equal(api.observe().population.growthBlock.timerEligible,true);

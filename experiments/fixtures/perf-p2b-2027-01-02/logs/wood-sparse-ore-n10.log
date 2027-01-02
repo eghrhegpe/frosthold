@@ -1,0 +1,24 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/wood-sparse-ore-n10.json
+{
+  "kind": "ore",
+  "warehouses": 10,
+  "firstTickMs": 10851.590406000001,
+  "totalStepMs": 17599.610284000024,
+  "lastSecondAvgTickMs": 25.91869170000009,
+  "hasRoom": 395970,
+  "eligible": 1078,
+  "dirty": 2546,
+  "activeClears": 539,
+  "clearBySource": {
+    "reserveLot": 539
+  },
+  "warehousesCall": 740,
+  "room": 5591,
+  "reservedTotal": 5591,
+  "reservedIters": 5581562,
+  "stockpile": 751,
+  "reachable": 955,
+  "bind": 539,
+  "add": 39,
+  "digest": "12539955a2263b9e"
+}

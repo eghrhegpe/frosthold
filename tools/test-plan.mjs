@@ -240,7 +240,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));
  if(argv.includes('tests/gather-speed.mjs'))return /^GATHER-SPEED-CONTRACTS 11\/11$/m.test(output)&&[0,1,2].every(n=>new RegExp('^PASS GS1/'+n+'$', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS GS'+n+' ', 'm').test(output));
  if(argv.includes('tests/snapshot-feedback.mjs'))return [...output.matchAll(/^PASS SFB1 /gm)].length===1&&[...output.matchAll(/^SNAPSHOT-FEEDBACK 1\/1$/gm)].length===1;
- if(argv.includes('tests/housing-info.mjs')){const rows=[...output.matchAll(/^PASS HFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^HOUSING-INFO 6\/6$/gm)].length===1;}
+ if(argv.includes('tests/housing-info.mjs')){const rows=[...output.matchAll(/^PASS HFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^HOUSING-INFO 5\/5$/gm)].length===1;}
  if(argv.includes('tests/depot-wide-guard.mjs')){const rows=[...output.matchAll(/^PASS DW(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^DEPOT-WIDE-GUARD 4\/4$/gm)].length===1;}
  if(argv.includes('tests/forest-space-index.mjs')){const rows=[...output.matchAll(/^PASS FSI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOREST-SPACE-INDEX 4\/4$/gm)].length===1;}
  if(argv.includes('tests/production-target-projection.mjs')){const rows=[...output.matchAll(/^PASS TP(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^TARGET-PROJECTION 3\/3$/gm)].length===1;}
@@ -250,9 +250,8 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 7\/7 passed$/gm)].length===1;}
- if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 9\/9$/gm)].length===1;}
- if(argv.includes('experiments/access-point-selftest.mjs'))return /^ACCESS-POINT SELFTEST 7\/7$/m.test(output)&&[...output.matchAll(/^PASS A[1-7] /gm)].length===9;
- if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
+if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 9\/9$/gm)].length===1;}
+if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
  if(argv.includes('tests/arena.mjs')){const rows=[...output.matchAll(/^PASS AR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^ARENA-CONTRACTS 10\/10$/gm)].length===1;}
  if(argv.includes('tests/forestry-stump-priority.mjs')){const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-PRIORITY-CONTRACTS 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^FORESTRY-PRIORITY-CONTRACTS /gm)].length===1;}
  if(argv.includes('tests/forestry-managed-slots.mjs')){const rows=[...output.matchAll(/^PASS FS(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-SLOT-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^FORESTRY-SLOT-CONTRACTS /gm)].length===1;}
