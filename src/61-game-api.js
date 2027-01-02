@@ -904,6 +904,14 @@ function gameApiClearingSites(tool='quarry',limit=5,options=null){
  const index=options?.forageImpact===true?gameApiClearingForageIndex():null;
  return ranked.map(j=>({...gameApiClearingJobInfo(j),...(index?{treeCount:j.trees?.length||0,forageImpact:gameApiClearingForageImpact([j],index)}:{})}));
 }
+function gameApiWatchForecast(x,z,existingWatches){
+ const f=watchInterceptForecast(x,z,'wooden',existingWatches);
+ return {...f,raidEnabled:!!SCENARIO.environment.events.raids,
+  existingWatchCount:existingWatches.length,
+  route:{spawn:raidSpawnPoint(),target:{x:RAID_TARGET_X,z:RAID_TARGET_Z},
+   breachRadius:RAID_BREACH_RADIUS,wolfHp:RAID_WOLF_HP,wolfSpeed:RAID_WOLF_SPEED},
+  basis:'freshRaidAfterCompletion'};
+}
 function gameApiExplain(target){
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
   const b=gameApiBuilding(target.buildingId);
@@ -934,12 +942,19 @@ function gameApiExplain(target){
   if(isField({type}))spatial.farmCalendar=plotCalendarQuote({type,
    locationKnown:!!at,placementBlocked:!st.hasLegalSite||!!at&&(!footprint?.length||!footprint.every(Boolean)||!!spatial.placementBlockReason)
   });
+  const sites=!st.disabled?gameApiSites(type,3):[];
+  if(type==='watch'){
+   const existingWatches=buildings.filter(b=>b&&!b.removed&&b.type==='watch'&&b.progress>=1&&b.active!==false);
+   if(at)spatial.watchForecast=footprint?.length&&footprint.every(Boolean)&&!spatial.placementBlockReason?
+    gameApiWatchForecast(at.x,at.z,existingWatches):null;
+   else spatial.watchCandidates=sites.map(([x,z,rot])=>({x,z,rot,watchForecast:gameApiWatchForecast(x,z,existingWatches)}));
+  }
   if(at&&type==='lumber'&&footprint.every(Boolean)){
    const foot=new Set(footprint),c=forestryCandidates(at,{footprint:foot,cut:true,plant:true});
    spatial.forestry={matureTrees:treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(at,id)&&!foot.has(grid[p.cell])?1:0),0),cutCandidates:c.cut.length,plantCandidates:c.plant.length,eligibleCuts:null};
   }
   return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,hasAccessDef:typeof buildingAccessHasDef==='function'?buildingAccessHasDef(type):false,cost:{...def.cost},funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
-   siteCount:st.siteCount,siteCountExact:true,sites:!st.disabled?gameApiSites(type,3):[],...spatial,
+   siteCount:st.siteCount,siteCountExact:true,sites,...spatial,
    ...(type==='gather'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    ...(type==='hunter'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
