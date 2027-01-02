@@ -63,16 +63,18 @@ node tests/economy-conservation.mjs --quick
 node tests/core.mjs --parallel-core
 ```
 
-冬季诊断与跨年复验（脚本在 `/home/user/Doubao/chats/38463151771807490/`）：
+冬季诊断与跨年复验脚本已归档到仓库（`experiments/winter-fuel-gate/`，含 25 人合法存档夹具与操作说明）：
 
 ```bash
-export FROSTHOLD_HEAD=$PWD
-SEED=2027 SUFFIX=fix25-default NOPATCH=1 node /home/user/Doubao/chats/38463151771807490/winter-diagnose.mjs
-SEED=2027 SUFFIX=fix25 node /home/user/Doubao/chats/38463151771807490/winter-diagnose.mjs
-SEED=77 SUFFIX=fix77-default NOPATCH=1 node /home/user/Doubao/chats/38463151771807490/winter-diagnose.mjs \
-  /home/user/frosthold/_worktrees/winter-fuel-gate/experiments/fixtures/warehouse-fixture-seed77-12y.json
-SEED=77 SUFFIX=fix77 node /home/user/Doubao/chats/38463151771807490/winter-diagnose.mjs \
-  /home/user/frosthold/_worktrees/winter-fuel-gate/experiments/fixtures/warehouse-fixture-seed77-12y.json
-node /home/user/Doubao/chats/38463151771807490/verify-winter-fix.mjs \
-  /home/user/Doubao/chats/38463151771807490/pop25-legal-save-3240.json /tmp/winter-fix-2y-25.json
+node build.mjs
+node experiments/winter-fuel-gate/winter-diagnose.mjs
+SEED=2027 SUFFIX=fixed25 NOPATCH=1 node experiments/winter-fuel-gate/winter-diagnose.mjs
+SEED=77 SUFFIX=fixed77 NOPATCH=1 node experiments/winter-fuel-gate/winter-diagnose.mjs \
+  experiments/fixtures/warehouse-fixture-seed77-12y.json
+SEED=77 SUFFIX=fixed77 node experiments/winter-fuel-gate/winter-diagnose.mjs \
+  experiments/fixtures/warehouse-fixture-seed77-12y.json
+node experiments/winter-fuel-gate/verify-winter-fix.mjs \
+  experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json /tmp/winter-fix-2y-25.json
 ```
+
+脚本默认输出到 `experiments/fixtures/winter-fuel-gate/`，可用 `OUT_DIR` 覆盖；不再依赖会话目录。29 人口粮崩溃只读诊断见 `docs/food-collapse-29p-2027-01-02.md`。
