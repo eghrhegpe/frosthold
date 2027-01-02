@@ -46,6 +46,8 @@ ground.add(territoryOverlay);
 let territoryOverlayBuiltRevision=-1;
 const territoryOwnedLineMat=new THREE.LineBasicMaterial({color:0xb8f28f,transparent:true,opacity:.98,depthTest:false,depthWrite:false,toneMapped:false});
 const territoryUnlockLineMat=new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false});
+const territoryPreviewFillMat=new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.22,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+const territoryPreviewLineMat=new THREE.LineBasicMaterial({color:0xfff3bf,transparent:true,opacity:1,depthTest:false,depthWrite:false,toneMapped:false});
 function territoryLineGeometry(keys){
  const size=F4Terrain.TERRITORY_SIZE,y=.16,pts=[];
  for(const [tx,tz] of keys){
@@ -65,6 +67,19 @@ function rebuildTerritoryOverlay(){
  };
  add(owned,territoryOwnedLineMat);
  add(unlock,territoryUnlockLineMat);
+ // Preview target is highlighted independently of panel scroll: a warm translucent
+ // fill plus a bright outline makes the currently surveyed territory obvious.
+ const preview=typeof territoryPreviewKey!=='undefined'&&territoryPreviewKey?territoryPreviewKey.split(',').map(Number):null;
+ if(preview&&Number.isInteger(preview[0])&&Number.isInteger(preview[1])&&f4TerritoryInBounds(preview[0],preview[1])){
+  const size=F4Terrain.TERRITORY_SIZE;
+  const fill=new THREE.Mesh(new THREE.PlaneGeometry(size-.08,size-.08),territoryPreviewFillMat);
+  fill.rotation.x=-Math.PI/2;fill.position.set((preview[0]+.5)*size,.145,(preview[1]+.5)*size);
+  fill.renderOrder=88;fill.frustumCulled=false;fill.userData.territoryRole='preview';
+  territoryOverlay.add(fill);
+  const line=new THREE.LineSegments(territoryLineGeometry([[preview[0],preview[1]]]),territoryPreviewLineMat);
+  line.renderOrder=90;line.frustumCulled=false;line.userData.territoryRole='preview';
+  territoryOverlay.add(line);
+ }
  territoryOverlayBuiltRevision=territoryOverlayRevision;
 }
 function refreshTerritoryOverlay(){

@@ -1,7 +1,36 @@
 
 // --- Focused management UI: overview / construction / land / residents ---
 let activePage=lesson?'lesson':'overview';
-let mobileToolDetails=false,managedBuilding=null,territoryPreviewKey=null;
+let mobileToolDetails=false,managedBuilding=null,territoryPreviewKey=null,territoryLandScrollTop=0;
+function isMobileTerritoryDetail(){
+ return typeof mobileHUD!=='undefined'&&mobileHUD.matches&&activePage==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4&&!!territoryPreviewKey&&!mobileToolDetails;
+}
+function refreshTerritoryPreviewMap(){
+ if(!(typeof territoryOverlay!=='undefined'))return;
+ territoryOverlayRevision++;
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+}
+function setTerritoryPreview(tx,tz){
+ if(typeof mobileHUD!=='undefined'&&mobileHUD.matches&&activePage==='land'&&!isMobileTerritoryDetail()){
+  const c=$('pageContent');
+  if(c)territoryLandScrollTop=c.scrollTop;
+ }
+ const next=tx+','+tz;
+ if(territoryPreviewKey===next)return;
+ territoryPreviewKey=next;
+ refreshTerritoryPreviewMap();
+}
+function clearTerritoryPreview(){
+ if(territoryPreviewKey==null)return;
+ territoryPreviewKey=null;
+ refreshTerritoryPreviewMap();
+}
+function restoreTerritoryLandScroll(){
+ if(typeof mobileHUD!=='undefined'&&mobileHUD.matches&&activePage==='land'){
+  const c=$('pageContent');
+  if(c)c.scrollTop=territoryLandScrollTop;
+ }
+}
 function managedCard(){
  if(!managedBuilding||activePage!=='build')return null;
  const head=managedBuilding.region?.[0]||managedBuilding;
@@ -62,6 +91,53 @@ function territoryPreviewHtml(){
  const g=s.geography,m=s.minerals,a=s.arable,st=s.territory;
  const status=st.owned?'已拥有':st.unlockable?'相邻 · 可解锁':'未相邻 · 暂不可解锁';
  return `<div class="listCard" data-territory-preview="${st.key}"><div><b>领土预览 (${st.tx}, ${st.tz}) · ${status}</b><small>${st.owned?'已纳入当前经营区':st.unlockable?'解锁后即可在此建设、铺路、采集与采矿':'需要先解锁一块与它四邻相邻的已拥有领土；现在只能查看资源分布'}</small></div></div>${st.unlockable?`<div class="pageActions"><button data-action="territory:unlock:${st.tx}:${st.tz}">解锁此领土（无消耗）</button><button data-action="territory:preview-close">收起预览</button></div>`:'<div class="pageActions"><button data-action="territory:preview-close">收起预览</button></div>'}<div class="listCard" data-territory-preview-field="forest"><div><b>森林</b><small>${g.forestCells} 森林格 · ${g.matureTrees} 棵成树 · 可清木材 ${g.clearWood}（候选资源，不是同时作业量）</small></div></div><div class="listCard" data-territory-preview-field="minerals"><div><b>岩石与矿藏</b><small>地表露岩 ${g.visibleRockCells} 格（地表石料 ${g.surfaceStone}） · 地下石料 ${m.stone.remaining}（${m.stone.depositCells} 格矿床） · 铁矿石 ${m.ore.remaining}（${m.ore.depositCells} 格矿床）</small></div></div><div class="listCard" data-territory-preview-field="water"><div><b>水域与河岸</b><small>${g.water} 格水域 · ${g.shore} 格河岸（与水域四邻的陆地格，可考虑渔业与水边布局）</small></div></div><div class="listCard" data-territory-preview-field="arable"><div><b>可开垦土地</b><small>${g.grassAndDry} 格草地/干地（草地 ${g.grassCells} + 干地 ${g.dryCells}） · 3×3 农田候选 ${a.farmAnchors} 处 · 单格耕地候选 ${a.plotAnchors} 处；候选锚点可能重叠，不是可同时建设容量</small></div></div>`;
+}
+function territoryStatNumber(v){
+ const n=Number(v)||0;
+ return Number.isInteger(n)?String(n):String(Math.round(n*10)/10);
+}
+// Mobile-only land manager: compact stats and adjacent list; the resource
+// preview opens as a dedicated detail state instead of being inserted here.
+function mobileTerritoryManagerHtml(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return '';
+ const t=territorySnapshot();
+ const adjacent=t.unlockable.map(([tx,tz])=>`<button data-action="territory:preview:${tx}:${tz}"><span>(${tx}, ${tz})</span><small>预览资源 ›</small></button>`).join('');
+ const list=t.unlockable.length?`<div class="territoryAdjacentList" data-territory-unlock-list>${adjacent}</div>`:'<p class="pageSub">当前地图已没有可解锁的相邻领土。</p>';
+ return `<div class="territoryMobileManager" data-territory-manager-mobile>
+  <div class="pageSection" data-territory-panel>领土管理 · 已拥有 ${t.ownedCount}/${t.totalTerritories} 块</div>
+  <div class="statGrid"><div class="statCard"><b>${t.ownedCells}</b><small>可经营面积（格） · 总面积 ${t.totalCells} 格</small></div><div class="statCard"><b>${t.ownedCount}/${t.totalTerritories}</b><small>领土数量（每块 11×11 世界坐标块）</small></div></div>
+  <p class="pageSub territoryManagerNote">相邻领土可先预览资源，再决定是否解锁；当前无消耗、无人口门槛。</p>
+  ${list}
+ </div>`;
+}
+// Mobile-only drill-down preview detail. Mirrors desktop data semantics and
+// reuses gameApiSurveyTerritory / territory:unlock actions; only the layout differs.
+function mobileTerritoryDetailHtml(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4||!territoryPreviewKey)return '';
+ const [tx,tz]=territoryPreviewKey.split(',').map(Number);
+ const s=gameApiSurveyTerritory(tx,tz);
+ if(!s.ok)return `<div class="territoryDetailPage" data-territory-detail="error"><div class="territoryDetailTop"><button data-action="territory:preview-close">‹ 返回土地管理</button></div><div class="listCard" data-territory-preview><div><b>领土预览不可用</b><small>${worldEsc(s.error||'无法读取该领土')}</small></div></div></div>`;
+ const g=s.geography,m=s.minerals,a=s.arable,st=s.territory;
+ const status=st.owned?'已拥有':st.unlockable?'相邻 · 可解锁':'未相邻 · 暂不可解锁';
+ const unlockHint=st.owned?'已纳入当前经营区':st.unlockable?'解锁后可在此建设、铺路、采集和采矿':'需要先解锁一块与它四邻相邻的已拥有领土；现在只能查看资源分布';
+ const footer=st.unlockable?`<button class="primary" data-action="territory:unlock:${st.tx}:${st.tz}">确认解锁（无消耗）</button>`:`<div class="territoryDetailNote">${st.owned?'该领土已纳入当前经营区':'未相邻 · 暂不可解锁'}</div>`;
+ return `<div class="territoryDetailPage" data-territory-detail="${st.key}">
+  <div class="territoryDetailTop"><button data-action="territory:preview-close">‹ 返回土地管理</button></div>
+  <div class="territoryDetailHead" data-territory-detail-head><b>(${st.tx}, ${st.tz}) · 领土预览</b><small>${status} · ${st.owned?'已拥有领土':'外围领土'} · ${s.cells} 格</small><small>${unlockHint}</small></div>
+  <div class="territorySummaryGrid" data-territory-summary>
+   <div class="territorySummaryCard" data-territory-summary-field="forest"><small>森林</small><b>${g.matureTrees}</b><span>成树 · ${g.forestCells} 森林格</span></div>
+   <div class="territorySummaryCard" data-territory-summary-field="minerals"><small>矿藏</small><b>${territoryStatNumber(m.stone.remaining)}</b><span>地下石料 · 铁矿 ${territoryStatNumber(m.ore.remaining)}</span></div>
+   <div class="territorySummaryCard" data-territory-summary-field="arable"><small>农业</small><b>${a.farmAnchors}</b><span>3×3 农田候选 · 耕地 ${a.plotAnchors}</span></div>
+   <div class="territorySummaryCard" data-territory-summary-field="water"><small>水域</small><b>${g.water}</b><span>水域格 · ${g.shore} 河岸格</span></div>
+  </div>
+  <div class="territoryDetailFolds" data-territory-detail-folds>
+   <details data-territory-detail-fold="forest"><summary>森林与木材</summary><p>${g.forestCells} 森林格 · ${g.forestTrees} 棵树（成树 ${g.matureTrees}） · 可清木材 ${territoryStatNumber(g.clearWood)}（候选资源，不是同时作业量）</p></details>
+   <details data-territory-detail-fold="minerals"><summary>岩石与矿藏</summary><p>地表露岩 ${g.visibleRockCells} 格（地表石料 ${territoryStatNumber(g.surfaceStone)}）<br>地下石料 ${territoryStatNumber(m.stone.remaining)}（${m.stone.depositCells} 格矿床） · 铁矿石 ${territoryStatNumber(m.ore.remaining)}（${m.ore.depositCells} 格矿床）</p></details>
+   <details data-territory-detail-fold="water"><summary>水域与河岸</summary><p>${g.water} 格水域 · ${g.shore} 格河岸（与水域四邻的陆地格，可考虑渔业与水边布局）</p></details>
+   <details data-territory-detail-fold="arable"><summary>可开垦土地</summary><p>${g.grassAndDry} 格草地/干地（草地 ${g.grassCells} + 干地 ${g.dryCells}） · 3×3 农田候选 ${a.farmAnchors} 处 · 单格耕地候选 ${a.plotAnchors} 处；候选锚点可能重叠，不是可同时建设容量</p></details>
+  </div>
+  <div class="territoryDetailFooter" data-territory-detail-actions>${footer}</div>
+ </div>`;
 }
 function territoryUnlockPanelHtml(){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return '';
@@ -146,9 +222,10 @@ function renderPage(){
  }
  markNav(activePage);
  content.dataset.page=activePage;
- more.hidden=!tools;
+ const mobileDetail=typeof isMobileTerritoryDetail==='function'&&isMobileTerritoryDetail();
+ more.hidden=!tools||mobileDetail;
  if(tools)more.textContent=mobileToolDetails?'‹ 返回'+tools.title:tools.details+' ›';
- const title=tools?(mobileToolDetails?tools.details:tools.title):pageNames[activePage];
+ const title=mobileDetail?'领土预览':tools?(mobileToolDetails?tools.details:tools.title):pageNames[activePage];
  $('pageTitle').innerHTML=hudIcon(activePage==='lesson'?'watch':activePage)+title;
  if(isToolPicker()){
   panel.classList.add('open');
@@ -226,7 +303,16 @@ function scrollPageTo(el){
  scroller.scrollTop=Math.max(0,top);
 }
 const pagePanel=$('pagePanel');
-function closePage(){quickKey='';managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
+function closePage(){
+ quickKey='';managedBuilding=null;
+ if(territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
+ pagePanel.classList.remove('open');
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+ markNav('map');
+}
+mobileHUD.addEventListener('change',()=>{
+ if(pagePanel.classList.contains('open')){quickKey='';renderPage();}
+});
 // 地图是默认背景：面板打开时收起面板，否则退出放置/检查并回到地图交互。
 function returnToMap(){
  if(!pagePanel.classList.contains('open'))setMode('select');
@@ -237,6 +323,7 @@ function openManagementPage(page,item){
  closeInspect();
  if(mode!=='select')setMode('select');
  if(page==='economy'&&item)economyKey=item;
+ if(page!=='land'&&territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
  quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
 }
 function openQuickItem(key){
@@ -326,15 +413,21 @@ $('pageContent').addEventListener('click',e=>{const heat=e.target.closest('[data
  if(act==='mineral-map'){mineralMapOn=!mineralMapOn;setMode('select');closePage();if(mineralMapOn)message('地下矿产 · 金色石料 · 蓝色铁矿');return}
  if(act.startsWith('territory:preview:')){
   const [, ,tx,tz]=act.split(':');
-  territoryPreviewKey=Number(tx)+','+Number(tz);
+  mobileToolDetails=false;
+  setTerritoryPreview(Number(tx),Number(tz));
   renderPage();
   return;
  }
- if(act==='territory:preview-close'){territoryPreviewKey=null;renderPage();return}
+ if(act==='territory:preview-close'){
+  clearTerritoryPreview();
+  renderPage();
+  restoreTerritoryLandScroll();
+  return;
+ }
  if(act.startsWith('territory:unlock:')){
   const [, ,tx,tz]=act.split(':');
   const r=uiGameAction({type:'unlockTerritory',tx:Number(tx),tz:Number(tz)});
-  if(r.ok){territoryPreviewKey=null;save();message(`已解锁领土 (${tx}, ${tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);renderPage();}
+  if(r.ok){clearTerritoryPreview();save();message(`已解锁领土 (${tx}, ${tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);renderPage();restoreTerritoryLandScroll();}
   else message(r.error||'无法解锁该领土');
   return;
  }

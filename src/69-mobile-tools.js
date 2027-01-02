@@ -249,13 +249,17 @@ function quickPanel(content,page){
  const items=quickItems(page),selected=items.find(i=>i.key===activeKey)||null,item=economy?(selected||items[0]):selected;
  const detailId=economy?'economyDetail':'quickInfo';
  const settlement=page==='overview';
- const territoryKey=page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?'|T'+territorySnapshot().ownedCount+'|P'+(territoryPreviewKey||''):'';
+ const mobileView=typeof mobileHUD!=='undefined'&&mobileHUD.matches;
+ const mobileTerritoryDetail=typeof isMobileTerritoryDetail==='function'&&isMobileTerritoryDetail();
+ const territoryKey=page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?'|T'+territorySnapshot().ownedCount+'|P'+(territoryPreviewKey||'')+'|'+(mobileTerritoryDetail?'MD':mobileView?'MM':'DK'):'';
  const keys=items.map(i=>i.key).join(',')+territoryKey;
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
-   content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}">
+   content.innerHTML=mobileTerritoryDetail
+    ?`<div data-keys="${keys}" data-quick-page="land" data-mobile-territory-detail="true">${mobileTerritoryDetailHtml()}</div>`
+    :`<div data-keys="${keys}" data-quick-page="${page}">
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p><p class="quickBuckets pageSub"></p>':''}
-     ${page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?`<div class="quickTerritory" data-territory-quick>${territoryUnlockPanelHtml()}</div>`:''}
+     ${page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?`<div class="quickTerritory" data-territory-quick>${mobileView?mobileTerritoryManagerHtml():territoryUnlockPanelHtml()}</div>`:''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
      <div class="toolInfo quickInfo" id="${detailId}" role="region" data-ui-surface="contextual" aria-labelledby="quickTitle" ${economy?'':'hidden'}><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
      ${page==='land'?'<div class="pageActions"><button data-open-build-group="land">打开土地工具</button><button data-traffic-heat="1">交通热力</button></div>':''}
@@ -263,6 +267,7 @@ function quickPanel(content,page){
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
+ if(mobileTerritoryDetail)return;
  const spatialWarn=settlement&&typeof worldSpatialDiagnostics==='object'&&worldSpatialDiagnostics&&worldSpatialDiagnostics.count?'空间冲突 '+worldSpatialDiagnostics.count:'';
  const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[
   resources.food<20?'存粮告急':'',seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽':'',spatialWarn
