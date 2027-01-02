@@ -93,6 +93,7 @@ function hideInspectMore(){
  if(more)more.setAttribute('aria-expanded','false');
 }
 function closeInspect(){
+ if(typeof setInspectReturn==='function')setInspectReturn(null);
  hideInspectMore();
  siteView='';
  if(typeof setInspectTab==='function')setInspectTab('info');
@@ -121,6 +122,7 @@ $('demolish').onclick=()=>{
  return uiGameAction({type:'demolish',buildingId:selected.id}).ok;
 };
 function inspect(b){
+ if(typeof setInspectReturn==='function')setInspectReturn(null);
  $('inspect').classList.add('building');
  hideInspectMore();
  siteView='';

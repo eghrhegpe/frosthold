@@ -146,10 +146,16 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
   3. 关闭面板后 `preview=null`、`previewHighlighted=false`、`overlayVisible=false`，重新打开土地页恢复干净的土地管理；
   4. 预览中切换到非土地页面（聚落）时预览清空且高亮立即消失；
   5. 无预览时手机↔桌面土地管理布局切换后都从顶部展示，无越界滚动。连续运行 3 次 PASS。
+- **测试质量清理（2027-01-02，不改生产代码）**：仅修改 `tests/f4-preview-boundary-browser.mjs`，按 P1–P4 提升证据质量：
+  - P1：删除关闭面板后 `closed.scroll.top === closed.scroll.top` 的恒真断言；没有明确的关闭后滚动契约，不做无意义检查。
+  - P2：手机详情补齐完整字段对照——森林格/成树/可清木、地下石料/铁矿石、地表露岩/地表石料、水域与河岸、草地/干地、农田/耕地候选，均与 `surveyTerritory()` 逐项一致；连续三个目标在手机摘要、手机折叠详情和桌面内嵌预览三处字段一致，防止摘要更新而详情残留旧数据。
+  - P3：把关键固定 `waitForTimeout` 改为条件等待：布局/媒体查询状态、`GameAPI.observe().territory.preview`、高亮/overlay、解锁按钮坐标、手机/桌面面板出现与关闭都等到业务状态成立；不依赖固定延时。
+  - P4：新增独立桌面非触控 context（`1200×900, isMobile:false, hasTouch:false`），验证真实鼠标点击预览、桌面页面滚动后高亮保持、内嵌预览卡可见，以及切到 390 手机详情再回 1200 桌面时恢复内嵌预览。
+  - 说明：清理过程中发现桌面分支等待条件误用了 `[data-mobile-territory-manager]` 选择器（实际属性为 `[data-territory-manager-mobile]`），已修正，根因是测试选择器而非生产逻辑。
 - **本轮验证命令**：
   ```bash
   node build.mjs
-  node tests/f4-preview-boundary-browser.mjs   # PASS（3 次重复）
+  node tests/f4-preview-boundary-browser.mjs   # PASS（含 P1–P4 清理）
   node tests/f4-preview-mobile-browser.mjs --out-dir=/tmp/f4-mobile-ui  # PASS
   node tests/f4-world-territory-browser.mjs    # PASS
   node tests/f4-terrain-integration.mjs        # 10/10
