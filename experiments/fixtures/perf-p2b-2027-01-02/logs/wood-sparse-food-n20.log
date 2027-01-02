@@ -1,0 +1,20 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/wood-sparse-food-n20.json
+{
+  "kind": "food",
+  "warehouses": 20,
+  "firstTickMs": 13612.178272000001,
+  "totalStepMs": 17867.468563000013,
+  "lastSecondAvgTickMs": 11.253710049999972,
+  "storageCan": 376250,
+  "hasRoom": 376250,
+  "eligible": 1000,
+  "dirty": 2164,
+  "activeClears": 1000,
+  "clearBySource": {
+    "reserveLot": 500,
+    "reserveFoodStore": 500
+  },
+  "stockpile": 564,
+  "reachable": 623,
+  "digest": "3e84d95713552e8e"
+}

@@ -1,0 +1,24 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/s8-food-n0.json
+{
+  "kind": "food",
+  "warehouses": 0,
+  "firstTickMs": 9487.354695,
+  "totalStepMs": 23905.269683999984,
+  "lastSecondAvgTickMs": 33.60844240000006,
+  "storageCan": 396767,
+  "hasRoom": 396767,
+  "eligible": 1306,
+  "dirty": 3115,
+  "activeClears": 1345,
+  "clearBySource": {
+    "offerBuildingInputLot": 86,
+    "reserveLot": 615,
+    "reserveFoodStore": 529,
+    "leaveLot": 115
+  },
+  "warehousesCall": 15410,
+  "pickSource": 86,
+  "stockpile": 658,
+  "reachable": 1376,
+  "digest": "79c448593552711e"
+}
