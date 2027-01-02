@@ -11,7 +11,7 @@ function watchTowersFire(dt){if(!raid)return;let dps=0;for(const tw of buildings
 function advanceSeason(){
   seasonTime=0;
   seasonIndex=(seasonIndex+1)%4;growForest();
-  if(seasonIndex===0)year++;
+  if(seasonIndex===0){year++;if(typeof advanceFieldSoilNewYear==='function')advanceFieldSoilNewYear(year);}
   if(typeof advanceWildlifeSeason==='function')advanceWildlifeSeason();
   const lost=seasonIndex===3?frostFields():0;
   if(lesson)lessonRollover(lost);

@@ -79,7 +79,8 @@ function mapTap(p){
    const t=cellAt(p.x,p.z);
    if(t&&!tileInOwnedTerritory(t)){
     const c=territoryCoordAtWorld(t.wx,t.wz);
-    territoryPreviewKey=c.tx+','+c.tz;
+    if(typeof setTerritoryPreview==='function')setTerritoryPreview(c.tx,c.tz);
+    else territoryPreviewKey=c.tx+','+c.tz;
     if(activePage==='land')renderPage();
     const s=typeof gameApiSurveyTerritory==='function'?gameApiSurveyTerritory(c.tx,c.tz):null;
     message(s&&s.ok?`已预览领土 (${c.tx}, ${c.tz}) · ${s.territory.unlockable?'可在土地面板查看资源并确认解锁':'需先解锁相邻领土'}`:`已选择领土 (${c.tx}, ${c.tz})`);

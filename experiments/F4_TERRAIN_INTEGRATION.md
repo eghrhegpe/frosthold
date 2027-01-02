@@ -111,6 +111,51 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
 - **地理决策数据**：新增 `experiments/f4-territory-survey.mjs`（只读、公开 API）输出各种子相邻领土的权衡，不合成任意总分；项目交付 `f4-territory-survey.json`。例如种子 2027 的 `(0,1)` 同时有 92 森林格/179 成树/90 农田候选与 180 石料/90 铁矿，而 `(1,0)` 有 28 格水域/22 格河岸但农田候选只有 41，说明相邻领土确实存在「林业+矿业」与「水岸+农业」的不同选择。
 - **预期测试**：`tests/f4-world-territory-browser.mjs` 现在验证预览按钮 8 个、预览后仍未解锁（4/16、484 格）、资源卡片字段齐全、确认解锁后才变为 5/16、605 格；截图输出 `f4-land-preview.png`。
 
+## 3.3 移动端响应式领土预览（2027-01-02 后续）
+
+- **范围**：独立 UI 优化提交；不改 F4 地形、`world.territories` 存档格式、`surveyTerritory(tx,tz)` 资源统计契约与 `unlockTerritory()` 规则。
+- **桌面端（不变）**：仍是土地管理内嵌预览卡（`territoryPreviewHtml` / `territoryUnlockPanelHtml`），资源四类字段与确认解锁按钮在卡片顶部。
+- **移动端（`mobileHUD` 命中：≤600px 或 coarse pointer ≤1024px）**：不使用 Tab；土地页改成两态钻取——
+  1. **土地管理**（`mobileTerritoryManagerHtml`）：紧凑显示可经营面积/总面积、已拥有领土数量与相邻领土预览列表（以及原有土地工具入口）；不再把整张长预览卡插进列表。
+  2. **预览详情**（`mobileTerritoryDetailHtml`，只在 `territoryPreviewKey` 存在时进入）：隐藏列表和土地工具；顶部「‹ 返回土地管理」；标题显示目标坐标/相邻状态/121 格；首屏为森林、矿藏、农业、水域四项摘要（2×2）；四个资源详情用原生 `<details>` **默认折叠**；底部操作栏 `position: sticky; bottom: 0` 固定「确认解锁（无消耗）」按钮。
+  3. **返回 / 解锁完成**：清掉 `territoryPreviewKey` 回到土地管理，并刷新已拥有/面积/相邻列表；管理列表的 `#pageContent.scrollTop` 在进入详情前记录并在返回/解锁后恢复。
+- **共用逻辑**：手机详情与桌面预览都调用 `gameApiSurveyTerritory(tx,tz)`；解锁仍走同一个 `territory:unlock:tx:tz` 动作与 `uiGameAction({type:'unlockTerritory',...})`，没有复制统计或解锁规则。
+- **地图高亮**：`src/31-placement.js` 的 `territoryOverlay` 增加当前预览领土的暖色半透明填充 + 亮色描边（`userData.territoryRole='preview'`）；`setTerritoryPreview` / `clearTerritoryPreview` 同步递增 `territoryOverlayRevision` 并立即刷新，因此面板滚动、折叠详情或切选另一块外围领土都不会丢失高亮。`GameAPI.observe().territory` 新增只读观测 `preview` / `previewHighlighted` 供浏览器回归断言。
+- **状态与视角**：预览/返回/解锁都只改面板 DOM 与 `territoryPreviewKey`，不调用 `viewAt()` 或修改地图相机；关闭面板、切到其他页签时清理预览状态（避免旧高亮残留）。移动端详情页隐藏页头「土地管理 ›」入口，返回只走详情页顶部按钮，避免跳到完整页面丢失钻取语义。
+- **新增回归**：`tests/f4-preview-mobile-browser.mjs`（真实 Chromium + WebGL/SwiftShader，390×844 手机视口）：验证引导页收起面板、F4 44 新建、土地管理 4/16 484 格与 8 个相邻按钮且无内嵌预览卡、详情隐藏列表/工具与 4 项摘要数值对齐 `surveyTerritory`、四个 `<details>` 默认折叠、底部固定解锁按钮在滚动后仍在面板内、地图 `previewHighlighted=true` 且滚动后保持、返回清预览并恢复列表滚动位置、解锁后 5/16 605 格并刷新统计、重载后无残留预览；截图输出 `mobile-f4-land-before.png` / `mobile-f4-land-preview.png` / `mobile-f4-land-preview-scrolled.png` / `mobile-f4-land-after.png`。
+- **本轮验证命令**（在 worktree 根目录）：
+  ```bash
+  node build.mjs
+  node tests/f4-preview-mobile-browser.mjs --out-dir=/tmp/f4-mobile-ui   # PASS
+  node tests/f4-world-territory-browser.mjs --out-dir=/tmp/f4-preview-ui3 # PASS
+  node tests/f4-terrain-integration.mjs                                  # 10/10
+  node tests/core.mjs                                                    # 534/534（合并最新 origin/main 后）
+  node tests/f4-mineral-oracle.mjs                                       # 4/4
+  node tests/test-plan.mjs                                               # 70/70
+  node tests/world-identity.mjs && node tests/mineral-range.mjs
+  ```
+- **预计未跑项**：完整 `tests/audit.py` 浏览器套件未跑；桌面端既有 `f4-world-territory-browser.mjs` 已覆盖内嵌预览布局保持。
+
+## 3.4 预览状态边界回归（2027-01-02 后续）
+
+- **统一清理入口**：`closePage()` 与 `openManagementPage()` 切到非土地页面时都走 `clearTerritoryPreview()`；该函数清空 `territoryPreviewKey`、递增 overlay revision 并立即调用 `refreshTerritoryOverlay()`。`openManagementPage()` 打开页面后也会立即刷新一次领土 overlay，避免关页再开或切页时高亮短暂残留。
+- **断点迁移**：`mobileHUD` 变化时重建当前页并滚动到新布局顶部；从手机详情切到桌面宽度时保留 `territoryPreviewKey`，切到桌面内嵌预览并把预览卡滚入面板可见区；从桌面内嵌预览切回手机时恢复独立详情页并从顶部开始；土地管理列表在手机/桌面布局切换时统一回到顶部（不依赖媒体查询重排前被浏览器 clamp 的 `scrollTop`），而在手机内部进入详情再返回/解锁仍恢复进入前的列表滚动位置。
+- **新增边界回归**：`tests/f4-preview-boundary-browser.mjs`（真实 Chromium/WebGL，390×844 ↔ 1200×900）验证：
+  1. 手机详情 → 桌面内嵌预览 → 手机详情，`territoryPreviewKey`、解锁按钮动作、资源摘要/详情与 `surveyTerritory()` 始终对应，地图 `previewHighlighted=true`；
+  2. 连续切换三个不同相邻领土（含偏好水域/铁矿目标）时高亮、解锁动作和全部资源字段同步更新；
+  3. 关闭面板后 `preview=null`、`previewHighlighted=false`、`overlayVisible=false`，重新打开土地页恢复干净的土地管理；
+  4. 预览中切换到非土地页面（聚落）时预览清空且高亮立即消失；
+  5. 无预览时手机↔桌面土地管理布局切换后都从顶部展示，无越界滚动。连续运行 3 次 PASS。
+- **本轮验证命令**：
+  ```bash
+  node build.mjs
+  node tests/f4-preview-boundary-browser.mjs   # PASS（3 次重复）
+  node tests/f4-preview-mobile-browser.mjs --out-dir=/tmp/f4-mobile-ui  # PASS
+  node tests/f4-world-territory-browser.mjs    # PASS
+  node tests/f4-terrain-integration.mjs        # 10/10
+  node tests/core.mjs                          # 534/534
+  ```
+
 ## 4. 实验结果摘要（2027-01-02）
 
 主实验：种子 2027，F4 22×22，自由经营（未启用五年挑战；玩家规则为单线程线性建造/清树，与

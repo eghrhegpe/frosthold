@@ -46,6 +46,7 @@ function gameSnapshotCaptureRuntime(){
    carry:v.carry??null,carryAmount:v.carryAmount??0,carryLeather:v.carryLeather??0,
    homeX:v.homeX??0,homeZ:v.homeZ??0,homeHouseKey:v.homeHouseKey??null,readyAt:v.readyAt??0,
    treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,bed:v.bed??null,farmAction:v.farmAction??null,cropBatchId:v.cropBatchId??null,
+   irrigationSourceId:v.irrigationSourceId??null,irrigationSourceType:v.irrigationSourceType??null,irrigationBaseSeconds:v.irrigationBaseSeconds??null,irrigationEffectiveSeconds:v.irrigationEffectiveSeconds??null,
    checkHarvestAt:v.checkHarvestAt??null,retryAt:v.retryAt??0,routeRetryAt:v.routeRetryAt??0,pickupRetry:v.pickupRetry??0,
    // Only the branch snapshot preserves current deliveries. Cold load still refunds construction cargo.
    ...(Number.isFinite(v.woodSourceStore?.id)?{woodSourceStoreId:v.woodSourceStore.id}:{}),
@@ -165,6 +166,7 @@ function gameSnapshotApplyRuntime(root,rt){
   p.carry=rv.carry??null;p.carryAmount=rv.carryAmount||0;p.carryLeather=rv.carryLeather||0;
   p.homeX=rv.homeX;p.homeZ=rv.homeZ;p.homeHouseKey=rv.homeHouseKey??null;p.readyAt=rv.readyAt||0;
   p.treeId=Number.isInteger(rv.treeId)?rv.treeId:-1;p.planting=!!rv.planting;p.bed=rv.bed??null;if(rv.farmAction)p.farmAction=rv.farmAction;else delete p.farmAction;if(rv.cropBatchId!=null)p.cropBatchId=rv.cropBatchId;else delete p.cropBatchId;
+  if(rv.irrigationSourceId!=null){p.irrigationSourceId=rv.irrigationSourceId;p.irrigationSourceType=rv.irrigationSourceType??null;p.irrigationBaseSeconds=rv.irrigationBaseSeconds??null;p.irrigationEffectiveSeconds=rv.irrigationEffectiveSeconds??null;}else if(typeof clearIrrigationLock==='function')clearIrrigationLock(p);
   if(rv.checkHarvestAt!==null&&rv.checkHarvestAt!==undefined)p.checkHarvestAt=rv.checkHarvestAt;else delete p.checkHarvestAt;
   p.retryAt=rv.retryAt||0;p.routeRetryAt=rv.routeRetryAt||0;p.pickupRetry=rv.pickupRetry||0;p.lastBlockReason=rv.lastBlockReason||'';
   const woodSource=bById.get(rv.woodSourceStoreId);

@@ -7,7 +7,7 @@ for(const button of document.querySelectorAll('#buildbar [data-build]')){
  else if(type==='stoneRoad')button.textContent='石路 · '+roadPriceStone(false)+'石';
 }
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);if(type==='warehouse')industrialWarehouseNormalize(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b});invalidateWalkConnectivity('seedBuild')}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);if(type==='warehouse')industrialWarehouseNormalize(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b});invalidateWalkConnectivity('seedBuild');if(typeof markChannelNetworkDirty==='function'&&(type==='channel'||type==='well'||type==='waterwheel'))markChannelNetworkDirty('seedBuild:'+type)}
 // New frontier worlds have a zero-material hall blueprint, not a gift of
 // completed industry. Existing versioned worlds retain their original layout.
 if(strictFrontierEnabled()){
@@ -327,6 +327,7 @@ function demolishBuildingCore(b,opts={}){
  resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
+ if(typeof markChannelNetworkDirty==='function'&&(b.type==='channel'||b.type==='well'||b.type==='waterwheel'))markChannelNetworkDirty('demolish:'+b.type);
  buildings=buildings.filter(q=>q!==b);markDispatchDirty('demolishBuilding.removed');grid.forEach(t=>{if(t.build===b)t.build=null});invalidateWalkConnectivity('demolishBuilding');if(isField(b)){
   for(const v of villagers)if(v.farmPost===b)v.farmPost=b.region?.find(t=>t!==b)||null;
   if(b.type==='plot')rebuildPlots();
