@@ -38,16 +38,28 @@ function irrigationCoveredFields(w){
  }
  return out;
 }
+// The HUD, inspector and build advice share coverage counts. Pending work remains
+// opt-in because only the HUD needs to inspect each crop's current action.
+function irrigationCoverageFacts(w,{includePending=false}={}){
+ const fields=irrigationCoveredFields(w);
+ let beds=0,pending=0;
+ for(const b of fields){
+  const count=farmBeds(b);
+  beds+=count;
+  if(includePending&&seasonIndex===1)for(let bed=0;bed<count;bed++)if(fieldAction(b,bed)==='irrigate')pending++;
+ }
+ return {fields:fields.length,beds,pending};
+}
 function irrigationCoveredBeds(w){
- return irrigationCoveredFields(w).reduce((n,b)=>n+farmBeds(b),0);
+ return irrigationCoverageFacts(w).beds;
 }
 function irrigationWells(){
  return buildings.filter(irrigationWellActive);
 }
 
-p2.pages.newBuild.push(['well','水井',buildCostText('well'),
+p2.pages.newBuild.push(['well',buildingDefs.well.label,buildCostText('well'),
  `1×1 水井实验原型，无需固定岗位。半径 ${IRRIGATION_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。`]);
-p2.addBuildButton('well','💧 水井');
+p2.addBuildButton('well','💧 '+buildingDefs.well.label);
 p2.irrigation={
  radius:IRRIGATION_RADIUS,
  yieldMult:IRRIGATION_YIELD_MULT,
