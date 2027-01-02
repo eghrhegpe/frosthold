@@ -251,6 +251,15 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/road-facts.mjs')){const rows=[...output.matchAll(/^PASS RFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^ROAD-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
+ if(argv.includes('tests/lot-lifecycle-contract.mjs')||argv.includes('tests/lot-lifecycle-ui.mjs')){
+  const ui=argv.includes('tests/lot-lifecycle-ui.mjs');
+  const labels=ui?['LUI1.1','LUI1.2','LUI1.3','LUI1.4','LUI2','LUI3']:['LOT1','LOT2','LOT3'];
+  const title=ui?'LOT-LIFECYCLE-UI':'LOT-LIFECYCLE-CONTRACT';
+  const lines=output.trimEnd().split(/\r?\n/),rows=lines.filter(l=>l.startsWith('PASS '));
+  const summary=title+' '+labels.length+'/'+labels.length+(ui?' passed':'');
+  return lines.at(-1)===summary&&lines.filter(l=>l.startsWith(title)).length===1&&
+   rows.length===labels.length&&rows.every((l,i)=>l.startsWith('PASS '+labels[i]+' '));
+ }
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 8\/8 passed$/gm)].length===1;}
 if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 11\/11$/gm)].length===1;}
  if(argv.includes('tests/warehouse-economy-accounting.mjs'))return [...output.matchAll(/^PASS warehouse economy oracle: deposit, withdraw\/refund, consume, cold read, demolition$/gm)].length===1;

@@ -849,6 +849,22 @@ test('information facts select precise native groups and reject incomplete recei
   assert.ok(!resultOK(cmd,0,full.replace('PASS '+prefix+n+' fixture','PASS '+prefix+1+' duplicate')));
  }
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
+ // Actual production-facts companions require their complete ordered
+ // lifecycle identities, not merely a zero exit status or plausible summary.
+ for(const [entry,labels,summary] of [
+  ['tests/lot-lifecycle-contract.mjs',['LOT1','LOT2','LOT3'],'LOT-LIFECYCLE-CONTRACT 3/3'],
+  ['tests/lot-lifecycle-ui.mjs',['LUI1.1','LUI1.2','LUI1.3','LUI1.4','LUI2','LUI3'],'LOT-LIFECYCLE-UI 6/6 passed']
+ ]){
+  assert.deepEqual(ids([entry]),['production-facts']);
+  const rows=labels.map(x=>'PASS '+x+' contract'),cmd=['node',entry];
+  const ok=lines=>resultOK(cmd,0,lines.join('\n'));
+  assert.ok(ok([...rows,summary]));
+  assert.ok(!ok([rows[0],...rows.slice(2),summary]));
+  assert.ok(!ok([rows[0],rows[0],...rows.slice(2),summary]));
+  assert.ok(!ok([summary,...rows]));
+  assert.ok(!ok([...rows,summary,'PASS unexpected']));
+  assert.ok(!ok([summary.replace(/\d+\/\d+/,'0/0')]));
+ }
  assert.deepEqual(ids(['tests/workshop-batch-fixture.mjs']).sort(),['production-facts','rules']);
  for(const f of ['tests/dense-building-upgrades.mjs','tests/bakery-upgrade.mjs','tests/smithy-upgrade.mjs'])assert.deepEqual(ids([f]),['rules']);
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
