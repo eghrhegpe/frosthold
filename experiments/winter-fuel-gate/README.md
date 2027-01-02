@@ -5,7 +5,7 @@
 先构建单文件游戏：
 
 ```bash
-cd /home/user/frosthold
+# 在已检出本提交的仓库根目录执行
 node build.mjs
 ```
 

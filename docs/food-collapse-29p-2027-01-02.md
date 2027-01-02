@@ -71,8 +71,10 @@
 
 ## 复现
 
+> 2027-01-02 变基到 `origin/main`（含并行 R1–R6 性能提交）后的 `5804b2c` 上重跑，逐季库存、最低库存、零库存秒数与年度收支均与本报告一致（两组存档比对结果为 identical）。
+
 ```bash
-cd /home/user/frosthold
+# 在已检出本提交的仓库根目录执行（需先 npm/依赖就绪）
 node build.mjs
 node experiments/winter-fuel-gate/food-collapse-diagnose.mjs \
   --save=experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json \
