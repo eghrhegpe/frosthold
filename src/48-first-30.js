@@ -1,11 +1,12 @@
-// 五年挑战定义：独立的初始条件、时限、目标谓词与结算规则。
+// 五年挑战定义：时限、目标谓词与结算规则。
 // 它不读取教程目标/提示顺序，也不创建自己的世界、存档槽、布局或模拟规则。
 const CHALLENGE_SPEC=Object.freeze({
  id:'five-year-village',
  title:'五年挑战',
  durationYears:5,
  timeLimitSeconds:1800,
- initial:{stone:0,tools:0,wood:28,food:86,firewood:12,ore:0},
+ // 兼容 GameAPI.challenge.spec.initial 的默认新局元数据；附加挑战从不重置现有库存。
+ initial:Object.freeze({stone:0,tools:0,wood:0,food:0,firewood:0,ore:0}),
  goals:Object.freeze([
   {id:'settle',label:'聚落人口',test:({pop})=>pop>=14},
   {id:'stable',label:'第五年全年达标',test:({stable})=>!!stable}
