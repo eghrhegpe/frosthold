@@ -251,9 +251,13 @@
         [
           "node",
           "tests/lot-lifecycle-contract.mjs"
+        ],
+        [
+          "node",
+          "tests/lot-lifecycle-ui.mjs"
         ]
       ],
-      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative","lot lifecycle contract"]}
+      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative","lot lifecycle contract","lot lifecycle UI projection"]}
     },
     {
       "id": "zero-start",
@@ -2077,7 +2081,7 @@
       "reason": "shared transfer and persistence dependencies need warehouse full-mode gate (no new pass claim)"
     },
     {
-      "match": "^tests/(production-facts|workshop-batch-fixture|lot-lifecycle-contract)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|42-harvest|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
+      "match": "^tests/(production-facts|workshop-batch-fixture|lot-lifecycle-contract|lot-lifecycle-ui)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|42-harvest|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
       "groups": [
         "production-facts"
       ],

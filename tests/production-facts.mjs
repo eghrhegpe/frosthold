@@ -108,14 +108,15 @@ function world(seed,options={}){
    assert.equal(lifecycle.pending.lots,1);assert.equal(lifecycle.pending.amount,3);
    for(const k of ['waitingPickup','toPickup','carrying']){assert.equal(lifecycle[k].lots,k===stage?1:0);assert.equal(lifecycle[k].amount,k===stage?3:0);}
    assert.equal(m.transit.value,'1');assert.ok(m.transit.sub.includes(label),m.transit.sub);
+   assert.ok(m.transit.sub.includes('待运 3 份 / 1 批'),m.transit.sub);
    assert.equal(m.current.value,'4');assert.match(m.current.sub,/待入库面包 3/);
    const tile=q.siteStatTiles(b)[2];assert.equal(tile.value,'4');assert.match(tile.sub,/待入库面包 3/);
    assert.equal(t.stock,4);assert.equal(t.pending,3);assert.equal(t.target,48);
    assert.ok(g.snapshot.compare(before,g.snapshot.capture()).equal,'summary and inspector are pure reads');
   };
-  read('成品待认领 1 批','waitingPickup');
+  read('待领取 1 批','waitingPickup');
   assert.ok(q.reserveLot(v,lot,[{x:lot.x,z:lot.z}]));
-  read('待提货 1 批','toPickup');
+  read('前往拾取 1 批','toPickup');
   lot.since-=1;q.collectLot(v);assert.equal(v.carry,'food');
   read('搬运中 1 批','carrying');
   // Input facts are nested subsets (pending ⊇ claimed ⊇ carried), not
