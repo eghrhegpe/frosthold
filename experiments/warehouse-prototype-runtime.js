@@ -217,9 +217,13 @@ const __whStats = {
     for (const c of __whBoundaryCandidates(b, spots)) candidates.push(c);
    }
    let ap = reachableApproach(v, candidates);
-   if (!ap && anyStore) {
+   if (!ap) {
+    // Preserve the original stockpile fallback: once every free ring station is occupied
+    // (e.g. several haulers returning at once), allow a shared depot stop instead of
+    // stranding the carrier in a retry loop. Without this, no-warehouse worlds stop hauling
+    // wood/ore while food hauling (below) keeps its own fallback.
     const geom = depotGeometry();
-    const dep = depotCands.length ? depotCands : geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null}));
+    const dep = geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null}));
     ap = reachableApproach(v, dep);
    }
    return ap;
@@ -253,18 +257,19 @@ const __whStats = {
 
  // ----- lot reservation / delivery / return -----
  function reserveLot(v, l, path) {
+  markDispatchDirty('reserveLot');
   if (l.dest) {
    const destination = buildingApproach(l.dest, v, 'input');
    if (!destination) return false;
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
-   v.lot = l; l.worker = v;
+   v.lot = l; l.worker = v; markDispatchDirty('reserveLot.worker');
    return true;
   }
   if (l.mill) {
    const destination = buildingApproach(l.mill, v, 'input');
    if (!destination) return false;
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
-   v.lot = l; l.worker = v;
+   v.lot = l; l.worker = v; markDispatchDirty('reserveLot.worker');
    return true;
   }
   if (l.foodKind) {
@@ -272,7 +277,7 @@ const __whStats = {
    if (!destination) return false;
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
    reserveFoodStore(l, destination.store ?? null);
-   v.lot = l; l.worker = v;
+   v.lot = l; l.worker = v; markDispatchDirty('reserveLot.worker');
    return true;
   }
   if (__whAccepts(l.kind)) {
@@ -281,11 +286,11 @@ const __whStats = {
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
    l.store = destination.store ?? null;
    l.reserved = l.store ? Math.min(l.amount, __whRoom(l.store, l.kind, l)) : 0;
-   v.lot = l; l.worker = v;
+   v.lot = l; l.worker = v; markDispatchDirty('reserveLot.worker');
    return true;
   }
   if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
-  v.lot = l; l.worker = v;
+  v.lot = l; l.worker = v; markDispatchDirty('reserveLot.worker');
   return true;
  }
  function foodDeliveryApproach(v) {
@@ -321,6 +326,7 @@ const __whStats = {
   return next;
  }
  function finishLot(v) {
+  markDispatchDirty('finishLot');
   const l = v.lot;
   if (l.dest) {
    const dest = l.dest;

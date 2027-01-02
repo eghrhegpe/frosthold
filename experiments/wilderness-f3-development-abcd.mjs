@@ -2,6 +2,8 @@
 // D outer hut+road+regional barn (current legal "仓库" stores food only; no wood-storage rule).
 // Every arm clones the same native save; all actions public GameAPI; 720 game seconds each.
 import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {bootGame} from './game-api.mjs';
@@ -9,7 +11,8 @@ import {makeF3SourcePatch} from './wilderness-variants.mjs';
 import {snap} from './economy-accounting.mjs';
 
 const arg=(k,d)=>process.argv.find(x=>x.startsWith('--'+k+'='))?.split('=').slice(1).join('=')??d;
-const savePath=arg('save','/home/user/Doubao/chats/38463150685793026/frosthold-play/survey/f3-mid719-32.json');
+const defaultSave=fileURLToPath(new URL('./fixtures/wilderness/f3-mid719-32.json', import.meta.url));
+const savePath=arg('save',defaultSave);
 const outPath=arg('out',''),seconds=Number(arg('seconds','720'));
 const raw=fs.readFileSync(savePath,'utf8');
 const OUTER={x:-11,z:-8,rot:0};

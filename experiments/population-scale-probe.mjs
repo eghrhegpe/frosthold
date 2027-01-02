@@ -6,6 +6,7 @@ import path from 'node:path';
 import {performance} from 'node:perf_hooks';
 import inspector from 'node:inspector';
 import {bootGame} from './game-api.mjs';
+import {makeF3SourcePatch} from './wilderness-variants.mjs';
 
 const args=process.argv.slice(2);
 const arg=(name,def)=>{const p=args.find(a=>a.startsWith('--'+name+'='));return p?p.slice(name.length+3):def;};
@@ -14,6 +15,7 @@ const ticksArg=Number(arg('ticks',30));
 const warmArg=arg('warm','');
 const only=arg('suite','all');
 const profile=arg('profile','0')==='1';
+const useF3=arg('f3','0')==='1';
 const profileOut=arg('profileOut',path.resolve(import.meta.dirname,'fixtures/population-capacity/step-profile.cpuprofile'));
 const r2=(v,d=2)=>Number.isFinite(v)?Number(v.toFixed(d)):v;
 const maxPatch=s=>s.replace('const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=36;','const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=256;');
@@ -34,7 +36,7 @@ function placeBuildings(sim,type,want,startX=0,startZ=0){
 
 async function runScenario({id,suite,size,pop,housingMode='wood',plots=null,mapLabel=null}){
  const seed=11;const wallStart=performance.now();
- const {sim,api}=bootGame(seed,{search:`?new=1&seed=${seed}&size=${size}`,sourcePatch:maxPatch});
+ const {sim,api}=bootGame(seed,{search:`?new=1&seed=${seed}&size=${size}`,sourcePatch:useF3?makeF3SourcePatch(size):maxPatch});
  const hall=sim.buildings[0];hall.progress=1;hall.materialsRequired=0;hall.materialsDelivered=0;hall.stage='complete';
  // Synthetic resource injection for performance only.
  const r=sim.resources;r.wood=1e7;r.stone=1e7;r.firewood=1e7;r.tools=1e4;
@@ -79,7 +81,7 @@ async function runScenario({id,suite,size,pop,housingMode='wood',plots=null,mapL
  const jobs={};for(const v of sim.villagers){const k=v.job?.type||'none';jobs[k]=(jobs[k]||0)+1;}
  const obs=api.observe();
  return {
-  id,suite,synthetic:true,evidence:'synthetic-performance-only-not-legal-sustainability',
+  id,suite,synthetic:true,variant:useF3?'F3':'default-current',evidence:'synthetic-performance-only-not-legal-sustainability',
   seed,size,mapCells:sim.grid.length,terrain:counts,mapLabel,
   requested:{pop,houses:houseNeed,housingMode,plots:plotNeed},
   placed:{houses:placedHouses,plots:placedPlots,lumber:placedLumber,gather:placedGather,woodcutter:placedWoodcutter,totalBuildings:sim.buildings.length},
