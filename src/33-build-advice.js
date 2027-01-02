@@ -120,14 +120,15 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  // 6) 春季食物展望不安全时，允许重复推荐耕地（每块地每年按地块产量补口粮且只在春季播下有效）。
  // 已有可播耕地时先把种子播下去（此时 HUD 的 hint 行会提示待播种），不要催着再建一块。
  let springMore=false;
- const targetPlots=Math.max(2,Math.ceil(pop*1.1));
+ // 耕地目标与教程「补足耕地（至少 N 格）」同源：用 lessonAcreage 的 minimum（按大麦亩产/人均年耗推导），
+ // 否则 HUD 建议停在 1.1 格/人，比本季面板要求的格数少，人口一多口粮就永远不安全。
+ const targetPlots=Math.max(2,Math.ceil(pop*1.1),typeof lessonAcreage==='function'?lessonAcreage(pop).minimum:0);
  const springWaiting=spring.spring&&spring.left>0&&spring.sowable>0;
  if(spring.spring&&spring.left>0&&foodConcern&&spring.readyPlots>=1&&spring.sowable===0&&spring.pendingPlots===0&&spring.readyPlots<targetPlots){
   add({type:'plot',id:'spring-plot-more',title:'补耕地',reason:'当前食物展望不安全：春季内补播的耕地今年就能收+8；错过要等明年春季。'});
   springMore=true;
  }
  // 6b) 口粮瓶颈优先于其它“每类建一次”：第二座采集营地/补耕地先顶上，不把木料推给粮仓、磨坊或禁用建筑。
- // 耕地按人口设目标（每块地每年约 8 粮）；有耕地在建或春季有待播空畦时先不叠推。
  if(foodConcern){
   if(gatherOrders<2)add({type:'gather',id:'food-gather',title:'再建采集营地',reason:'食物展望不安全或存粮偏低：第二座采集营地能就近利用森林补口粮（3 木）。'});
   if(!springMore&&spring.pendingPlots===0&&!springWaiting&&spring.readyPlots<targetPlots)add({type:'plot',id:'food-plot',title:'补耕地',reason:spring.spring&&spring.left>0
@@ -244,9 +245,11 @@ function buildSeqHudHtml(adv,warns=null){
  const prereqTool=adv&&shortage&&adv.prereqTool?adv.prereqTool:'';
  const prereqBtn=prereqTool?`<button data-build-prereq="${prereqTool}">去${prereqTool==='fell'?'伐木':'采石'}</button>`:'';
  const warnHtml=(warns??buildSeqWarn()).map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
+ const hintHtml=hint?`<div class="taskHudHint" data-build-hint="1">${adv.hint}</div>`:'';
  return `<div class="taskHudCard">`+
   `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
-  `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${buildCostText(adv.type)}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}${prereq}${hint}</span>`+
+  hintHtml+
+  `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${buildCostText(adv.type)}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}${prereq}</span>`+
   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>${prereqBtn}`:'')+
   `</div>${warnHtml}</div>`;
 }

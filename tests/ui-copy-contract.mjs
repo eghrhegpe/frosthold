@@ -5,8 +5,8 @@ const WOOD_AVAILABLE = 3;
 export const UI_COPY_CONTRACT = {
   taskHudFresh: `<div class="taskHudCard">`
     + `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`
-    + `<div class="taskHudRow"><span>建议：民居 · ${HOUSE_WOOD} 木材<br>春播剩 90 秒：9 格耕地待播种（豆类 72 秒成熟）</span>`
-    + `<button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
+    + `<div class="taskHudHint" data-build-hint="1">春播剩 90 秒：9 格耕地待播种（豆类 72 秒成熟）</div>`
+    + `<div class="taskHudRow"><span>建议：民居 · ${HOUSE_WOOD} 木材</span><button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
     + `</div>`,
   taskHudShortageWood15: `建议：民居 · ${HOUSE_WOOD} 木材<br>可用木材还差 ${Math.max(0, HOUSE_WOOD - WOOD_AVAILABLE)}`,
   taskHudDisabledAdvice: 'data-build-advice="house" disabled',
