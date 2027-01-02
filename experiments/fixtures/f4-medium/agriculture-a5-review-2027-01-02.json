@@ -1,0 +1,362 @@
+{
+  "kind": "agriculture-a5-review",
+  "schema": 1,
+  "date": "2027-01-02",
+  "fixture": "experiments/fixtures/f4-medium/seed2027-32-baseline.json",
+  "fixtureSha256": "d05d76013584463f0304d655346c30d5df931a178095033b00e25d2d29000598",
+  "engineSha256": "bf906f0593f1851c686acbea3927e8f2a6e29604f53e7d1e50eaf74fc2109bed",
+  "pathAudit": {
+    "target": "hall(0,0)→gather(4,5)",
+    "channel": {
+      "x": -5,
+      "z": 3,
+      "completedAt": 5800,
+      "tile": [
+        16,
+        24
+      ],
+      "wx": -5.5,
+      "wz": 2.5
+    },
+    "before": {
+      "steps": 48,
+      "cost": 52.8
+    },
+    "withChannel": {
+      "steps": 46,
+      "cost": 53.2
+    },
+    "withoutChannelOccupancy": {
+      "steps": 48,
+      "cost": 52.8
+    },
+    "restored": {
+      "steps": 46,
+      "cost": 53.2
+    },
+    "changedRoute": true,
+    "costDeltaVsNoOccupancy": 0.4
+  },
+  "queueAudit": {
+    "startTime": 5760,
+    "accepted": true,
+    "queued": 11,
+    "pending": [],
+    "completionSecondsFromSubmit": {
+      "waterwheel": 39,
+      "channel(-3,8)": 40,
+      "channel(-4,8)": 54,
+      "channel(-5,8)": 50,
+      "channel(-5,7)": 40,
+      "channel(-5,6)": 40,
+      "channel(-5,5)": 39,
+      "channel(-5,4)": 36,
+      "channel(-5,3)": 39,
+      "channel(-5,2)": 37,
+      "channel(-5,1)": 41
+    },
+    "allCompletedSeconds": 54
+  },
+  "splitAudit": {
+    "startFields": [
+      3
+    ],
+    "beansCropAccepted": true,
+    "afterBeanYear": {
+      "time": 6120,
+      "year": 18,
+      "season": "春",
+      "fields": [
+        {
+          "id": 3,
+          "n": 32,
+          "soilState": "fertile",
+          "soilBonus": 1
+        }
+      ]
+    },
+    "demolishedPlot": 4,
+    "afterSplit": {
+      "time": 6120.1,
+      "year": 18,
+      "fields": [
+        {
+          "id": 8,
+          "n": 30,
+          "soilState": "fertile",
+          "soilBonus": 1
+        },
+        {
+          "id": 3,
+          "n": 1,
+          "soilState": "normal",
+          "soilBonus": 0
+        }
+      ]
+    },
+    "onlyOneFragmentFertile": true,
+    "restoredFieldCount": 2
+  },
+  "browser": {
+    "readyInfo": {
+      "time": 5760,
+      "year": 17,
+      "season": "春",
+      "pop": 32,
+      "fields": 1
+    },
+    "submitted": {
+      "out": [
+        {
+          "building": "waterwheel",
+          "x": -2,
+          "z": 8,
+          "ok": true,
+          "error": null,
+          "id": 55
+        },
+        {
+          "building": "channel",
+          "x": -3,
+          "z": 8,
+          "ok": true,
+          "error": null,
+          "id": 56
+        },
+        {
+          "building": "channel",
+          "x": -4,
+          "z": 8,
+          "ok": true,
+          "error": null,
+          "id": 57
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 8,
+          "ok": true,
+          "error": null,
+          "id": 58
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 7,
+          "ok": true,
+          "error": null,
+          "id": 59
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 6,
+          "ok": true,
+          "error": null,
+          "id": 60
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 5,
+          "ok": true,
+          "error": null,
+          "id": 61
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 4,
+          "ok": true,
+          "error": null,
+          "id": 62
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 3,
+          "ok": true,
+          "error": null,
+          "id": 63
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 2,
+          "ok": true,
+          "error": null,
+          "id": 64
+        },
+        {
+          "building": "channel",
+          "x": -5,
+          "z": 1,
+          "ok": true,
+          "error": null,
+          "id": 65
+        }
+      ],
+      "time": 5763,
+      "incomplete": [
+        {
+          "id": 55,
+          "type": "waterwheel",
+          "x": -2,
+          "z": 8,
+          "progress": 0
+        },
+        {
+          "id": 56,
+          "type": "channel",
+          "x": -3,
+          "z": 8,
+          "progress": 0
+        },
+        {
+          "id": 57,
+          "type": "channel",
+          "x": -4,
+          "z": 8,
+          "progress": 0
+        },
+        {
+          "id": 58,
+          "type": "channel",
+          "x": -5,
+          "z": 8,
+          "progress": 0
+        },
+        {
+          "id": 59,
+          "type": "channel",
+          "x": -5,
+          "z": 7,
+          "progress": 0
+        },
+        {
+          "id": 60,
+          "type": "channel",
+          "x": -5,
+          "z": 6,
+          "progress": 0
+        },
+        {
+          "id": 61,
+          "type": "channel",
+          "x": -5,
+          "z": 5,
+          "progress": 0
+        },
+        {
+          "id": 62,
+          "type": "channel",
+          "x": -5,
+          "z": 4,
+          "progress": 0
+        },
+        {
+          "id": 63,
+          "type": "channel",
+          "x": -5,
+          "z": 3,
+          "progress": 0
+        },
+        {
+          "id": 64,
+          "type": "channel",
+          "x": -5,
+          "z": 2,
+          "progress": 0
+        },
+        {
+          "id": 65,
+          "type": "channel",
+          "x": -5,
+          "z": 1,
+          "progress": 0
+        }
+      ]
+    },
+    "completion": {
+      "time": 5813.55,
+      "allDone": true,
+      "maxSeconds": 45,
+      "done": {
+        "55": 30,
+        "56": 31,
+        "57": 45,
+        "58": 42,
+        "59": 32,
+        "60": 31,
+        "61": 30,
+        "62": 28,
+        "63": 31,
+        "64": 29,
+        "65": 32
+      },
+      "incomplete": []
+    },
+    "channelCard": {
+      "title": "水渠",
+      "text": "连通水渠 10 格。农田距有效水渠格曼哈顿距离 ≤2 格可灌溉。水渠只提供输水资格，不改变基础工时、磨损或产量倍率。",
+      "status": "已定位：水渠"
+    },
+    "wheelCard": {
+      "title": "河岸水车",
+      "text": "半径 6 格内覆盖 31 格农田 / 31 畦。春季播种；夏季由农民逐畦灌溉。\n每畦每生长周期最多一次，基础 8 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×1.5。需紧邻实际河岸，无需固定工人。",
+      "status": "已定位：河岸水车"
+    },
+    "split": {
+      "cropOk": true,
+      "demolishOk": true,
+      "demolishError": null,
+      "before": [
+        {
+          "id": 3,
+          "n": 32,
+          "soilState": "fertile",
+          "soilBonus": 1
+        }
+      ],
+      "after": [
+        {
+          "id": 8,
+          "n": 30,
+          "soilState": "fertile",
+          "soilBonus": 1
+        },
+        {
+          "id": 3,
+          "n": 1,
+          "soilState": "normal",
+          "soilBonus": 0
+        }
+      ],
+      "time": 6140.65,
+      "year": 18
+    },
+    "yearbookReview": {
+      "okButtonFound": true,
+      "closeButtonFound": true,
+      "okHandled": false
+    },
+    "fertileCard": {
+      "title": "单格耕地",
+      "text": "已播 3 / 30 · 成熟 0 · 地力 养地（收获 +1） · 待运 1498.7 · 可用仓容不足",
+      "status": "已定位：单格耕地"
+    },
+    "normalCard": {
+      "title": "单格耕地",
+      "text": "已播 1 / 1 · 成熟 0 · 地力 普通 · 待运 64.0 · 可用仓容不足",
+      "status": "已定位：单格耕地"
+    },
+    "shots": {
+      "construction": "/home/user/frontier-tool-model/docs/assets/agriculture-a5-2027-01-02/construction-in-progress.png",
+      "channels": "/home/user/frontier-tool-model/docs/assets/agriculture-a5-2027-01-02/channels-adjacent.png",
+      "wheel": "/home/user/frontier-tool-model/docs/assets/agriculture-a5-2027-01-02/waterwheel-close.png",
+      "soilFertile": "/home/user/frontier-tool-model/docs/assets/agriculture-a5-2027-01-02/soil-split-fertile.png",
+      "soilNormal": "/home/user/frontier-tool-model/docs/assets/agriculture-a5-2027-01-02/soil-split-normal.png"
+    },
+    "errors": []
+  }
+}
