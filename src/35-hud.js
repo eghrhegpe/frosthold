@@ -295,10 +295,10 @@ function buildingDetails(b,facts=null){
   return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
-  const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
-  return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，当前工具覆盖下基准 ${n(stoneSeconds()*buildingCycleMultiplier(b))} 秒。`];
+  const left=mineralStock(b.type,b.x,b.z);
+  return [left?'':'石料已采尽',`${mineralStockText(b.type,b.x,b.z)} · 拆建不恢复。\n每批 1 石，当前工具覆盖下基准 ${n(stoneSeconds()*buildingCycleMultiplier(b))} 秒。`];
  }
- case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具' + n(6*buildingCycleMultiplier(b)) + '秒、徒手约' + toolBareDuration(6*buildingCycleMultiplier(b)) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
+ case 'mine':return [p2MineHasRock(b.x,b.z)?'':'铁矿已采尽',mineralStockText(b.type,b.x,b.z)+'；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具' + n(6*buildingCycleMultiplier(b)) + '秒、徒手约' + toolBareDuration(6*buildingCycleMultiplier(b)) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
  case 'blacksmith':{
   const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
   const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
@@ -317,9 +317,10 @@ function buildingDetails(b,facts=null){
  }
  case 'school':return ['',`全村在读 ${villagers.filter(v=>v.enrolled).length} 人 · 已受教育 ${villagers.filter(v=>v.educated).length} 人。教师负责招收和培养儿童。`];
  case 'well':{
-  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0);
+  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0),radius=irrigationRadiusFor(b);
   const growing=seasonIndex===1?fields.reduce((sum,x)=>{let n=0;for(let bed=0;bed<farmBeds(x);bed++)if(fieldAction(x,bed)==='irrigate')n++;return sum+n;},0):0;
-  return ['',`半径 ${IRRIGATION_RADIUS} 格内覆盖 ${fields.length} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${growing} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
+  const tier=b.variant===wellUpgrade.variant?wellUpgrade.label:'水井';
+  return [tier==='水井'?'':tier,`半径 ${radius} 格内覆盖 ${fields.length} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${growing} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
 每畦每生长周期最多一次，标准 ${FARM_ACTION_SEC} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。无需固定水井工人。`];
  }
  case 'warehouse':{

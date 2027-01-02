@@ -50,8 +50,8 @@ function gameApiSiteDependencySignature(type,base){
   s+='|W'+Number(wildlifeEnabled());
   if(wildlifeEnabled())s+='|H'+herds.map(h=>h.id+':'+Number(h.population>0)+':'+h.habitatCellKeys.join(',')).join(';')+'|L'+[...herdLiveForestKeys()].sort((a,b)=>a-b).join(',');
  }
- if(type==='stonePit'){
-  s+='|P';const pit=resources.pitLeft||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
+ if(Object.hasOwn(MINERAL_DEPOSITS,type)){
+  s+='|P';const pit=resources[MINERAL_DEPOSITS[type].ledger]||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
   for(const k of keys)s+=k+':'+pit[k]+',';
  }
  return s;

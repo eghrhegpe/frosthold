@@ -48,7 +48,7 @@ function siteBaseFacts(b,facts){
   const s=facts?.stop?.stoneSupply;
   info=buildingInfo(b).detail+(s?' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · 待运 '+productionNumber(s.awaitingPickup)+' · 搬运中 '+productionNumber(s.carried)+' · 建设下单即扣石':'');
  }
- if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
+ if(t==='mine')info=mineralStockText(t,b.x,b.z);
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(industrialStockTotal('ore'))+' · 木材 '+n(industrialStockTotal('wood'))+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 '+buildingDefs.woodcutter.recipe.inputs.wood+' 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(industrialStockTotal('wood'));
  if(t==='mill')info=`${buildingCacheSummary(b)} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
@@ -140,8 +140,8 @@ function siteStatTiles(b){
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
  }
  if(t==='well'){
-  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0);
-  return [{label:'覆盖农田',value:fields.length+' 格',sub:'半径 '+IRRIGATION_RADIUS+' 格'},
+  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0),radius=irrigationRadiusFor(b);
+  return [{label:'覆盖农田',value:fields.length+' 格',sub:(b.variant===wellUpgrade.variant?wellUpgrade.label+' · ':'')+'半径 '+radius+' 格'},
    {label:'可灌畦数',value:beds+' 畦',sub:'夏季生长期逐畦一次'},
    {label:'单畦增益',value:'×'+IRRIGATION_YIELD_MULT,sub:'已完成灌溉的作物'},
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
