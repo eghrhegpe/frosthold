@@ -60,7 +60,8 @@ function productionObjectModel(b){
   const tiles=siteStatTiles(head),key=siteStockKey(type);
   const inputs=facts?.inputs||[],lotsIn=groundLots.filter(l=>l&&(l.dest===head||l.mill===head));
   const outLots=isField(head)?fieldGroup(head).flatMap(fieldLots):fieldLots(head);
-  const outWaiting=outLots.filter(l=>!l.worker).length,outCarrying=outLots.filter(l=>l.worker?.carry).length;
+  let outWaiting=0,outPickup=0,outCarrying=0;
+  for(const lot of outLots){if(!lot.worker)outWaiting++;else if(lot.worker.carry)outCarrying++;else outPickup++;}
   const inIncoming=inputs.reduce((sum,e)=>sum+(Number(e.incoming)||0),0);
   const inAssigned=inputs.reduce((sum,e)=>sum+(Number(e.assigned)||0),0);
   const inCarried=inputs.reduce((sum,e)=>sum+(Number(e.carried)||0),0);
@@ -69,7 +70,7 @@ function productionObjectModel(b){
    if(inIncoming>0)parts.push(inputs.filter(e=>Number(e.incoming)>0).map(e=>`${e.label} ${pn(e.incoming)}`).join(' / ')+`（已认领 ${pn(inAssigned)} · 已提货 ${pn(inCarried)}）`);
    else parts.push(inputs.map(e=>e.label).join('/')+'无在途原料');
   }
-  if(outLots.length)parts.push(`成品待运 ${outWaiting} 批`+(outCarrying?` · 搬运中 ${outCarrying} 批`:''));
+  if(outLots.length)parts.push([outWaiting&&`成品待认领 ${outWaiting} 批`,outPickup&&`待提货 ${outPickup} 批`,outCarrying&&`搬运中 ${outCarrying} 批`].filter(Boolean).join(' · '));
   const transitSub=parts.join('；')||'无在途任务';
   if(isField(head)){
    const planted=tiles[0]||{value:'—',sub:''},ripe=tiles[1]||{value:'—',sub:''},phase=tiles[2]||{value:'—',sub:''};
@@ -78,9 +79,9 @@ function productionObjectModel(b){
    const haul=fieldHaulStatus(fieldGroup(head));
    transit={label:'在途任务',value:String(taskCount),sub:[haul?`待运 ${haul}`:'',outCarrying?`在途 ${outCarrying} 批`:''].filter(Boolean).join(' · ')||'无在途任务'};
   }else if(type==='bakery'){
-   const t=productionTargets().bakery,eff=pn(t.stock+t.pending);
-   goal={label:'生产目标',value:pn(t.target),sub:'即食谷物'+(eff+1e-7>=t.target?' · 已达标':'')};
-   current={label:'当前库存',value:String(eff),sub:`原粮 ${pn(resources.foodTypes?.grain||0)} + 面包 ${pn(t.bread)}`};
+   const t=productionTargets().bakery;
+   goal={label:'生产目标',value:pn(t.target),sub:'即食谷物'+(t.stock+t.pending+1e-7>=t.target?' · 已达标':'')};
+   current={label:'当前库存',value:String(pn(t.stock)),sub:`原粮 ${pn(resources.foodTypes?.grain||0)} + 面包 ${pn(t.bread)}`+(t.pending>0?` · 全村待入库面包 ${pn(t.pending)}`:'')};
    transit={label:'在途任务',value:String(taskCount),sub:transitSub};
   }else if(type==='tailor'){
    goal={label:'生产目标',value:Math.round(p2ClothesCoverage()*100)+'%',sub:'衣物覆盖全村'};
@@ -234,10 +235,10 @@ function siteStatTiles(b){
    {label:'面粉',value:storedFlour(b).toFixed(1),sub:reserved>0?'在途预留 '+reserved.toFixed(1):'非即食'}];
  }
  if(t==='bakery'){
-  const tgt=productionTargets().bakery,eff=n(tgt.stock+tgt.pending),flour=n(tgt.flour);
+  const tgt=productionTargets().bakery,flour=n(tgt.flour);
   const fuel=n((resources.firewood||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood')||0:0));
   return [{label:'面粉',value:String(flour),sub:'含建筑缓存'},{label:'木柴',value:String(fuel),sub:'全村可用'},
-   {label:'即食谷物',value:String(eff),sub:'目标 '+n(tgt.target)}];
+   {label:'即食谷物',value:String(n(tgt.stock)),sub:'目标 '+n(tgt.target)+(tgt.pending>0?' · 全村待入库面包 '+n(tgt.pending):'')}];
  }
  if(t==='tailor'){
   const cost=typeof P2_TAILOR_LEATHER_COST==='number'?P2_TAILOR_LEATHER_COST:1;
