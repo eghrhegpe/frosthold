@@ -181,7 +181,7 @@ function renderPage(){
 }
 function toggleWorkOption(key){
  if(key==='grid'){workOptions.grid=!workOptions.grid;shadowDirty=true;syncStockpile();save();return true}
- const r=uiGameAction({type:'setWorkOption',key,enabled:!workOptions[key]});
+ const r=uiGameAction({type:'setWorkOption',key,enabled:!gameApiWorkOption(key)});
  if(!r.ok)return false;
  save();return true;
 }

@@ -4,7 +4,7 @@
 const GAME_API_VERSION=2;
 const GAME_API_DT=0.05;
 const GAME_API_MAX_ADVANCE=3600;
-const GAME_API_WORK_KEYS=['posts','haul','crops','move'];
+const GAME_API_WORK_KEYS=['posts','haul','crops','move','farmReserve'];
 
 function gameApiRound(v,digits=2){
  const p=Math.pow(10,digits);
@@ -314,6 +314,7 @@ function gameApiStateRevision(){
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
+ if(resources.autoFarm)s+='|fixedFarm';
  let h=2166136261>>>0;
  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
  return h.toString(16).padStart(8,'0');
@@ -524,7 +525,7 @@ function gameApiLegalActions(options={}){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
  }
  if(want('setWorkOption'))for(const key of GAME_API_WORK_KEYS){
-  if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key],allowed:true,reasons:[]});
+  actions.push({type:'setWorkOption',key,current:gameApiWorkOption(key),allowed:true,reasons:[]});
  }
  if(want('coverFrost')){
   const frost=p2.frost.quote();
@@ -533,8 +534,12 @@ function gameApiLegalActions(options={}){
  if(want('advance'))actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,revision:gameApiStateRevision(),time:gameApiRound(gameTime,2),actions};
 }
+function gameApiWorkOption(key){return key==='farmReserve'?!!resources.autoFarm:!!workOptions[key]}
 function gameApiSetWorkOption(key,enabled){
- if(!workOptions||!['posts','haul','crops','move'].includes(key))return {ok:false,error:'不支持的工作开关'};
+ if(key==='farmReserve'){
+  setFarmReserve(enabled);
+  return {ok:true,result:{key,enabled:gameApiWorkOption(key)}};
+ }
  workOptions[key]=!!enabled;
  if(key==='posts')for(const v of villagers)v.post=workOptions.posts&&onProduction(v)&&v.job.type==='lumber'&&!v.farmPost?v.job:null;
  if(key==='crops')for(const b of buildings)if(isField(b))syncBeds(b);
@@ -795,7 +800,7 @@ function gameApiExecute(action){
  }
  if(type==='setWorkOption'){
   const key=action.key;
-  if(typeof key!=='string'||!GAME_API_WORK_KEYS.includes(key)||!workOptions||!(key in workOptions))return gameApiFail('不支持的工作开关','badArguments');
+  if(typeof key!=='string'||!GAME_API_WORK_KEYS.includes(key))return gameApiFail('不支持的工作开关','badArguments');
   if(typeof action.enabled!=='boolean')return gameApiFail('setWorkOption 需要布尔值 enabled','badArguments');
   const r=gameApiSetWorkOption(key,action.enabled);
   if(r.ok)refreshHUD();

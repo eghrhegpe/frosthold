@@ -47,7 +47,7 @@ function usage(exitCode = 1) {
   fieldauto <id>                   农田岗位恢复按面积自动分配
   forest <id> <cut|plant> <on|off> 开关护林小屋采伐/种植
   species <id> <oak|pine>          设置护林小屋补种树种
-  work <posts|haul|crops|move> <on|off> 切换作业开关
+  work <posts|haul|crops|move|farmReserve> <on|off> 切换作业开关
   step <秒> / advance <秒>         推进模拟时间（0.05s 的整数倍，单次最多 3600 秒）
 
 状态管理:
