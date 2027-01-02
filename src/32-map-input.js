@@ -79,8 +79,10 @@ function mapTap(p){
    const t=cellAt(p.x,p.z);
    if(t&&!tileInOwnedTerritory(t)){
     const c=territoryCoordAtWorld(t.wx,t.wz);
-    const r=uiGameAction({type:'unlockTerritory',tx:c.tx,tz:c.tz});
-    if(r.ok){save();message(`已解锁领土 (${c.tx}, ${c.tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);if(activePage==='land')renderPage();}
+    territoryPreviewKey=c.tx+','+c.tz;
+    if(activePage==='land')renderPage();
+    const s=typeof gameApiSurveyTerritory==='function'?gameApiSurveyTerritory(c.tx,c.tz):null;
+    message(s&&s.ok?`已预览领土 (${c.tx}, ${c.tz}) · ${s.territory.unlockable?'可在土地面板查看资源并确认解锁':'需先解锁相邻领土'}`:`已选择领土 (${c.tx}, ${c.tz})`);
     return;
    }
   }

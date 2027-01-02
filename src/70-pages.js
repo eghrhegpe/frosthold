@@ -1,7 +1,7 @@
 
 // --- Focused management UI: overview / construction / land / residents ---
 let activePage=lesson?'lesson':'overview';
-let mobileToolDetails=false,managedBuilding=null;
+let mobileToolDetails=false,managedBuilding=null,territoryPreviewKey=null;
 function managedCard(){
  if(!managedBuilding||activePage!=='build')return null;
  const head=managedBuilding.region?.[0]||managedBuilding;
@@ -53,10 +53,20 @@ function worldsOverviewHtml(){
  const sizeNote=f4?'F4 领土为 11×11 世界坐标块，22×22 共 4 块领土、44×44 共 16 块领土，新世界初始拥有中央 4 块（22×22 经营区）。':'默认地形沿用 F1/F3：22~34 为 F1，36 为 F3；宽高决定整张地图的初始经营范围。';
  return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>地形 <select data-world-new-terrain aria-label="新世界地形版本"><option value="default"${f4?'':' selected'}>默认 F1/F3（18~36）</option><option value="f4"${f4?' selected':''}>F4 世界坐标（22/44）</option></select></label>${f4?'<label>边长 <select data-world-new-width aria-label="新世界边长">'+worldNewSizeOptionsHtml(worldNewWidth)+'</select></label><input type="hidden" data-world-new-height value="'+worldNewHeight+'">':'<label>宽 <select data-world-new-width aria-label="新世界宽度">'+worldNewSizeOptionsHtml(worldNewWidth)+'</select></label><label>高 <select data-world-new-height aria-label="新世界高度">'+worldNewSizeOptionsHtml(worldNewHeight)+'</select></label>'}<button data-action="world:new">新建世界</button></div><p class="worldNewHint" data-world-new-summary>将新建：${worldTerrainLabel(tv)} · ${worldNewWidth}×${worldNewHeight} · 总面积 ${total} 格 · 初始经营面积 ${initial} 格。${sizeNote}</p><p class="worldNewHint">新世界使用新的随机种子；旧世界始终保留自己的地形版本与尺寸。新世界默认自由经营，需要时可在「聚落」给世界附加五年挑战。</p><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子、原地形版本和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
 }
+function territoryPreviewHtml(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return '';
+ if(!territoryPreviewKey)return '<div class="listCard" data-territory-preview-hint><div><b>先预览，再解锁</b><small>点击下方相邻领土的「预览」，或直接点击地图上的外围领土，查看森林、岩石与铁矿、水域与河岸、可开垦土地，再决定是否解锁。当前解锁不消耗木材/石料，也没有人口门槛。</small></div></div>';
+ const [tx,tz]=territoryPreviewKey.split(',').map(Number);
+ const s=gameApiSurveyTerritory(tx,tz);
+ if(!s.ok)return `<div class="listCard" data-territory-preview><div><b>领土预览不可用</b><small>${worldEsc(s.error||'无法读取该领土')}</small></div></div>`;
+ const g=s.geography,m=s.minerals,a=s.arable,st=s.territory;
+ const status=st.owned?'已拥有':st.unlockable?'相邻 · 可解锁':'未相邻 · 暂不可解锁';
+ return `<div class="listCard" data-territory-preview="${st.key}"><div><b>领土预览 (${st.tx}, ${st.tz}) · ${status}</b><small>${st.owned?'已纳入当前经营区':st.unlockable?'解锁后即可在此建设、铺路、采集与采矿':'需要先解锁一块与它四邻相邻的已拥有领土；现在只能查看资源分布'}</small></div></div>${st.unlockable?`<div class="pageActions"><button data-action="territory:unlock:${st.tx}:${st.tz}">解锁此领土（无消耗）</button><button data-action="territory:preview-close">收起预览</button></div>`:'<div class="pageActions"><button data-action="territory:preview-close">收起预览</button></div>'}<div class="listCard" data-territory-preview-field="forest"><div><b>森林</b><small>${g.forestCells} 森林格 · ${g.matureTrees} 棵成树 · 可清木材 ${g.clearWood}（候选资源，不是同时作业量）</small></div></div><div class="listCard" data-territory-preview-field="minerals"><div><b>岩石与矿藏</b><small>地表露岩 ${g.visibleRockCells} 格（地表石料 ${g.surfaceStone}） · 地下石料 ${m.stone.remaining}（${m.stone.depositCells} 格矿床） · 铁矿石 ${m.ore.remaining}（${m.ore.depositCells} 格矿床）</small></div></div><div class="listCard" data-territory-preview-field="water"><div><b>水域与河岸</b><small>${g.water} 格水域 · ${g.shore} 格河岸（与水域四邻的陆地格，可考虑渔业与水边布局）</small></div></div><div class="listCard" data-territory-preview-field="arable"><div><b>可开垦土地</b><small>${g.grassAndDry} 格草地/干地（草地 ${g.grassCells} + 干地 ${g.dryCells}） · 3×3 农田候选 ${a.farmAnchors} 处 · 单格耕地候选 ${a.plotAnchors} 处；候选锚点可能重叠，不是可同时建设容量</small></div></div>`;
+}
 function territoryUnlockPanelHtml(){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return '';
  const t=territorySnapshot();
- return `<div class="pageSection" data-territory-panel>领土管理 · 已拥有 ${t.ownedCount}/${t.totalTerritories} 块</div><div class="statGrid"><div class="statCard"><b>${t.ownedCells}</b><small>可经营面积（格） · 总面积 ${t.totalCells} 格</small></div><div class="statCard"><b>${t.ownedCount}/${t.totalTerritories}</b><small>领土数量（每块 11×11 世界坐标块）</small></div></div><div class="listCard"><div><b>解锁相邻领土</b><small>只能解锁与已拥有领土四邻相邻的领土；当前无木材/石料消耗，也无人口门槛。也可直接点击地图上金色边界标出的相邻领土解锁，点击已拥有领土仍可查看/操作当前区域。</small></div></div>${t.unlockable.length?`<div class="pageActions" data-territory-unlock-list>${t.unlockable.map(([tx,tz])=>`<button data-action="territory:unlock:${tx}:${tz}">解锁 (${tx}, ${tz})</button>`).join('')}</div>`:'<p class="pageSub">当前地图已没有可解锁的相邻领土。</p>'}`;
+ return `<div class="pageSection" data-territory-panel>领土管理 · 已拥有 ${t.ownedCount}/${t.totalTerritories} 块</div><div class="statGrid"><div class="statCard"><b>${t.ownedCells}</b><small>可经营面积（格） · 总面积 ${t.totalCells} 格</small></div><div class="statCard"><b>${t.ownedCount}/${t.totalTerritories}</b><small>领土数量（每块 11×11 世界坐标块）</small></div></div><div class="listCard"><div><b>解锁前先看资源</b><small>只能解锁与已拥有领土四邻相邻的领土；当前无木材/石料消耗，也无人口门槛。已拥有领土为绿色边界，相邻可解锁领土为金色边界。点击下方「预览」或地图上的外围领土查看资源分布，再确认解锁。</small></div></div>${territoryPreviewHtml()}${t.unlockable.length?`<div class="pageActions" data-territory-unlock-list>${t.unlockable.map(([tx,tz])=>`<button data-action="territory:preview:${tx}:${tz}">预览 (${tx}, ${tz})</button>`).join('')}</div>`:'<p class="pageSub">当前地图已没有可解锁的相邻领土。</p>'}`;
 }
 function goalState(){
  const pop=villagers.length,cap=popCap();
@@ -314,10 +324,18 @@ $('pageContent').addEventListener('toggle',e=>{
 },true);
 $('pageContent').addEventListener('click',e=>{const heat=e.target.closest('[data-traffic-heat]'),m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]'),cr=e.target.closest('[data-cancel-road]');if(heat){trafficHeatOn=!trafficHeatOn;refreshTrafficHeat();message(trafficHeatText());renderPage();return}if(m){setMode(m.dataset.mode);closePage();return}if(cr){const [x,z]=cr.dataset.cancelRoad.split(',').map(Number);if(cancelRoadJobAt(x,z))renderPage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches||v.hasAttribute('data-forestry')){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=villagerLine(vv);$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
  if(act==='mineral-map'){mineralMapOn=!mineralMapOn;setMode('select');closePage();if(mineralMapOn)message('地下矿产 · 金色石料 · 蓝色铁矿');return}
+ if(act.startsWith('territory:preview:')){
+  const [, ,tx,tz]=act.split(':');
+  territoryPreviewKey=Number(tx)+','+Number(tz);
+  renderPage();
+  return;
+ }
+ if(act==='territory:preview-close'){territoryPreviewKey=null;renderPage();return}
  if(act.startsWith('territory:unlock:')){
   const [, ,tx,tz]=act.split(':');
   const r=uiGameAction({type:'unlockTerritory',tx:Number(tx),tz:Number(tz)});
-  if(r.ok){save();message(`已解锁领土 (${tx}, ${tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);renderPage();}
+  if(r.ok){territoryPreviewKey=null;save();message(`已解锁领土 (${tx}, ${tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);renderPage();}
+  else message(r.error||'无法解锁该领土');
   return;
  }
  if(act==='world:manage'){mobileToolDetails=true;renderPage();scrollPageTo($('pageContent').querySelector('[data-world-manager]'));return}
