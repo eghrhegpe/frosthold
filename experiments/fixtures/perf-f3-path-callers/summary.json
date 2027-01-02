@@ -1,0 +1,105 @@
+{
+  "kind": "frosthold-f3-path-callers",
+  "seconds": 20,
+  "seed": 719,
+  "fixture": {
+    "path": "f3-mid719-32.json",
+    "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb"
+  },
+  "map": "36x36",
+  "runtime": {
+    "bootMs": 195,
+    "advanceMs": 23206,
+    "totalMs": 23526
+  },
+  "start": {
+    "time": 9150,
+    "pop": 32,
+    "cap": 32
+  },
+  "end": {
+    "time": 9170,
+    "pop": 32,
+    "cap": 32,
+    "health": 70,
+    "food": 258.65,
+    "wood": 658,
+    "stone": 6
+  },
+  "snapshotHash": "06ac7084d07bf4f52667ff017dae6a0970e2d3886d7113cc4bfea82ea8ec27c7",
+  "probe": {
+    "calls": 57811,
+    "ok": 57811,
+    "empty": 0,
+    "pathCells": 1498071,
+    "ms": 17103.1,
+    "reserveCalls": 57664,
+    "reserveOk": 21,
+    "reserveFail": 57643,
+    "reserveFailKinds": {
+      "food:unclaimed": 57643
+    },
+    "stockCalls": 57678,
+    "stockNull": 57643,
+    "topCallers": [
+      {
+        "key": "pickupRoute",
+        "count": 57664
+      },
+      {
+        "key": "stepVillagersImpl",
+        "count": 147
+      }
+    ],
+    "topCallerChains": [
+      {
+        "key": "pickupRoute < offerPickupScan < offerPickup",
+        "count": 57664
+      },
+      {
+        "key": "stepVillagersImpl < <anon> < withTickDispatchCache",
+        "count": 147
+      }
+    ],
+    "distinctExact": 324,
+    "exactRepeatedCalls": 57487,
+    "exactRepeatedRate": 0.9944,
+    "distinctCellPairs": 324,
+    "cellPairRepeatedCalls": 57487,
+    "cellPairRepeatedRate": 0.9944,
+    "distinctSameTick": 1619,
+    "sameTickRepeatedCalls": 56192,
+    "sameTickRepeatedRate": 0.972,
+    "distinctStartCells": 10,
+    "distinctTargetCells": 50,
+    "startMultiTargetShare": 0.9999,
+    "targetMultiStartShare": 1,
+    "sampleCallerChains": [
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup",
+      "pickupRoute < offerPickupScan < offerPickup"
+    ]
+  },
+  "notes": [
+    "exact key = (walkConnectivityEpoch,startCell,targetCell); sameTick key = (round(gameTime*100),epoch,start,target).",
+    "topCallers 为栈顶非 findPath 函数名；topCallerChains 为前三个调用帧。",
+    "路径采用情况：本脚本只统计 findPath 直接调用来源；经 reachableApproach 多目标 Dijkstra 的候选评估不在 findPath 计数内。"
+  ]
+}
