@@ -60,150 +60,63 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 ## 测试命令
 
-> 下表耗时/结果为 2026-12-30 在云主机（Linux）、`origin/main` 提交 `a686c5f` 上实测；标注「未复测」的浏览器命令本次文档任务没有运行，不沿用旧耗时。路径统一用 POSIX 正斜杠（Windows 下 Node/Python 同样可执行）。
+先构建再跑测试；当前测试状态与已知基线问题以 [docs/research-current.md](docs/research-current.md) 为准，不在 README 复制历史耗时/通过数。
 
-| 命令 | 内容 | 耗时 / 结果 |
-|---|---|---|
-| `node tests/core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3、工具/食物/健康/狩猎 T9.1–T9.6 等）；本次启动 105 个全新模拟 | **252/252 通过，约 49 秒**（脚本内统计 49,030 ms，墙钟约 50 s） |
-| `node tests/industry-graph.mjs` | 产业组/依赖图/反向推导定向回归（需先 `node build.mjs`）：配方自动生成图、修改配方自动更新、无水磨可建并产出工具、库存/缺工/容量/在途/目标限制分类、四产业复用、教程持久化与隔离 | **9/9 通过，约 1 秒** |
-| `node tests/budget.mjs` | 体积提示 + 构建/场景硬门禁：**硬门禁 3 项**（HTML 是否由当前 src 构建 `build.mjs --check`，旧产物或缺失直接失败；浏览器场景撞号；文件名与文件内 `S<N>.` 标签一致）。`src/*.js` 与 HTML 的字节阈值（参考阈值 455,000 / 490,000 B，历史基线留余量，非性能临界值）**只作增长提示，超出输出 WARN、不影响退出码**；摘要格式 `BUDGET SUMMARY: N/3 hard gates passed; M size warning(s)`。不限制模块数/p2 键，也不做静态解析。`--report` 看体检，`node tools/bloat-report.mjs --json` 输出 JSON。需先 `node build.mjs` | **3/3 硬门禁通过、0 个体积警告，瞬间** |
-| `python3 tests/audit.py frosthold-threejs.html [s1 …]` | **统一浏览器测试入口**：内置 S1–S18 加自动发现的 `tests/scenarios/s19–s53`（34 个场景文件，S35 缺号保留）。原 `world_manager/world_lifecycle/quick_panels/hud_menu_routes/inspect_browser/forester_browser/build_catalog/starter_layout/ui_visual_quality/first30_browser/check_align` 已全部并入 S48–S53 并退役独立脚本；一次运行共享一个 Chromium 与一把跨 worktree 锁，每个场景仍独立 context/localStorage。不传场景名跑全部（较慢，仅发布/全量），传 `s48` 等只跑对应场景；以末尾 `SUMMARY: x/y passed` 为准。覆盖映射见 [docs/frontend-test-unification.md](docs/frontend-test-unification.md) | 本次迁移实测分场景见该文档 |
-| `python3 tests/test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件等 | **10/10 通过，瞬间** |
-| `python3 tests/audit.py frosthold-threejs.html s53` | 建筑网格对齐（网格中心 vs 占地格质心）已并入统一场景 S53，逐项 PASS/FAIL，末尾计入 SUMMARY | **本次实测 32/32 通过，约 7 秒** |
-| `python3 tests/audit.py frosthold-threejs.html s46` | 旧 `tests/touch_browser.py` 已退役；迁移覆盖尚未被其他场景覆盖的交互：单指拖动切双指缩放、touchCancel 与撤回不提交、相机与规划预览独立、小屏/横屏控件可达、相邻空瓦/屋顶遮挡/轮廓线拾取、桌面鼠标道路拖拽与 Escape 取消、真实施工队列与完工通车。详见 [docs/test-convergence.md](docs/test-convergence.md) | **本次 2027-01-01 实测 23/23 通过，约 35 秒** |
-| `python3 tests/profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时。**旧写约 10 秒，本次未复测** | 浏览器；未复测 |
-| `python3 tests/audit.py frosthold-threejs.html s52` | 原 `first30_browser.py` 已退役并入 S52：自由经营入口附加/解除五年挑战、统一世界存档、`?first30` 新入口与旧挑战槽迁移 | **本次实测 6/6 通过，约 25 秒** |
-| `node tests/verify_people_r5.mjs` | 统一「人」实验的 Node 校验（学校/年龄 + 家庭/生育共用一套开关、旧档键迁移与存档往返），不启动浏览器，需先 `node build.mjs`。市场、贸易、早霜等其它实验另有各自的 `tests/verify_*` 脚本，覆盖范围以各文件头注释为准 | **41/41 通过，瞬间（<1 s）** |
-| `node build.mjs --check` | 只检查磁盘上的 HTML 是否与当前 `src/` 一致（不写盘） | 瞬间；本次通过 |
-| `node tests/core.mjs --update-golden` | 重写 `tests/golden.json`，**仅当有意改数值/平衡时用**；运行规模与默认回归同量级（本次未单独执行） | 约 49 秒量级，未单独计时 |
+| 命令 | 用途 |
+|---|---|
+| `node build.mjs` / `node build.mjs --check` | 由 `src/` 拼出 `frosthold-threejs.html`（不入库）/ 只校验产物是否与源码一致 |
+| `node tools/test-plan.mjs quick` | 按变更选择并运行日常游戏快速回归（`tools/test-plan.mjs` + `tools/test-matrix.json`） |
+| `node tests/test-plan.mjs quick` | 测试选择器/缓存/证据工具自身的自检（`TEST PLAN CONTRACTS`），不是游戏快速回归 |
+| `npm run test:changed -- --base=origin/main --reuse` | 开发分支按改动域选测并复用有效凭证 |
+| `npm run test:core` / `npm run test:full` / `npm run test:release` | 核心回归 / 全量 / 发布门禁（默认后台并行；串行加 `--serial-core`） |
+| `python3 tests/audit.py frosthold-threejs.html [sN ...]` | 统一浏览器审计入口；不传场景跑全部（较慢，仅发布/全量），使用跨 worktree 锁，详见 [docs/frontend-test-unification.md](docs/frontend-test-unification.md) |
+| `node tests/core.mjs --update-golden` | 仅当有意改数值/平衡时重写 `tests/golden.json`，不要“红了就 update” |
+| `node tools/research-index-check.mjs` | 校验研究索引路径、SHA-256、提交与替代关系（手动运行） |
 
-日常改模拟先跑第一行；浏览器审计、截图、画像类留到改了表现层或发版前再跑。
-
-云端/无缓存环境：浏览器测试的 `tests/harness.py` 会优先用 `tests/vendor/` 里的 Three.js r180 本地镜像（`three.module.js`、`three.core.js`、`addons/controls/OrbitControls.js`，MIT；仅改服务的测试 HTML，生产模板仍走 CDN），避免冷启动从 jsDelivr 拉 2 MB 拖到 30–60 秒超时；删除 `tests/vendor/` 即自动回退 CDN。
-
-浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。等待者在 `.git/frosthold-browser.lock.queue/` 登记 FIFO 排队票，短探针反复释放/重抢不会插队饿死等待中的长审计。排队与等待持有者两阶段上限默认均为 300 秒（`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 兼容总上限，`FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT` / `FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT` 可分别调）；输出显示排队位置、持有者和已等时长；`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python3 tests/test_browser_lock.py`。
-
-场景文件 `tests/scenarios/s<N>_<name>.py` 启动时会校验编号唯一、且文件名前缀与文件内 `S<N>.` 检查标签一致；数字撞号或标签不一致直接非零退出并列出问题文件（纯扫描函数 `audit.scan_scenario_files`，单测见 `tests/test_audit_scenarios.py`；无 `S<数字>.` 标签的文件不检查）。`open_game` 对导航瞬态超时最多重试一次，仍失败则照常报错，不会放宽任何断言。
+浏览器测试共用 `.git/frosthold-browser.lock` 串行排队；短探针不要插队。`tests/golden.json` 只有有意改数值时才更新。
 
 ## 目录结构
 
-- `src/template.html` — 页面壳，模块体位置留占位符 `/*__FROSTHOLD_MODULE__*/`
-- `src/00-scene.js` — 渲染器/场景/相机、材质、地形与树石矿实例、溪流、raycaster
-- `src/10-defs-buildings.js` — 季节系数、建筑定义、全局状态、建筑网格与放置规则
-- `src/20-villagers.js` — 村民外观几何、住所点位缓存、生成村民
-- `src/25-stockpile.js` — 堆场 3 个 InstancedMesh 与同步
-- `src/30-bootstrap-input.js` — 初始建筑/村民、工具切换、检视面板、旋转与拆除
-- `src/31-placement.js` — 网格吸附、道路寻路与计费、耕地预估、预览、撤回与确认
-- `src/32-map-input.js` — 地形拾取、触屏手势、镜头控制、拖动规划和鼠标操作
-- `src/35-hud.js` — 人口/食物上限、HUD 与季节刷新、狼群警示条
-- `src/40-pathfinding.js` — 可行走格、寻路 `findPath`、工地接近点、派遣村民
-- `src/45-villager-ai.js` — 岗位分配、沿路移动、释放/分配空闲村民、村民状态机
-- `src/50-world-step.js` — 施工外观、狼群突袭与清除、哨塔射击、`stepWorld`
-- `src/60-persistence-loop.js` — 存档读档、定时存档、resize、rAF 主循环
-- `src/70-pages.js` — 四个管理页渲染与点击事件、1 Hz 刷新、启动收尾
-- （`src/` 下的 `.js` 按文件名顺序拼接进同一模块作用域，片段间无 import/export）
-- `tests/` — `core.mjs`、`audit.py`、`profile.py`、`shots.py`、`harness.py`、`scenarios/s19–s53`、`golden.json` 及基线截图/日志
-- `build.mjs` — 构建脚本（`--check` 只校验不写盘）
-- `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）
-- `docs/banished-remake-plan.md` — 放逐之城 Banished 复刻规划书：系统拆解、现状对照、Phase 1–4 路线图与子代理任务卡
-- `docs/labor-clarity.md` — 劳动力展示口径（主岗位 + 差事）、四桶去向、公共劳动自动派工与固定农职农闲协助的改动说明
+- `src/` — 按文件名顺序拼接进同一模块作用域的游戏源码（无 import/export）；`build.mjs` 负责合并为单文件 HTML
+- `tests/` — `core.mjs`、`audit.py`、`harness.py`、`scenarios/`、`golden.json` 等回归与浏览器测试
+- `experiments/` — 合法经营/性能研究脚本、夹具与可复现证据；长周期研究不默认进入 quick
+- `tools/test-plan.mjs`、`tools/test-matrix.json` — 游戏测试选择器与矩阵
+- `docs/research-current.md` — 当前有效研究结论、适用边界与未解决问题（L0，日常优先读取）
+- `docs/research-index.json` — 实验索引（L1，提交/输入输出哈希/状态/替代关系）
+- `docs/research-assets-2027-01-02.md` — 研究资产整理、体积与重复审计说明
+- `tools/research-index-check.mjs` — 索引校验脚本
+- `REPORT.md` — 修复/优化报告（只由整合者维护）
+- 历史规划与验收：[docs/banished-remake-plan.md](docs/banished-remake-plan.md)、[docs/round4-report.md](docs/round4-report.md)、[docs/round5-report.md](docs/round5-report.md)、[docs/round6-report.md](docs/round6-report.md)
 
 ## 并行 / 多子代理开发约定
 
-- 每个分支各自用 `git worktree`，互不切换目录；**写入范围不相交**（不同文件才并行），跨文件改动由单分支独占。
-- 分支只提交 `src/` 或 `tests/` 源文件，**不要提交 `frosthold-threejs.html`**（不入库）；合并后由整合者统一 `node build.mjs` 生成。
-- 新 worktree 先 `node build.mjs`，日常只跑 `npm run test:changed -- --base=origin/main --reuse`（按改动域选短组，不再无条件跑 `core.mjs` 或全量浏览器审计）；`npm test` 默认也是快速验证，完整 core 用 `npm run test:core` / `npm run test:full`（默认后台并行 T6.4，约 2 分 45 秒、524 项；需要串行用 `--serial-core`），发布前显式跑 `npm run test:release`。
-- 浏览器测试（统一 audit 场景 / profile / shots）有跨 worktree FIFO 互斥锁（持有者进程已死时立即破锁，排队/等待持有者分别计时，默认各最多 300 秒；短探针不能插队），`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
-- `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
-- `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。
+- 每个分支使用独立 `git worktree`，互不切换目录；并行任务保持写入范围不相交，跨文件改动由单分支独占。
+- 分支只提交源码、测试或文档，**不要提交 `frosthold-threejs.html`**；合并后由整合者统一 `node build.mjs`。
+- 日常改模拟优先 `npm run test:changed -- --base=origin/main --reuse`；完整 core 用 `npm run test:core` / `test:full`，发布前显式跑 `npm run test:release`。测试门禁分层和当前已知基线失败见 [docs/research-current.md](docs/research-current.md)。
+- 浏览器测试（audit / profile / shots）共用跨 worktree FIFO 互斥锁；不要并发跑全量浏览器审计。
+- `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新；`REPORT.md` 只由整合者维护，子代理不要改它。
 
-## 路线图（Banished 复刻）
+## 路线图与历史报告
 
-按《放逐之城 Banished》的核心生存循环分四期推进，每期都是一个能玩出差别的垂直切片：
+早期放逐之城复刻路线图、阶段验收与实验记录保留在 [docs/banished-remake-plan.md](docs/banished-remake-plan.md)、[docs/round4-report.md](docs/round4-report.md)、[docs/round5-report.md](docs/round5-report.md)、[docs/round6-report.md](docs/round6-report.md) 及 `docs/` 下的日期报告。当前项目状态、有效结论与待解决问题以 [docs/research-current.md](docs/research-current.md) 和 `src/`、测试为准。
 
-| 阶段 | 目标 | 关键切片 |
-|---|---|---|
-| **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场 ✅、1.2 冬季取暖与告警（HUD 变红 + 总览红条 ✅，s18/s19）、1.3 采集小屋 ✅、1.4 新建筑模型与建造条 ⏳ |
-| **Phase 2 四条命脉** | 工具、食物多样性、健康、幸福四条约束同时收紧 | 2.1 铁矿石与铁匠铺 ✅（`12-p2-tools.js`，T9.1/T9.2、s20）、2.2 食物分品类 ✅（`13-p2-food-types.js`，T9.3/T9.6、s21）、2.3 健康与幸福度 ✅（`15-p2-wellbeing.js`，T9.4、s23）、2.4 狩猎小屋 ✅（`14-p2-hunter.js`，T9.5、s22） |
-| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1+3.2 统一「人」实验 🧪 默认关（`p2.peopleEnable()` / `?family=1` / `?people=1`；学校+家庭+年龄共用 `v.age` 与单一开关；`isMinor/isAdult/canWork/isEducated` 分开）、3.3 衣物与裁缝铺 ✅ 原型（s28）、3.4 仓储与市集 ✅ 补全切片（s29：仓库拆存守卫 + 市集多品类营养加成） |
-| **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站 ✅ 原型（复用旅商/账本，s31，默认未建站行为不变）、4.2 流民 ⏳、4.3 早霜冻害 🧪 默认关（`resources.frostExperiment=true`，API 在 `p2.frost`，s32）、4.4 地形/桥 ⏳ |
+## 云主机开发（Linux / bash）
 
-各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`；R4 整合/验收见 `docs/round4-report.md`，R5 收口见 `docs/round5-report.md`，R6 减复杂/旧接口退休见 `docs/round6-report.md`。
-
-### 云主机开发（Linux / bash）
-
-- 项目目录：`/home/user/frosthold`（`origin/main` 当前提交 `a686c5f`：食物账本改为单一来源，旧档迁移收口到读档边界）。R4/R5/R6 的整合与收口见 [round4-report.md](docs/round4-report.md)、[round5-report.md](docs/round5-report.md)、[round6-report.md](docs/round6-report.md)。
-- 构建与核心回归可运行 `node build.mjs && node tests/core.mjs`。
-- 自由经营的建造菜单可开启「固定伐木岗（实验）」，默认关闭。固定农职先分配。自由劳工按原有任务顺序接活，首次领到可达的伐木或补种任务后入岗。伐木工保留所属伐木场，缺少本职工作时可搬运或参与公共建设。达到库存线或目标暂被同伴占用时保留岗位。按当前林业模式，场内没有可砍或可种的目标时，工人完成当前任务、再次空闲后离岗。手动暂停释放岗位。人员面板的生产人数只计现场作业，支援不含搬运本场木材。空闲、赴岗和自运也占岗位。
-- 用 `node tests/core.mjs --posts` 复现伐木岗实验。默认地图和种子 12345，每组分别关闭、开启固定岗位，模拟 180 秒。普通开局、生产者自运、开局少 1 人三组分别比较。第 20、75、120 秒下达民居订单，第 60 至 80 秒设置伐木停产线为零。
-  - `wood` 统计伐木场产出，排除工地清障。`working` 和 `busy` 分别为已过安置期居民现场作业和非空闲时间占比，后者包含走路。`distance` 累加全员每步位移。`houses` 逐栋列出下单至建成的秒数，工期可能重叠。
-  - `changes` 和 `switches` 分别统计相邻非空生产任务和主岗位的类型变化，跨越空闲期，不计同类建筑间的调动。`interrupts` 统计已接受的主动中断，`support` 为固定伐木工支援人秒。
-- 村民意图回放可运行 `node tests/core.mjs --intents --verbose`。在脚本名后加旧版 HTML 路径可对照支持 `interruptTask` 的旧构建。九格田对照比较保持两人和减一人立即恢复的收完时间及原粮总量（含在途和落地）。另用旧式双垄农场做四次减员回放统计全员，并跑 300 秒自由经营。
-  - `reclaims` 记录减员后两秒内回到同一任务的次数，连片田按田区、伐木按伐木场判断，组内换格或换树不算改派。`aba` 记录两秒内连续两次减员中断后从 A 转到 B 又回到 A 的次数。调整人数后立即恢复也会触发重领，需结合整组完工时间判断。
-  - `resetTimer` 累加减员清掉的个人生产计时器读数，不能直接换算成整组延误或减产。`interruptedApproach` 是被中断前采样到的赴岗距离，其中可能有大量有效行程。`retreat` 按最后一段行进方向估算两秒内最大回退距离并累加，单位为地图格。
-  - 仅监测通过 `interruptTask` 接受的中断。寻路失败、直接拆除等绕过该入口的情况不计入报告。
-- 浏览器子集：当前外部场景范围为 s19–s53（S35 缺号保留），例如 `python3 tests/audit.py frosthold-threejs.html s48 s49`；不传场景名时默认跑内置 S1–S18 与全部外部场景（全量较慢，仅发布/集成使用）。日常按改动域跑 `npm run test:changed -- --base=origin/main --reuse`。
-- 云主机 `git push`：仓库级 credential helper 从 `~/.config/gh/hosts.yml` 读现有 GitHub OAuth token，无需把密钥写入仓库；`git push origin main` 已在云端验证。
+- 项目目录：`/home/user/frosthold`；构建与快速验证：`node build.mjs && node tools/test-plan.mjs quick`（测试工具自检用 `node tests/test-plan.mjs quick`）。
+- 云主机 `git push`：仓库级 credential helper 从 `~/.config/gh/hosts.yml` 读现有 GitHub OAuth token，无需把密钥写入仓库。
 - 浏览器互斥锁在共享 `.git/frosthold-browser.lock`；多个 worktree 的浏览器测试自动排队，不要并发跑全量 audit。
 
-## 已知限制
+## 子代理与收尾约定
 
-1. **CDN 联网依赖**：Three.js 走 jsDelivr，断网打不开；需离线版可内联 `three.module.js` 或改 importmap。
-2. **真机 GPU 性能未验证**：只在 headless SwiftShader 下跑过，不代表真实帧率；可在真实浏览器控制台看 `document.body.dataset.fps`。
-3. **金快照对数值敏感**：任何数值/平衡改动都会让 T6.2 变红，先看 diff 是否符合预期，再决定是否更新基线。
-
-## low 模式子代理补充约定（扩展上一节）
-
-### 1. 模型与成本
-
-- 派 CLI 子代理**只用默认模型 DeepSeek V4.1 Flash + `--effort low`**，**禁止使用 Pro / 高价模型**。
-- 实测成本参考：
-  - Flash + low：一次约 1 分钟，消耗十几到一百多活动额度。
-  - DeepSeek V4 Pro：一次约 17 分钟，消耗 574 活动额度。
-
-### 2. 标准启动命令（PowerShell，UTF-8 管道）
-
-```powershell
-$OutputEncoding = [Text.UTF8Encoding]::new($false)
-Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务名>" --permission-mode always_allow --effort low --output-format text *> log.txt
-```
-
-### 3. 并行纪律
-
-- 每个任务一个 `git worktree` + 独立 `exp/<任务名>` 分支。
-- **写入范围互不相交**：一个文件只归一个子代理。
-- 子代理只 `git add` 自己的文件并提交，**不碰 `REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`**。
-- 子代理自己跑 `node build.mjs` + `npm run test:changed -- --base=origin/main --reuse`（按改动域短组；不要无条件跑 `core.mjs` 或全量 `audit.py`）。
-- 需要浏览器的测试只跑相关场景（如 `python3 tests/audit.py frosthold-threejs.html s14` 这种子集）：`tests/harness.py` 会用文件锁把浏览器测试串行化，并发排队只会变慢。
-
-### 4. 任务粒度建议
-
-- low 模式适合 1–3 分钟能收工的小任务：加一个测试场景、单文件小优化、文档更新。
-- 高风险重构不要交给 low，宁可由主代理直接做。
-
-### 5. 同一会话续接与推理强度
-
-- 续接同一子代理会话：`doubao --resume <session_id> -p - -C "_worktrees\<任务名>" --permission-mode always_allow --effort low --output-format text`。`session_id` 在首次运行输出第一行 JSON 里（`{"type":"session","session_id":"…"}`）；`--export <session_id>` 可只读导出历史（`[{query,response}]`）。实测同一文件两步任务（第 1 步 51.5 s、续接第 2 步 49.4 s）上下文保留、各自提交，适合"先做 A、再在同一文件上基于 A 做 B"的连续优化。
-- `--effort medium`（仍用默认 Flash）：实测 73.9 s（low 约 52 s），适合需要读大量现有代码、自己调浏览器测试的场景；`--effort low` 适合单文件、验收标准明确的小任务。
-
-### 6. 收尾
-
-整合者合并在 main worktree（分支 `main`）上按累计变更选测。集成基线只写主工作树的 `.test-integration/main-baseline.json`，与共享测试缓存 `.git/frosthold-test-cache/` 分离；只有主工作树干净、全部通过且测试前后 HEAD/树/基线祖先关系不变才推进（quick 不推进）：
+- 派 CLI 子代理默认用 DeepSeek V4.1 Flash + `--effort low`，不使用 Pro/高价模型，除非用户明确指定。
+- 每个任务独立 `git worktree` + `exp/<任务名>` 分支；子代理只 `git add` 自己的文件并提交，不碰 `REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`；完成后运行 `node build.mjs` 与定向测试（或 `npm run test:changed -- --base=origin/main --reuse`）。
+- 整合者在合并后统一构建、选测并收口；集成基线记录在 `.test-integration/main-baseline.json`，测试缓存位于 `.git/frosthold-test-cache/`。日常 `changed/quick` 默认复用有效凭证，完整/发布门禁才强制全量实跑：
 
 ```powershell
 node build.mjs
 npm run test:changed -- --base=last-verified --record-base
-```
-缺少基线时 `--base=last-verified` 会直接报错，不会退回 `HEAD~1`；首次集成显式传 `--base=<上次集成提交>`。已有可信基线后，普通推进只接受 `--base=last-verified` 或与当前基线 head 相同的显式 base，不能借显式 base 跳过未验证提交；确需重建时用 `full --base=<commit> --record-base --reset-baseline`。推进在 `.test-integration/locks/` 文件锁内复核并写入，并发推进只有一个成功。changed/quick 默认复用有效凭证（`--no-reuse` 强制实跑；full/release 也强制实跑）。显式全量/发布门禁才跑完整套件：
-
-```powershell
 npm run test:full
 npm run test:release
 ```
 
-更新 `REPORT.md`，之后清理 worktree 和分支：
-
-```powershell
-git worktree remove --force _worktrees\<任务名>
-git branch -D exp/<任务名>
-```
+- 收口后更新 `REPORT.md`，再清理对应 worktree 与分支。
