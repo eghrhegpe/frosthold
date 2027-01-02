@@ -990,12 +990,10 @@ function gameApiWatchForecast(x,z,existingWatches){
 // Natural growth first advances a timer, then attempts a separate admission.
 // A quotation is not a prediction of when a new resident will actually arrive.
 function gameApiGrowthQuote(){
+ if(p2.peopleEnabled?.())return {mode:'family',status:growthBlockReason(),natural:null,note:'此世界按家庭规则增长，不使用普通自然增长计时器。'};
+ if(SCENARIO.policies.immigration.mode!=='growth')return {mode:'nonNatural',status:{code:'modeDisabled',text:'此场景不运行普通自然增长计时器。'},natural:null};
  const current=growthBlockReason(),pop=villagers.length,food=resources.food??0;
  const rnd=x=>gameApiRound(x,4),room=popCap()-pop;
- if((typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())||SCENARIO.policies.immigration.mode!=='growth'){
-  return {mode:p2.peopleEnabled?.()?'family':'nonNatural',status:current,
-   natural:null,note:'此模式不使用普通自然增长计时器；以下不套用单人迁入估算。'};
- }
  const n=pop+1,cost=GROWTH_FOOD_RESERVE,after=food-cost,floor=admissionCashFloor(n);
  const out=foodOutlook(Math.max(0,after),n,true),need=cost+out.requiredOpening;
  const natural=naturalFoodTrend(foodOutlook());

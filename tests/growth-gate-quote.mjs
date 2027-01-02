@@ -18,4 +18,8 @@ p.autumn();
 for(let i=0;i<4;i++){sim.seedBuild('plot',...api.sites('plot',1)[0]);sim.buildings.at(-1).sown=[{id:'barley',heat:100}]}
 const crops=read(21.9);assert.equal(crops.firstGate,'admission');assert.equal(crops.timerEligible,true);assert.equal(crops.settlement.passes,false);assert.ok(crops.forecast.expectedHarvest>0);assert.equal(read(22).admissionPossibleNow,true);
 const cut=crops.forecast.requiredBeforePaymentExclusive;assert.ok(cut<22);assert.equal(read(cut-.001).forecast.passes,false);assert.equal(read(cut+.001).forecast.passes,true,'dated arrival inverse correctly predicts boundary');
+const off=bootGame(11,{tutorial:false,variantPatch:s=>{s.policies.immigration.mode='off'}});const offRoot=off.snapshot.capture(),disabled=off.api.explain({topic:'growth'}).growth;
+assert.equal(disabled.mode,'nonNatural');assert.equal(disabled.status.code,'modeDisabled');assert.equal(disabled.natural,null);assert.ok(off.snapshot.compare(offRoot,off.snapshot.capture()).equal);
+sim.p2.people.setEnabled(true);const familyRoot=snapshot.capture(),fg=api.explain({topic:'growth'}).growth;
+assert.equal(fg.mode,'family');assert.equal(fg.natural,null);assert.equal(fg.status.code,api.observe().population.growthBlock.code);assert.ok(snapshot.compare(familyRoot,snapshot.capture()).equal);
 console.log('Growth quote: real strict blueprint + controlled eligibility chain, crossing cash and dated-harvest boundaries, queries read-only');
