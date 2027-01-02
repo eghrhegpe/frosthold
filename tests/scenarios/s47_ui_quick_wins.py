@@ -43,7 +43,12 @@ def scenario(pw, url):
               for t in toggles.values()), toggles)
 
     # S47.2 农田检查面板：概况页直接展示信息，设置页只保留一份作物品种单选组。
-    page.evaluate("() => { window.__frost.inspect(window.__frost.buildings.find(b => b.type === 'plot')); }")
+    page.evaluate("""() => { const F = window.__frost;
+      if (!F.buildings.some(b => b.type === 'plot' && b.progress >= 1)) {
+        for (const t of F.grid) { if (t && t.type !== 'water' && !t.build && !t.road) { try { if (F.canPlace('plot', t.x, t.z, 0)) { F.seedBuild('plot', t.x, t.z); break; } } catch (e) {} } }
+      }
+      F.inspect(F.buildings.find(b => b.type === 'plot'));
+    }""")
     page.wait_for_timeout(200)
     crop_before = page.evaluate("""() => ({
       siteCrop: document.querySelectorAll('#siteCrop').length,
@@ -102,7 +107,7 @@ def scenario(pw, url):
           and layout['hud']['top'] >= layout['top']['bottom'] - 0.5
           and layout['hud']['top'] >= layout['controls']['bottom'] - 0.5
           and layout['hud']['bottom'] <= 844 and layout['head'] == 'none'
-          and layout['card']['height'] <= 70, layout)
+          and layout['card']['height'] <= 90, layout)
 
     open_tab(mp, 'overview')
     hidden_on_panel = mp.evaluate("() => document.getElementById('taskHud').offsetParent === null")

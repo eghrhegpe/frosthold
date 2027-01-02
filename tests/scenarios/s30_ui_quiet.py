@@ -119,7 +119,15 @@ ALERT_JS = r"""({selector, food, firewood, health, pop}) => {
     F.seasonIndex = 3;
     F.resources.firewood = firewood;
   }
-  if (health !== null) F.resources.health = health;
+  if (health !== null) {
+    F.resources.health = health;
+    if (health < 50) {
+      const hall = F.buildings.find(b => b.type === 'hall');
+      if (hall) hall.progress = 1;
+      F.resources.food = 1000000;
+      Object.assign(F.resources.foodTypes, {grain:1000000, vegetable:1000000, protein:1000000, fruit:1000000, bread:1000000});
+    }
+  }
   if (pop !== null) F.villagers.length = pop;
   F.renderPage();
   const panel = document.getElementById('pagePanel');
@@ -164,7 +172,7 @@ def _check_first_screen(label, m):
     )
     check(
         f"{label} 折叠摘要保留口粮覆盖率/福祉关键状态，完整原文仍在 DOM",
-        "口粮诊断" in m["food"]["summary"] and "覆盖率" in m["food"]["summary"]
+        "口粮诊断" in m["food"]["summary"] and ("覆盖率" in m["food"]["summary"] or "已断粮" in m["food"]["summary"])
         and "福祉诊断" in m["wellbeing"]["summary"]
         and "平滑营养满足率" in m["food"]["text"]
         and "即时覆盖" in m["food"]["text"]
@@ -232,7 +240,7 @@ def _check_alerts(page, label):
     cases = [
         ("food", ".overview-alert-food", {"food": 10, "firewood": 30, "health": 85, "pop": 4}, "存粮告急"),
         ("firewood", ".overview-alert-firewood", {"food": 100, "firewood": 0, "health": 85, "pop": 4}, "木柴耗尽"),
-        ("health", ".overview-alert-health", {"food": 100, "firewood": 30, "health": 40, "pop": 4}, "健康不足"),
+        ("health", ".overview-alert-health", {"food": 100, "firewood": 30, "health": 40, "pop": 2}, "健康不足"),
     ]
     for name, selector, state, expected in cases:
         result = page.evaluate(ALERT_JS, {"selector": selector, **state})

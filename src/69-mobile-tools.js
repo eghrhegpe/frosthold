@@ -78,9 +78,9 @@ function overviewItems(){
 // 二者都不负责聚落内部搬运。土地工具只保留框选类地形操作。
 const buildGroups=[
  ['village','house','聚落',['house','watch','school','dorm']],
- ['food','food','食物',['gather','plot','hunter','mill','bakery']],
+ ['food','food','食物',['gather','plot','fisher','hunter','mill','bakery']],
  ['production','build','生产',['lumber','woodcutter','stonePit','mine','blacksmith','tailor']],
- ['logistics','granary','物流',['road','stoneRoad','granary','barn']],
+ ['logistics','granary','物流',['road','stoneRoad','granary','barn','warehouse']],
  ['trade','market','贸易',['market','tradingPost']],
  ['land','land','土地工具',['quarry','fell','clearLand','demolish']]
 ];
@@ -190,7 +190,6 @@ function quickItems(page){
     })(),
     {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+surfaceRockWorkSeconds(null)+' 秒 · 每块 1 石料 · 不再生'},
     {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 '+CLEAR_TREE_WOOD+' 木材 · 每块岩石 1 石料'},
-    {key:'demolish',icon:'🧹',label:'拆除',short:'拆除',value:count(t=>t.road||t.roadSite)+buildings.filter(b=>b.type!=='hall').length,detail:'框选拆除树木、岩石、道路与建筑：树石派工清障，建筑按规则回收木材（未完工退已送木材），在建道路全额退、已建成道路/桥回收 50%；议事厅/仍住人的民居/有库存的仓库自动跳过'},
    {key:'tasks',icon:'⛏️',label:'清障任务',short:'清障',value:excavations.length,
     detail:excavations.map(q=>`${q.t.roadSite?'道路 · ':''}${q.trees?'伐木':'采石'} (${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'清理中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
   ];
@@ -198,10 +197,12 @@ function quickItems(page){
   const icons={food:'🍞',flour:'🥣',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
  return [
   ...Object.entries(flowKeys).map(([key,label])=>({
-    key,label,short:{grain:'原粮',food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key],icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
+    key,label,short:{grain:'原粮',food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key],icon:icons[key],value:Math.floor(typeof industrialStockTotal==='function'?industrialStockTotal(key):(resources[key]||0)),detail:()=>{
      const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
       key==='firewood'&&seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽，冬季取暖受影响':'';
-     return (extra?extra+'<br>':'')+stockTrend(key);
+     const wh=typeof industrialWarehouseSlots==='function'&&industrialWarehouseSlots(key)&&typeof industrialWarehouseTotal==='function'?industrialWarehouseTotal(key):0;
+     const split=wh>0?`中央 ${Math.floor(resources[key]||0)} · 工业堆场 ${Math.floor(wh)}<br>`:'';
+     return (extra?extra+'<br>':'')+split+stockTrend(key);
     }
   })),
    {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`可直接食用 · 面粉 ${Math.floor(totalFlour())}（非即食）· 面包 ${Math.floor(Number(resources.foodTypes?.bread)||0)} · 水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
@@ -252,10 +253,10 @@ function quickPanel(content,page){
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
    content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}">
     <div class="quickAlerts" role="status"></div>
-    ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
+    ${page==='people'?'<p class="quickPopulation pageSub"></p><p class="quickBuckets pageSub"></p>':''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
      <div class="toolInfo quickInfo" id="${detailId}" role="region" data-ui-surface="contextual" aria-labelledby="quickTitle" ${economy?'':'hidden'}><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
-     ${page==='land'?'<div class="pageActions"><button data-open-build-group="land">打开土地工具</button></div>':''}
+     ${page==='land'?'<div class="pageActions"><button data-open-build-group="land">打开土地工具</button><button data-traffic-heat="1">交通热力</button></div>':''}
      ${settlement?`<div class="settlementChallenge"><button data-action="world:manage" data-world-quick>当前：${worldEsc(WORLD.name||'世界')} · 管理世界 ›</button></div>`:''}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
@@ -270,6 +271,19 @@ function quickPanel(content,page){
   const homes=buildings.filter(b=>b.type==='house'&&b.progress>=1).length;
   const text=`人口 / 住房容量 ${villagers.length}/${popCap()} · 住宅 ${homes} 座 · 空闲 ${items[0].value} 人`;
   if(population.textContent!==text)population.textContent=text;
+ }
+ const buckets=content.querySelector('.quickBuckets');
+ if(buckets&&typeof laborBuckets==='function'){
+  const lb=laborBuckets(), total=lb.working+lb.traveling+lb.idle+lb.settling;
+  const text=`劳动力实时去向：工作/施工 ${lb.working} · 正在移动 ${lb.traveling} · 未分配 ${lb.idle} · 暂不能上岗 ${lb.settling}（合计 ${total}/${villagers.length} 人）`;
+  if(buckets.textContent!==text)buckets.textContent=text;
+ }
+ const heat=content.querySelector('[data-traffic-heat]');
+ if(heat){
+  const text=typeof trafficHeatOn!=='undefined'&&trafficHeatOn?'关闭交通热力':'交通热力';
+  if(heat.textContent!==text)heat.textContent=text;
+  const on=typeof trafficHeatOn!=='undefined'&&!!trafficHeatOn;
+  if(heat.getAttribute('aria-pressed')!==String(on))heat.setAttribute('aria-pressed',String(on));
  }
  const detailEl=content.querySelector('#'+detailId);
  if(detailEl)detailEl.hidden=!item;

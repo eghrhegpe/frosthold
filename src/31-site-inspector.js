@@ -31,7 +31,7 @@ function siteBaseFacts(b,facts){
   industrialWarehouseNormalize(b);
   const total=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null),cap=industrialWarehouseCapacity();
   const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b);
-  return ['🏭',n(total)+'/'+cap,'工业堆场',(buildingDefs.warehouse.desc||'')+` 占用：木 ${n(industrialWarehouseStored(b,'wood'))}(途 ${n(byRes.wood)}) · 石 ${n(industrialWarehouseStored(b,'stone'))}(途 ${n(byRes.stone)}) · 矿 ${n(industrialWarehouseStored(b,'ore'))}(途 ${n(byRes.ore)})。在途预留 ${n(reserved)} · 剩余 ${n(room)}${room<=1e-9?'（已满）':''}。`];
+  return ['🏭',n(total)+'/'+cap,'工业堆场',`在「设置」里分别开关木材、石材、矿石的接收；关闭接收不影响已有库存取用，无需岗位。${room<=1e-9?'仓容已满。':''}`];
  }
  const key=siteStockKey(t),stop=facts?.stop;
  const stock=stop?productionNumber(stop.basis==='heatingSupply'&&stop.physical!=null?stop.physical:stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
@@ -99,7 +99,7 @@ function siteStatTiles(b){
   const up=buildingUpgrade(b);
   return [{label:'改造进度',value:n(b.upgradeProgress*100)+'%',sub:up?up.workLabel:''},
    {label:'施工人员',value:String(b.workers.length),sub:'人'},
-   {label:'施工期间',value:b.active===false?'已暂停':'照常运行',sub:up?up.duringWork:''}];
+   {label:'改造期间',value:b.active===false?'已暂停':'照常运行',sub:up?up.duringWork:''}];
  }
  if(isField(b)){
   const plots=fieldGroup(b),beds=plots.flatMap(p=>p.type==='farm'?[p.sown?.[0],p.sown?.[1]]:[p.sown?.[0]]);
@@ -156,7 +156,7 @@ function siteStatTiles(b){
  if(key&&def){
   const label={food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key]||'库存';
   const productive=p2.isProductive(t),crew=productive?primaryCrew(b).length:null,limit=b.staffLimit??maxJobs(b);
-  const stopSub=stop?.target==null?'不限':(productionStopBasis[stop.basis]||'达到后暂停');
+  const stopSub=stop?.target==null?'不自动停线':(productionStopBasis[stop.basis]||'达到后暂停');
   const s=stop?.stoneSupply;
   const stockSub=s?'已入库可用 '+productionNumber(s.publicAvailable)+' · 待入库 '+productionNumber(s.pending):
    heatingStop?'中央 '+productionNumber(stop.stored)+' · 有效供热保障 '+productionNumber(stop.stock)+(stop.reached?' · 已达停产线':''):
@@ -167,6 +167,17 @@ function siteStatTiles(b){
   if(productive)tiles.push({label:'在岗 / 设定',value:crew+'/'+limit,sub:(facts?.reason?.label||facts?.activity||'')+' · 当前需求 '+(facts?.limit??0)});
   else tiles.push({label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z});
   return tiles;
+ }
+ if(t==='warehouse'){
+  industrialWarehouseNormalize(b);
+  const total=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null),cap=industrialWarehouseCapacity();
+  const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b);
+  const kinds=[['wood','木'],['stone','石'],['ore','矿']];
+  const enabled=kinds.filter(([k])=>b.accept?.[k]!==false).length;
+  const closed=kinds.filter(([k])=>b.accept?.[k]===false).map(([,m])=>m);
+  return [{label:'仓容',value:n(total)+'/'+cap,sub:'在途预留 '+n(reserved)+' · 剩余 '+n(room)+(room<=1e-9?'（已满）':'')},
+   {label:'木 / 石 / 矿',value:kinds.map(([k])=>n(industrialWarehouseStored(b,k))).join(' / '),sub:'在途 '+kinds.map(([k])=>n(byRes[k])).join(' / ')},
+   {label:'接收',value:enabled+'/3 开启',sub:closed.length?'关闭：'+closed.join('、'):'三类物资均接收'}];
  }
  const info=buildingInfo(b);
  return [{label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},{label:'状态',value:info.state||'已建成',sub:''},{label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];

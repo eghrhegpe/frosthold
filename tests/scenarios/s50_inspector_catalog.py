@@ -5,6 +5,17 @@ from audit import check, step_check, ScenarioStepFailed, launch
 READY = 'window.__frost && document.getElementById("loading").classList.contains("hide")'
 
 harness.HOOK += """
+window.ensureSeed = (...types) => {
+ const F = window.__frost;
+ for (const type of types) if (!F.buildings.some(b => b.type === type)) {
+  for (const t of F.grid) { if (t && t.type !== 'water' && !t.build && !t.road) { try { if (F.canPlace(type, t.x, t.z, 0)) { F.seedBuild(type, t.x, t.z); break; } } catch (e) {} } }
+ }
+ F.refreshHUD?.(); F.renderPage?.();
+ return types.every(type => F.buildings.some(b => b.type === type));
+};
+"""
+
+harness.HOOK += """
 window.projectTile = (x,z) => {
  controls.update();camera.updateMatrixWorld();
  const t=cellAt(x-.5,z-.5);
@@ -32,7 +43,7 @@ window.checkDetails=()=>{
  // 已备料、待配送、在途和真正短缺不能都由中央库存解释。与真实派工使用同一建筑状态。
  for(const [type,key,name] of [['woodcutter','wood','木材'],['tailor','leather','皮革']]){
   const b={type,x:0,z:0,progress:1,workers:[],inputs:{[key]:2},staffLimit:1,stopAt:1000},before=resources[key];
-  const delivery={dest:b,kind:key,amount:2}, expect=(state,limit)=>{
+  const delivery={dest:b,kind:key,amount:2,worker:{}}, expect=(state,limit)=>{
    if(buildingInfo(b).state!==state||jobLimit(b)!==limit)throw Error(type+' inspect/limit: '+buildingInfo(b).state+' / '+jobLimit(b));
   };
   try{
@@ -130,9 +141,11 @@ def scenario(pw, url):
         # ---- inspect_browser.py ----
         ctx, page, errors = new_page(b, url, 1360, 800, wait_js="!!window.inspectAll")
         with step_check("S50.1 shared buildingInfo reports clearing/material/building/paused details on current site-state contract"):
+            assert page.evaluate("ensureSeed('lumber')")
             page.evaluate('checkDetails()')
 
         with step_check("S50.2 lumber/plot inspector controls keep switches, single crop radiogroup and all building definitions overflow-free at 3 viewports"):
+            assert page.evaluate("ensureSeed('lumber','plot')")
             page.mouse.click(*page.evaluate('lumberPoint()'))
             page.wait_for_timeout(150)
             assert page.locator('#inspectStats .statTile').count() >= 2 and page.locator('#inspectText').is_visible(), 'A stats/info'
@@ -215,9 +228,10 @@ def scenario(pw, url):
         ctx, page, errors = new_page(b, url, 390, 706, mobile=True, wait_js="!!window.foresterPreview")
         with step_check("S50.4 forester preview matches work-range text and all four cut/plant switch combinations persist correctly"):
             page.evaluate('window.__frost.gameSpeed=0')
+            assert page.evaluate("ensureSeed('lumber')")
             preview = page.evaluate('window.foresterPreview()')
             assert preview['n'] and preview['m'], preview
-            assert f"采伐 {preview['n']}" in preview['text'] and f"种植 {preview['m']}" in preview['text'], preview
+            assert f"成树 {preview['n']} 棵" in preview['text'] and f"可种植 {preview['m']} 处" in preview['text'], preview
             page.evaluate("() => { const f=window.__frost; f.setMode('select'); f.inspect(f.buildings.find(b=>b.type==='lumber')); }")
             page.locator('#inspectTabSettings').tap(); page.wait_for_timeout(80)
             cut = page.locator('#forestCut')
@@ -261,28 +275,30 @@ def scenario(pw, url):
                 for width, height in [(360, 640), (390, 706), (430, 850)]:
                     page.set_viewport_size({'width': width, 'height': height})
                     nav.tap()
+                    page.evaluate(state, {'wood': 0, 'stone': 0, 'reserve': 0})
                     tab('village').tap()
-                    page.evaluate(state, {'wood': 24, 'stone': 1, 'reserve': 9})
                     assert card('house').is_disabled() and '人口上限 +3' in card('house').inner_text()
                     assert not card('stoneHouse').count() and not page.locator('[data-build="stoneHouse"]').count()
+                    assert card('watch').is_disabled() and '9 木材' in card('watch').inner_text()
+                    tab('logistics').tap()
                     assert card('granary').is_disabled() and '仓容 +120' in card('granary').inner_text()
-                    assert card('watch').is_disabled() and '35 木材 + 10 石料' in card('watch').inner_text()
                     assert not page.locator('#quickInfo,.unlockGuide,[data-quick="sites"]').count()
                     assert page.locator('#toolMore').is_visible()
-                    for group, keys in [('forest', ('lumber', 'gather', 'hunter', 'woodcutter')),
-                                        ('fields', ('plot', 'mill')), ('industry', ('stonePit', 'mine')),
-                                        ('land', ('road', 'quarry', 'fell', 'clearLand'))]:
+                    for group, keys in [('food', ('gather', 'hunter', 'plot', 'mill', 'bakery')),
+                                        ('production', ('lumber', 'woodcutter', 'stonePit', 'mine')),
+                                        ('logistics', ('road', 'granary', 'barn', 'warehouse')),
+                                        ('trade', ('market',)),
+                                        ('land', ('quarry', 'fell', 'clearLand'))]:
                         tab(group).tap()
                         for key in keys:
                             assert card(key).is_visible(), (width, key)
                         assert page.eval_on_selector('#pageContent', 'e=>e.scrollWidth<=e.clientWidth')
-                    tab('forest').tap()
-                    assert card('hunter').is_enabled() and '15 木材' in card('hunter').inner_text()
-                    assert card('gather').is_enabled()
-                    page.evaluate(state, {'wood': 5, 'stone': 1, 'reserve': 0})
-                    assert card('gather').is_disabled() and '+3口粮 · 6s' in card('gather').inner_text()
-                    page.evaluate("() => { const f=window.__frost; f.resources.wood=100; f.renderPage(); }")
-                    assert card('hunter').is_enabled()
+                    tab('food').tap()
+                    assert card('plot').is_disabled() and '+8原粮 · 按季' in card('plot').inner_text()
+                    assert card('gather').is_enabled() and '0 木材（首座营地，仅一次）' in card('gather').inner_text()
+                    page.evaluate(state, {'wood': 100, 'stone': 20, 'reserve': 0})
+                    assert card('plot').is_enabled() and card('hunter').is_enabled() and '4 木材' in card('hunter').inner_text()
+                    assert '2 面粉 + 1 木柴 → +3面包' in card('bakery').inner_text()
                     card('hunter').tap()
                     assert not page.locator('#pagePanel').is_visible()
                     assert page.locator('body').get_attribute('data-build-mode') == 'hunter'
@@ -295,41 +311,37 @@ def scenario(pw, url):
 
         # ---- starter_layout.py ----
         ctx, page, errors = new_page(b, url, 390, 706, mobile=True)
-        with step_check("S50.6 default starter layout has ring+spur roads, plots, lumber site, legal forest sites, legacy save kept and timber delivered"):
+        with step_check("S50.6 new zero-inventory world starts with a zero-material hall blueprint, no free layout, legal forest sites and save/load roundtrip"):
             state = page.evaluate('''() => {
               const f = window.__frost;
               f.gameSpeed = 0;
-              const depot = f.cellAt(1.8, 1.8);
-              const roads = f.grid.filter(t => t.road);
-              const lumber = f.buildings.find(b => b.type === 'lumber');
+              const roads = f.grid.filter(t => t.road).length;
+              const initial = f.buildings.map(b => [b.type, b.progress]);
+              const types = f.buildings.map(b => b.type).sort();
               const forestSites = [['gather',5,-4], ['woodcutter',6,-1]].map(([type,x,z]) => ({
                 legal:f.canPlace(type,x,z,0), cells:f.footprintCells(type,x,z,0)
               }));
-              const geometry = {
-                roads:roads.map(t => [t.wx-.5,t.wz-.5]), obstacle:roads.some(t=>t.build||t.type!=='grass'||t===depot),
-                plots:f.buildings.filter(b=>b.type==='plot').map(b=>[b.x,b.z]), lumber:[lumber.x,lumber.z],
-                sites:forestSites.every(s=>s.legal&&s.cells.every(c=>c.type==='grass'&&!c.road&&!c.build))
-              };
+              const sitesLegal = forestSites.every(s => s.legal && s.cells.every(c => c.type === 'grass' && !c.road && !c.build));
               f.save();
-              const key = 'frosthold-three-save';
-              const saved = JSON.parse(localStorage.getItem(key));
-              f.fast(60);
-              const deliveredWood=f.deliveries.wood;
-              const old = {...saved, roads:[], buildings:saved.buildings.map(b=>b.type==='lumber'?{...b,x:3,z:-2}:b.type==='plot'?{...b,x:b.x+1}:b)};
-              localStorage.setItem(key,JSON.stringify(old));
+              const saved = JSON.parse(localStorage.getItem('frosthold-three-save'));
               f.load();
               return {
-                ...geometry, savedRoads:saved.roads.length, deliveredWood,
-                oldSaveKept:!f.grid.some(t=>t.road||t.roadMesh)&&f.buildings.some(b=>b.type==='lumber'&&b.x===3&&b.z===-2)
+                roads, initial, types, sitesLegal,
+                savedBuildings: saved.buildings.map(b => b.type),
+                afterTypes: f.buildings.map(b => b.type).sort(),
+                afterHall: f.buildings.find(b => b.type === 'hall')?.progress,
+                afterRoads: f.grid.filter(t => t.road).length,
+                wood: f.resources.wood, stone: f.resources.stone, food: f.resources.food
               };
             }''')
-            ring = {(x, z) for x in range(-3, 3) for z in range(-3, 3) if x in (-3, 2) or z in (-3, 2)}
-            spur = {(x, -3) for x in range(3, 7)}
-            assert {tuple(t) for t in state['roads']} == ring | spur, state
-            assert not state['obstacle'] and state['savedRoads'] == 24, state
-            assert {tuple(t) for t in state['plots']} == {(x, z) for x in range(-5, -2) for z in range(1, 4)}, state
-            assert state['lumber'] == [8, -3] and state['sites'], state
-            assert state['oldSaveKept'] and state['deliveredWood'] > 0, state
+            assert state['roads'] == 0, state
+            assert state['types'] == ['hall'], state
+            hall_progress = dict(state['initial']).get('hall')
+            assert hall_progress is not None and hall_progress < 1, state
+            assert state['sitesLegal'], state
+            assert state['savedBuildings'] == ['hall'] and state['afterTypes'] == ['hall'] and state['afterRoads'] == 0, state
+            assert state['afterHall'] is not None and state['afterHall'] < 1, state
+            assert state['wood'] == 0 and state['stone'] == 0 and state['food'] == 0, state
             assert not errors, errors
         ctx.close()
     except ScenarioStepFailed:

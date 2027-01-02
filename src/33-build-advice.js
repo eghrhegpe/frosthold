@@ -196,9 +196,13 @@ function buildingFact(key){
  const outs=recipe?Object.entries(recipe.outputs).filter(([,v])=>Number(v)>0):[];
  if(outs.length){
   const label=k=>typeof industryResourceLabel==='function'?industryResourceLabel(k):k;
+  const inputs=recipe?Object.entries(recipe.inputs||{}).filter(([,v])=>Number(v)>0):[];
   const parts=outs.map(([k,v])=>'+'+industryRound(v)+label(k));
   const sec=buildingNominalCycle(key);
-  return parts.join(' ')+(sec?' · '+sec+'s':'');
+  if(inputs.length)return inputs.map(([k,v])=>industryRound(v)+' '+label(k)).join(' + ')+' → '+parts.join(' ')+(sec?' · '+sec+'s':'');
+  if(!sec&&(key==='plot'||key==='farm'))return parts.join(' ')+' · 按季';
+  const qualifier={fisher:'受水域季额限制',gather:'受共享季额限制',hunter:'受猎场季额限制'}[key]||'';
+  return '每批 '+parts.join(' ')+(sec?' · '+sec+'s':'')+(qualifier?' · '+qualifier:'');
  }
  if(Number.isFinite(def.beds)&&def.beds>0)return '人口上限 +'+def.beds;
  if(Number.isFinite(def.storageCapacity)&&def.storageCapacity>0)return '仓容 +'+def.storageCapacity;

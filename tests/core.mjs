@@ -217,7 +217,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, admissionPlan, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqAdvice, buildSeqWarn, buildEntryAvailability, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
-  nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
+  nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,buildGroups,buildingFact,
   goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
@@ -1072,7 +1072,8 @@ const sim0 = boot(); simCount++;
  const items=sim0.quickItems('land');
  const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
  check('Land tools have distinct icons, labels and current totals',
-  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value)));
+  new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value))
+  && !items.some(i=>i.key==='demolish'));
  check('Reading road costs leaves the map in select mode',
   road.detail.includes('每格 '+sim0.roadPriceWood(false)+' 木材')&&sim0.mode==='select');
  check('Land tools expose logging and mixed clearing descriptions',
@@ -3496,6 +3497,22 @@ if (includeStrategy) {
     && !('buildSequence' in sim.p2) && !('buildSeqState' in sim)
     && sim.p2.buildAdvice && typeof sim.p2.buildAdvice.advice === 'function',
     { rows: allRows.length, allTypes: allTypes.length, entries });
+  const groups = Object.fromEntries(sim.buildGroups.map(g => [g[0], g[3]]));
+  const grouped = sim.buildGroups.flatMap(g => g[3]);
+  const rowKeys = sim.p2.pages.newBuild.map(r => r[0]);
+  const coverage = rowKeys.map(k => [k, grouped.filter(x => x === k).length]);
+  check('T12.1b 每个建造条目恰好归入一个分类，渔夫小屋在食物、工业堆场在物流，不靠聚落兜底',
+    coverage.every(([, n]) => n === 1)
+    && groups.food.includes('fisher') && groups.logistics.includes('warehouse')
+    && !groups.village.includes('fisher') && !groups.village.includes('warehouse'),
+    { coverage, food: groups.food, logistics: groups.logistics, village: groups.village });
+  const fact = k => sim.buildingFact(k);
+  check('T12.1c 建造卡片产出摘要标明原料或配额限制，不再把渔夫/水磨/面包房写成无投入或固定 6 秒产出',
+    fact('bakery').includes('面粉') && fact('bakery').includes('→') && fact('bakery').includes('面包')
+    && fact('mill').includes('原粮') && fact('mill').includes('→') && fact('mill').includes('面粉')
+    && fact('fisher').includes('每批') && fact('fisher').includes('水域季额')
+    && fact('gather').includes('共享季额') && fact('hunter').includes('猎场季额'),
+    { bakery: fact('bakery'), mill: fact('mill'), fisher: fact('fisher'), gather: fact('gather'), hunter: fact('hunter') });
 }
 
 // ---- T12.2 自由经营与挑战共享同一建筑合法性规则（不再靠阶段表解锁） ----

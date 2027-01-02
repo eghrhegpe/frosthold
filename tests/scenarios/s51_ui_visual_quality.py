@@ -47,7 +47,11 @@ def visible_hit(page, sel):
 def fresh_game(page, url):
     page.goto(url, wait_until='load', timeout=60000)
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
-    page.evaluate("() => { window.__frost.gameSpeed=0; window.__frost.fast(5); window.__frost.setMode('select'); }")
+    page.evaluate("""() => { const F=window.__frost; F.gameSpeed=0; F.fast(5); F.setMode('select');
+      if (!F.buildings.some(b => b.type === 'lumber')) {
+        for (const t of F.grid) { if (t && t.type !== 'water' && !t.build && !t.road) { try { if (F.canPlace('lumber', t.x, t.z, 0)) { F.seedBuild('lumber', t.x, t.z); break; } } catch (e) {} } }
+      }
+    }""")
     page.wait_for_timeout(80)
 
 

@@ -24,6 +24,21 @@ def scenario(pw, url):
         ctx, page, errors = mobile_page(b, url, 360, 640)
         with step_check("S49.1 mobile HUD routes keep five business tabs, quick detail inline, shared build advice and map return across 3 viewports"):
             page.evaluate('window.__frost.gameSpeed=0;window.__frost.fast(5)')
+            # 零库存开局下先把发展建议推进到「民居」阶段（完成议事厅/采集/伐木/耕地并住满）。
+            ready = page.evaluate('''() => { const F=window.__frost;
+              const hall=F.buildings.find(b=>b.type==='hall'); if(hall)hall.progress=1;
+              for(const type of ['gather','woodcutter','lumber','plot']) if(!F.buildings.some(b=>b.type===type&&b.progress>=1)){
+                let done=false;
+                for(const t of F.grid){ if(t&&t.type!=='water'&&!t.build&&!t.road){ try{ if(F.canPlace(type,t.x,t.z,0)){F.seedBuild(type,t.x,t.z);done=true;break;} }catch(e){} } }
+                if(!done)return {fail:type};
+              }
+              F.resources.food=300; F.resources.firewood=30;
+              if(F.resources.foodTypes)Object.assign(F.resources.foodTypes,{grain:100,bread:50});
+              F.villagers.length=5;
+              F.refreshHUD(); F.renderPage();
+              return {ok:true};
+            }''')
+            assert ready.get('ok'), ready
             assert page.locator('#mobileMap').count() == 0
             assert page.locator('#navPages button').count() == 5
             assert page.locator('#navPages [data-page]').all_inner_texts() == ['聚落', '建造', '经济', '居民', '土地']
@@ -62,9 +77,9 @@ def scenario(pw, url):
                 tap('[data-category="village"]')
                 hud = page.locator('#taskHud [data-build-advice="house"]')
                 card = page.locator('[data-build-card="house"]')
-                page.evaluate('Object.assign(window.__frost.resources,{wood:8,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()')
+                page.evaluate('Object.assign(window.__frost.resources,{wood:3,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()')
                 assert card.is_disabled() and hud.is_disabled()
-                assert card.is_disabled() and '人口上限 +3' in card.inner_text() and '可用木材还差 17' in page.locator('#taskHud').inner_text()
+                assert card.is_disabled() and '人口上限 +3' in card.inner_text() and '可用木材还差 4' in page.locator('#taskHud').inner_text()
                 page.evaluate('Object.assign(window.__frost.resources,{wood:90,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()')
                 assert card.is_enabled() and hud.is_enabled()
                 tap('[data-build-card="house"]')
@@ -98,6 +113,10 @@ def scenario(pw, url):
         # ---- quick_panels.py ----
         ctx, p, errors = mobile_page(b, url, 360, 740)
         tap = lambda sel: p.locator(sel).tap()
+        seeded = p.evaluate('''() => { const F=window.__frost;
+          for(const t of F.grid){ if(t&&t.type!=='water'&&!t.build&&!t.road){ try{ if(F.canPlace('lumber',t.x,t.z,0)){F.seedBuild('lumber',t.x,t.z);return true;} }catch(e){} } }
+          return false; }''')
+        assert seeded, 'could not seed lumber for worker cap controls'
 
         with step_check("S49.2 mobile build/economy/planning quick panels expose real controls, confirm two houses, and persist caps"):
             p.evaluate("window.__frost.resources.wood=72")  # fund two houses
@@ -107,7 +126,7 @@ def scenario(pw, url):
             tap('[data-action="work:haul"]')
             assert '生产者自运' in p.inner_text('[data-action="work:haul"]')
             tap('#toolMore')
-            assert p.locator('[data-build-card="house"]').evaluate('b=>b.scrollHeight<=b.clientHeight && b.textContent.includes("民居") && b.textContent.includes("25 木材")')
+            assert p.locator('[data-build-card="house"]').evaluate('b=>b.scrollHeight<=b.clientHeight && b.textContent.includes("民居") && b.textContent.includes("7 木材")')
             tap('[data-build-card="house"]')
             assert p.locator('body').get_attribute('data-build-mode') == 'house'
             for _ in range(2):
@@ -133,8 +152,9 @@ def scenario(pw, url):
             tap('#navPages [data-page="land"]')
             assert not p.is_visible('#quickInfo')
             assert not p.locator('#pageContent [data-mode]').count()
-            tap('#pageContent [data-open-build-group="land"]')
-            assert p.is_visible('[data-category="land"][aria-pressed="true"]')
+            tap('#navPages [data-page="build"]')
+            tap('[data-category="logistics"]')
+            assert p.is_visible('[data-category="logistics"][aria-pressed="true"]')
             tap('[data-build-card="road"]')
             assert p.locator('body').get_attribute('data-build-mode') == 'road'
             tap('#navPages [data-page="people"]')
@@ -224,6 +244,10 @@ def scenario(pw, url):
             assert '同时施工工地上限' not in people_text and '全局控制' not in people_text
             assert p.locator('#pageContent [data-villager]').count() >= 5
             p.click('#navPages [data-page="build"]')
+            seeded = p.evaluate('''() => { const F=window.__frost;
+              for(const type of ['lumber','plot']) if(!F.buildings.some(b=>b.type===type))for(const t of F.grid){ if(t&&t.type!=='water'&&!t.build&&!t.road){ try{ if(F.canPlace(type,t.x,t.z,0)){F.seedBuild(type,t.x,t.z);break;} }catch(e){} } }
+              F.save(); return ['lumber','plot'].every(type=>F.buildings.some(b=>b.type===type)); }''')
+            assert seeded
             p.click('#navPages [data-page="people"]')
             assert p.is_visible('[data-quick="lumber"]')
             p.click('[data-quick="lumber"]')
@@ -233,10 +257,11 @@ def scenario(pw, url):
             p.click('#navPages [data-page="people"]')
             p.click('[data-quick="lumber"]')
             assert p.is_enabled('[data-action="cap:lumber:reset"]')
+            p.evaluate("Object.assign(window.__frost.resources,{wood:100,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()")
             p.click('#navPages [data-page="build"]')
             p.click('[data-category="food"]')
             assert p.is_enabled('[data-build-card="hunter"]')
-            assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
+            assert '4 木材' in p.inner_text('[data-build-card="hunter"]')
             assert not p.locator('#pageContent #quickInfo,[data-quick="sites"],.unlockGuide').count()
             for key in ('gather', 'hunter', 'plot', 'mill', 'bakery'):
                 assert p.is_visible(f'[data-build-card="{key}"]')
@@ -251,14 +276,14 @@ def scenario(pw, url):
             assert p.is_visible('[data-build-card="barn"]') and p.is_visible('[data-build-card="road"]')
             p.click('[data-category="food"]')
             assert p.is_visible('[data-build-card="hunter"]')
-            assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
+            assert '4 木材' in p.inner_text('[data-build-card="hunter"]')
 
         with step_check("S49.5 remembered hunter, work options, inspector priority/toggle/target/limit and plot sow/fallow survive reload"):
             p.evaluate('window.__frost.resources.wood=100;window.__frost.renderPage()')
             p.click('[data-build-card="hunter"]')
             assert p.locator('body').get_attribute('data-build-mode') == 'hunter'
             p.mouse.move(560, 350)
-            assert '4.5 格' in p.inner_text('#status')
+            assert '6.5 格' in p.inner_text('#status')
             p.mouse.click(560, 350, button='right')
             assert p.locator('body').get_attribute('data-build-mode') == 'select'
             assert p.is_visible('[data-build-card="hunter"].remembered')

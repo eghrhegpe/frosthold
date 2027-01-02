@@ -395,7 +395,7 @@ window.__frost = {
   attachChallengeTask, detachChallengeTask, lessonOrder, lessonPending, cleanChallengeQuery, lessonSpot,
   placeBlockReason, spaceCompatReason, newWorld, switchWorld, deleteWorld, listWorlds, resetCurrentWorld,
   get renderer(){return renderer}, get controls(){return controls},
-  setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage,
+  setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage, seedBuild, buildGroups, buildingFact,
   pave, roadLand, roadQuote, roadPath, cancelRoadJobAt, roadPriceWood, roadPriceStone, demolishTilesQuote, applyDemolishTiles, demolishBuildingCore, buildingDemolishWoodRefund,
   refreshHUD, save, load, makePreview, siteApproach, stockpileApproach, reservedWood,
   moveAlongPath, stepVillagers, stepWorld, nearestJob, sendVillager,
