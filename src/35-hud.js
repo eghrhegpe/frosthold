@@ -386,7 +386,7 @@ function refreshInspect(b){
  $('inspectMeta').textContent=meta;
  $('inspectTabs').hidden=false;
  p2.refreshWarehouseControls(b);
- refreshSiteStaff();
+ const diagnosis=refreshSiteStaff();
  const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
  const hasUpgrade=!!upgrade&&b.upgradeProgress==null;
  $('inspectTabUpgrade').hidden=!hasUpgrade;
@@ -402,7 +402,7 @@ function refreshInspect(b){
   upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
   $('upgradeEffect').textContent=`开始${upgrade.workLabel}`;
   $('upgradeCost').textContent=upgrade.stone;
-  $('upgradeNote').textContent=paused?'请先启用建筑':missing>0?`石料还差 ${missing}（现有 ${Math.floor(industrialStockTotal('stone')||0)}）`:`完工后${buildingUpgradeEffect(upgrade)}`;
+  $('upgradeNote').textContent=paused?'请先启用建筑':missing>0?`石料还差 ${missing}（现有 ${Math.floor(industrialStockTotal('stone')||0)}）`:`完工后${buildingUpgradeEffect(upgrade)}。${diagnosis?.upgrade?.hint||''}`;
   $('upgradeNote').hidden=false;
  }
  $('inspectProgress').hidden=progress==null;

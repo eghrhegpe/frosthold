@@ -875,7 +875,9 @@ function gameApiExplain(target){
    }
   }
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
-  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:siteFacts?siteFacts(b)?.[3]||'':''};
+  const detail=siteFacts(b,building.production,building.exteriorAccess);
+  building.diagnosis=detail[4];
+  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:detail[3]||''};
  }
  if(target&&typeof target==='object'&&target.building!==undefined){
   const type=target.building;

@@ -1,10 +1,12 @@
 let siteView='',inspectTab='info';
-function siteFacts(b){
- const facts=siteBaseFacts(b);
- facts[3]=[facts[3],siteExteriorAccessText(siteExteriorAccess(b))].filter(Boolean).join(' · ');
+function siteFacts(b,production=productionFacts(b),exterior=siteExteriorAccess(b)){
+ const facts=siteBaseFacts(b,production);
+ const diagnosis=buildingEconomyDiagnosis(b,production,exterior);
+ facts[3]=[facts[3],siteExteriorAccessText(exterior),buildingEconomyDiagnosisText(diagnosis)].filter(Boolean).join(' · ');
+ facts[4]=diagnosis;
  return facts;
 }
-function siteBaseFacts(b){
+function siteBaseFacts(b,facts){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
  if(isField(b)){
@@ -31,7 +33,7 @@ function siteBaseFacts(b){
   const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b);
   return ['🏭',n(total)+'/'+cap,'工业堆场',(buildingDefs.warehouse.desc||'')+` 占用：木 ${n(industrialWarehouseStored(b,'wood'))}(途 ${n(byRes.wood)}) · 石 ${n(industrialWarehouseStored(b,'stone'))}(途 ${n(byRes.stone)}) · 矿 ${n(industrialWarehouseStored(b,'ore'))}(途 ${n(byRes.ore)})。在途预留 ${n(reserved)} · 剩余 ${n(room)}${room<=1e-9?'（已满）':''}。`];
  }
- const key=siteStockKey(t),facts=productionFacts(b),stock=facts?.stop?productionNumber(facts.stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
+ const key=siteStockKey(t),stock=facts?.stop?productionNumber(facts.stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
  if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}
  let info='';
  if(t==='lumber'){
@@ -175,7 +177,7 @@ function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
- const [icon,value,title,detail]=siteFacts(b);
+ const [icon,value,title,detail,diagnosis]=siteFacts(b);
  renderInspectStats(b);
  $('inspectText').textContent=detail;
  $('staffSetting').hidden=!staff;
@@ -223,6 +225,7 @@ function refreshSiteStaff(){
   if(hint)hint.textContent=blocked||(target.region?'仅拆除所选地格':'回收木材 '+buildingDemolishWoodRefund(target));
   $('demolish').disabled=!!why;
  }
+ return diagnosis;
 }
 function setSiteView(view){
  siteView=view;
