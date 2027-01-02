@@ -8,7 +8,7 @@ const [x,z,rot]=api.sites('gather',1)[0];
 assert.ok(api.execute({type:'build',building:'gather',x,z,rot}).ok);
 assert.ok(api.advance(60).ok);
 const root=snapshot.capture(),f=read(),n=f.naturalTrend;
-assert.equal(f.safeScope,'stockAndSownHarvestOnly');assert.equal(f.expectedEdible,0);assert.equal(f.safe,false);
+assert.equal(f.safeScope,'stockSownAndLandedFoodOnly');assert.equal(f.includesLandedFood,true);assert.equal(f.expectedEdible,0);assert.equal(f.safe,false);
 assert.equal(n.known,true);assert.ok(n.sources.gather.received>0);assert.equal(n.sources.fisher.received,0);
 assert.equal(n.horizonSeconds,30);assert.equal(n.consumption,Number((30*5*1.6/90).toFixed(2)));
 assert.ok(n.estimatedNewDelivery>0&&n.estimatedNewDelivery<=n.sources.gather.remainingSeasonFood);
