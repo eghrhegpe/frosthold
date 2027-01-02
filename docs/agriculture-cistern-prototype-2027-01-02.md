@@ -1,7 +1,7 @@
 # 农业集约化实验原型 2：水井原地升级为蓄水井
 
 日期：2027-01-02
-正式保留基线：`5317719`（用户 2027-01-02 确认正式保留蓄水井升级，4 石升级成本暂不调整；后续外观与索引提交基于 `origin/main` `3b12eca`）
+正式保留基线：`5317719`（用户 2027-01-02 确认正式保留蓄水井升级，4 石升级成本暂不调整；后续外观与索引提交已合并 `origin/main` `ca73f26`（含 F4 地形、共享水井覆盖口径 `90644c6` 与矿场有限储量））
 分支：`exp/irrigation-cistern-2027-01-02`
 性质：已正式保留的生产实现 + 32 人合法存档四臂对照。半径 5 格、升级 4 石固定为本轮基线参数；四臂数值仅来自 seed77 单存档，不承诺普适最优。
 
@@ -127,9 +127,9 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 已通过：
 
 - `node tests/agriculture-cistern.mjs`：**8/8 passed**
-- `node tests/core.mjs`：**530/531 passed**（432 fresh sims，约 136 秒；唯一失败 `T9.1` 已在 `origin/main` `3b12eca` 独立 worktree 复现同样失败，属上游矿场有限储量提交的既有失败，本轮不修）
+- `node tests/core.mjs`：**531/531 passed**（432 fresh sims，约 128 秒，合并 `origin/main` `ca73f26` 后重跑；合并前在 `3b12eca` 上曾见上游 `T9.1` 失败，合并 F4 提交后已恢复通过）
 - `node tests/core.mjs --fields`：通过（上一轮记录）
-- `tests/agriculture-irrigation.mjs`：11 passed
+- `tests/agriculture-irrigation.mjs`：12 passed（含上游新增 I12：检查器/HUD 共享覆盖与待灌数统计，蓄水井半径文案仍按等级查询）
 - `tests/seasonal-field-handoff.mjs`、`tests/r10-farm-impl.test.mjs`、`tests/architecture-isolation.mjs`、`tests/tool-wear-actions.mjs`、`tests/food-forecast.mjs`：通过
 - `tests/balance-contracts.mjs`：12/12；`tests/dense-building-upgrades.mjs`：OK
 - `tests/building-access.mjs`：11/11；`tests/persistence-building-id.mjs`：18/18；`tests/ui-copy-contract.mjs`：通过
@@ -137,9 +137,8 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 - `node tools/research-index-check.mjs`：**RESEARCH-INDEX CHECK OK**（entries=60，commits=60，inputs=36，outputs=101，warnings=0；含 `agriculture-cistern-well-upgrade`）
 - 最新外观复查（`origin/main` `3b12eca` 之上，`node build.mjs && node tools/build-viewer.mjs`）：普通井 12 mesh / 144 tris；蓄水井 23 mesh / 332 tris（最高 0.75 格）；四向几何包围盒均在 ±0.48 内，无溢出，无页面错误；`well-cistern.png` 与并排图 `well-vs-cistern.png` 已重生成。
 
-基线既有失败（GA16/GA20、SN9 已在最终合并后重跑确认；`T9.1` 已在 `3b12eca` 基线 worktree 复现；`persistence-farm-plan`/`site-work` 沿用上一轮基线复现记录；均非本轮引入）：
+基线既有失败（GA16/GA20、SN9 已在上一轮最终合并后重跑确认；`persistence-farm-plan`/`site-work` 沿用上一轮基线复现记录；均非本轮引入；最新合并 `ca73f26` 后 `core.mjs` 已全通过）：
 
-- `tests/core.mjs`：`T9.1` 失败（530/531）——`origin/main` `3b12eca` 合并后即失败（`oreGain:7`、`cleared:0`），与本轮蓄水井改动无关。
 - `tests/game-api.mjs`：GA16、GA20 失败（21 passed）——与上一轮报告一致。
 - `tests/snapshot.mjs`：SN9 失败（10 passed）——测试前提不满足，与上一轮一致。
 - `tests/persistence-farm-plan.mjs` 0/7、`tests/site-work.mjs` 第二段失败（均不在 `fields` 门禁内）——与上一轮一致。
