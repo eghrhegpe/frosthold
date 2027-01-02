@@ -31,6 +31,14 @@ function restoreTerritoryLandScroll(){
   if(c)c.scrollTop=territoryLandScrollTop;
  }
 }
+// Single page transition entry: any page change clears a non-land territory preview,
+// then renders and refreshes overlay visibility so navigation cannot strand preview state.
+function transitionPage(page){
+ activePage=page;
+ if(page!=='land')clearTerritoryPreview();
+ renderPage();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+}
 function managedCard(){
  if(!managedBuilding||activePage!=='build')return null;
  const head=managedBuilding.region?.[0]||managedBuilding,idx=buildings.indexOf(head),content=$('pageContent');
@@ -345,10 +353,8 @@ function openManagementPage(page,item){
  closeInspect();
  if(mode!=='select')setMode('select');
  if(page==='economy'&&item)economyKey=item;
- quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;
- if(page!=='land')clearTerritoryPreview();
- renderPage();
- if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+ quickKey='';managedBuilding=null;mobileToolDetails=false;
+ transitionPage(page);
  resetPageScroll();
 }
 function openQuickItem(key){
@@ -371,7 +377,7 @@ $('inspectManage').onclick=()=>{
  if(!selected)return;
  managedBuilding=selected;
  closeInspect();
- activePage='build';mobileToolDetails=true;renderPage();
+ mobileToolDetails=true;transitionPage('build');
  const card=managedCard();
  if(card){
   card.scrollIntoView({block:'center'});
@@ -384,7 +390,7 @@ $('inspectBack').onclick=()=>{
  setInspectReturn(null);
  closeInspect();
  if(back==='build'){
-  managedBuilding=b;activePage='build';mobileToolDetails=true;renderPage();
+  managedBuilding=b;mobileToolDetails=true;transitionPage('build');
   const card=managedCard();
   if(card){
    card.scrollIntoView({block:'center'});
@@ -395,7 +401,7 @@ $('inspectBack').onclick=()=>{
 };
 $('pageContent').addEventListener('click',e=>{
   const openGroup=e.target.closest('[data-open-build-group]');
-  if(openGroup){activePage='build';mobileToolDetails=false;buildGroup=buildGroups.find(g=>g[0]===openGroup.dataset.openBuildGroup)||buildGroups[0];rememberBuild();renderPage();resetPageScroll();return;}
+  if(openGroup){mobileToolDetails=false;buildGroup=buildGroups.find(g=>g[0]===openGroup.dataset.openBuildGroup)||buildGroups[0];rememberBuild();transitionPage('build');resetPageScroll();return;}
   const tab=e.target.closest('[data-category]');
  if(tab){
   buildGroup=buildGroups.find(g=>g[0]===tab.dataset.category);
@@ -492,7 +498,7 @@ $('pageContent').addEventListener('click',e=>{const detail=e.target.closest('[da
  const [action,index]=act.split(':');
  manageProduction(buildings[Number(index)],action);
  renderPage();return
-}if(act.startsWith('page:')){activePage=act.split(':')[1];mobileToolDetails=false;renderPage();resetPageScroll()}}});
+}if(act.startsWith('page:')){mobileToolDetails=false;transitionPage(act.split(':')[1]);resetPageScroll()}}});
 // The 1 Hz refresh replaces the entire list. Keep its controls stable during
 // touches and inertial scrolling. Explicit actions still update immediately.
 let panelBusyUntil=0;

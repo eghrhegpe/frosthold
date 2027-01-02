@@ -39,6 +39,23 @@ function siteOverviewModel(b){
  return {tiles,detail:parts.facts[3],breakdown:null,receiving:null,diagnostics:parts.diagnostics,diagnosis,
   diagnosticsOpen:!!(exterior?.villageReachable===0||diagnosis?.category),hideMeta:false};
 }
+// 只读批次生命周期文案：批次与数量分列，只展示非零阶段；不拥有库存、不参与派工。
+function lotLifecycleStageText(summary){
+ const pn=productionNumber;
+ return [
+  [summary.waitingPickup,'待领取'],
+  [summary.toPickup,'前往拾取'],
+  [summary.carrying,'搬运中'],
+ ].filter(([bucket])=>bucket.lots>0).map(([bucket,label])=>`${label} ${bucket.lots} 批 / ${pn(bucket.amount)} 份`).join(' · ');
+}
+function lotLifecyclePendingText(summary){
+ const pn=productionNumber;
+ return `待运 ${pn(summary.pending.amount)} 份 / ${summary.pending.lots} 批`;
+}
+function lotLifecycleTotalText(summary){
+ const stages=lotLifecycleStageText(summary);
+ return lotLifecyclePendingText(summary)+(stages?`（${stages}）`:'');
+}
 // 生产对象统一信息模型：生产目标 → 当前库存 → 在途任务 → 生产诊断。
 // 生产管理长列表和单建筑检查面板共用同一组只读事实；这里只组织展示，不改派工、库存或产量规则。
 function productionObjectModel(b){
@@ -60,24 +77,22 @@ function productionObjectModel(b){
   const tiles=siteStatTiles(head),key=siteStockKey(type);
   const inputs=facts?.inputs||[],lotsIn=groundLots.filter(l=>l&&(l.dest===head||l.mill===head));
   const outLots=isField(head)?fieldGroup(head).flatMap(fieldLots):fieldLots(head);
-  const out=lotLifecycleSummary(outLots);
-  const outWaiting=out.waitingPickup.lots,outPickup=out.toPickup.lots,outCarrying=out.carrying.lots;
+  const outLife=lotLifecycleSummary(outLots);
   const inIncoming=inputs.reduce((sum,e)=>sum+(Number(e.incoming)||0),0);
   const inAssigned=inputs.reduce((sum,e)=>sum+(Number(e.assigned)||0),0);
   const inCarried=inputs.reduce((sum,e)=>sum+(Number(e.carried)||0),0);
-  const taskCount=lotsIn.length+out.pending.lots,parts=[];
+  const taskCount=new Set([...lotsIn,...outLots]).size,parts=[];
   if(inputs.length){
    if(inIncoming>0)parts.push(inputs.filter(e=>Number(e.incoming)>0).map(e=>`${e.label} ${pn(e.incoming)}`).join(' / ')+`（已认领 ${pn(inAssigned)} · 已提货 ${pn(inCarried)}）`);
    else parts.push(inputs.map(e=>e.label).join('/')+'无在途原料');
   }
-  if(out.pending.lots)parts.push([outWaiting&&`成品待认领 ${outWaiting} 批`,outPickup&&`待提货 ${outPickup} 批`,outCarrying&&`搬运中 ${outCarrying} 批`].filter(Boolean).join(' · '));
+  if(outLife.pending.lots)parts.push(lotLifecycleTotalText(outLife));
   const transitSub=parts.join('；')||'无在途任务';
   if(isField(head)){
    const planted=tiles[0]||{value:'—',sub:''},ripe=tiles[1]||{value:'—',sub:''},phase=tiles[2]||{value:'—',sub:''};
    goal={label:'生产目标',value:phase.value,sub:'已播 '+planted.value};
    current={label:'当前产出',value:String(ripe.value),sub:ripe.sub||'格待收'};
-   const haul=fieldHaulStatus(fieldGroup(head));
-   transit={label:'在途任务',value:String(taskCount),sub:[haul?`待运 ${haul}`:'',outCarrying?`在途 ${outCarrying} 批`:''].filter(Boolean).join(' · ')||'无在途任务'};
+   transit={label:'在途任务',value:String(taskCount),sub:transitSub};
   }else if(type==='bakery'){
    const t=productionTargets().bakery;
    goal={label:'生产目标',value:pn(t.target),sub:'即食谷物'+(t.stock+t.pending+1e-7>=t.target?' · 已达标':'')};
@@ -112,7 +127,7 @@ function productionObjectModel(b){
   }
  }
  const diagnosisCell={label:'生产诊断',value:diagValue,sub:diagSub};
- return {b:head,index:idx,label:def.label||type,state:info.state,site,paused,tone,alert,
+ return {b:head,index:idx,label:resolveBuilding(type,houseVariant(head)).variantMeta?.label||def.label||type,state:info.state,site,paused,tone,alert,
   goal,current,transit,diagnosis:diagnosisCell,chain:[goal,current,transit,diagnosisCell],detail:info.detail};
 }
 function siteOverviewEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -125,8 +140,9 @@ function siteBaseFacts(b,facts){
   const paused=plots.filter(p=>p.fallow).length;
   const cropLabel=fieldCropLabel(b);
   const soilText=typeof fieldSoilState==='function'?(fieldSoilState(b)==='fertile'?(fieldSoilBonusActive(b)?'养地（收获 +1）':'养地（明年生效）'):'普通'):'';
+  const life=lotLifecycleSummary(plots.flatMap(fieldLots));
   return ['🌾',planted+'/'+beds.length,cropLabel+' · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
-   '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 地力 '+soilText+' · 待运 '+fieldHaulStatus(plots)];
+   '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 地力 '+soilText+' · '+lotLifecycleTotalText(life)];
  }
  if(t==='house'){
   const stone=houseVariant(b)==='stone',blocked=gameApiActiveGuardReason(b,false);
@@ -146,7 +162,11 @@ function siteBaseFacts(b,facts){
  }
  const key=siteStockKey(t),stop=facts?.stop;
  const stock=stop?productionNumber(stop.basis==='heatingSupply'&&stop.physical!=null?stop.physical:stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
- if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}
+ if(!key){
+  const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'',outLife=lotLifecycleSummary(fieldLots(b));
+  const detail=[buildingInfo(b).detail,blocked,outLife.pending.lots?lotLifecycleTotalText(outLife):''].filter(Boolean).join(' · ');
+  return ['📖','查看',buildingDefs[t].label,detail];
+ }
  let info='';
  if(t==='lumber'){
   const opts=forestOptions(b),species=(treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label;
@@ -157,7 +177,10 @@ function siteBaseFacts(b,facts){
  if(t==='hunter')info=huntingRangeText(huntingStatus(b))+' · 皮革库存 '+n(resources.leather);
  if(t==='stonePit'){
   const s=facts?.stop?.stoneSupply;
-  info=buildingInfo(b).detail+(s?' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · 待运 '+productionNumber(s.awaitingPickup)+' · 搬运中 '+productionNumber(s.carried)+' · 建设下单即扣石':'');
+  if(s){
+   const stoneLife=lotLifecycleSummary(groundLots.filter(l=>l?.kind==='stone'));
+   info=buildingInfo(b).detail+' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · '+lotLifecycleTotalText(stoneLife)+' · 建设下单即扣石';
+  }else info=buildingInfo(b).detail;
  }
  if(t==='mine')info=mineralStockText(t,b.x,b.z);
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(industrialStockTotal('ore'))+' · 木材 '+n(industrialStockTotal('wood'))+' · 工具容量 '+p2ToolCap();
@@ -166,7 +189,8 @@ function siteBaseFacts(b,facts){
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
  if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
- return [{stone:'🪨',wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(facts?.stop?.reached?'已达停产线':'库存停产线'),[info,productionStopText(facts?.stop),facts?.inputs.map(productionInputText).join('；'),facts?.reason?.label].filter(Boolean).join(' · ')];
+ const outLife=lotLifecycleSummary(fieldLots(b)),lifeText=t==='stonePit'&&facts?.stop?.stoneSupply?'':outLife.pending.lots?lotLifecycleTotalText(outLife):'';
+ return [{stone:'🪨',wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(facts?.stop?.reached?'已达停产线':'库存停产线'),[info,productionStopText(facts?.stop),facts?.inputs.map(productionInputText).join('；'),lifeText,facts?.reason?.label].filter(Boolean).join(' · ')];
 }
 function siteIcon(id,icon,value,label,visibleLabel){
  const el=$(id);
@@ -216,7 +240,8 @@ function siteStatTiles(b){
   const plots=fieldGroup(b),beds=plots.flatMap(p=>p.type==='farm'?[p.sown?.[0],p.sown?.[1]]:[p.sown?.[0]]);
   const planted=beds.filter(Boolean).length,ripe=beds.filter(c=>cropStage(c)===4).length,paused=plots.filter(p=>p.fallow).length;
   const phase=paused===plots.length?'休耕':paused?'部分休耕':(b.fallow?'休耕':fieldCropLabel(b));
-  return [{label:'已播',value:planted+'/'+beds.length,sub:'格'},{label:'成熟',value:String(ripe),sub:'格待收'},{label:'当季',value:phase,sub:'待运 '+fieldHaulStatus(plots)}];
+  const life=lotLifecycleSummary(plots.flatMap(fieldLots));
+  return [{label:'已播',value:planted+'/'+beds.length,sub:'格'},{label:'成熟',value:String(ripe),sub:'格待收'},{label:'当季',value:phase,sub:lotLifecyclePendingText(life)}];
  }
  if(t==='house'){
   const stone=houseVariant(b)==='stone',housing=housingBuildingFacts(b);

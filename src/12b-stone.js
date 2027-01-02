@@ -70,12 +70,12 @@ function extractedStoneSupply(facts=null,b=null){
  const available=industrialStockTotal('stone'),pending=pendingGoods('stone');
  if(facts){
   const central=Math.max(0,Number(resources.stone)||0);
-  let carried=0;
-  for(const l of groundLots)if(l.kind==='stone'&&l.worker?.carry)carried+=l.amount;
+  const {waitingPickup,toPickup,carrying}=lotLifecycleSummary(groundLots.filter(l=>l?.kind==='stone'));
   // Buildings, construction upgrades and stone roads spend stone at order
   // time. No unpaid stone reservation exists (materialsRequired is wood).
   facts.stoneSupply={publicAvailable:available,central,warehouse:available-central,
-   pending,carried,awaitingPickup:pending-carried,
+   pending,carried:carrying.amount,awaitingPickup:waitingPickup.amount+toPickup.amount,
+   waitingPickup:waitingPickup.amount,toPickup:toPickup.amount,
    unpaidConstruction:0,undergroundRemaining:b?mineralStock(b.type,b.x,b.z):null};
  }
  return available+pending;

@@ -4,7 +4,7 @@ import {BALANCE} from './balance-contracts.mjs';
 import {fixtureSite,prepositionWorkshopWorker,watchWorkshopBatch} from './workshop-batch-fixture.mjs';
 let passed=0,total=0;
 function check(name,fn){total++;try{fn();passed++;console.log('PASS '+name)}catch(e){console.error('FAIL '+name+' '+e.message);process.exitCode=1}}
-const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets,productionObjectModel,lotLifecycleSummary,dropGoods,reserveLot,collectLot};`;
+const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets,productionObjectModel,lotLifecycleSummary,productionInputFacts,offerBuildingInputLot,dropGoods,reserveLot,collectLot};`;
 function world(seed,options={}){
  const h=bootGame(seed,{tutorial:false,...options,experimentPatch:probe});
  return {...h,p:h.sim.experimentProbe,act(a){const r=h.api.execute(a);assert.ok(r.ok,JSON.stringify(r));return r},adv(t){assert.ok(h.api.advance(t).ok)}};
@@ -108,16 +108,48 @@ function world(seed,options={}){
    assert.equal(lifecycle.pending.lots,1);assert.equal(lifecycle.pending.amount,3);
    for(const k of ['waitingPickup','toPickup','carrying']){assert.equal(lifecycle[k].lots,k===stage?1:0);assert.equal(lifecycle[k].amount,k===stage?3:0);}
    assert.equal(m.transit.value,'1');assert.ok(m.transit.sub.includes(label),m.transit.sub);
+   assert.ok(m.transit.sub.includes('待运 3 份 / 1 批'),m.transit.sub);
    assert.equal(m.current.value,'4');assert.match(m.current.sub,/待入库面包 3/);
    const tile=q.siteStatTiles(b)[2];assert.equal(tile.value,'4');assert.match(tile.sub,/待入库面包 3/);
    assert.equal(t.stock,4);assert.equal(t.pending,3);assert.equal(t.target,48);
    assert.ok(g.snapshot.compare(before,g.snapshot.capture()).equal,'summary and inspector are pure reads');
   };
-  read('成品待认领 1 批','waitingPickup');
+  read('待领取 1 批','waitingPickup');
   assert.ok(q.reserveLot(v,lot,[{x:lot.x,z:lot.z}]));
-  read('待提货 1 批','toPickup');
+  read('前往拾取 1 批','toPickup');
   lot.since-=1;q.collectLot(v);assert.equal(v.carry,'food');
   read('搬运中 1 批','carrying');
+  // Input facts are nested subsets (pending ⊇ claimed ⊇ carried), not
+  // disjoint states. Use a real flour order and release/reclaim the same lot.
+  ss.resources.flour=4;const carrier=ss.villagers[1];
+  const input=q.offerBuildingInputLot(carrier,b,'flour');
+  assert.ok(input,'real paid flour supply');
+  const inputFacts=(assigned,carried)=>{
+   const before=g.snapshot.capture(),f=q.productionInputFacts(b).find(x=>x.key==='flour');
+   assert.equal(f.incoming,input.amount);assert.equal(f.incoming,pickupTotal());
+   assert.equal(f.assigned,assigned);assert.equal(f.carried,carried);
+   assert.ok(g.snapshot.compare(before,g.snapshot.capture()).equal);
+  };
+  const pickupTotal=()=>q.buildingInputIncoming(b,'flour');
+  inputFacts(input.amount,0);
+  ss.releaseVillager(carrier);assert.ok(ss.groundLots.includes(input));inputFacts(0,0);
+  assert.ok(q.reserveLot(carrier,input,[{x:input.x,z:input.z}]));inputFacts(input.amount,0);
+  input.since-=1;q.collectLot(carrier);inputFacts(input.amount,input.amount);
+  // The production list title must come from the same completed variant as
+  // the real GameAPI and inspector, not a hardcoded base-building label.
+  const u=world(37,{historicalFrontierFixture:true}),us=u.sim,uq=u.p;
+  const [ux,uz,ur]=u.api.sites('woodcutter',1)[0];us.seedBuild('woodcutter',ux,uz,ur);
+  const wc=us.buildings.at(-1);
+  const readTitle=(label,cycle)=>{
+   const info=u.api.observe().buildings.find(x=>x.id===wc.id);
+   assert.equal(info.label,label);assert.equal(info.cycleMultiplier,cycle);
+   assert.equal(uq.productionObjectModel(wc).label,label);
+  };
+  us.resources.stone=3;readTitle('劈柴场',1);
+  assert.ok(u.api.execute({type:'upgradeWoodcutter',buildingId:wc.id}).ok);
+  readTitle('劈柴场',1);
+  for(let i=0;i<3200&&wc.variant!=='dryingRack';i++)us.stepWorld(.05);
+  assert.equal(wc.variant,'dryingRack');readTitle('架空柴棚',.8);
  });
 }
 {

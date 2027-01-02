@@ -354,6 +354,11 @@ function gameApiAdvice(){
   out.phaseLabel=b.phaseLabel||'';
   out.waitFor=b.waitFor||null;
   out.nextCheck=b.nextCheck??0;
+  // 统一建议事实源（audit 2027-01-02）：goal/deadline/feasible/blockedReason 与标题、动作同源。
+  out.goal=b.goal||null;
+  out.deadline=b.deadline??null;
+  out.feasible=b.feasible??null;
+  out.blockedReason=b.blockedReason??null;
   out.targetCost=b.targetCost||null;
   out.woodGap=b.woodGap||0;
   out.stoneGap=b.stoneGap||0;
@@ -1147,10 +1152,8 @@ function gameApiExplainFromObservation(o){
 // Public reads must not change dispatch timers/caches for the next actual tick.
 // jobLimit(hall) can recalculate handmillTarget even on a pure observe/explain.
 function gameApiReadFarmCache(fn,...args){
- const speed=farmSpeedCache,computing=farmSpeedComputing;
  const handmill={...handmillPlan};
  try{return fn(...args)}finally{
-  farmSpeedCache=speed;farmSpeedComputing=computing;
   Object.assign(handmillPlan,handmill);
  }
 }

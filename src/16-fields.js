@@ -350,9 +350,6 @@ function farmHarvestWindowSec(def=null,seasonIndex=2,seasonLength=FARM_SEASON_SE
  const offset=farmMaturityOffsetSec(def,seasonIndex,length);
  return Number.isFinite(offset)?Math.max(0,length-offset):0;
 }
-// 保留旧快照字段兼容性；工具速度现在是无副作用的全局执行覆盖推导。
-let farmSpeedCache=1;
-let farmSpeedComputing=false;
 function farmToolSpeed(){return p2.tools.mult();}
 function farmPlanningToolSpeed(){return p2.tools.planMult();}
 // 农田动作的基础节拍：始终走 p2.workInterval(v)，因此幸福度（6↔9）、宿舍额外工时，

@@ -531,7 +531,8 @@ function productionStopText(stop){
 function productionInputFacts(b){
  if(!buildingHasInputBuffer(b)||!b.inputs||b.type==='mill')return [];
  return buildingInputEntries(b.type,b.variant).map(e=>{
-  const incoming=buildingInputIncoming(b,e.key),assigned=groundLots.reduce((n,l)=>n+(l.dest===b&&l.kind===e.key&&l.worker?l.amount:0),0),carried=groundLots.reduce((n,l)=>n+(l.dest===b&&l.kind===e.key&&l.worker?.carry?l.amount:0),0);
+  const {pending,toPickup,carrying}=lotLifecycleSummary(groundLots.filter(l=>l&&l.dest===b&&l.kind===e.key));
+  const incoming=pending.amount,assigned=toPickup.amount+carrying.amount,carried=carrying.amount;
   const local=buildingInputStock(b,e.key),stored=Number(resources[e.key])||0;
   return {key:e.key,label:e.label,need:e.need,refill:e.refill??e.batch,capacity:e.capacity,local,incoming,assigned,carried,stored,
    available:e.key==='wood'?woodPolicy.available():e.key==='flour'?p2.flour.total():stored,

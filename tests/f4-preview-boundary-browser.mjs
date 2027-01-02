@@ -33,6 +33,20 @@ function attachPage(p){
  p.on('pageerror',e=>errors.push(String(e)));
  p.on('dialog',d=>d.accept());
 }
+// Static guard for the page-transition contract: activePage may only be assigned in its
+// declaration and inside transitionPage(); new navigation entries must go through it.
+const srcDir=path.join(here,'..','src');
+const directPageWrites=[];
+for(const file of fs.readdirSync(srcDir).filter(f=>f.endsWith('.js'))){
+ const lines=fs.readFileSync(path.join(srcDir,file),'utf8').split('\n');
+ lines.forEach((line,i)=>{
+  if(/\bactivePage\s*=(?!=)/.test(line)&&!/\blet activePage=/.test(line)&&!/^\s*activePage=page;\s*$/.test(line))directPageWrites.push(`${file}:${i+1}:${line.trim()}`);
+ });
+}
+assert.deepEqual(directPageWrites,[],'direct activePage assignments must go through transitionPage(): '+directPageWrites.join(' | '));
+const pagesSource=fs.readFileSync(path.join(srcDir,'70-pages.js'),'utf8');
+assert.match(pagesSource,/function transitionPage\(page\)\{[\s\S]*?activePage=page;[\s\S]*?if\(page!=='land'\)clearTerritoryPreview\(\);[\s\S]*?renderPage\(\);[\s\S]*?refreshTerritoryOverlay\(\);[\s\S]*?\}/,'transitionPage must clear non-land preview, render, and refresh overlay');
+
 async function waitReady(p){
  await p.waitForFunction(()=>window.GameAPI&&document.getElementById('loading')?.classList.contains('hide'),null,{timeout:30000});
 }
@@ -298,10 +312,97 @@ try{
  await waitLayout(dpage,false);
  dInline=await assertPreviewOn(dpage,'desktop context -> desktop recovery',dKey,false);
  assert.equal(dInline.title,'土地');assert.equal(dInline.cardInPanel,true);
+
+ // ── Page-transition closure: lesson/challenge, page: action, and challenge attach/detach ──
+ async function assertNoPreviewOnPage(pageName,expectOverlay=false){
+  await dpage.waitForFunction(({pageName,expectOverlay})=>{
+   const o=window.GameAPI?.observe?.().territory;
+   return document.querySelector('#pageContent')?.dataset.page===pageName&&o?.preview===null&&!o.previewHighlighted&&o.overlayVisible===expectOverlay;
+  },{pageName,expectOverlay},{timeout:10000});
+  const st=await dpage.evaluate(()=>({
+   page:document.querySelector('#pageContent')?.dataset.page,
+   preview:window.GameAPI.observe().territory.preview,
+   highlighted:window.GameAPI.observe().territory.previewHighlighted,
+   overlay:window.GameAPI.observe().territory.overlayVisible,
+   inline:!!document.querySelector('[data-territory-preview]'),
+   detail:!!document.querySelector('[data-mobile-territory-detail="true"]'),
+   manager:!!document.querySelector('[data-territory-panel]')
+  }));
+  assert.equal(st.page,pageName,pageName+' active page');
+  assert.equal(st.preview,null,pageName+' preview cleared');
+  assert.equal(st.highlighted,false,pageName+' highlight cleared');
+  assert.equal(st.overlay,expectOverlay,pageName+' overlay visibility');
+  assert.equal(st.inline,false,pageName+' inline card gone');
+  assert.equal(st.detail,false,pageName+' mobile detail gone');
+  return st;
+ }
+ async function openFirstDesktopPreview(label){
+  await dpage.waitForFunction(()=>!!document.querySelector('[data-action^="territory:preview:"]'),null,{timeout:10000});
+  const action=await dpage.locator('[data-action^="territory:preview:"]').first().getAttribute('data-action');
+  const key=action.split(':').slice(2).join(',');
+  await dpage.click(`[data-action="${action}"]`);
+  await assertPreviewOn(dpage,label,key,false);
+  return key;
+ }
+ // Enter the five-year-challenge observability layer through the real overview button.
+ await dpage.click('#navPages [data-page="overview"]');
+ await dpage.waitForFunction(()=>!!document.querySelector('[data-lesson="enter"]'),null,{timeout:10000});
+ await dpage.click('[data-lesson="enter"]');
+ await dpage.waitForFunction(()=>document.querySelector('#pageContent')?.dataset.page==='lesson'&&!document.getElementById('lessonBar').hidden,null,{timeout:10000});
+ // 1) Land preview -> challenge header (#lessonOpen) -> land page must be a clean manager.
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+ await openFirstDesktopPreview('challenge-nav source preview');
+ await dpage.click('#lessonOpen');
+ await assertNoPreviewOnPage('lesson');
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+ let afterNav=await readState(dpage);
+ assert.equal(afterNav.key,null);assert.equal(afterNav.inline,false);assert.equal(afterNav.detail,false);
+
+ // 2) Land preview -> delegated page: action (economy) -> land page must be clean.
+ await openFirstDesktopPreview('page-action source preview');
+ const injectedPageAction=await dpage.evaluate(()=>{
+  const b=document.createElement('button');b.id='qa-page-action';b.dataset.action='page:economy';document.querySelector('#pageContent').appendChild(b);b.click();return true;
+ });
+ assert.equal(injectedPageAction,true);
+ await assertNoPreviewOnPage('economy');
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+
+ // 3) lessonBar auto-switch after a real "快进 60 秒检查" stop must clear preview too.
+ await dpage.click('#lessonOpen');
+ await dpage.waitForFunction(()=>document.querySelector('#pageContent')?.dataset.page==='lesson',null,{timeout:10000});
+ await dpage.click('[data-lesson="next"]');
+ await dpage.waitForFunction(()=>window.GameAPI.challenge.current().paused===false,null,{timeout:10000});
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+ await openFirstDesktopPreview('lessonStopped source preview');
+ await dpage.evaluate(()=>window.GameAPI.advance(60));
+ await dpage.waitForFunction(()=>document.querySelector('#pageContent')?.dataset.page==='lesson',null,{timeout:15000});
+ await assertNoPreviewOnPage('lesson');
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+
+ // 4) Real "打开土地工具" entry from a land preview must also leave a clean build page, and returning is a manager.
+ await openFirstDesktopPreview('open-build-group source preview');
+ await dpage.click('[data-open-build-group="land"]');
+ await assertNoPreviewOnPage('build',true);
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+
+ // 5) Challenge leave via real lesson button -> overview transition is clean; return to land is a manager.
+ await dpage.click('#lessonOpen');
+ await dpage.waitForFunction(()=>document.querySelector('#pageContent')?.dataset.page==='lesson',null,{timeout:10000});
+ await dpage.click('[data-lesson="leave"]');
+ await assertNoPreviewOnPage('overview');
+ await dpage.click('#navPages [data-page="land"]');
+ await waitManagerState(dpage,false);
+
  await desktopContext.close();
 
  assert.equal(errors.length,0,errors.join('\n'));
- console.log('PASS F4 preview boundaries: shared clear path, mobile<->desktop migration, close cleanup, 3-target parity, condition waits, independent desktop context');
+ console.log('PASS F4 preview boundaries: shared clear path, mobile<->desktop migration, close cleanup, 3-target parity, condition waits, independent desktop context, page-transition closure');
 } finally {
  await browser.close();
 }
