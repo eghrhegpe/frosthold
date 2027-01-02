@@ -259,7 +259,7 @@ function buildingDetails(b,facts=null){
   const crop=b.type==='plot'?'本格 '+fieldBedStatus(b,0)+' · 连片成熟 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' / '+group.length+' 格':
    [0,1].map(i=>'地块 '+(i+1)+' · '+fieldBedStatus(b,i)).join('　');
   const soil=typeof fieldSoilState==='function'?(fieldSoilState(b)==='fertile'?(fieldSoilBonusActive(b)?'地力：养地（本次收获 +1）':'地力：养地（明年起生效）'):'地力：普通'):'';
-  return ['',crop+'\n'+soil+' · 待运 '+fieldHaulStatus(group)+' · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批'];
+  return ['',crop+'\n'+soil+' · '+lotLifecycleTotalText(lotLifecycleSummary(lots))];
  }
  case 'mill':{
   const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker).length;
@@ -293,7 +293,7 @@ function buildingDetails(b,facts=null){
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';
   const done=eff+1e-7>=t.target;
   const state=lack||(done?'储备达标':'');
-  return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+  return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 全村待入库面包 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
   const left=mineralStock(b.type,b.x,b.z);

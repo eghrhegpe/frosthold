@@ -42,7 +42,7 @@ assert.equal(facts().stop.stoneSupply.publicAvailable,4);
 assert.equal(facts().stop.stoneSupply.pending,1);
 assert.equal(facts().stop.stoneSupply.waitingPickup,1);
 assert.equal(facts().stop.stoneSupply.toPickup,0);
-assert.match(ui.details(b)[3],/待入库 1.*待认领 1.*待提货 0.*搬运中 0/);
+assert.match(ui.details(b)[3],/待运 1 份 \/ 1 批（待领取 1 批 \/ 1 份）/);
 assert.equal(facts().stop.stoneSupply.undergroundRemaining,initialReserve-1);
 assert.equal(facts().stop.stoneSupply.unpaidConstruction,0);
 assert.match(ui.details(b)[3],/公共可用石料 4/);

@@ -83,3 +83,24 @@ node tests/lot-lifecycle-contract.mjs
 ```
 
 覆盖：三阶段互斥分类与批次/数量双维度聚合；真实农田收获批次的 `toPickup → carrying → delivered` 数量守恒；释放认领回到 `waitingPickup`；部分入库后剩余数量回到 `waitingPickup` 且入库量与剩余量守恒；只读 helper 不改变分支快照。
+
+## 6. 阶段 2 第一切片：生产摘要与建筑检查面板（已实现）
+
+这个切片只迁移生产管理摘要和建筑检查面板，不改 GameAPI 结构化字段、CLI/AI 投影、粮食预测、颜色语义、生产规则或存档格式。
+
+- `src/31-site-inspector.js` 新增只读文案 helper：`lotLifecycleStageText` / `lotLifecyclePendingText` / `lotLifecycleTotalText`。它们只消费 `lotLifecycleSummary`，不缓存、不拥有库存。
+- 生产摘要「在途任务」的批次值统计 `lotsIn` 与 `outLots` 的去重批次数；副文案显示 `待运 X 份 / Y 批（待领取 a 批 / A 份 · 前往拾取 b 批 / B 份 · 搬运中 c 批 / C 份）`，只列非零阶段。
+- 农田生产摘要、农田检查面板概况牌与详情、农田 `buildingDetails` 均改用同一份 `lotLifecycleSummary`；搬运中批次保留数量，不再用旧 `fieldHaulStatus` 的 `pending - carrying` 口径。
+- 非农田检查面板详情追加本建筑 `fieldLots(b)` 的生命周期摘要；采石场按原有全村石料口径展示 `lotLifecycleSummary(groundLots.filter(l=>l?.kind==='stone'))`，同时保留公共可用石料/堆场信息，不再复用 `stoneSupply.awaitingPickup`/`carried` 的旧文案。
+- 烘焙房检查面板详情里的全村待入库面包改称「全村待入库面包」，避免与本建筑批次「待运」混淆。
+
+验证与复现：
+
+```bash
+node build.mjs
+node tests/lot-lifecycle-ui.mjs
+node tests/production-facts.mjs
+node tests/lot-lifecycle-contract.mjs
+```
+
+真实浏览器验收（S54 回归）和携带 8 原粮批次的摘要/检查面板截图位于项目聊天目录 `lot-lifecycle-ui-shots/`；浏览器脚本断言搬运阶段 `搬运中 1 批 / 8 份` 以及 `待运 8 份 / 1 批` 在桌面与移动端均可见且无横向溢出。
