@@ -48,6 +48,7 @@ function fieldHaulStatus(plots){
 }
 function leaveLot(v){
  if(!v.lot)return;
+ industrialReservedIndexRemoveLot(v.lot);
  delete v.blockedHaulSince;
  delete v.lot.worker;
  delete v.lot.store;
@@ -97,6 +98,7 @@ function finishLot(v){
   if(!l.mill.removed)l.mill.millGrain=(l.mill.millGrain||0)+l.amount;
   if(!l.mill.removed){groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return}
   delete l.mill;
+  industrialReservedIndexRemoveLot(l);
   delete l.store;
  }
  // 工业堆场入库：已绑定且仍存在的仓库是物理目的地；按共享容量与在途预留部分/全部入库。
@@ -121,6 +123,7 @@ function finishLot(v){
    return;
   }
   // 仓库已拆除/未完工：解除失效绑定，退回中央堆场或重新选择其他仓库。
+  industrialReservedIndexRemoveLot(l);
   delete l.store;
   delete l.reserved;
  }
@@ -175,6 +178,7 @@ function reservedFoodCounts(l){
 }
 function buildReservedFoodAggregate(){
  // 保持原实现的 groundLots 顺序和逐项浮点累加；Map 分桶也按同一顺序更新。
+ // 工业在途预留由工业仓写点增量维护的持久聚合索引提供，不再随食物缓存重建。
  let total=0;
  const byStore=new Map();
  for(const l of groundLots){
@@ -226,9 +230,11 @@ function hasRoom(l){
  return memoDispatchRead(key,()=>hasRoomScan(l));
 }
 function reserveFoodStore(l,store){
+ industrialReservedIndexRemoveLot(l);
  l.store=store;
  l.reserved=Math.min(l.amount,storageRoom(store,l));
- // storageRoom 可能在赋值前构建聚合；赋值后必须使旧代失效，避免后续查询读到旧 store/reserved。
+ industrialReservedIndexAddLot(l);
+ // 赋值后必须使旧代失效，避免后续查询读到旧 store/reserved。
  markDispatchDirty('reserveFoodStore');
 }
 function foodDeliveryApproach(v){

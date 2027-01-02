@@ -151,6 +151,7 @@ function gameSnapshotApplyRuntime(root,rt){
   if(rl.hasReserved&&rl.reserved!==null)l.reserved=rl.reserved;
   if(rl.storeSet){if(rl.storeNull)l.store=null;else if(rl.storeId!==null&&bById.has(rl.storeId))l.store=bById.get(rl.storeId)}
  }
+ industrialReservedIndexInvalidate();
  markDispatchDirty('snapshotRuntimeLots.fields');
  // 3) 村民：任务引用 + 任务进度/路径/计时器逐个还原；这些字段不是观察投影，而是下一 tick 的输入。
  for(const q of excavations)q.worker=null;

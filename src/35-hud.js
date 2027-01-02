@@ -99,6 +99,33 @@ function buildStorageFacts(){
    active:b.active!==false,
   });
  }
+ // 工业堆场同属统一仓储事实：完工仓库清单、库存与在途预留从工业预留持久聚合索引
+ // 与当前建筑字段读取。这里只建立只读索引，不修改建筑/批次，也不复制仓储算法。
+ const industrialReservedIndex=industrialReservedIndexEnsure();
+ const industrialWarehouses=[];
+ const industrialByStore=new Map();
+ const industrialStoredByKind={wood:0,stone:0,ore:0};
+ const industrialReservedByStore=industrialReservedIndex.byStore;
+ for(const b of buildings){
+  if(!b||b.removed||b.type!=='warehouse'||b.progress<1)continue;
+  industrialWarehouses.push(b);
+  const storage=b.storage||{};
+  const stored={
+   wood:Math.max(0,Number(storage.wood)||0),
+   stone:Math.max(0,Number(storage.stone)||0),
+   ore:Math.max(0,Number(storage.ore)||0),
+  };
+  const storedTotal=stored.wood+stored.stone+stored.ore;
+  const reservedEntry=industrialReservedByStore.get(b);
+  industrialStoredByKind.wood+=stored.wood;
+  industrialStoredByKind.stone+=stored.stone;
+  industrialStoredByKind.ore+=stored.ore;
+  industrialByStore.set(b,{
+   store:b,stored,storedTotal,
+   reserved:reservedEntry?reservedEntry.total:0,
+   reservedByKind:reservedEntry?reservedEntry.byKind:null,
+  });
+ }
  const depotFood=Math.max(0,resources.food-foodStockTotal);
  const depotFlour=Math.max(0,(resources.flour||0)-flourStockTotal);
  const depotReserved=reservedAggregate.byStore.get(null)||0;
@@ -125,6 +152,11 @@ function buildStorageFacts(){
   millGrain,
   globalReserved,
   globalUsed,
+  industrialWarehouses,
+  industrialByStore,
+  industrialReservedByStore,
+  industrialStoredByKind,
+  industrialWarehouseByKind:industrialReservedIndex.warehouseByKind,
  };
 }
 function storageFacts(){

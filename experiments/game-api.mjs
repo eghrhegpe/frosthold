@@ -37,6 +37,7 @@ globalThis.__sim = {
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
   get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
   reservedFood, reservedFoodScan, reserveFoodStore, withTickDispatchCache, markDispatchDirty,
+  industrialReservedIndexInvalidate, industrialReservedIndexEnsure, industrialReservedIndexAddLot, industrialReservedIndexRemoveLot, leaveLot,
   storageFacts, buildStorageFacts, storageLocalRoom, storageLocalRoomScan, storageGlobalUsed, storageGlobalUsedScan,
   storageGlobalLeft, storageGlobalRoomForLot, storageGlobalRoomForLotScan, storageRoom, storageRoomScan,
   storageCanStoreLot, storageCanStoreLotScan, hasRoom, hasRoomScan, granaries, granariesScan,

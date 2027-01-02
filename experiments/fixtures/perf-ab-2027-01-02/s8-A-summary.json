@@ -1,0 +1,17 @@
+{
+ "scenario": "S8",
+ "mode": "default",
+ "saveDigest": "cbb41750b65639ad",
+ "dirtyActiveClears": 1120,
+ "dirtyCalls": 2592,
+ "memoHits": 1568546,
+ "memoMisses": 726240,
+ "final": {
+  "population": 500,
+  "groundLots": 1046,
+  "treeRecordCount": 5153,
+  "food": 0,
+  "rawGrain": 0
+ },
+ "htmlSha256": "7ba7d0a268dd23fa88c69203fb30fdcac668cdc42439bd4c84b445a6cf2fe337"
+}
