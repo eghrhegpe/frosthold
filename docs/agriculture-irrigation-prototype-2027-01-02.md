@@ -89,26 +89,20 @@ node build.mjs
 
 ## 本次测试
 
-已通过（2027-01-02 本轮实跑，已合并 `origin/main` 的 `47078d2`、`caaaf75` 并重新 `node build.mjs`）：
+（以下按合并顺序记录；`caaaf75` 是合并后上游 main 的最新提交。）
 
-- `tests/core.mjs`：531/531 passed（431 fresh sims；在合并 `47078d2` 后实跑；随后合入 `caaaf75` 仅改林业范围与相关测试，并已重新构建 HTML）
-- `tests/agriculture-irrigation.mjs`：11 passed（合并 `caaaf75` 后重跑）
-- `tests/balance-contracts.mjs`：12/12
-- `tests/r10-farm-impl.test.mjs`：25 passed
-- `tests/seasonal-field-handoff.mjs`：通过
-- `tests/fixed-farm-option.mjs`：通过
-- `tests/snapshot.mjs`：11 passed
-- `tests/game-api.mjs`：23 passed
-- `tests/tool-wear-actions.mjs`：12/12
-- `tests/architecture-isolation.mjs`：通过
-- `tests/food-forecast.mjs`：4/4
-- 同一工作区还实跑通过：`tests/tool-coverage.mjs` 12/12、`tests/tool-career-contracts.mjs` 23/23、`tests/production-facts.mjs` 8/8、`tests/persistence-robustness.mjs` 14/14、`tests/building-access.mjs` 11/11、`tests/farm-calendar-quote.mjs`、`tests/ui-copy-contract.mjs`。
+已通过：
 
-已知与本原型无关且已在干净 `origin/main` worktree（`47078d2` 时代，重建 HTML 后）复现的失败：
+- 合并 `47078d2` 后：`tests/core.mjs` **531/531 passed**（431 fresh sims）；`tests/game-api.mjs` 23/23；`tests/snapshot.mjs` 11/11；本原型测试 11/11。当时还通过：`tests/balance-contracts.mjs` 12/12、`tests/r10-farm-impl.test.mjs` 25 passed、`tests/seasonal-field-handoff.mjs`、`tests/fixed-farm-option.mjs`、`tests/tool-wear-actions.mjs` 12/12、`tests/architecture-isolation.mjs`、`tests/food-forecast.mjs` 4/4、`tests/tool-coverage.mjs` 12/12、`tests/tool-career-contracts.mjs` 23/23、`tests/production-facts.mjs` 8/8、`tests/persistence-robustness.mjs` 14/14、`tests/building-access.mjs` 11/11、`tests/farm-calendar-quote.mjs`、`tests/ui-copy-contract.mjs`。
+- 合并 `caaaf75` 后：`tests/agriculture-irrigation.mjs` **11 passed**；`tests/seasonal-field-handoff.mjs`、`tests/fixed-farm-option.mjs`、`tests/architecture-isolation.mjs`、`tests/balance-contracts.mjs`、`tests/r10-farm-impl.test.mjs`、`tests/tool-wear-actions.mjs`、`tests/food-forecast.mjs` **全部通过**；`node build.mjs` 成功。
+- 四臂实验在 `caaaf75` 后重跑得到本文表格（数据已更新）。
 
-- `tests/persistence-farm-plan.mjs` 0/7：测试 `bootGame(seed,{tutorial:false})` 期望 9 块 starter plots，但当前 strict frontier 开局只有议事厅蓝图、0 块田。
-- `tests/site-work.mjs`：第二段 `placeBuilding('house',...)` 返回 false；该段未设初始木材，strict frontier 默认 wood=0。
-- 这两个文件不在 `tools/test-matrix.json` 的 `fields` 组合门禁内。
+`caaaf75` 合入后，在**干净 `origin/main` worktree 重建 HTML 后同样复现**的既有失败（与本原型无关，已逐一在基线确认）：
+
+- `tests/core.mjs`：合并 `47078d2` 时 531/531；合入 `caaaf75` 后在 T15 `interruptionReplay` 抛 `expected one working and one incoming lumberjack`，干净 `origin/main` + `node build.mjs` 后 `node tests/core.mjs --only=T15` 同样报错。因为该错误在 T15 处抛出，后续用例未在本轮执行到。
+- `tests/game-api.mjs`：21 passed（with failures），GA20 在干净 `origin/main` 上同样抛 `Cannot read properties of undefined (reading 'selectedCamp')`。
+- `tests/snapshot.mjs`：10 passed（with failures），SN9 在干净 `origin/main` 上同样失败（测试前提：分支应改变岩石/石料状态）。
+- `tests/persistence-farm-plan.mjs` 0/7（`bootGame(seed,{tutorial:false})` 期望 9 块 starter plots，但 strict frontier 只有 0 块田）与 `tests/site-work.mjs` 第二段 `placeBuilding('house')` 返回 false，已在更早的 `origin/main` 基线重建 HTML 后同样复现。两者不在 `tools/test-matrix.json` 的 `fields` 门禁内。
 
 ## 重点审查位置
 
