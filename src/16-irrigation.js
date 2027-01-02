@@ -4,6 +4,8 @@
 const IRRIGATION_RADIUS=3;
 const IRRIGATION_STORAGE_RADIUS=5;
 const IRRIGATION_YIELD_MULT=1.5;
+function irrigationYieldLabel(includeFactor=true){return '基础产量'+(includeFactor?' ×'+IRRIGATION_YIELD_MULT:'')+'，地力另计';}
+function irrigationReachLabel(radius){return '直供半径 '+radius+' 格，另含连通水渠';}
 const WATERWHEEL_RADIUS=6;
 const WATERWHEEL_WORK_SECONDS=8;
 const CHANNEL_ACCESS_MANHATTAN=2;
@@ -18,13 +20,13 @@ Object.assign(buildingDefs,{
  channel:{label:'水渠',cost:{wood:1},w:1,d:1,jobs:0,
   desc:`水渠（1×1，每格 1 木材，施工队完工后成为输水网络节点）。只能建在当前领土内可施工陆地格：不占水域、建筑、道路、树木、岩石或正在清理的树石。四邻相接的已完工水渠组成连通分量；分量只要邻接任一有效水源（水井/蓄水井/河岸水车）就具备供水能力，农田距有效水渠格曼哈顿距离 ≤${CHANNEL_ACCESS_MANHATTAN} 格获得灌溉资格。水渠只改变供水范围，不改变基础工时、工具磨损或产量倍率；停用/拆除水渠或断开其与水源的连接会立即使受影响农田失去资格。`},
  waterwheel:{label:'河岸水车',cost:{wood:5,stone:5},w:1,d:1,jobs:0,
-  desc:`河岸水车（1×1，临水建造，无需固定岗位）。只可建在当前领土内、且四邻中有实际水域的陆地上；有效时向半径 ${WATERWHEEL_RADIUS} 格内已完工农田提供灌溉服务，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具覆盖缩短并计连续磨损），产量倍率与普通水井相同为 ×${IRRIGATION_YIELD_MULT}。水车不叠加多水源；停用、拆除或失去临水条件时不提供灌溉资格，不撤销已完成灌溉收益。`},
+  desc:`河岸水车（1×1，临水建造，无需固定岗位）。只可建在当前领土内、且四邻中有实际水域的陆地上；有效时向半径 ${WATERWHEEL_RADIUS} 格内已完工农田提供灌溉服务，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具覆盖缩短并计连续磨损），灌溉收益与普通水井相同：${irrigationYieldLabel()}。水车不叠加多水源；停用、拆除或失去临水条件时不提供灌溉资格，不撤销已完成灌溉收益。`},
  well:{label:'水井',cost:{wood:2,stone:4},w:1,d:1,jobs:0,
-  desc:`水井实验原型（1×1，无需岗位）。半径 ${IRRIGATION_RADIUS} 格内已完工的耕地/农田，夏季生长期可由现有农民逐畦灌溉一次（标准 ${FARM_ACTION_SEC} 秒，随工具覆盖缩短并计连续磨损）；已灌溉作物收获时单畦产量 ×${IRRIGATION_YIELD_MULT}。可用 4 石原地升级为${wellUpgrade.label}：占地仍为 1×1，半径扩大到 ${IRRIGATION_STORAGE_RADIUS} 格，工时、磨损与产量倍率不变；升级施工期间维持半径 ${IRRIGATION_RADIUS} 格，完工后启用新半径。水井停用或拆除不撤销已完成的灌溉收益；不设固定水井工人，不模拟取水运输与水资源库存。`}
+  desc:`水井实验原型（1×1，无需岗位）。半径 ${IRRIGATION_RADIUS} 格内已完工的耕地/农田，夏季生长期可由现有农民逐畦灌溉一次（标准 ${FARM_ACTION_SEC} 秒，随工具覆盖缩短并计连续磨损）；已灌溉作物收获时${irrigationYieldLabel()}。可用 4 石原地升级为${wellUpgrade.label}：占地仍为 1×1，半径扩大到 ${IRRIGATION_STORAGE_RADIUS} 格，工时、磨损与产量倍率不变；升级施工期间维持半径 ${IRRIGATION_RADIUS} 格，完工后启用新半径。水井停用或拆除不撤销已完成的灌溉收益；不设固定水井工人，不模拟取水运输与水资源库存。`}
 });
 
 if(buildingDefs.plot){
- buildingDefs.plot.desc+=` 水井实验原型：水井半径 ${IRRIGATION_RADIUS} 格内的耕地在夏季生长阶段可由农民逐畦灌溉一次，已灌溉作物收获时单畦产量 ×${IRRIGATION_YIELD_MULT}（可选增益，不灌溉仍按基础产量成熟）。`;
+ buildingDefs.plot.desc+=` 水井实验原型：水井半径 ${IRRIGATION_RADIUS} 格内的耕地在夏季生长阶段可由农民逐畦灌溉一次，已灌溉作物收获时${irrigationYieldLabel()}（可选增益，不灌溉仍按基础产量成熟）。`;
 }
 function irrigationWellActive(w){
  return !!(w&&w.type==='well'&&!w.removed&&w.progress>=1&&w.active!==false);
@@ -331,10 +333,10 @@ function irrigationWaterwheels(){
 }
 
 p2.pages.newBuild.push(['well',buildingDefs.well.label,buildCostText('well'),
- `1×1 水井实验原型，无需固定岗位。半径 ${IRRIGATION_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。可花 ${wellUpgrade.stone} 石原地升级为${wellUpgrade.label}，半径扩大到 ${IRRIGATION_STORAGE_RADIUS} 格。`]);
+ `1×1 水井实验原型，无需固定岗位。半径 ${IRRIGATION_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次；已灌溉作物收获时${irrigationYieldLabel()}。可花 ${wellUpgrade.stone} 石原地升级为${wellUpgrade.label}，半径扩大到 ${IRRIGATION_STORAGE_RADIUS} 格。`]);
 p2.addBuildButton('well','💧 '+buildingDefs.well.label);
 p2.pages.newBuild.push(['waterwheel',buildingDefs.waterwheel.label,buildCostText('waterwheel'),
- `1×1 河岸水车，临水建造，无需固定岗位。半径 ${WATERWHEEL_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。`]);
+ `1×1 河岸水车，临水建造，无需固定岗位。半径 ${WATERWHEEL_RADIUS} 格内的已完工农田，夏季生长期由现有农民逐畦灌溉一次，基础工时 ${WATERWHEEL_WORK_SECONDS} 秒（随工具缩短并计磨损）；已灌溉作物收获时${irrigationYieldLabel()}。`]);
 p2.addBuildButton('waterwheel','⚙️ '+buildingDefs.waterwheel.label);
 p2.pages.newBuild.push(['channel',buildingDefs.channel.label,buildCostText('channel'),
  `1×1 水渠，每格 ${buildingDefs.channel.cost.wood} 木材。只能建在当前领土内可施工陆地格，不占水域/建筑/道路/树木/岩石；完工后四邻相接成输水网络，分量邻接有效水井/蓄水井/河岸水车即可把灌溉资格沿水渠送去，农田距有效水渠格曼哈顿距离 ≤${CHANNEL_ACCESS_MANHATTAN} 格可灌溉。`]);

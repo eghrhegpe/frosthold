@@ -1089,6 +1089,16 @@ check('D1 水井+水渠执行：田在水井直供半径外、距水渠≤2格�
   assert.equal(svc.baseWorkSeconds, 12);
   assert.equal(svc.channelDistance, 2);
   assert.ok(Math.hypot(plot.x - well.x, plot.z - well.z) > 4, 'outside direct well radius');
+  const coverage=sim.p2.irrigation.irrigationCoveredFields(well).length;
+  const before=sim.siteStatTiles(well);
+  assert.ok(coverage>=1);assert.equal(before[0].value,coverage+' 格');
+  assert.match(before[0].sub,/直供半径 3 格.*水渠/);
+  assert.match(before[2].sub,/基础产量.*地力另计/);
+  const [,detail]=sim.buildingDetails(well);
+  assert.ok(detail.includes('覆盖 '+coverage+' 格农田'));
+  assert.match(detail,/直供半径 3 格.*水渠/);
+  assert.match(detail,/基础产量 ×1\.5，地力另计/);
+  for(const type of ['well','waterwheel','plot'])assert.match(sim.buildingDefs[type].desc,/基础产量 ×1\.5，地力另计/);
   assign(plot);
   assert.equal(v.farmAction, 'irrigate');
   assert.equal(v.irrigationSourceId, '930');

@@ -253,9 +253,9 @@ function siteStatTiles(b){
  if(t==='well'||t==='waterwheel'){
   const {fields,beds}=irrigationCoverageFacts(b),radius=irrigationRadiusFor(b);
   const tier=t==='waterwheel'?'河岸水车':(b.variant===wellUpgrade.variant?wellUpgrade.label:'');
-  return [{label:'覆盖农田',value:fields+' 格',sub:(tier?tier+' · ':'')+'半径 '+radius+' 格'},
+  return [{label:'覆盖农田',value:fields+' 格',sub:(tier?tier+' · ':'')+irrigationReachLabel(radius)},
    {label:'可灌畦数',value:beds+' 畦',sub:'夏季生长期逐畦一次'},
-   {label:'单畦增益',value:'×'+IRRIGATION_YIELD_MULT,sub:'已完成灌溉的作物'},
+   {label:'灌溉增益',value:'×'+IRRIGATION_YIELD_MULT,sub:irrigationYieldLabel(false)},
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
  }
  if(t==='school'){
