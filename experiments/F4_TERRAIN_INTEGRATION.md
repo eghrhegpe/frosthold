@@ -4,6 +4,9 @@
 F1（legacy，terrainVersion=1）和 F3（terrainVersion=2）的生成器、存档和默认规则保持不变；
 F4 只在显式指定 `terrain=f4` / `terrainVersion=3` 时启用。
 
+当前分支：`exp/f4-terrain-integration-2027-01-02`；功能提交 `1347dc9`，已无冲突合并 `origin/main=86db467`
+（合并提交 `f028263`）。以下测试、三阶段实验与构建均已在合并后的 `f028263` 上重跑。
+
 ## 1. 怎么打开
 
 先构建（仓库约定，构建产物不入库）：
@@ -74,7 +77,7 @@ node tests/f4-terrain-integration.mjs
 # 预期：F4 INTEGRATION SUMMARY: 7/7 passed
 
 node tests/core.mjs
-# 预期：CORE SUMMARY: 531/531 passed
+# 预期：CORE SUMMARY: 531/531 passed（合并后在 f028263 重跑：531/531 passed，113313 ms）
 
 node experiments/f4-staged-growth.mjs --seed=2027 --size=22 \
   --save-dir=/tmp/f4-saves-2027 --out=/tmp/f4-result-2027.json
@@ -103,6 +106,9 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
   449 棵成树、共享季资源上限 **192 粮/季**；住宅候选锚点 365 个、农田候选 306 个。
   纯机械换算：满工具周期 6 秒、徒手 10 秒，每工人每季上限 15 / 9 粮；2 人 ×60% 作业 ≈10.8 粮/季。
   这是资源容量 vs 劳动上限的区别，不是实际入库预测；实际入库见上表。
+- 合并后复验（f028263）：上述 2027/22 三阶段数字不变，三份存档哈希更新为 `2a62d42b1d` / `2587f4e160` / `d96e4cc5ed`。
+- 与主线同日阶段实验的关系：主线 `docs/stage-1-5-to-8-2027-01-02.md` 在 36×36 上得到“1 营地 + 2 耕地只能到 6 人，2 营地 + 2 耕地或 4–6 耕地才能到 8 人”；
+  本次 F4 的 5→8 玩家组是 2 营地 + 4 耕地 + 劈柴场 + 民居，在 22/44 与两个种子上都到 8 人并留下 15–52 粮，方向一致。
 - 兼容与敏感性：种子 719（22）同样三阶段通过（5→8 用时 535s，8→11 270s，11→14 340s，三份存档重载通过）；
   种子 2027 在 44×44 也三阶段通过（用时 755/200/340s，存档重载通过），44 与 22 的中央 22×22
   地形字段/树位/树种逐项一致；完整 44 轨迹会因闲置游走的随机数消耗不同而略有差异，不是经济规则差异。
@@ -113,6 +119,7 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
 - `f4-staged-growth-seed2027.json`（主结果，含每个动作与季末快照）
 - `f4-staged-growth-seed719.json`（敏感性对照）
 - `f4-seed2027-pop8-save.json`（第一阶段成功后的合法存档，可直接被 `bootGame(2027,{nativeRaw})` 重载）
+- `f4-seed2027-pop11-save.json`（第二阶段成功后的合法存档）
 - `f4-seed2027-pop14-save.json`（最终合法存档）
 - `frosthold-f4-game-seed2027-22.png` / `frosthold-f4-game-seed2027-44.png`
 
