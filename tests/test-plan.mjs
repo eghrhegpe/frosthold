@@ -307,10 +307,10 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(g.commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const summary='HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)';
  const complete=[1,2,3,4,5,6,7,8].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
-  assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
-  assert.ok(!resultOK(cmd,0,summary));
-  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
-  assert.ok(resultOK(cmd,0,complete));
+ assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
+ assert.ok(!resultOK(cmd,0,summary));
+ assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
+ assert.ok(resultOK(cmd,0,complete));
 });
 test('demolition authority contract covers each entry and rejects incomplete evidence',()=>{
  const cmd=['node','tests/demolition-rule.mjs'];

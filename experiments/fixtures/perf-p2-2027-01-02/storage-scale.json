@@ -1,0 +1,264 @@
+{
+  "schema": "p2-storage-scale-v1",
+  "startedAt": "2027-01-02T00:59:00.383Z",
+  "endedAt": "2027-01-02T00:59:11.853Z",
+  "gitHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+  "seed": 77,
+  "baseStoreCount": 9,
+  "buildingCount": 280,
+  "lotCount": 1000,
+  "templateCapacity": 20000,
+  "note": "合成仓储只用于复杂度斜率：facts 在无 tick 缓存作用域下每次调用都全量重建；full 模式让 storageCanStoreLotScan 的 .some 无法在 null 早停，扫过全部仓储；empty 模式中央 depot(270) 有余量，通常第一个候选即返回，不能代表仓满/物资类型不匹配的最差情形。数字为单次进程微基准，含 JS 引擎抖动；P6 W0–W5 应在真实 S8/稳态夹具上复核。",
+  "rows": [
+    {
+      "addedStores": 0,
+      "totalStores": 9,
+      "mode": "full",
+      "factsBuild": {
+        "totalMs": 26.30256499999996,
+        "avgUs": 131.5128249999998,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 5.061686000000009,
+        "avgUs": 2.5308430000000044,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 389.47732599999995,
+        "avgUs": 77.89546519999999,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 534.2470430000001,
+        "avgUs": 1068.4940860000002,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 0,
+      "totalStores": 9,
+      "mode": "empty",
+      "factsBuild": {
+        "totalMs": 24.472647999999936,
+        "avgUs": 122.36323999999968,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 1.602233999999953,
+        "avgUs": 0.8011169999999765,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 280.26357400000006,
+        "avgUs": 56.05271480000002,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 53.763594999999896,
+        "avgUs": 107.5271899999998,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 1,
+      "totalStores": 10,
+      "mode": "full",
+      "factsBuild": {
+        "totalMs": 27.24695900000006,
+        "avgUs": 136.2347950000003,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 7.428168000000369,
+        "avgUs": 3.7140840000001845,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 440.4132520000003,
+        "avgUs": 88.08265040000005,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 656.4430950000001,
+        "avgUs": 1312.8861900000002,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 1,
+      "totalStores": 10,
+      "mode": "empty",
+      "factsBuild": {
+        "totalMs": 26.92451600000004,
+        "avgUs": 134.6225800000002,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 5.114031999999952,
+        "avgUs": 2.557015999999976,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 342.1967890000001,
+        "avgUs": 68.43935780000002,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 63.12685899999997,
+        "avgUs": 126.25371799999994,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 5,
+      "totalStores": 14,
+      "mode": "full",
+      "factsBuild": {
+        "totalMs": 25.73431100000016,
+        "avgUs": 128.6715550000008,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 4.705641999999898,
+        "avgUs": 2.352820999999949,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 479.0839560000004,
+        "avgUs": 95.81679120000008,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 909.2408610000002,
+        "avgUs": 1818.4817220000004,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 5,
+      "totalStores": 14,
+      "mode": "empty",
+      "factsBuild": {
+        "totalMs": 25.789968999999473,
+        "avgUs": 128.94984499999737,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 4.705222000000504,
+        "avgUs": 2.352611000000252,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 351.41551900000013,
+        "avgUs": 70.28310380000003,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 84.86765600000035,
+        "avgUs": 169.7353120000007,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 10,
+      "totalStores": 19,
+      "mode": "full",
+      "factsBuild": {
+        "totalMs": 48.90345400000024,
+        "avgUs": 244.5172700000012,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 4.91037999999935,
+        "avgUs": 2.455189999999675,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 538.9297379999998,
+        "avgUs": 107.78594759999996,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 1255.6958759999998,
+        "avgUs": 2511.3917519999995,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 10,
+      "totalStores": 19,
+      "mode": "empty",
+      "factsBuild": {
+        "totalMs": 26.53239300000041,
+        "avgUs": 132.66196500000206,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 5.074272000000747,
+        "avgUs": 2.5371360000003733,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 365.3040380000002,
+        "avgUs": 73.06080760000005,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 66.50302899999951,
+        "avgUs": 133.00605799999903,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 20,
+      "totalStores": 29,
+      "mode": "full",
+      "factsBuild": {
+        "totalMs": 27.450611999998728,
+        "avgUs": 137.25305999999364,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 5.583809000001565,
+        "avgUs": 2.7919045000007827,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 647.4362820000006,
+        "avgUs": 129.48725640000012,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 1996.875097,
+        "avgUs": 3993.750194,
+        "iters": 500
+      }
+    },
+    {
+      "addedStores": 20,
+      "totalStores": 29,
+      "mode": "empty",
+      "factsBuild": {
+        "totalMs": 28.067173999999795,
+        "avgUs": 140.33586999999898,
+        "iters": 200
+      },
+      "granariesScan": {
+        "totalMs": 5.585704999999507,
+        "avgUs": 2.7928524999997535,
+        "iters": 2000
+      },
+      "storageCanPerLot": {
+        "totalMs": 388.9131469999993,
+        "avgUs": 77.78262939999986,
+        "iters": 5000
+      },
+      "foodAddLoop": {
+        "totalMs": 71.41525899999942,
+        "avgUs": 142.83051799999885,
+        "iters": 500
+      }
+    }
+  ]
+}

@@ -49,6 +49,13 @@
 | `node tests/test-plan.mjs` | 68/68 |
 | `node tools/test-plan.mjs quick` | failed 0（exit 0） |
 
+### 合并上游 `origin/main`（F3 地形等 13 个提交）后复测
+
+合并冲突仅在 `tools/test-plan.mjs`（access-point-selftest 门禁分支）与 `tests/test-plan.mjs`（B10/H8 夹具），
+均已按本清理口径解决；`node tests/test-plan.mjs` 67/67，`node tools/test-plan.mjs quick` 仅剩
+`target-projection` 一组失败（`tests/production-target-projection.mjs:30` 恢复快照后 compare 不等）。
+该失败在干净 `origin/main` 检出上同样复现（F3 地形版本引入后快照夹具未同步），与本轮测试清理无关。
+
 ## 重点审查
 
 - 三条“假失败”只动了 `resultOK` 摘要正则，未放宽为无校验：仍要求全部按号 PASS 行 + 唯一汇总行。

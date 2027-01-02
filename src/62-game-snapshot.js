@@ -90,7 +90,7 @@ function gameSnapshotState(root){
   return {ok:false,error:'不是有效的 Frosthold 分支快照',code:'badSnapshot'};
  const w=root.state.world;
  if(!w||typeof w!=='object')return {ok:false,error:'快照缺少世界元数据',code:'badSnapshot'};
- try{if(savedMaterialVersion(root.state)!==MATERIAL_ECONOMY_VERSION||savedFrontierVersion(root.state)!==FRONTIER_VERSION)return {ok:false,error:'快照材料单位与当前世界不一致',code:'worldMismatch'}}catch(error){return {ok:false,error:String(error.message||error),code:'badSnapshot'}}
+ try{if(savedMaterialVersion(root.state)!==MATERIAL_ECONOMY_VERSION||savedFrontierVersion(root.state)!==FRONTIER_VERSION||savedTerrainVersion(root.state)!==TERRAIN_VERSION)return {ok:false,error:'快照材料单位与当前世界不一致',code:'worldMismatch'}}catch(error){return {ok:false,error:String(error.message||error),code:'badSnapshot'}}
  if((w.seed>>>0)!==(WORLD.seed>>>0))return {ok:false,error:`快照世界种子 ${w.seed} 与当前世界种子 ${WORLD.seed} 不一致`,code:'worldMismatch'};
  const width=w.width??GRID_W,height=w.height??GRID_H;
  if(width!==GRID_W||height!==GRID_H)return {ok:false,error:`快照地图尺寸 ${width}×${height} 与当前世界 ${GRID_W}×${GRID_H} 不一致`,code:'worldMismatch'};

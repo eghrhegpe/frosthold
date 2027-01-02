@@ -3,17 +3,18 @@
 // invokes this file under the shared benchmark flock.
 
 import { bootGame } from '../game-api.mjs';
+import { makeF3SourcePatch, F3_PARAMS } from './f3-wilderness-source.mjs';
 import {
   R6_SEED,
-  R6_FOREST_TARGET,
   R6_LOT_COUNT,
+  F3_SOURCE,
   buildPressureTown,
   completeAllBuildings,
   createInjectedLots,
   forceIdleHaulWorkers,
   reassertUnassignedHaulWorkers,
   hashSave,
-  injectDenseForest,
+  summarizeForest,
   makeBootSource,
   runTicks,
   summarizeLotEvents,
@@ -43,7 +44,6 @@ const pops = Number(args.pops ?? 500);
 const seconds = Number(args.seconds ?? 30);
 const staff = String(args.staff ?? 'default');
 const completeAll = Number(args.completeAll ?? 1) === 1;
-const forestTarget = Number(args['forest-target'] ?? R6_FOREST_TARGET);
 const lotCount = Number(args.lots ?? R6_LOT_COUNT);
 const out = args.out ? String(args.out) : null;
 
@@ -69,8 +69,9 @@ function scenarioPlan() {
         staff: 'default',
         completeAll: true,
         resources: 'pressure',
-        forestTarget: R6_FOREST_TARGET,
-        scope: 'Dense deterministic forest after world generation, then the standard large-town dispatch fixture. Tree creation is experimental and does not change formal forest rules.',
+        forest: 'F3',
+        excludeForest: true,
+        scope: `F3 wilderness generation (source commit 24f3c87) on seed77/${size}², then the standard 500-person town placed on non-forest cells. The F3 patch is experiment-only and does not change formal forest rules.`,
       };
     case 'S8':
       return {
@@ -98,32 +99,37 @@ async function main() {
     seconds: Number(args.seconds ?? plan.seconds),
     staff: String(args.staff ?? plan.staff),
     completeAll: args['complete-all'] == null ? plan.completeAll : Number(args['complete-all']) === 1,
-    forestTarget: Number(args['forest-target'] ?? plan.forestTarget ?? 0),
+    forest: plan.forest ?? null,
+    excludeForest: plan.excludeForest ?? false,
     lots: Number(args.lots ?? plan.lots ?? 0),
     amount: Number(args.amount ?? plan.amount ?? 0.01),
   };
 
+  const f3Patch = scenario === 'S7'
+    ? makeF3SourcePatch(effective.size, F3_PARAMS)
+    : null;
   const boot = bootGame(seed, {
     tutorial: false,
     search: `?new=1&seed=${seed}&size=${effective.size}&tutorial=0`,
     sourcePatch: makeBootSource({
       size: effective.size,
       storageCapacity: plan.storageCapacity,
+      worldPatch: f3Patch,
     }),
   });
   const sim = boot.sim;
   const startedAt = new Date().toISOString();
 
-  let forest = null;
-  if (scenario === 'S7') {
-    forest = injectDenseForest(sim, { target: effective.forestTarget, seed });
-  }
+  const forestInitial = scenario === 'S7' ? summarizeForest(sim) : null;
 
   const town = buildPressureTown(sim, effective.pops, effective.staff, {
     resources: plan.resources,
     granaries: plan.granaries,
     barns: plan.barns,
+    excludeForest: effective.excludeForest,
   });
+  const forestAfterTown = scenario === 'S7' ? summarizeForest(sim) : null;
+  const incompleteBeforeComplete = sim.buildings.filter((b) => b.progress < 1).length;
   const completedBuildings = effective.completeAll ? completeAllBuildings(sim) : 0;
 
   let lots = null;
@@ -165,6 +171,17 @@ async function main() {
     lotEvents.carrySamples = carrySamples;
   }
 
+  const forestFinal = scenario === 'S7' ? summarizeForest(sim) : null;
+  const forest = scenario === 'S7'
+    ? {
+        source: F3_SOURCE,
+        params: F3_PARAMS,
+        initial: forestInitial,
+        afterTown: forestAfterTown,
+        final: forestFinal,
+      }
+    : null;
+
   const result = {
     scenario,
     seed,
@@ -179,10 +196,13 @@ async function main() {
     },
     construction: {
       townCounts: town.counts,
+      placedBuildings: town.placed,
+      requestedBuildings: Object.values(town.counts).reduce((a, b) => a + b, 0),
       staffMode: town.staffMode,
       resources: town.resources,
+      incompleteBeforeComplete,
       completedBuildings,
-      incompleteBuildingsAtEnd: sim.buildings.filter((b) => b.progress < 1).length,
+      incompleteBuildingsAtEnd: sim.buildings.filter((b) => b.progress < 1 || b.upgradeProgress != null).length,
     },
     metrics,
     queries,

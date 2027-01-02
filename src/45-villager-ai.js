@@ -996,7 +996,7 @@ function stepVillagersImpl(dt){
   }
   if(v.state==='toPickup'||v.state==='toSupply'||v.state==='toSite'||v.state==='toBuild'||v.state==='toWork'||v.state==='toRock'||v.state==='toRoad'||v.state==='return'){
    if(!routeOpen(v))rerouteTrip(v);
-   else if(moveAlongPath(v,dt,v.state==='return'||v.state==='toSite'?1.15:1.35)){
+   else if(moveAlongPath(v,dt,v.state==='return'||v.state==='toSite'?WALK_SPEED_LOADED:WALK_SPEED_EMPTY)){
     if(v.state==='toPickup')collectLot(v);
     else if(v.state==='toSupply'){
      const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';invalidateDispatchRoleCounts();continue}

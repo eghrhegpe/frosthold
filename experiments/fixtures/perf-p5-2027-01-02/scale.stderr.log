@@ -1,0 +1,5 @@
+scale 500/A: first=861ms steady=3.6s idle=376 resolver=0ms pq=75200 taskOffers={"production":75200,"haul":3384}
+scale 500/B: first=2200ms steady=3.1s idle=376 resolver=0ms pq=60536 taskOffers={"haul":3008}
+scale 1000/A: first=1872ms steady=8.2s idle=763.07 resolver=0ms pq=152608 taskOffers={"production":152608,"haul":4574}
+scale 1000/B: first=12140ms steady=7.0s idle=763.65 resolver=0ms pq=123084 taskOffers={"haul":3051}
+wrote per-run JSON to experiments/fixtures/perf-p5-2027-01-02

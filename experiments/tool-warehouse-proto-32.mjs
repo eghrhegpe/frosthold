@@ -1,6 +1,6 @@
 // 32 人合法中期存档：矿冶工具产业的空间组织对照（T0/T1/T3）。
 // 起点：同一 seed77 12 年合法快照，先合法停用矿场/铁匠铺推进 900 秒得到低工具库存分支。
-// T0：原单套矿冶链（mine (3,7) → 中央堆场 → blacksmith (0,-3)）。
+// T0：原单套矿冶链（mine (3,7) → 中央堆场 → blacksmith (0,-3)），不迁建。
 // T1：在矿场→堆场的可行走土路上，对 roadLand 连续段合法 planRoad 铺木路（plot 区不能铺路）。
 // T3：合法拆除旧矿场，并在 blacksmith 附近的合法矿点重建矿场（计入拆除回收与新打造成本/工期）。
 // 独立机制探针（非合法 T4）：T3 迁建后，用既有 warehouse 内存原型在矿场/铁匠铺附近免费 seedBuild 一个仓库，
@@ -18,7 +18,7 @@ const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join(
 const fixturePath=param('snapshot')||path.resolve(import.meta.dirname,'fixtures/warehouse-fixture-seed77-12y.json');
 const warmSeconds=Number(param('warm')||900);
 const seconds=Number(param('seconds')||720);
-const arms=(param('arms')||'T3,T4').split(',').filter(Boolean);
+const arms=(param('arms')||'T0,T3,T4').split(',').filter(Boolean);
 const outPath=param('out')||path.resolve(import.meta.dirname,'fixtures/tool-investment-32/results-spatial-720s.json');
 const raw=fs.readFileSync(fixturePath,'utf8');
 const fixture=JSON.parse(raw);
