@@ -30,7 +30,7 @@ export const BALANCE = deepFreeze({
     mine: { wood: 5, stone: 5 },
     blacksmith: { wood: 7, stone: 5 },
     stonePit: { wood: 7 },
-    watch: { wood: 9, stone: 5 },
+    watch: { wood: 9 },
     hunter: { wood: 4 },
     fisher: { wood: 3 },
     tailor: { wood: 7 },
@@ -40,7 +40,12 @@ export const BALANCE = deepFreeze({
     warehouse: { wood: 8, stone: 5 },
   },
   tradeQuotes: { wood_to_stone:[3,1], stone_to_wood:[4,1], food_to_wood:[8,1], food_to_stone:[6,1] },
-  upgrades: { granary: { stone: 5 }, blacksmith: { stone: 2 } },
+  upgrades: { granary: { stone: 5 }, blacksmith: { stone: 2 }, watch: { stone: 5 }, watchHigh: { stone: 6 } },
+  watchStats: {
+    wooden: { range: 6, dps: 1.5 },
+    stone: { range: 9, dps: 3 },
+    high: { range: 12, dps: 3 },
+  },
   roads: { woodLand: { wood: 1 }, woodBridge: { wood: 2 }, stoneLand: { stone: 1 } },
   workInterval: 6,
   farm: { base:12, barley:8, beans:8 },
@@ -219,7 +224,7 @@ export function verifyBalanceContracts() {
     assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'unfinished storage adds no capacity');
   });
   check('B10 building/upgrade costs match balance contract', () => {
-    const { sim } = bootGame(37, { historicalFrontierFixture: true, sourcePatch: s => s + '\nglobalThis.__experimentProbe={granaryUpgrade,blacksmithUpgrade};\n' });
+    const { sim } = bootGame(37, { historicalFrontierFixture: true, sourcePatch: s => s + '\nglobalThis.__experimentProbe={granaryUpgrade,blacksmithUpgrade,watchUpgrade,watchHighUpgrade};\n' });
     const clean = cost => Object.fromEntries(Object.entries(cost || {}).filter(([, v]) => v > 0));
     for (const [type, expected] of Object.entries(BALANCE.buildingCosts)) {
       assert.ok(sim.buildingDefs[type], `missing building def ${type}`);
@@ -237,6 +242,15 @@ export function verifyBalanceContracts() {
     assert.ok(row, 'stonePit build row missing');
     assert.equal(row[2], `${sim.buildingDefs.stonePit.cost.wood} 木材`);
     assert.ok(!row[2].includes('25'), 'stale 25 wood copy must not return');
+  });
+  check('B12 watch tier stats match balance contract and share one source', () => {
+    const { sim } = bootGame(37, { historicalFrontierFixture: true });
+    assert.deepEqual(Object.keys(sim.WATCH_STATS), Object.keys(BALANCE.watchStats));
+    for (const [tier, expected] of Object.entries(BALANCE.watchStats)) {
+      const stats = sim.watchStatsFor(tier);
+      assert.deepEqual({ range: stats.range, dps: stats.dps }, expected, `watch tier ${tier}`);
+      assert.equal(sim.WATCH_STATS[tier], stats, `watch tier identity ${tier}`);
+    }
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;

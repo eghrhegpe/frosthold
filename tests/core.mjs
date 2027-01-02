@@ -177,7 +177,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   toggleReserve, adjustStaff,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
-  residentialHeatSpec, houseVariant, normalizeSavedBuilding,
+  residentialHeatSpec, houseVariant, normalizeSavedBuilding, watchStatsFor, watchTier, watchLabelForVariant, watchInterceptForecast, watchInterceptText, get WATCH_STATS(){return WATCH_STATS}, showWorkRange,
   trackSettlements(){
    const orig=finishLot, tracker={events:0, errors:[], removed:new WeakSet()};
    finishLot=(v)=>{
@@ -3597,7 +3597,7 @@ if (includeStrategy) {
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
  for(const t of expected.concat(['stoneHouse'])){
-  for(const [type,variant] of (t==='house'?[[t,undefined],[t,'stone']]:[[t,undefined]])){
+  for(const [type,variant] of (t==='house'?[[t,undefined],[t,'stone']]:t==='watch'?[[t,undefined],[t,'stone'],[t,'high']]:[[t,undefined]])){
    try{
     const g=sim.makeBuilding(type,3,4,0,1,variant);
     const expType=type==='stoneHouse'?'house':type,expVar=type==='stoneHouse'?'stone':variant;
@@ -3653,6 +3653,11 @@ if (includeStrategy) {
  check('T12.10 住宅登记石基与公寓两个原地升级变体',
   houseVariants.length===2&&stone?.label==='石基住宅'&&stone.def==='stoneHouse'&&stone.upgradeOnly===true
   &&apartment?.label==='三层公寓'&&apartment.upgradeOnly===true&&apartment.definition.beds===9,houseVariants);
+ const watchVariants=sim.getBuildingVariants('watch');
+ const watchStone=watchVariants.find(v=>v.key==='stone'),watchHigh=watchVariants.find(v=>v.key==='high');
+ check('T12.10 哨塔登记石基（允许旧档在建）与高层两个原地升级变体',
+  watchVariants.length===2&&watchStone?.label==='石基哨塔'&&watchStone.upgradeOnly===true&&watchStone.legacyConstruction===true
+  &&watchHigh?.label==='高层石塔'&&watchHigh.upgradeOnly===true&&!watchHigh.legacyConstruction,watchVariants);
  check('T12.10 无变体建筑 getBuildingVariants 返回空数组',Array.isArray(sim.getBuildingVariants('hall'))&&sim.getBuildingVariants('hall').length===0);
  let err=null;
  try{ sim.registerBuildingVariant('__no_model__','x',{label:'x'}); }catch(e){ err=String(e&&e.message||e); }
@@ -3762,6 +3767,15 @@ if (includeStrategy) {
    !!conflict&&/建筑身份冲突/.test(conflict),conflict);
 }
 
+{
+ // 旧档在建哨塔迁移为石基哨塔时允许继续施工；新体系的高层变体不允许直接在建。
+ const sim=boot();simCount++;
+ const legacyWatch=sim.normalizeSavedBuilding({type:'watch',variant:'stone',progress:.25});
+ let highBad=null;
+ try{sim.normalizeSavedBuilding({type:'watch',variant:'high',progress:.25});}catch(e){highBad=String(e&&e.message||e);}
+ check('T12.13 旧档在建石基哨塔读档归一化保留 variant=stone，高层在建变体被拒绝',
+  legacyWatch.type==='watch'&&legacyWatch.variant==='stone'&&!!highBad&&/升级变体必须是已完工建筑/.test(highBad),{legacyWatch,highBad});
+}
 {
  // 旧档三种表达在预验证边界迁移后都能正常读档
   const sim=boot();simCount++;
@@ -5469,7 +5483,7 @@ simCount+=8;
     { ok1, ok2, afterWork1, afterFirst, wearMid, wearAfter1, tradeRes, afterTrade, blocked, beforeSecondFinish, end, CAP, SMITH });
 }
 {
-  // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
+  // T57.1（P7）：未完工拆除只退已送达木材；木质哨塔开工不扣石料（石料只在升级时支付）；口粮不变。
   const sim = boot(); simCount++;
   sim.resources.wood=40; sim.resources.stone=20; // EC4 proves actual earned stone separately
   const spot = firstSpot(sim, 'watch');
@@ -5482,10 +5496,11 @@ simCount+=8;
   const woodBeforeDemolish = sim.resources.wood;
   if (site) { sim.inspect(site); sim.demolish(); }
   const woodRefund = sim.resources.wood - woodBeforeDemolish;
-  check('T57.1 P7 未完工拆除矩阵：哨塔开工即扣石料5且不退款；已送达木材10原额退回，木材初始不预扣，口粮不变',
+  check('T57.1 P7 未完工拆除矩阵：木质哨塔开工不扣石料；已送达木材10原额退回，木材初始不预扣，口粮不变',
     placed && !!site && !sim.buildings.includes(site)
-    && near(stone0 - stoneAfterPlace, 5, 1e-6) && near(woodAfterPlace, wood0, 1e-6)
-    && near(woodRefund, 10, 1e-6) && near(sim.resources.stone, stone0 - 5, 1e-6)
+    && near(stoneAfterPlace, stone0, 1e-6) && near(woodAfterPlace, wood0, 1e-6)
+    && near(site.materialsRequired, 9, 1e-6)
+    && near(woodRefund, 10, 1e-6) && near(sim.resources.stone, stone0, 1e-6)
     && near(sim.resources.food, food0, 1e-6),
     { placed, stone0, stoneAfterPlace, stoneAfterDemolish: sim.resources.stone, wood0, woodAfterPlace, woodRefund, food0, foodAfter: sim.resources.food });
 }

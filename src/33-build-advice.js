@@ -125,7 +125,7 @@ function buildingNominalCycle(key){
 function buildingFact(key){
  if(key==='road')return `移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%`;
  if(key==='stoneRoad')return `移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%`;
- if(key==='watch')return `射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC}`;
+ if(key==='watch'){const st=watchStatsFor('wooden');return `射程 ${st.range} 格 · 每秒伤害 ${st.dps}`}
  if(key==='market')return `效率 +${Math.round(MARKET_YIELD_BONUS*100)}% · 半径 ${MARKET_RADIUS} 格`;
  if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
  const def=buildingDefs[key];if(!def)return '';

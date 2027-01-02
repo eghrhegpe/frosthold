@@ -1,5 +1,25 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
-const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
+const WATCH_STATS={wooden:{label:'木质哨塔',range:6,dps:1.5},stone:{label:'石基哨塔',range:9,dps:3},high:{label:'高层石塔',range:12,dps:3}};
+const RAID_WOLF_HP=16,RAID_WOLF_SPEED=.35,RAID_BREACH_RADIUS=1.2,RAID_TARGET_X=0,RAID_TARGET_Z=0;
+function watchTier(variant){return variant==='high'?'high':variant==='stone'?'stone':'wooden'}
+function watchStatsFor(target){const variant=typeof target==='string'?target:target?.variant;return WATCH_STATS[watchTier(variant)]}
+function watchLabelForVariant(variant){return watchStatsFor(variant).label}
+function raidSpawnPoint(){return {x:-(HALF_W-1),z:0}}
+function watchInterceptForecast(x,z,target){
+ const tier=watchTier(typeof target==='string'?target:target?.variant),st=WATCH_STATS[tier];
+ const spawn=raidSpawnPoint(),dx=RAID_TARGET_X-spawn.x,dz=RAID_TARGET_Z-spawn.z,L=Math.hypot(dx,dz);
+ const pathLen=Math.max(0,L-RAID_BREACH_RADIUS),base={tier,label:st.label,range:st.range,dps:st.dps,effectiveSec:0,damage:0,remainingHp:RAID_WOLF_HP,intercept:false,killSec:null,entrySec:null};
+ if(!(pathLen>0)||!(L>0))return base;
+ const ux=dx/L,uz=dz/L,rx=x-spawn.x,rz=z-spawn.z,proj=rx*ux+rz*uz,perp2=Math.max(0,rx*rx+rz*rz-proj*proj),half=st.range*st.range-perp2;
+ if(half<=0)return base;
+ const q=Math.sqrt(half),start=Math.max(0,proj-q),end=Math.min(pathLen,proj+q),covered=Math.max(0,end-start),effectiveSec=covered/RAID_WOLF_SPEED,damage=effectiveSec*st.dps,intercept=damage>=RAID_WOLF_HP,entrySec=start/RAID_WOLF_SPEED;
+ return {...base,effectiveSec,damage,remainingHp:Math.max(0,RAID_WOLF_HP-damage),intercept,killSec:intercept?entrySec+RAID_WOLF_HP/st.dps:null,entrySec};
+}
+function watchInterceptText(x,z,target){
+ const f=watchInterceptForecast(x,z,target);
+ return f.intercept?`预计可拦截狼群（约 ${f.killSec.toFixed(1)} 秒）`:`预计无法拦截（预计伤害 ${f.damage.toFixed(1)}/${RAID_WOLF_HP}，狼群剩余生命 ${f.remainingHp.toFixed(1)}）`;
+}
+const ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
 // 居民基础步行速度：空手/前往取货 1.35，载货返程/送工地 1.15（道路倍率在此之上相乘）。
 const WALK_SPEED_EMPTY=1.35,WALK_SPEED_LOADED=1.15;
 // 石路只铺新陆地格；存在石路时 A* 启发式降到石路单位成本以下，保持可采纳。
@@ -7,7 +27,7 @@ let hasStoneRoad=false;
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:5,stone:4},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:5},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{wood:1},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:7},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
- stoneHouse:{label:'石基住宅',cost:{wood:7,stone:8},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{wood:9},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:4},w:2,d:2,desc:'可采伐成树，也能补种树桩、经营林地',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:4},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:3},w:2,d:2,desc:'在森林旁采集食物，半径内共享季节再生额度，每批最多1粮',jobs:2},watch:{label:'哨塔',cost:{wood:9,stone:5},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:8,stone:5},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:7,stone:3},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:9,stone:8},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
+ stoneHouse:{label:'石基住宅',cost:{wood:7,stone:8},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{wood:9},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:4},w:2,d:2,desc:'可采伐成树，也能补种树桩、经营林地',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:4},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:3},w:2,d:2,desc:'在森林旁采集食物，半径内共享季节再生额度，每批最多1粮',jobs:2},watch:{label:WATCH_STATS.wooden.label,cost:{wood:9},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫），可原地升级为石基哨塔与高层石塔',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:8,stone:5},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:7,stone:3},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:9,stone:8},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
 buildingDefs.warehouse={label:'工业堆场',cost:{wood:8,stone:5},w:3,d:3,storage:{capacity:60,accepts:['wood','stone','ore']},desc:'3×3 区域仓储，容量 60；储存木材、石材、矿石，三种物资可分别开关接收。关闭接收不影响已有库存的取用；无需岗位。',jobs:0};
 // 当前世界只有 V2 实体材料价格：建筑定义中的 cost 即权威价格，不再有旧定义+启动覆盖。
 // The first frontier shelter is one legal player order, not an initial
@@ -71,9 +91,13 @@ function lumberSaplingSeasonReduction(b){
 }
 const hunterUpgrade={action:'upgradeHunter',variant:'hideFrame',label:'晾皮狩猎小屋',stone:3,leatherPerBonus:4,
  workLabel:'晾皮架改造',duringWork:'施工期间照常狩猎'};
+const watchUpgrade={action:'upgradeWatch',variant:'stone',from:'wooden',to:'stone',label:WATCH_STATS.stone.label,stone:5,
+ workLabel:'石基加固',duringWork:'施工期间维持木质哨塔的射程与伤害'};
+const watchHighUpgrade={action:'upgradeWatchHigh',variant:'high',from:'stone',to:'high',label:WATCH_STATS.high.label,stone:6,
+ workLabel:'塔身加高',duringWork:'施工期间维持石基哨塔的射程与伤害'};
 const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade,
- mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade,hunter:hunterUpgrade};
-const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade].map(upgrade=>upgrade.action);
+ mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade,hunter:hunterUpgrade,watch:watchUpgrade};
+const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade,watchHighUpgrade].map(upgrade=>upgrade.action);
 function buildingCycleMultiplier(b){
  const upgrade=buildingUpgrades[b?.type];
  return upgrade&&upgrade.variant===b.variant?upgrade.cycleMultiplier??1:1;
@@ -91,12 +115,21 @@ function granaryCapacityFor(variant){
 }
 function buildingUpgrade(b){
  if(!b||b.removed||b.frontierCamp||!(b.progress>=1))return null;
+ if(b.type==='watch'){
+  const tier=watchTier(b.variant);
+  return tier==='wooden'?watchUpgrade:tier==='stone'?watchHighUpgrade:null;
+ }
  const variant=houseVariant(b);
  if(b.type==='house'&&variant===houseUpgrade.variant)return apartmentUpgrade;
  if(variant)return null;
  return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
+ if(upgrade.from&&upgrade.to&&WATCH_STATS[upgrade.from]&&WATCH_STATS[upgrade.to]){
+  const a=WATCH_STATS[upgrade.from],b=WATCH_STATS[upgrade.to];
+  if(a.range!==b.range&&a.dps===b.dps)return `射程 ${a.range} → ${b.range} 格（每秒伤害维持 ${b.dps}）`;
+  return `射程 ${a.range} → ${b.range} 格，每秒伤害 ${a.dps} → ${b.dps}`;
+ }
  if(upgrade.leatherPerBonus)return `每产出 ${upgrade.leatherPerBonus} 份猎获皮革，额外回收 1 份`;
  if(upgrade.saplingSeasonReduction)return `新补种苗木提前 ${upgrade.saplingSeasonReduction} 季成材`;
  if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
@@ -109,6 +142,10 @@ function buildingUpgradeEffect(upgrade){
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
+ if(upgrade.from&&upgrade.to&&WATCH_STATS[upgrade.from]&&WATCH_STATS[upgrade.to]){
+  const a=WATCH_STATS[upgrade.from],b=WATCH_STATS[upgrade.to];
+  return [{label:'射程',from:String(a.range),to:String(b.range),unit:'格'},{label:'每秒伤害',from:String(a.dps),to:String(b.dps),unit:''}];
+ }
  if(upgrade.leatherPerBonus)return [{label:`每 ${upgrade.leatherPerBonus} 份猎获皮革的总产出`,from:String(upgrade.leatherPerBonus),to:String(upgrade.leatherPerBonus+1),unit:'份'}];
  if(upgrade.saplingSeasonReduction)return ['oak','pine'].map(species=>{
   const tree=treeSpecies[species];

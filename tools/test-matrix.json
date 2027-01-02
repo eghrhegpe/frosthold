@@ -756,6 +756,10 @@
         ],
         [
           "node",
+          "tests/watch-tiers.mjs"
+        ],
+        [
+          "node",
           "tests/smithy-upgrade.mjs"
         ],
         [
@@ -2360,7 +2364,7 @@
       "reason": "worker pool tests"
     },
     {
-      "match": "^tests/(verify_|(granary|house)-upgrade\\.mjs$|(dense-building-upgrades|workshop-batch-fixture|bakery-upgrade|smithy-upgrade)\\.mjs$)",
+      "match": "^tests/(verify_|(granary|house)-upgrade\\.mjs$|(watch-tiers|dense-building-upgrades|workshop-batch-fixture|bakery-upgrade|smithy-upgrade)\\.mjs$)",
       "groups": [
         "rules"
       ],

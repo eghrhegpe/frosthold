@@ -178,6 +178,9 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
+ if(b.type==='watch'){
+  const st=watchStatsFor(b);o.variant=b.variant||null;o.label=watchLabelForVariant(b.variant);o.watch={tier:watchTier(b.variant),range:st.range,dps:st.dps};
+ }
  if(b.type==='granary')o.storageCapacity=storageCapacity(b);
  const upgrade=buildingUpgrades[b.type];
  if(upgrade&&b.type!=='house'){
