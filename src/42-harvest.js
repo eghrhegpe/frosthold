@@ -229,6 +229,7 @@ function hasRoom(l){
  const key='hasRoom:'+dispatchArrayId(l);
  return memoDispatchRead(key,()=>hasRoomScan(l));
 }
+let reserveLotFoodPending=false;
 function reserveFoodStore(l,store){
  industrialReservedIndexRemoveLot(l);
  l.store=store;
@@ -236,6 +237,51 @@ function reserveFoodStore(l,store){
  industrialReservedIndexAddLot(l);
  // 赋值后必须使旧代失效，避免后续查询读到旧 store/reserved。
  markDispatchDirty('reserveFoodStore');
+ // R5b：仓容只减不增；若任一共享板上剩余食物批次仍有足够仓容余量，
+ // 则无需整表重建；否则删除失效板，下一查询走原完整扫描。
+ // reserveLot 认领在设置 l.worker 后才让预留计入聚合，届时在设置 worker 后再复核。
+ if(!reserveLotFoodPending)pickupBoardsAfterCapacityChange();
+}
+// R5b：共享认领板的容量余量复核。条件保守：至少一座仓（含中央堆场）的
+// 本地余量 >= 板上最大单批需求，且每个食物批次的全局余量 >= 各自需求。
+// 满足时板上所有未认领食物批次仍可入库；不满足则丢板重建，保持原语义。
+function pickupBoardStillEligible(board){
+ let maxNeed=0,foodLots=0;
+ for(const l of board){
+  if(!l||!l.foodKind)continue;
+  foodLots++;
+  const need=lotDeliveryNeed(l);
+  if(need>maxNeed)maxNeed=need;
+  if(storageGlobalRoomForLot(l)<need-1e-6)return false;
+ }
+ if(!foodLots)return true;
+ if(!(maxNeed>0))return true;
+ if(storageLocalRoom(null,null)>=maxNeed-1e-6)return true;
+ for(const store of granariesScan()){
+  if(store.active===false)continue;
+  if(storageLocalRoom(store,null)>=maxNeed-1e-6)return true;
+ }
+ return false;
+}
+function pickupBoardsAfterCapacityChange(){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return;
+ for(const key of Array.from(_dispatchReadCache.keys())){
+  if(!String(key).startsWith('pickupEligible:'))continue;
+  const board=_dispatchReadCache.get(key);
+  if(!Array.isArray(board)||!pickupBoardStillEligible(board))_dispatchReadCache.delete(key);
+ }
+}
+function pickupBoardsRemoveLot(l){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return;
+ for(const key of Array.from(_dispatchReadCache.keys())){
+  if(!String(key).startsWith('pickupEligible:'))continue;
+  const board=_dispatchReadCache.get(key);
+  if(!Array.isArray(board)||!board.includes(l))continue;
+  const meta=_pickupBoardMeta.get(board);
+  const next=board.filter(x=>x!==l);
+  _dispatchReadCache.set(key,next);
+  if(meta)_pickupBoardMeta.set(next,meta);
+ }
 }
 function foodDeliveryApproach(v){
  if(v.lot?.dest){
@@ -278,21 +324,26 @@ function reserveLot(v,l,path){
   if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
   v.lot=l;l.worker=v;
   markDispatchDirty('reserveLot.worker');
+  pickupBoardsRemoveLot(l);
   return true;
  }
  if(l.mill){
   if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
   v.lot=l;l.worker=v;
   markDispatchDirty('reserveLot.worker');
+  pickupBoardsRemoveLot(l);
   return true;
  }
  if(l.foodKind){
   const destination=stockpileApproach({x:l.x,z:l.z,lot:l});
   if(!destination)return false;
   if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
-  reserveFoodStore(l,destination.store??null);
+  reserveLotFoodPending=true;
+  try{reserveFoodStore(l,destination.store??null);}finally{reserveLotFoodPending=false;}
   v.lot=l;l.worker=v;
   markDispatchDirty('reserveLot.worker');
+  pickupBoardsRemoveLot(l);
+  pickupBoardsAfterCapacityChange();
   return true;
  }
  if(industrialWarehouseSlots(l.kind)){
@@ -302,11 +353,13 @@ function reserveLot(v,l,path){
   industrialBindDestination(l,destination.store??null);
   v.lot=l;l.worker=v;
   markDispatchDirty('reserveLot.worker');
+  pickupBoardsRemoveLot(l);
   return true;
  }
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
  v.lot=l;l.worker=v;
  markDispatchDirty('reserveLot.worker');
+ pickupBoardsRemoveLot(l);
  return true;
 }
 function activeHaulers(){return villagers.filter(v=>v.lot).length}
@@ -344,7 +397,12 @@ function pickupEligibleLotsScan(lots,urgent,foodOnly){
 }
 function pickupEligibleLots(lots,urgent,foodOnly){
  if(!Array.isArray(lots)||!lots.length)return [];
- return memoDispatchRead('pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0),()=>pickupEligibleLotsScan(lots,urgent,foodOnly));
+ const key='pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0);
+ return memoDispatchRead(key,()=>{
+  const out=pickupEligibleLotsScan(lots,urgent,foodOnly);
+  if(_dispatchReadCache&&!_dispatchCacheDisabled)_pickupBoardMeta.set(out,{lots,urgent,foodOnly});
+  return out;
+ });
 }
 function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
  if(!lots.length||gameTime<(v.pickupRetry||0))return false;
