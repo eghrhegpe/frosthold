@@ -78,7 +78,7 @@ function overviewItems(){
 // 二者都不负责聚落内部搬运。土地工具只保留框选类地形操作。
 const buildGroups=[
  ['village','house','聚落',['house','watch','school','dorm']],
- ['food','food','食物',['gather','plot','well','fisher','hunter','mill','bakery']],
+ ['food','food','食物',['gather','plot','well','waterwheel','channel','fisher','hunter','mill','bakery']],
  ['production','build','生产',['lumber','woodcutter','stonePit','mine','blacksmith','tailor']],
  ['logistics','granary','物流',['road','stoneRoad','granary','barn','warehouse']],
  ['trade','market','贸易',['market','tradingPost']],
@@ -345,6 +345,6 @@ function quickPanel(content,page){
 const mobileToolIcons = {
  barn:'🏚️',stonePit:'🪨',tailor:'🧵',market:'🛒',tradingPost:'⚖️',school:'📚',dorm:'🛏️',
  house:'🏠', plot:'🌾', farm:'🌾', granary:'📦', mill:'⚙️', lumber:'🪓', woodcutter:'🔥',
- gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹', well:'💧',
+ gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹', well:'💧', waterwheel:'⚙️', channel:'〰️',
 
 };

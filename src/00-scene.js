@@ -191,6 +191,7 @@ function territoryOverlayDirty(){
  territoryOverlayRevision++;
  if(typeof shadowDirty!=='undefined')shadowDirty=true;
  if(typeof invalidateMineRockCache==='function')invalidateMineRockCache();
+ if(typeof markChannelNetworkDirty==='function')markChannelNetworkDirty('territory');
 }
 function setF4OwnedTerritories(list){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return false;
