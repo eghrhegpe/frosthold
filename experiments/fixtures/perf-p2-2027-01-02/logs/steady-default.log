@@ -1,0 +1,215 @@
+{
+  "scenario": "steady",
+  "mode": "default",
+  "gitHead": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+  "htmlSha256": "f17f37c3c76db0c083fb737848a5b10003f597ac545b2dc48eb44a90c32025ff",
+  "totalMs": 14003.5,
+  "firstTickMs": 641.15,
+  "lastSecondAvgTickMs": 25.497,
+  "digest": "1e8162933981184b",
+  "counters": {
+    "hasRoom": 0,
+    "hasRoomFalse": 15090,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 9803,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickup": 11488,
+    "reserveLot": 45,
+    "finishLot": 10,
+    "assignIdle": 228258,
+    "pickupRoute": 39,
+    "findPath": 1176,
+    "taskOffers": 239746,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 228256,
+    "offerRefillTask": 2,
+    "offerUrgentFoodTask": 0
+  },
+  "calls": {
+    "offerPickup": 11488,
+    "reserveLot": 45,
+    "finishLot": 10,
+    "assignIdle": 228258,
+    "pickupRoute": 39,
+    "findPath": 1176,
+    "taskOffers": 239746,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 228256,
+    "offerRefillTask": 2,
+    "offerUrgentFoodTask": 0
+  },
+  "dirty": {
+    "dirtyCalls": 938,
+    "activeClears": 181,
+    "clearsBySource": {
+      "offerBuildingInputLot": 6,
+      "reserveLot": 45,
+      "offerBuildingInputLot.pushed": 4,
+      "dropGoods": 81,
+      "releaseVillager": 21,
+      "collectLot.carry": 14,
+      "finishLot": 9,
+      "toolWear": 1
+    },
+    "topClearedKeys": [
+      [
+        "buil#ingInputTotal:flour",
+        177
+      ],
+      [
+        "reserve#Foo#Aggregate:v1",
+        177
+      ],
+      [
+        "millGrainTotal:v1",
+        177
+      ],
+      [
+        "storageFacts:v1",
+        177
+      ],
+      [
+        "inputEntries:bakery|",
+        169
+      ],
+      [
+        "heatingFuelSupply",
+        165
+      ],
+      [
+        "fuelCoverTarget",
+        165
+      ],
+      [
+        "fuelReserveGate",
+        165
+      ],
+      [
+        "activeBakeryExists",
+        163
+      ],
+      [
+        "pen#ingFlourAmount",
+        163
+      ],
+      [
+        "flourPipeline",
+        163
+      ],
+      [
+        "millGrainPipeline",
+        163
+      ],
+      [
+        "flourCommitte#",
+        163
+      ],
+      [
+        "rea#yGrainFoo#",
+        163
+      ],
+      [
+        "bakeryPen#ingBrea#",
+        163
+      ]
+    ]
+  },
+  "rebuild": {
+    "totalSelfMs": 2169.2,
+    "totalInclusiveMs": 3923,
+    "eligibleScanMs": 417.2,
+    "topSelf": [
+      [
+        "productionCandidates:#",
+        832.9108430000438
+      ],
+      [
+        "storageCanStoreLot:#",
+        237.74347900003704
+      ],
+      [
+        "firewoodProcessingReserve",
+        192.51739699999314
+      ],
+      [
+        "supplyCandidates:#:#",
+        173.0926019999862
+      ],
+      [
+        "fuelCoverTarget",
+        106.51578800000948
+      ],
+      [
+        "pickupEligible:#:#:#",
+        88.893425000001
+      ],
+      [
+        "hasRoom:#",
+        86.07987399998183
+      ],
+      [
+        "oreSupplyState:#|#|#|#",
+        80.5290199999763
+      ],
+      [
+        "heatingFuelSupply",
+        48.175105000000144
+      ],
+      [
+        "p#ToolPosts",
+        45.890398000009554
+      ]
+    ],
+    "topMisses": [
+      [
+        "hasRoom:#",
+        8793
+      ],
+      [
+        "storageCanStoreLot:#",
+        8716
+      ],
+      [
+        "supplyCandidates:#:#",
+        1523
+      ],
+      [
+        "buildingInputTotal:flour",
+        777
+      ],
+      [
+        "reservedFoodAggregate:v#",
+        777
+      ],
+      [
+        "millGrainTotal:v#",
+        777
+      ],
+      [
+        "storageFacts:v#",
+        777
+      ],
+      [
+        "inputEntries:bakery|",
+        769
+      ],
+      [
+        "heatingFuelSupply",
+        765
+      ],
+      [
+        "fuelCoverTarget",
+        765
+      ]
+    ]
+  },
+  "lots": null
+}
