@@ -912,7 +912,39 @@ function gameApiWatchForecast(x,z,existingWatches){
    breachRadius:RAID_BREACH_RADIUS,wolfHp:RAID_WOLF_HP,wolfSpeed:RAID_WOLF_SPEED},
   basis:'freshRaidAfterCompletion'};
 }
+// On-demand; no extra harvest scan in the simulation tick or default observe.
+// Natural growth first advances a timer, then attempts a separate admission.
+// A quotation is not a prediction of when a new resident will actually arrive.
+function gameApiGrowthQuote(){
+ const current=growthBlockReason(),pop=villagers.length,food=resources.food??0;
+ const rnd=x=>gameApiRound(x,4),room=popCap()-pop;
+ if((typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())||SCENARIO.policies.immigration.mode!=='growth'){
+  return {mode:p2.peopleEnabled?.()?'family':'nonNatural',status:current,
+   natural:null,note:'此模式不使用普通自然增长计时器；以下不套用单人迁入估算。'};
+ }
+ const n=pop+1,cost=GROWTH_FOOD_RESERVE,after=food-cost,floor=admissionCashFloor(n);
+ const out=foodOutlook(Math.max(0,after),n,true),need=cost+out.requiredOpening;
+ const natural=naturalFoodTrend(foodOutlook());
+ const stage=naturalGrowthStatus(),plan=admissionPlan(1),next=stage==='ready'?(plan.count?'ready':'admission'):stage;
+ return {mode:'natural',status:current,request:1,firstGate:next,timerEligible:stage==='ready',
+  admissionPossibleNow:plan.count===1,guaranteedGrowth:false,
+  housing:{population:pop,capacity:popCap(),spare:Math.max(0,room),passes:room>0},
+  health:{current:rnd(resources.health??P2_WELLBEING_INIT),minimum:P2_HEALTH_GROWTH_MIN,passes:p2.wellbeing.allowsGrowth()},
+  timerStock:{current:rnd(food),minimum:NATURAL_GROWTH_MIN_FOOD,shortfall:rnd(Math.max(0,NATURAL_GROWTH_MIN_FOOD-food)),passes:food>=NATURAL_GROWTH_MIN_FOOD},
+  settlement:{cost,afterPayment:rnd(after),minimumAfterPayment:rnd(floor),minimumBeforePayment:rnd(cost+floor),
+   shortfall:rnd(Math.max(0,cost+floor-food)),passes:after>=floor-1e-7},
+  forecast:{populationAfter:n,horizonSeconds:rnd(out.horizon),consumption:rnd(out.stockOnly.need),
+   expectedHarvest:rnd(out.expectedEdible),criticalInSeconds:rnd(out.criticalIn),minimumStock:rnd(out.minStock),
+   requiredBeforePaymentExclusive:rnd(need),reserveEpsilon:FOOD_FORECAST.reserveMin,
+   shortfallToBoundary:rnd(Math.max(0,need-food)),passes:out.safe,
+   counts:'stockAndDatedSownHarvest',countsNaturalTrend:false},
+  currentSettlementTrend:{population:pop,status:natural.status,horizonSeconds:natural.horizonSeconds,
+   estimatedNaturalDelivery:natural.estimatedNewDelivery,conditionalEndBalance:natural.conditionalEndBalance,
+   changesAdmission:false,extrapolateBeyondWindow:false},
+  note:'各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。'};
+}
 function gameApiExplain(target){
+ if(target?.topic==='growth')return {ok:true,time:gameApiRound(gameTime,2),growth:gameApiGrowthQuote()};
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
   const b=gameApiBuilding(target.buildingId);
   if(!b)return {ok:false,error:'建筑不存在'};

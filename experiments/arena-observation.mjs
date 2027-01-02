@@ -65,7 +65,7 @@ export function arenaObservationV2(pair){
     // Site still comes from the published frontier layout. Other layout/map data
     // is directly queryable in full mode, never fabricated from hidden grid state.
     ...(o.frontierCampAvailable&&o.frontierLayout?{frontierCampSite:o.frontierLayout.selectedCamp}:{}),
-    population:{...pick(o.population,['count','cap','ready','health','happiness']),growthBlock:o.population.growthBlock.code},
+    population:{...pick(o.population,['count','cap','ready','health','happiness']),growthBlock:o.population.growthBlock.code,...(o.population.growthBlock.gate?{growthGate:o.population.growthBlock.gate}:{})},
     resources:{...o.resources},wood:{...o.wood},needs:o.needs,
     firewood:{...o.firewood,productionStock:o.production.targets?.firewood?.stock},
     tools:pick(o.tools,['posts','cap','planCoverage','actualUsers','actualCoverage','actualMult','toolWear','wearRemainingToLoss']),

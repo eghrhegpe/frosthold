@@ -30,6 +30,7 @@ function usage(exitCode = 1) {
   legal [--sites=N]                列出当前合法动作（含锁定、材料缺口、选址）
   explain                          解释当前经营风险与各建筑阻塞
   explain build <type> [x z rot]   解释建筑报价；可指定格位和朝向
+  explain growth                   解释自然增长下一位居民的门槛与缺口
   explain building <id>            解释某座建筑的状态与阻塞原因
 
 真实玩家动作（与浏览器同规则、同扣料）:
@@ -136,6 +137,7 @@ if (cmd === 'fork') {
       Object.assign(target, {x, z, rot});
     }
   }
+  else if (cmdArgs[0] === 'growth') target = { topic:'growth' };
   else if (cmdArgs[0] === 'building') target = { buildingId: Number(cmdArgs[1]) };
   else if (cmdArgs[0]) target = { building: cmdArgs[0] };
   const r = api.explain(target);

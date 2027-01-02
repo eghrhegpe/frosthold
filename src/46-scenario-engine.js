@@ -48,7 +48,7 @@ function foodArrivalSchedule(){
  }
  return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
 }
-function foodOutlook(food=resources.food,pop=villagers.length){
+function foodOutlook(food=resources.food,pop=villagers.length,traceOpeningRequirement=false){
  const f=Math.max(0,Number(food)||0),sched=foodArrivalSchedule();
  const nextT=sched.arrivals.length?sched.arrivals[0].t:Infinity;
  const horizon=Number.isFinite(nextT)?Math.max(FOOD_FORECAST.minWindow,nextT+FOOD_FORECAST.buffer):FOOD_FORECAST.fallbackWindow;
@@ -65,13 +65,22 @@ function foodOutlook(food=resources.food,pop=villagers.length){
    stock=Math.max(0,stock-cost);stockNeed+=cost;t+=span;if(!years)left-=span;minStock=Math.min(minStock,stock);
   }
  };
- for(const a of ev){consumeTo(a.t);stock+=a.amount;minStock=Math.min(minStock,stock)}
- consumeTo(horizon);
+ // The admission read can invert the *same* dated arrivals: opening stock must
+ // cover the maximum cumulative consumption net of receipts BEFORE each receipt.
+ // Never infer the required stock from a clipped end balance or an annual average.
+ let delivered=0,requiredOpening=0,criticalIn=0;
+ const recordRequirement=()=>{const need=stockNeed-delivered;if(need>requiredOpening){requiredOpening=need;criticalIn=t;}};
+ for(const a of ev){
+  consumeTo(a.t);
+  if(traceOpeningRequirement){recordRequirement();delivered+=a.amount;}
+  stock+=a.amount;minStock=Math.min(minStock,stock);
+ }
+ consumeTo(horizon);if(traceOpeningRequirement)recordRequirement();
  const expectedEdible=ev.reduce((n,a)=>n+a.amount,0);
  const safe=pop<=0||minStock>FOOD_FORECAST.reserveMin;
  const short=pop>0&&(f<12||!safe);
  const stockMin=Math.max(0,f-stockNeed);
- return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery'};
+ return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery',...(traceOpeningRequirement?{requiredOpening,criticalIn}:{})};
 }
 // All stock, seasonal resource quantities and true depot receipts have distinct units.
 // The estimate is conditional on recent deliveries continuing with the currently enabled sources;
@@ -109,13 +118,15 @@ function naturalFoodTrend(outlook){
   // End balance does not forecast arrival order or prove uninterrupted meals.
   includesCurrentInflight:false,includesRaids:false};
 }
+const ADMISSION_CASH_MIN=12;
+function admissionCashFloor(popAfter){return Math.max(ADMISSION_CASH_MIN,popAfter*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther)}
 function admissionPlan(request=0){
  const pop=villagers.length,space=Math.max(0,popCap()-pop);
  let count=Math.min(request,space),reason=space<request?'空床不足':'';
  if(!p2.wellbeing.allowsGrowth()){count=0;reason='健康低于 50'}
  // 不预支未收获的作物或磨坊里的原粮：口粮余量先过一秋现金校验，再按粮食到账时间表核对预测期内最低库存。
  while(count>0){
-  const after=resources.food-count*10,keep=Math.max(12,(pop+count)*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther);
+  const after=resources.food-count*GROWTH_FOOD_RESERVE,keep=admissionCashFloor(pop+count);
   if(after<keep-1e-7){count--;reason='安家后须留下至少 12 粮并够吃一秋';continue}
   if(pop+count>0){
    const out=foodOutlook(after,pop+count);
@@ -123,7 +134,7 @@ function admissionPlan(request=0){
   }
   break;
  }
- return {count,reason,cost:10*count,food:resources.food-count*10};
+ return {count,reason,cost:GROWTH_FOOD_RESERVE*count,food:resources.food-count*GROWTH_FOOD_RESERVE};
 }
 // 唯一新增人口事务：在执行时重新报价，家庭必须整户接纳，不能凭旧报价重复扣粮或超床。
 // 婴儿仅免安置等待（年龄资格仍由 peopleCanWork 管理），口粮与床位约束相同。

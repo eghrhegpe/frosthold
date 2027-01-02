@@ -1,7 +1,7 @@
 function popCap(){return totalBeds()}
 // 自然增长继续使用同一粮食预计到账模型与原门槛；修正成熟、收获和消耗时点
 // 可能修正接纳时点，不改变安家费用、住房、健康或安全阈值。预测不保证实际入库。
-const GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
+const NATURAL_GROWTH_MIN_FOOD=20,GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
 function growthFoodHorizon(){
  try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).horizon;}catch(e){return GROWTH_YEAR_SECONDS}
 }
@@ -12,23 +12,23 @@ function growthFoodSafe(){
 // 这里只决定「是否可推进自然增长计时器」；家庭、移民模式、最终接纳事务各自保持原规则。
 function naturalGrowthStatus(){
  if(!(villagers.length<popCap()))return 'housing';
- if(!(resources.food>=20))return 'food';
+ if(!(resources.food>=NATURAL_GROWTH_MIN_FOOD))return 'food';
  if(!growthFoodSafe())return 'forecast';
  if(!p2.wellbeing.allowsGrowth())return 'health';
  return 'ready';
 }
 function growthBlockReason(){
  const status=naturalGrowthStatus();
- if(status==='housing')return {code:'housing',text:hallBuilding()?.progress<1?`议事厅施工中：当前可用床位 ${popCap()}，尚有 ${housingSummary().unhoused} 人未入住；完工新增 ${HALL_BEDS} 床。`:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
+ if(status==='housing')return {code:'housing',gate:'beds',text:hallBuilding()?.progress<1?`议事厅施工中：当前可用床位 ${popCap()}，尚有 ${housingSummary().unhoused} 人未入住；完工新增 ${HALL_BEDS} 床。`:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
  const food=resources.food??0;
- if(status==='food')return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
+ if(status==='food')return {code:'food',gate:'currentStock',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
  if(status==='forecast'){
   const out=foodOutlook(Math.max(0,food-GROWTH_FOOD_RESERVE),villagers.length+1),horizon=out.horizon,need=GROWTH_FOOD_RESERVE+out.stockOnly.need;
-  return {code:'food',text:`预计收成到账仍不足：当前 ${Math.floor(food)}，新增 1 人先扣 10 口粮，约 ${Math.ceil(horizon)} 秒预测期最低 ${out.minStock.toFixed(1)}；若无新入库，需约 ${Math.ceil(need)} 食物（含安家费用）。`};
+  return {code:'food',gate:'postSettlementForecast',text:`预计收成到账仍不足：当前 ${Math.floor(food)}，新增 1 人先扣 10 口粮，约 ${Math.ceil(horizon)} 秒预测期最低 ${out.minStock.toFixed(1)}；若无新入库，需约 ${Math.ceil(need)} 食物（含安家费用）。`};
  }
- if(status==='health')return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
+ if(status==='health')return {code:'health',gate:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  const plan=admissionPlan(1);
- if(!plan.count)return {code:'food',text:plan.reason,timerEligible:true};
+ if(!plan.count)return {code:'food',gate:'admission',text:plan.reason,timerEligible:true};
  return {code:'ready',text:''};
 }
 // Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
