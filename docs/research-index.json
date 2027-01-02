@@ -2024,9 +2024,9 @@
       "status": "production",
       "implementation": "production",
       "scope": "木质哨塔 9 木（6 格/1.5 秒伤，2×2/0 岗）→ 原地 +5 石石基（9 格/3）→ 原地 +6 石高层（12 格/3，只扩覆盖）；WATCH_STATS 统一战斗/HUD/检查器/建议/预览/GameAPI；建造预览按真实狼群路线与射程圆相交计算可拦截/剩余生命；旧档无 watchTierVersion 的哨塔（含在建）迁移为 stone，新档木塔保留；模型三档变体与四朝向",
-      "codeCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "codeCommit": "9f6a2e221215b7ef8c0906059d00c49416c440f5",
       "inputCommit": "b4d4299715490d4c20a86e6d019d4730a3919f3a",
-      "resultCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "resultCommit": "9f6a2e221215b7ef8c0906059d00c49416c440f5",
       "report": "docs/watch-tiers-2027-01-02.md",
       "scripts": [
         "tests/watch-tiers.mjs",
@@ -2090,11 +2090,13 @@
           "stone": 512,
           "high": 680
         },
-        "fourRotationOverflow": []
+        "fourRotationOverflow": [],
+        "twoWoodSynergyKillSeconds": 21.1
       },
       "notes": [
         "正式数值与 b4d4299 哨塔研究报告一致；旧档已付 9 木+5 石的无变体哨塔（含未完工）迁移为 stone，stone 变体 legacyConstruction 允许旧档在建工地继续完工。",
-        "未强化狼群、未新增守卫职业或战斗资源、未重跑五年经营实验；未运行完整浏览器场景套件（定向测试、core --parallel-core 与 building_viewer 冒烟已通过）。"
+        "未强化狼群、未新增守卫职业或战斗资源、未重跑五年经营实验；未运行完整浏览器场景套件（定向测试、core --parallel-core 与 building_viewer 冒烟已通过）。",
+        "2027-01-02 追加协同预览：watchInterceptForecast 接收现有哨塔并沿同一路径分段积分，双木塔 (0,4)+(0,-4) 预览 21.1s 与实测 21.1s 一致；文案区分单塔不足/含现有哨塔协同。"
       ],
       "unresolved": [
         "watch-tier-full-browser-regression"
