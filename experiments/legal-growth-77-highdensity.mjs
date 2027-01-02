@@ -2,7 +2,7 @@
 // 只用公开 GameAPI：检查并执行现有 upgradeHouse（民居→石基住宅，8 石，3→5 床），
 // 必要时在生长季补 1×1 耕地，不新增 2×2 建筑、不扩图、不注入资源、不改规则。
 // 自动终止：达到目标人口 100；连续 3 个完整年度无人口增长且无待完工升级/住房；
-// 或不存在任何合法扩床/扩房途径的结构性阻塞。
+// 或结构瓶颈后，在满员状态跨过 3 个日历年边界（严格满员后 3 个完整日历年）再停。
 //
 // 用法：
 //   node experiments/legal-growth-77-highdensity.mjs [--seconds=3600] [--target=100] [--out=...] [--final-save=...] [--no-ledger]
@@ -67,6 +67,7 @@ let lastRound = null;
 let stopReason = 'max_seconds';
 let observeMs = 0, advanceMs = 0, decideMs = 0, snapshotMs = 0;
 let structuralDetectedTime = null, structuralDetail = null, structuralStableLogged = false;
+let fullCapSince = null, fullCapYearTransitions = 0, fullCapLastYear = startObs.year;
 
 function countsOf(o) {
   const c = {};
@@ -197,8 +198,22 @@ function stopCheck(now) {
       structuralDetail = {t: round(now.time), pop: now.population.count, cap: now.population.cap, reason: 'no_beds_and_no_expansion_avenue'};
     }
   }
+  // 严格稳定性口径：必须是满员状态跨过 3 个日历年边界，不能只按下限时间差 1080 秒。
+  if (now.population.count >= now.population.cap) {
+    if (fullCapSince == null) fullCapSince = now.time;
+    if (now.year !== fullCapLastYear) {
+      fullCapLastYear = now.year;
+      fullCapYearTransitions++;
+    }
+  } else {
+    fullCapSince = null;
+    fullCapYearTransitions = 0;
+    fullCapLastYear = now.year;
+  }
   if (structuralDetectedTime != null) {
-    if (now.time - structuralDetectedTime >= 3 * YEAR) return 'structural_bottleneck_stable_3_years';
+    if (now.time - structuralDetectedTime >= 3 * YEAR && fullCapSince != null && fullCapYearTransitions >= 3) {
+      return 'structural_bottleneck_stable_3_full_calendar_years';
+    }
     if (!structuralStableLogged && structuralDetail && now.population.count >= now.population.cap) {
       structuralStableLogged = true;
       console.error('STRUCTURAL CAP FULL', now.population.count + '/' + now.population.cap, 't', round(now.time), 'stone', round(now.resources.stone));
@@ -288,7 +303,7 @@ const result = {
   actionLog: actions.map(a => ({t: a.t, why: a.why, type: a.action.type, building: a.action.building || null, buildingId: a.action.buildingId ?? null, x: a.action.x ?? null, z: a.action.z ?? null, ok: a.ok, error: a.error})),
   failures: failures.map(a => ({t: a.t, action: a.action, error: a.error})),
   actionsOutcome: {upgradesStarted, upgradesCompleted, stoneSpentOnUpgrades: round(stoneSpentOnUpgrades), plotsStarted: plotLog.length},
-  structure: {accessibleHouses: accessibleHouseIds.size, inaccessibleHouses, structuralDetail, structuralDetectedTime: structuralDetectedTime == null ? null : round(structuralDetectedTime)},
+  structure: {accessibleHouses: accessibleHouseIds.size, inaccessibleHouses, structuralDetail, structuralDetectedTime: structuralDetectedTime == null ? null : round(structuralDetectedTime), stability: {fullCapSince: fullCapSince == null ? null : round(fullCapSince), fullCapYearTransitions, strictFullCalendarYearsVerified: fullCapSince != null && fullCapYearTransitions >= 3}},
   sampleCount: samples.length, samples,
   laborLedger, final: endSummary, snapshot, finalSavePath,
   outcome: {
