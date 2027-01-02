@@ -83,7 +83,7 @@ globalThis.__sim = {
   finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped, stockReached, jobLimit, buildingWantsInputSupply,
   setRoleCapForTest(value){roleCaps.blacksmith=value;},
   handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
-  stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor,
+  stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor, isMarketCovered,
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installWearEpochRecorder(begin,end){
     // Independent observation of actual substep entry, including season cuts.
@@ -530,7 +530,9 @@ for(const local of [4,6]){
  check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});
 }
 // EC7: real harvest branch: one ripe bed, two tool-using jobs, no other world advancement.
-for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus of [false,true]){
+// 86db467 made the market a physical handcart service; staffed coverage no longer adds +5% yield.
+// Pin this independently: compare uncovered, covered without frost, and covered with frost.
+for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const [covered,frost] of [[false,false],[true,false],[true,true]]){
  const sim=boot();resetActors(sim);sim.setSeasonForFieldTest(2);
  sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
  const b=addBuilding(sim,'plot'), secondJob=addBuilding(sim,'gather');
@@ -540,28 +542,28 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
  b.active=true;b.staffLimit=1;b.sown=[{id:crop,heat:200,start:0}];b.sownYears=[1];
  b.workers=[v];v.job=b;v.state='working';v.bed=0;v.x=b.x-.5;v.z=b.z-.5;v.wait=0;
  secondJob.active=true;secondJob.staffLimit=1;secondJob.workers=[logger];logger.job=secondJob;logger.state='working';logger.wait=-1000;
- if(bonus){
+ if(covered){
   const site=sim.grid.map(t=>({x:Math.round(t.wx),z:Math.round(t.wz)})).filter(t=>sim.canPlace('market',t.x,t.z,0)).sort((a,c)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(c.x-v.x,c.z-v.z))[0];
   if(!site||Math.hypot(site.x-v.x,site.z-v.z)>8)throw Error('market coverage fixture missing');
   sim.seedBuild('market',site.x,site.z);const market=sim.buildings.at(-1);
   const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
-  b.frostLoss={0:.5};
  }
- const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+(BALANCE.farm[crop]*(bonus?1.05*.5:1)).toFixed(2);
- const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();
+ if(frost)b.frostLoss={0:.5};
+ const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+(BALANCE.farm[crop]*(frost?.5:1)).toFixed(2);
+ const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualCovered=sim.isMarketCovered(v), actualUsers=sim.p2.tools.actual();
  const actualDuration=sim.farmActionDuration(v), before=snap(sim);
  let events=[];sim.installDropGoodsHook();sim.installFieldDropRecorder(e=>events.push(e));
  let elapsed=0;
  while(!events.length&&elapsed<25){sim.stepVillagers(.05);elapsed+=.05;sim.setGameTimeForTest(elapsed)}
  const delta=diffSnap(before,snap(sim)), event=events[0];
- check('EC7 harvest '+crop+' tools='+tools+' bonus='+bonus,
-  actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-BALANCE.farm.base/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
+ check('EC7 harvest '+crop+' tools='+tools+' covered='+covered+' frost='+frost,
+  actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-BALANCE.farm.base/eta)<1e-8&&actualCovered===covered&&Math.abs(actualMarket-1)<1e-9&&
   events.length===1&&Math.abs(elapsed-BALANCE.farm.base/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
-  b.sown[0]===null&&(!bonus||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
+  b.sown[0]===null&&(!frost||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
   KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&Math.abs(sim.resources.toolWear-(tools>0?Math.min(tools,2)*actualDuration/9:0))<=0.01,
-  {actualEta,actualDuration,actualMarket,expected,elapsed,event,delta,wear:sim.resources.toolWear});
+  {actualEta,actualDuration,actualMarket,actualCovered,expected,elapsed,event,delta,wear:sim.resources.toolWear});
 }
-} // runShort: all existing EC1,2,4–7 cases are unchanged.
+} // runShort
 
 // ============ 3) 五年自动模拟：九类资源逐 tick 守恒 + 年度存读档 ============
 function runLong(){
