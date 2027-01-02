@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "11fb0cc4410fb05f69fad889b0bc21b26c350f63",
+  "snapshotCommit": "14c34bac2befbc64b9ad675418c55a8e816e375e",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -1469,7 +1469,7 @@
       "kind": "experiment",
       "status": "conditional",
       "implementation": "experiment-only",
-      "scope": "22x22 seed2027，从 77/77 期末合法存档 t15480 出发，仅用现有 upgradeHouse 原地升级 24 座民居中的可施工者并补 1x1 耕地；不扩图/不新增住宅机制/不注入资源，结构瓶颈后验证 3 个完整年度停止",
+      "scope": "22x22 seed2027，从 77/77 期末合法存档 t15480 出发，只采用现有 upgradeHouse 原地升级并补 1x1 耕地；不扩图/不新增住宅机制/不注入资源。89 人是该策略上限，不是公寓方案或 22x22 绝对上限；旧 result 的停止窗口未完成满员后 3 个完整日历年（起点非年界且满员更晚）",
       "codeCommit": "c320311de1394fec538f47ab1be69e414f22f623",
       "inputCommit": "c320311de1394fec538f47ab1be69e414f22f623",
       "resultCommit": "c320311de1394fec538f47ab1be69e414f22f623",
@@ -1540,7 +1540,9 @@
       },
       "notes": [
         "理论 24 座全升 125 床在本存档不可达：1 座民居 id=21 (4,4) 无外部可走施工格；石料仅 49 只够 6 座升级，现有唯一采石场已耗尽且无合法 2x2 新采石场落点（sites=0）。",
-        "复现：node build.mjs && node experiments/legal-growth-77-highdensity.mjs --seconds=3600 --decision=5 --no-ledger --out=... --final-save=...（约 2 分 19 秒）。"
+        "复现：node build.mjs && node experiments/legal-growth-77-highdensity.mjs --seconds=3600 --decision=5 --no-ledger --out=... --final-save=...（约 2 分 19 秒）。",
+        "口径修正（14c34b）：结果文件仍是旧脚本产物；144s vs 684s 主要来自复用 77 存档+缩短窗口，不是引擎提速 4.75x；旧 result 未完成满员后 3 个日历年度严格验证；脚本已改为满员跨 3 个日历年边界再停但未重跑。",
+        "只采用 upgradeHouse；公寓/贸易路线见 legal-highdensity-routes-2027-01-02。"
       ],
       "unresolved": [
         "stone-supply-after-pit-exhaustion",
@@ -2053,6 +2055,249 @@
         "remaining-reachable-cold-distribution",
         "legacy-sealed-home-player-repair",
         "farm-plot-access-diagnostic"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-f3-path-callers",
+      "kind": "diagnosis",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "F3 36x36 合法 32 人存档 t9150，固定 20 秒只读探针；追踪 findPath 调用栈、规范化起终点重复率、reserveLot/stockpileApproach 采用情况；不改 src",
+      "codeCommit": "5200a2ce2ac60678fbc4355d8baa3687f2b75fef",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "5200a2ce2ac60678fbc4355d8baa3687f2b75fef",
+      "report": "docs/perf-f3-path-callers-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-path-callers.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-f3-path-callers/summary.json",
+          "sha256": "3c2720d278e3ca3f7a6b5fc5dcdbacae11b4df7dfd52b902803a99ffc972407e",
+          "bytes": 3219
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "seed": 719,
+        "fixture": "experiments/fixtures/wilderness/f3-mid719-32.json"
+      },
+      "keyFindings": {
+        "calls": 57811,
+        "ok": 57811,
+        "empty": 0,
+        "pathCells": 1498071,
+        "pickupRouteCalls": 57664,
+        "idleWanderCalls": 147,
+        "distinctExact": 324,
+        "exactRepeatedRate": 0.9944,
+        "sameTickRepeatedRate": 0.972,
+        "reserveOk": 21,
+        "reserveFail": 57643,
+        "reserveFailFoodUnclaimed": 57643,
+        "stockpileNull": 57643,
+        "adoptionRate": 0.00036
+      },
+      "notes": [
+        "99.75% findPath 来自 pickupRoute/offerPickupScan；路径算出后大部分被 stockpileApproach=null 丢弃，优先修调用顺序而非全局路径缓存。",
+        "复现：node experiments/perf/f3-path-callers.mjs --seconds=20 --out=...（约 23 秒）。"
+      ],
+      "unresolved": [
+        "pickup-route-before-stockpile-check",
+        "stockpile-approach-null-breakdown",
+        "f3-20s-multiround-median"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-f3-search-opt",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "F3 36x36 合法 32 人存档 t9150，20 秒固定窗口；内存替换 findPath 四臂（baseline/workspace/heap/workspace+heap），无探针计时与有探针计数对照；不改 src",
+      "codeCommit": "c17a83ede2345c13891589cc0613790f98febf55",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "c17a83ede2345c13891589cc0613790f98febf55",
+      "report": "docs/perf-f3-search-opt-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-search-opt.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/baseline-off.json",
+          "sha256": "9cc7b927a30023fc84b901a7ed29a469524af0785d6f890efff0d4d462ce5470",
+          "bytes": 1047
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/baseline-on.json",
+          "sha256": "837e25e21543c8707c7f47e0cb36b08048f529a846ed579889dd6c881a54cd3f",
+          "bytes": 1422
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/workspace-off.json",
+          "sha256": "a312d886ccc5dcde022f99a8741fe07c3e7e8fa11bd765fe99cd3735981d6f84",
+          "bytes": 1048
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/workspace-on.json",
+          "sha256": "587a1c7fecb1ae89fec0e503ec561017adb22e8d67458248ec1b917d2d688a8c",
+          "bytes": 1423
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/heap-off.json",
+          "sha256": "290baae05f15d92d9abcc7c0af3da4e9781dff977a424c00a5c5f344c280eeaa",
+          "bytes": 1043
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/heap-on.json",
+          "sha256": "93ca21a015102cc5709512911bcc2f0108c4da87415f7fa22b3f116c66f678e0",
+          "bytes": 1413
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/workspace+heap-off.json",
+          "sha256": "458b2ae33329af1dc72d15d9ca8453d8bf002fd2fc499f26aec9becd10c20dc8",
+          "bytes": 1053
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-search-opt/workspace+heap-on.json",
+          "sha256": "e457609132093cfb001713c0c145b811b0909ec1a0e3a92289f294ca32a121fb",
+          "bytes": 1423
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "seed": 719,
+        "variants": [
+          "baseline",
+          "workspace",
+          "heap",
+          "workspace+heap"
+        ],
+        "probe": [
+          "off",
+          "on"
+        ]
+      },
+      "keyFindings": {
+        "findPathCalls": 57811,
+        "findPathOk": 57811,
+        "findPathEmpty": 0,
+        "pathCells": 1498071,
+        "heapPushes": 11013198,
+        "heapPops": 8635107,
+        "baselineAdvanceMs": 20397,
+        "workspaceAdvanceMs": 20813,
+        "heapAdvanceMs": 17129,
+        "workspaceHeapAdvanceMs": 17121,
+        "baselineFindPathMs": 15506.4,
+        "workspaceFindPathMs": 15406.9,
+        "heapFindPathMs": 12336.3,
+        "workspaceHeapFindPathMs": 11781.5,
+        "snapshotHashEqual": true,
+        "stateDigestEqual": true,
+        "probeCountsEqual": true,
+        "heapAdvanceDeltaPct": -16.0,
+        "combinedAdvanceDeltaPct": -16.1,
+        "workspaceAdvanceDeltaPct": 2.0
+      },
+      "notes": [
+        "四臂快照 SHA、状态摘要与全部探针计数一致；Generation Stamp 单独无收益，紧凑闭包数组堆约 -16% advance；未改生产。",
+        "关键实现：热状态放在 IIFE 闭包；顶层 var 在 Node vm.Script 会变成全局属性查找，第一版因此变慢。",
+        "复现：node experiments/perf/f3-search-opt.mjs --variant=<...> --probe=off|on --seconds=20 --out=...（每次约 18-21 秒）。"
+      ],
+      "unresolved": [
+        "search-workspace-and-heap-allocation",
+        "f3-20s-multiround-median",
+        "reachable-approach-map-set-sharing"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "legal-highdensity-routes-2027-01-02",
+      "kind": "research-audit",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "只读加载 77 人（t15480）与 89 人（t16820）合法存档：核查 upgradeHouse/upgradeApartment 合法性、sites、旅商/贸易站石料报价与 GameAPI trade 动作；重算 77→101 床理论石料投资；不推进模拟/不注入资源",
+      "codeCommit": "14c34bac2befbc64b9ad675418c55a8e816e375e",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "14c34bac2befbc64b9ad675418c55a8e816e375e",
+      "report": "docs/legal-highdensity-routes-2027-01-02.md",
+      "scripts": [
+        "experiments/highdensity-routes-probe.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198",
+          "bytes": 212990
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-77-highdensity/final-save.json",
+          "sha256": "565a53cdf72167bf97c8d5b0e5210b7f5af5b79752e4f3472165f96a917a34aa",
+          "bytes": 220859
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/highdensity-routes-probe/summary.json",
+          "sha256": "12bf7951fc408bd5e02d2fdc86697d963fb71fe50c1fac6a5f450642fbf0bce2",
+          "bytes": 23449
+        }
+      ],
+      "runParams": {
+        "saves": [
+          "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "experiments/fixtures/legal-growth-77-highdensity/final-save.json"
+        ]
+      },
+      "keyFindings": {
+        "start77Pop": 77,
+        "start77Stone": 49,
+        "start89Pop": 89,
+        "start89Stone": 1,
+        "start77UpgradeHouseAllowed": 24,
+        "start89UpgradeApartmentActions": 6,
+        "start89UpgradeApartmentAllowed": 0,
+        "start77TradingPostSites": 0,
+        "start89TradingPostSites": 0,
+        "start77StonePitSites": 0,
+        "start89StonePitSites": 0,
+        "start89StoneHouses": 6,
+        "start77OrdinaryHouses": 24,
+        "minStoneFor101From77": 72,
+        "minGapFor101From77": 23,
+        "maxBedsWithin49Stone": 91,
+        "minStoneFor101From89": 30,
+        "minGapFor101From89": 29,
+        "gameApiTradeActions": 0
+      },
+      "notes": [
+        "公寓 upgradeApartment 当前主线存在（石基 5→9 床，10 石）；89 人只是只使用 upgradeHouse 策略上限。",
+        "贸易站 3×3 需 9 木 8 石；旧旅商不换石；当前布局无 stonePit/tradingPost 落点，GameAPI 无 trade 动作；纯公开 GameAPI 无合法扩床路线。",
+        "复现：node experiments/highdensity-routes-probe.mjs --out=experiments/fixtures/highdensity-routes-probe/summary.json。"
+      ],
+      "unresolved": [
+        "100p-highdensity-stone-and-sites",
+        "trade-public-gameapi-action",
+        "demolition-relayout-site-probe"
       ],
       "supersedes": [],
       "supersededBy": []
