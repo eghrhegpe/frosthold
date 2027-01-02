@@ -73,6 +73,42 @@ function foodOutlook(food=resources.food,pop=villagers.length){
  const stockMin=Math.max(0,f-stockNeed);
  return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery'};
 }
+// All stock, seasonal resource quantities and true depot receipts have distinct units.
+// The estimate is conditional on recent deliveries continuing with the currently enabled sources;
+// do not extrapolate past the current season or the length of the evidence window.
+function naturalFoodTrend(outlook){
+ const valid=[];for(let i=ledger.length-1;i>=0;i--){
+  if(!ledger[i].naturalReceipts)break;valid.push(ledger[i]);
+ }
+ const since=valid.at(-1)?.time??gameTime,elapsed=Math.max(0,gameTime-since);
+ const remaining=Math.max(0,FARM_SEASON_SECONDS-seasonTime);
+ const horizon=Math.min(60,remaining,elapsed);
+ const usable=elapsed>=10-1e-7&&horizon>1e-7;
+ const receipts={gather:0,fisher:0},quota={gather:0,fisher:0},ids=new Set();
+ for(const row of valid)for(const key of ['gather','fisher'])receipts[key]+=row.naturalReceipts[key];
+ for(const b of buildings){
+  if(b.removed||b.progress<1||b.active===false||(b.type!=='gather'&&b.type!=='fisher'))continue;
+  if(stockReached(b)||(b.staffLimit??maxJobs(b))<=0||roleCaps[roleOf(b)]===0)continue;
+  if(b.type==='gather')for(const id of forageRangeIds(b))ids.add(id);
+  else {const q=fisheryStats(b);if(q.ready)quota.fisher+=q.seasonRemaining*q.batchYield;}
+ }
+ quota.gather=forageQuotaParts(ids,forageCurrentUsed()).reduce((n,p)=>n+p.amount,0);
+ const sources={},round=x=>Number(x.toFixed(2));let estimate=0;
+ for(const key of ['gather','fisher']){
+  const n=usable?Math.min(quota[key],receipts[key]*horizon/elapsed):null;
+  sources[key]={received:round(receipts[key]),remainingSeasonFood:round(quota[key]),estimatedNewDelivery:n===null?null:round(n)};
+  estimate+=n??0;
+ }
+ const need=horizon*villagers.length*(seasonIndex===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+ const harvest=outlook.arrivals.filter(a=>a.t<=horizon+1e-8).reduce((n,a)=>n+a.amount,0);
+ const stock=outlook.food;
+ return {kind:'conditionalRecentDepotRate',windowSeconds:round(elapsed),horizonSeconds:round(horizon),seasonRemainingSeconds:round(remaining),
+  known:usable,status:!usable?'insufficientWindow':!estimate?'noProjectedNaturalDelivery':'conditionalIncome',
+  sources,estimatedNewDelivery:usable?round(estimate):null,scheduledHarvest:round(harvest),consumption:round(need),
+  stockOnlyBalance:round(stock-need),conditionalEndBalance:usable?round(stock-need+harvest+estimate):null,
+  // End balance does not forecast arrival order or prove uninterrupted meals.
+  includesCurrentInflight:false,includesRaids:false};
+}
 function admissionPlan(request=0){
  const pop=villagers.length,space=Math.max(0,popCap()-pop);
  let count=Math.min(request,space),reason=space<request?'空床不足':'';

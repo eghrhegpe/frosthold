@@ -121,7 +121,7 @@ function sampleEconomy(){
  const last=ledger.at(-1);
  if(last&&gameTime-last.time<.99999)return;
  // Samples are historical values, not references to live nested resources (foodTypes, eventLog, etc.).
- ledger.push({time:gameTime,stock:gameSnapshotClone(resources),received:gameSnapshotClone(deliveries)});
+ ledger.push({time:gameTime,stock:gameSnapshotClone(resources),received:gameSnapshotClone(deliveries),naturalReceipts:{gather:0,fisher:0}});
  if(ledger.length>61)ledger.shift();
 }
 function readyWorker(v){return !(v.readyAt>gameTime)&&p2.peopleCanWork(v)}
