@@ -19,6 +19,7 @@
       "cacheInputs": [
         "tools/test-plan.mjs",
         "tests/test-plan.mjs",
+        "tests/economy-receipt-contract.mjs",
         "tools/test-matrix.json",
         "package.json",
         "tools/shared-cache.mjs",
@@ -80,6 +81,29 @@
         ]
       },
       "noReuse": true
+    },
+    {
+      "id": "f4-terrain-integration",
+      "seconds": 15,
+      "commands": [
+        [
+          "node",
+          "tests/f4-terrain-integration.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "F4 22/44 geometry and owned-area rules",
+          "native saves and size rejection",
+          "legacy F/F3 coexistence"
+        ]
+      }
+    },
+    {
+      "id": "f4-mineral-oracle",
+      "seconds": 3,
+      "commands": [["node", "tests/f4-mineral-oracle.mjs"]],
+      "coverage": {"mode": ["owned-only geological debit", "native expansion and cold save", "legacy F/F3"]}
     },
     {
       "id": "terrain-parity",
@@ -1510,6 +1534,8 @@
   ],
   "full": [
     "selector",
+    "f4-terrain-integration",
+    "f4-mineral-oracle",
     "depot-wide-guard",
     "forest-space-index",
     "target-projection",
@@ -1552,6 +1578,33 @@
     "browser"
   ],
   "rules": [
+    {
+      "match": "^tests/economy-receipt-contract\\.mjs$",
+      "groups": ["selector", "economy-quick", "economy-full"],
+      "reason": "shared identities for both economy partitions and selector evidence"
+    },
+    {
+      "match": "^(tests/(f4-mineral-oracle|balance-contracts)\\.mjs|src/(00-f4-terrain|00-scenario|00-scene|12-p2-tools|12b-stone|60-persistence-loop|61-game-api)\\.js|experiments/(economy-accounting|game-api)\\.mjs)$",
+      "groups": ["f4-mineral-oracle"],
+      "reason": "native permission, geology and save contract"
+    },
+    {
+      "match": "^src/61-game-api\\.js$",
+      "groups": ["f4-terrain-integration"],
+      "reason": "public territory expansion action"
+    },
+    {
+      "match": "^(src/(00-f4-terrain|00-scenario|00-scene)\\.js|tests/f4-terrain-integration\\.mjs)$",
+      "groups": [
+        "f4-terrain-integration"
+      ],
+      "reason": "F4 geometry, territory and native save regression"
+    },
+    {
+      "match": "^experiments/F4_TERRAIN_INTEGRATION\\.md$",
+      "groups": [],
+      "reason": "F4 design document only"
+    },
     {
       "match": "^src/(00-scenario|00-scene)\\.js$",
       "groups": ["terrain-parity", "persistence"],
@@ -2726,6 +2779,7 @@
   "knownTopLevelSource": [
     "src/00-frontier-layout.js",
     "src/00-scenario.js",
+    "src/00-f4-terrain.js",
     "src/00-scene.js",
     "src/10-defs-buildings.js",
     "src/10b-building-access.js",

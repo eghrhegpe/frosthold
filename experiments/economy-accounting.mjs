@@ -75,10 +75,24 @@ const GEOLOGY_RULES={
   stonePit:{radius:8,cap:60,ledger:'pitLeft',resource:'stone'},
   mine:{radius:8,cap:30,ledger:'oreLeft',resource:'ore'}
 };
+// Ownership is input state, not an oracle: read the same lightweight metadata
+// exposed to a player, but compute cell membership here from world coordinates.
+function mineralPermission(territory) {
+  if(territory?.terrainVersion===1||territory?.terrainVersion===2)return null;
+  if(territory?.terrainVersion!==3||territory.territorySize!==11||!Array.isArray(territory.owned))
+    throw Error('unsupported mineral territory metadata');
+  const keys=new Set();
+  for(const block of territory.owned){
+    if(!Array.isArray(block)||block.length!==2||!block.every(Number.isInteger))
+      throw Error('invalid mineral territory block');
+    keys.add(block.join(','));
+  }
+  return tile=>keys.has(Math.floor(tile.wx/11)+','+Math.floor(tile.wz/11));
+}
 function captureMineralSource(sim,b) {
   const spec=GEOLOGY_RULES[b.type];
   const raw=sim.resources[spec.ledger]||{};
-  const values={}, eligible=[];
+  const values={}, eligible=[], allowed=mineralPermission(sim.territory);
   for(const k of Object.keys(raw)) {
     if(!/^(0|[1-9]\d*)$/.test(k)||Number(k)>=sim.grid.length||
        !Number.isFinite(raw[k])||raw[k]<0||raw[k]>spec.cap||
@@ -93,7 +107,8 @@ function captureMineralSource(sim,b) {
     if(!Object.hasOwn(raw,k)&&!(t.rockInitial>0))continue;
     values[k]=raw[k]??spec.cap;
     const distance=(t.wx-b.x)**2+(t.wz-b.z)**2;
-    if(distance<=spec.radius**2)eligible.push([k,distance]);
+    // Keep foreign deposits in values: even a fully balanced foreign debit is illegal.
+    if(distance<=spec.radius**2&&(!allowed||allowed(t)))eligible.push([k,distance]);
   }
   eligible.sort((a,b)=>a[1]-b[1]||Number(a[0])-Number(b[0]));
   return {keys:eligible.map(([k])=>k),values};

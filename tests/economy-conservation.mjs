@@ -27,15 +27,16 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {ZERO, KEYS, snap, sameSnap, addEvent, diffSnap, observeJob, capturePitSource} from '../experiments/economy-accounting.mjs';
 import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
+import {ECONOMY_RECEIPT_CASES,economyCasesComplete,economyPartitions,economyLabel} from './economy-receipt-contract.mjs';
 
 const args=process.argv.slice(2);
 const quickOnly=args.includes('--quick'),longOnly=args.includes('--long-only');
 if(args.some(a=>!['--quick','--long-only','--plan'].includes(a))||new Set(args).size!==args.length||(quickOnly&&longOnly)){
   console.error('FAIL unsupported economy-conservation arguments');process.exit(2);
 }
-const partitions=quickOnly?['short']:longOnly?['long']:['short','long'];
+const partitions=economyPartitions(args);
 if(args.includes('--plan')){
-  console.log('ECONOMY-CONSERVATION-PLAN',JSON.stringify({partitions,plannedLongTicks:partitions.includes('long')?36000:0,plannedYearLoads:partitions.includes('long')?5:0}));
+  console.log('ECONOMY-CONSERVATION-PLAN',JSON.stringify({partitions,expectedChecks:Object.fromEntries(partitions.map(p=>[p,ECONOMY_RECEIPT_CASES[p].length])),plannedLongTicks:partitions.includes('long')?36000:0,plannedYearLoads:partitions.includes('long')?5:0}));
   process.exit(0);
 }
 
@@ -70,6 +71,7 @@ function makeStub() {
 const HOOK = `
 let __fieldDropRecorder = null;
 globalThis.__sim = {
+  get territory(){return territorySnapshot()},
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
   get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
@@ -178,8 +180,9 @@ function addBuilding(sim, type) {
 }
 
 let pass = 0, fail = 0;
+const passedCases=[];
 function check(name, cond, extra) {
-  if (cond) { pass++; console.log(`PASS ${name}`); if(name.startsWith('EC4')&&extra!==undefined)console.log('EC4-RECEIPT',JSON.stringify({name,...extra})); }
+  if (cond) { pass++; passedCases.push(name); console.log(`PASS ${name}`); if(name.startsWith('EC4')&&extra!==undefined)console.log('EC4-RECEIPT',JSON.stringify({name,...extra})); }
   else { fail++; console.error(`FAIL ${name}`, extra === undefined ? '' : JSON.stringify(extra)); }
 }
 
@@ -811,8 +814,10 @@ for(const partition of partitions){
   const before={pass,fail,boots};
   if(partition==='short')runShort();
   else console.log('ECONOMY-CONSERVATION-SUMMARY',JSON.stringify(runLong()));
+  if(fail===before.fail&&!economyCasesComplete(partition,passedCases.slice(before.pass)))
+    check('economy receipt case identities differ from declared '+partition,false);
   console.log('ECONOMY-CONSERVATION-PARTITION',JSON.stringify({partition,passed:pass-before.pass,failed:fail-before.fail,boots:boots-before.boots}));
 }
-const label=quickOnly?'ECONOMY-CONSERVATION-QUICK':longOnly?'ECONOMY-CONSERVATION-LONG':'ECONOMY-CONSERVATION';
+const label=economyLabel(partitions);
 console.log(`${label}: ${pass}/${pass + fail} passed`);
 process.exit(fail === 0 ? 0 : 1);

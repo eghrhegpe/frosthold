@@ -7,6 +7,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {economyReceiptOK} from '../tests/economy-receipt-contract.mjs';
 import {acquireFileLock,atomicWriteFile,cpuBudgetInfo,gitCommonDir as sharedGitCommonDir,sha256,sharedCacheRoot} from './shared-cache.mjs';
 const cpuExec=path.join(path.dirname(fileURLToPath(import.meta.url)),'cpu-budget-exec.mjs');
 const own=fileURLToPath(import.meta.url),root=path.dirname(path.dirname(own));
@@ -148,27 +149,14 @@ export function resultOK(argv,status,output){
   try{const r=JSON.parse(output);return r.schema==='frosthold-f3-production-parity-v1'&&r.pass===true&&r.results.exactParityWithCalibratedF3===true&&r.results.deterministic===true&&r.results.legacy36.reloadedOriginalGridAndTrees===true&&r.results.default22.legacy22===true;}catch{return false;}
  }
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
- if(argv.includes('tests/economy-conservation.mjs')){
-  const short=!argv.includes('--long-only'),long=!argv.includes('--quick');
-  if(!short&&!long)return false;
-  const rows=[...output.matchAll(/^ECONOMY-CONSERVATION-PARTITION (.+)$/gm)];
-  const checks=[...output.matchAll(/^PASS (EC[^\n]+)$/gm)].map(m=>m[1]);
-  const expected=short?['short']:[];if(long)expected.push('long');
-  try{
-   const partitions=rows.map(m=>JSON.parse(m[1]));
-   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?76:7)))return false;
-   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',18]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
-   if(long){
-    const summary=output.match(/^ECONOMY-CONSERVATION-SUMMARY (.+)$/m);
-    if(!summary||partitions.find(r=>r.partition==='long').boots!==1)return false;
-    const stats=JSON.parse(summary[1]);
-    if(stats.actualTicks!==36000||stats.yearLoads!==5)return false;
-    for(let i=1;i<=7;i++)if(checks.filter(c=>c.startsWith('EC3.'+i+' ')).length!==1)return false;
-   }
-   const total=(short?76:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
-   return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
-  }catch{return false;}
+ if(argv.includes('tests/f4-mineral-oracle.mjs')||argv.includes('tests/f4-terrain-integration.mjs')){
+  const mineral=argv.includes('tests/f4-mineral-oracle.mjs');
+  const labels=mineral?['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2']:Array.from({length:9},(_,i)=>'F4.T'+(i+1));
+  const title=mineral?'F4 MINERAL ORACLE SUMMARY:':'F4 INTEGRATION SUMMARY:';
+  const lines=output.trimEnd().split(/\r?\n/),rows=lines.filter(l=>l.startsWith('PASS '));
+  return lines.at(-1)===title+' '+labels.length+'/'+labels.length+' passed'&&lines.filter(l=>l.startsWith(title)).length===1&&rows.length===labels.length&&rows.every((l,i)=>l.startsWith('PASS '+labels[i]+' '));
  }
+ if(argv.includes('tests/economy-conservation.mjs'))return economyReceiptOK(argv,output);
  if(argv.includes('tests/save-reliability.mjs')){
   const lines=output.trimEnd().split(/\r?\n/), rows=lines.filter(l=>/^PASS(?:\s|:)/.test(l));
   const expected=[

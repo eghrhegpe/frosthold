@@ -30,6 +30,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
+  get territory(){return territorySnapshot()},
   get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get worldBoot(){return WORLD_BOOT}, get terrainVersion(){return TERRAIN_VERSION}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},

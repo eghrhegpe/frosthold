@@ -13,7 +13,7 @@ export function runFrontierOracleContracts(){
  for(const [quantity,removed,stump,match] of [[1,true,true,true],[2,true,true,false],[1,false,false,false],[1,true,false,false]]){s=base();s.treeRecords=[{id:0,cell:0,state:'mature'}];recipe('lumber',s,()=>{s.resources.wood+=quantity;if(removed)s.removedTrees.add(0);if(stump)s.stumps.add(0);return true;},match,{treeId:0,planting:false});}
  // The H synthetic contract now supplies the physical source state required by
  // the shared geology oracle; it may no longer treat output as proof of extraction.
- function oreFixture(){const s=base();s.grid=[{wx:0,wz:0,type:'grass',rockInitial:1}];return s;}
+ function oreFixture(){const s=base();s.territory={terrainVersion:1,owned:[],territorySize:null};s.grid=[{wx:0,wz:0,type:'grass',rockInitial:1}];return s;}
  const mine={type:'mine',x:0,z:0};
  s=oreFixture();recipe('mine',s,()=>{s.resources.ore++;s.resources.oreLeft={0:29};return true;},true,{},mine);
  s=oreFixture();const extra=recipe('mine',s,()=>{s.resources.ore+=2;s.resources.oreLeft={0:29};return true;},false,{},mine);assert.equal(extra.sourceOK,true);
