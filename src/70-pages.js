@@ -305,13 +305,23 @@ function scrollPageTo(el){
 const pagePanel=$('pagePanel');
 function closePage(){
  quickKey='';managedBuilding=null;
- if(territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
+ clearTerritoryPreview();
  pagePanel.classList.remove('open');
  if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  markNav('map');
 }
 mobileHUD.addEventListener('change',()=>{
- if(pagePanel.classList.contains('open')){quickKey='';renderPage();}
+ if(!pagePanel.classList.contains('open'))return;
+ const content=$('pageContent'),hadMobileDetail=!!content.querySelector('[data-mobile-territory-detail]');
+ quickKey='';
+ renderPage();
+ // Breakpoint changes rebuild a different layout (mobile manager/detail vs desktop inline),
+ // so start the new layout at the top; entering desktop from mobile detail focuses the preview card.
+ content.scrollTop=0;
+ if(hadMobileDetail&&territoryPreviewKey){
+  const previewCard=content.querySelector('[data-territory-preview]');
+  if(previewCard)scrollPageTo(previewCard);
+ }
 });
 // 地图是默认背景：面板打开时收起面板，否则退出放置/检查并回到地图交互。
 function returnToMap(){
@@ -323,8 +333,11 @@ function openManagementPage(page,item){
  closeInspect();
  if(mode!=='select')setMode('select');
  if(page==='economy'&&item)economyKey=item;
- if(page!=='land'&&territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
- quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
+ quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;
+ if(page!=='land')clearTerritoryPreview();
+ renderPage();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+ resetPageScroll();
 }
 function openQuickItem(key){
  if(activePage==='economy'){economyKey=key;renderPage();return;}

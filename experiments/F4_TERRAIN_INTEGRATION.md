@@ -136,6 +136,26 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
   ```
 - **预计未跑项**：完整 `tests/audit.py` 浏览器套件未跑；桌面端既有 `f4-world-territory-browser.mjs` 已覆盖内嵌预览布局保持。
 
+## 3.4 预览状态边界回归（2027-01-02 后续）
+
+- **统一清理入口**：`closePage()` 与 `openManagementPage()` 切到非土地页面时都走 `clearTerritoryPreview()`；该函数清空 `territoryPreviewKey`、递增 overlay revision 并立即调用 `refreshTerritoryOverlay()`。`openManagementPage()` 打开页面后也会立即刷新一次领土 overlay，避免关页再开或切页时高亮短暂残留。
+- **断点迁移**：`mobileHUD` 变化时重建当前页并滚动到新布局顶部；从手机详情切到桌面宽度时保留 `territoryPreviewKey`，切到桌面内嵌预览并把预览卡滚入面板可见区；从桌面内嵌预览切回手机时恢复独立详情页并从顶部开始；土地管理列表在手机/桌面布局切换时统一回到顶部（不依赖媒体查询重排前被浏览器 clamp 的 `scrollTop`），而在手机内部进入详情再返回/解锁仍恢复进入前的列表滚动位置。
+- **新增边界回归**：`tests/f4-preview-boundary-browser.mjs`（真实 Chromium/WebGL，390×844 ↔ 1200×900）验证：
+  1. 手机详情 → 桌面内嵌预览 → 手机详情，`territoryPreviewKey`、解锁按钮动作、资源摘要/详情与 `surveyTerritory()` 始终对应，地图 `previewHighlighted=true`；
+  2. 连续切换三个不同相邻领土（含偏好水域/铁矿目标）时高亮、解锁动作和全部资源字段同步更新；
+  3. 关闭面板后 `preview=null`、`previewHighlighted=false`、`overlayVisible=false`，重新打开土地页恢复干净的土地管理；
+  4. 预览中切换到非土地页面（聚落）时预览清空且高亮立即消失；
+  5. 无预览时手机↔桌面土地管理布局切换后都从顶部展示，无越界滚动。连续运行 3 次 PASS。
+- **本轮验证命令**：
+  ```bash
+  node build.mjs
+  node tests/f4-preview-boundary-browser.mjs   # PASS（3 次重复）
+  node tests/f4-preview-mobile-browser.mjs --out-dir=/tmp/f4-mobile-ui  # PASS
+  node tests/f4-world-territory-browser.mjs    # PASS
+  node tests/f4-terrain-integration.mjs        # 10/10
+  node tests/core.mjs                          # 534/534
+  ```
+
 ## 4. 实验结果摘要（2027-01-02）
 
 主实验：种子 2027，F4 22×22，自由经营（未启用五年挑战；玩家规则为单线程线性建造/清树，与
