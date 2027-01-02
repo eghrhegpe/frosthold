@@ -8,7 +8,7 @@ buildingDefs.hunter={label:'狩猎小屋',cost:{wood:4},w:2,d:2,desc:'在鹿群�
 // 历史世界原规则只读兼容，新世界统一从实际鹿群取样/扣减。
 function huntingStatus(b,footprint=null){
  if(wildlifeEnabled())return herdHuntStatus(b,footprint);
- const forage=forageRangeStats(b,footprint),placeable=forestHabitatCount(b.x,b.z)>=3,ready=forage.seasonRemaining>1e-7;
+ const forage=forageRangeStats(b,footprint),placeable=forestHabitatCount(b.x,b.z,'hunter')>=3,ready=forage.seasonRemaining>1e-7;
  return {mode:'legacy-forest',radius:4.5,forage,placeable,ready,reason:ready?'':forage.matureTrees?'等待换季':'缺少森林',
   liveCellKeys:[...new Set(forestTrees(b).map(i=>treePositions[i].cell).filter(k=>!footprint?.has(grid[k])))].sort((a,b)=>a-b)};
 }
