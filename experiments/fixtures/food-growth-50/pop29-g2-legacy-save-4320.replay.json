@@ -1,0 +1,316 @@
+{
+  "kind": "frosthold-g2-legacy-replay",
+  "repo": "/home/user/frosthold/_worktrees/food-expansion",
+  "seed": 2027,
+  "t0": 3240.0000000030213,
+  "tEnd": 4320.00000000695,
+  "actions": [
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 43,
+        "building": "plot",
+        "x": -4,
+        "z": 4,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 5,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 44,
+        "building": "plot",
+        "x": -4,
+        "z": 5,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -3,
+        "z": 6,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 45,
+        "building": "plot",
+        "x": -3,
+        "z": 6,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 6,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 46,
+        "building": "plot",
+        "x": -4,
+        "z": 6,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -3,
+        "z": 7,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 47,
+        "building": "plot",
+        "x": -3,
+        "z": 7,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 7,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 48,
+        "building": "plot",
+        "x": -4,
+        "z": 7,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 49,
+        "building": "plot",
+        "x": -5,
+        "z": 4,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 5,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 50,
+        "building": "plot",
+        "x": -5,
+        "z": 5,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 6,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 51,
+        "building": "plot",
+        "x": -5,
+        "z": 6,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 7,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 52,
+        "building": "plot",
+        "x": -5,
+        "z": 7,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 3,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 53,
+        "building": "plot",
+        "x": -5,
+        "z": 3,
+        "rot": 0
+      }
+    },
+    {
+      "t": 3240.0000000030213,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 2,
+        "rot": 0
+      },
+      "ok": true,
+      "code": null,
+      "error": null,
+      "result": {
+        "buildingId": 54,
+        "building": "plot",
+        "x": -5,
+        "z": 2,
+        "rot": 0
+      }
+    }
+  ],
+  "yearly": [
+    {
+      "yi": 0,
+      "openFood": 160.63,
+      "closeFood": 170.09911111116637,
+      "minFood": 47.11244444450293,
+      "zeroSec": 0,
+      "groundReady": 9,
+      "millGrain": 0,
+      "physical": 179.09911111116637,
+      "pop": 29,
+      "foodCap": 270
+    },
+    {
+      "yi": 1,
+      "openFood": 170.09911111116637,
+      "closeFood": 222.09911111111523,
+      "minFood": 86.08133333339399,
+      "zeroSec": 0,
+      "groundReady": 0,
+      "millGrain": 0,
+      "physical": 222.09911111111523,
+      "pop": 29,
+      "foodCap": 270
+    },
+    {
+      "yi": 2,
+      "openFood": 222.09911111111523,
+      "closeFood": 229.99200000000263,
+      "minFood": 127.39466666666252,
+      "zeroSec": 0,
+      "groundReady": 39.107111111099044,
+      "millGrain": 0,
+      "physical": 269.0991111111017,
+      "pop": 29,
+      "foodCap": 270
+    }
+  ],
+  "end": {
+    "pop": 29,
+    "food": 229.99,
+    "foodCap": 270,
+    "storage": {
+      "food": 229.99,
+      "flour": 10,
+      "flourCached": 2,
+      "millGrain": 0,
+      "used": 241.99,
+      "cap": 270,
+      "utilization": 0.896
+    },
+    "resources": {
+      "food": 229.99,
+      "grain": 141.04,
+      "flour": 10,
+      "bread": 51.75,
+      "wood": 341,
+      "stone": 7,
+      "firewood": 0,
+      "tools": 18,
+      "ore": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "groundLots": 10
+  },
+  "rawBytes": 122968
+}

@@ -1,0 +1,996 @@
+{
+  "kind": "frosthold-gather-capacity-diagnose",
+  "generatedAt": "2027-01-02T01:40:54.008Z",
+  "repo": "/home/user/frosthold/_worktrees/food-expansion",
+  "source": {
+    "save": "pop25-legal-save-3240.json",
+    "seed": 2027,
+    "t0": 3240,
+    "target": {
+      "x": -6,
+      "z": -3,
+      "rot": 0
+    },
+    "radius": 4.5
+  },
+  "preview": {
+    "A_beforePlacement_noFootprint": {
+      "forestCells": 19,
+      "matureTrees": 64,
+      "seasonCapacity": 16.5,
+      "seasonUsed": 0,
+      "seasonRemaining": 16.5
+    },
+    "B_afterFootprintDeduction_explain": {
+      "forestCells": 18,
+      "matureTrees": 63,
+      "seasonCapacity": 16,
+      "seasonUsed": 0,
+      "seasonRemaining": 16
+    },
+    "explainPlacementBlockReason": "",
+    "footprintCells": [
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        5,
+        8
+      ]
+    ],
+    "footprintCellCount": 4,
+    "liveTreesInFootprintBeforePlacement": [
+      {
+        "id": 367,
+        "x": -5.16,
+        "z": -2.2199999999999998,
+        "cell": 181,
+        "species": "oak",
+        "state": "removed",
+        "live": false
+      }
+    ],
+    "allTreeRecordsInFootprintBeforePlacement": [
+      {
+        "id": 347,
+        "x": -5.84,
+        "z": -2.7800000000000002,
+        "cell": 181,
+        "state": "removed",
+        "removed": true
+      },
+      {
+        "id": 367,
+        "x": -5.16,
+        "z": -2.2199999999999998,
+        "cell": 181,
+        "state": "removed",
+        "removed": true
+      }
+    ],
+    "liveTreeCountCheck": {
+      "replicatedLiveInRange": 64,
+      "forageRangeStatsMatureTrees": 64,
+      "consistent": true
+    },
+    "A_to_B_delta": {
+      "forestCells": -1,
+      "matureTrees": -1,
+      "seasonCapacity": -0.5,
+      "seasonUsed": 0,
+      "seasonRemaining": -0.5
+    }
+  },
+  "placement": {
+    "actions": [
+      {
+        "type": "demolish",
+        "buildingId": 34,
+        "result": {
+          "ok": true,
+          "result": {
+            "removed": 34
+          }
+        }
+      },
+      {
+        "type": "build",
+        "building": "gather",
+        "x": -6,
+        "z": -3,
+        "rot": 0,
+        "result": {
+          "ok": true,
+          "result": {
+            "buildingId": 43,
+            "building": "gather",
+            "x": -6,
+            "z": -3,
+            "rot": 0
+          }
+        }
+      }
+    ],
+    "buildingId": 43,
+    "siteObstaclesAtPlacement": [
+      {
+        "kind": "tree",
+        "id": 367,
+        "progress": 0
+      }
+    ],
+    "siteObstacleTreeIds": [
+      367
+    ],
+    "siteStatsAtPlacement": {
+      "forestCells": 18,
+      "matureTrees": 63,
+      "seasonCapacity": 16,
+      "seasonUsed": 0,
+      "seasonRemaining": 16
+    },
+    "B_to_placement_delta": {
+      "forestCells": 0,
+      "matureTrees": 0,
+      "seasonCapacity": 0,
+      "seasonUsed": 0,
+      "seasonRemaining": 0
+    }
+  },
+  "completion": {
+    "t": 3322,
+    "elapsed": 82,
+    "stats": {
+      "forestCells": 15,
+      "matureTrees": 57,
+      "seasonCapacity": 13.5,
+      "seasonUsed": 0,
+      "seasonRemaining": 13.5
+    },
+    "state": 57,
+    "liveInRangeIds": [
+      49,
+      50,
+      268,
+      272,
+      280,
+      283,
+      287,
+      288,
+      291,
+      296,
+      297,
+      300,
+      301,
+      305,
+      311,
+      313,
+      314,
+      315,
+      320,
+      325,
+      327,
+      330,
+      337,
+      341,
+      343,
+      346,
+      353,
+      354,
+      357,
+      359,
+      365,
+      366,
+      369,
+      371,
+      372,
+      373,
+      377,
+      379,
+      384,
+      386,
+      388,
+      389,
+      391,
+      392,
+      394,
+      396,
+      397,
+      407,
+      411,
+      414,
+      421,
+      422,
+      424,
+      425,
+      426,
+      427,
+      429
+    ],
+    "obstacleIndex": 1,
+    "obstacleCount": 1,
+    "clearedWood": 1,
+    "materialsDelivered": 3,
+    "clearedStone": 0
+  },
+  "C_to_B_delta": {
+    "forestCells": -3,
+    "matureTrees": -6,
+    "seasonCapacity": -2.5,
+    "seasonUsed": 0,
+    "seasonRemaining": -2.5
+  },
+  "postCompletion": {
+    "samplesAtYearEnds": [
+      {
+        "t": 3600,
+        "elapsed": 360,
+        "yearIndex": 1,
+        "stats": {
+          "forestCells": 10,
+          "matureTrees": 38,
+          "seasonCapacity": 9.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 9.5
+        },
+        "liveInRange": 38,
+        "pop": 29
+      },
+      {
+        "t": 3960,
+        "elapsed": 720,
+        "yearIndex": 2,
+        "stats": {
+          "forestCells": 15,
+          "matureTrees": 46,
+          "seasonCapacity": 14.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 14.5
+        },
+        "liveInRange": 46,
+        "pop": 29
+      },
+      {
+        "t": 4320,
+        "elapsed": 1080,
+        "yearIndex": 3,
+        "stats": {
+          "forestCells": 17,
+          "matureTrees": 45,
+          "seasonCapacity": 14.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 14.5
+        },
+        "liveInRange": 45,
+        "pop": 29
+      }
+    ],
+    "endAfter3Years": {
+      "t": 4320,
+      "elapsed": 1080,
+      "stats": {
+        "forestCells": 17,
+        "matureTrees": 45,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "liveInRange": 45,
+      "pop": 29
+    },
+    "endVsCompletion": {
+      "forestCells": 2,
+      "matureTrees": -12,
+      "seasonCapacity": 1,
+      "seasonUsed": 0,
+      "seasonRemaining": 1
+    }
+  },
+  "constructionPeriod": {
+    "removedTreesInRange": 6,
+    "addedTreesInRange": 0,
+    "removedByCause": {
+      "lumberWorkDuringConstruction": 6
+    },
+    "removedDetails": [
+      {
+        "id": 294,
+        "x": -3.16,
+        "z": -3.2199999999999998,
+        "cell": 161,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3276.2,
+        "removedElapsed": 36.2,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      },
+      {
+        "id": 302,
+        "x": -3.16,
+        "z": -3.7800000000000002,
+        "cell": 161,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3256.75,
+        "removedElapsed": 16.75,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      },
+      {
+        "id": 317,
+        "x": -4.5,
+        "z": -4.5,
+        "cell": 138,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3296.9,
+        "removedElapsed": 56.9,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      },
+      {
+        "id": 368,
+        "x": -5.84,
+        "z": -1.78,
+        "cell": 203,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3260.5,
+        "removedElapsed": 20.5,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      },
+      {
+        "id": 434,
+        "x": -3.84,
+        "z": -6.78,
+        "cell": 95,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3321.55,
+        "removedElapsed": 81.55,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      },
+      {
+        "id": 435,
+        "x": -3.16,
+        "z": -6.22,
+        "cell": 95,
+        "inFootprint": false,
+        "isSiteObstacle": false,
+        "cause": "lumberWorkDuringConstruction",
+        "removedAt": 3309.15,
+        "removedElapsed": 69.15,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at Object.lumberWork [as work] (tianyuan-game-module.js:11974:6)",
+          "at stepVillagersImpl (tianyuan-game-module.js:13126:76)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)"
+        ]
+      }
+    ],
+    "initialSiteObstacleTreeIds": [
+      367
+    ],
+    "initialObstacleRemoval": [
+      {
+        "id": 367,
+        "x": -5.16,
+        "z": -2.2199999999999998,
+        "cell": 181,
+        "inFootprint": true,
+        "isSiteObstacle": true,
+        "cause": "siteClearingObstacle",
+        "removedAt": 3255.85,
+        "removedElapsed": 15.85,
+        "frames": [
+          "at removeTreeInstance (tianyuan-game-module.js:17651:25)",
+          "at stepVillagersImpl (tianyuan-game-module.js:12993:10)",
+          "at tianyuan-game-module.js:12893:95",
+          "at withTickDispatchCache (tianyuan-game-module.js:2860:16)",
+          "at stepVillagers (tianyuan-game-module.js:12893:9)",
+          "at stepWorld (tianyuan-game-module.js:14485:2)"
+        ]
+      }
+    ],
+    "allRemoveInstanceCallsDuringWindow": 21,
+    "clearForestCellsCallsDuringWindow": 0,
+    "addedTreeDetails": []
+  },
+  "timeline": [
+    {
+      "t": 3257,
+      "elapsed": 17,
+      "progress": 0,
+      "stage": "materials",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 18,
+        "matureTrees": 62,
+        "seasonCapacity": 15.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 15.5
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 302,
+          "x": -3.16,
+          "z": -3.7800000000000002,
+          "cell": 161,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    },
+    {
+      "t": 3261,
+      "elapsed": 21,
+      "progress": 0,
+      "stage": "materials",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 17,
+        "matureTrees": 61,
+        "seasonCapacity": 15,
+        "seasonUsed": 0,
+        "seasonRemaining": 15
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 368,
+          "x": -5.84,
+          "z": -1.78,
+          "cell": 203,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    },
+    {
+      "t": 3277,
+      "elapsed": 37,
+      "progress": 0,
+      "stage": "materials",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 60,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 294,
+          "x": -3.16,
+          "z": -3.2199999999999998,
+          "cell": 161,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    },
+    {
+      "t": 3294,
+      "elapsed": 54,
+      "progress": 0.023,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 60,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3295,
+      "elapsed": 55,
+      "progress": 0.058,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 60,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3296,
+      "elapsed": 56,
+      "progress": 0.093,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 60,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3297,
+      "elapsed": 57,
+      "progress": 0.128,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 317,
+          "x": -4.5,
+          "z": -4.5,
+          "cell": 138,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    },
+    {
+      "t": 3298,
+      "elapsed": 58,
+      "progress": 0.163,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3299,
+      "elapsed": 59,
+      "progress": 0.198,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3300,
+      "elapsed": 60,
+      "progress": 0.233,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3301,
+      "elapsed": 61,
+      "progress": 0.268,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3302,
+      "elapsed": 62,
+      "progress": 0.303,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3303,
+      "elapsed": 63,
+      "progress": 0.338,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3304,
+      "elapsed": 64,
+      "progress": 0.373,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3305,
+      "elapsed": 65,
+      "progress": 0.408,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3306,
+      "elapsed": 66,
+      "progress": 0.443,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3307,
+      "elapsed": 67,
+      "progress": 0.478,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3308,
+      "elapsed": 68,
+      "progress": 0.513,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3309,
+      "elapsed": 69,
+      "progress": 0.548,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 59,
+        "seasonCapacity": 14.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 14.5
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3310,
+      "elapsed": 70,
+      "progress": 0.583,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 435,
+          "x": -3.16,
+          "z": -6.22,
+          "cell": 95,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    },
+    {
+      "t": 3311,
+      "elapsed": 71,
+      "progress": 0.618,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3312,
+      "elapsed": 72,
+      "progress": 0.653,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3313,
+      "elapsed": 73,
+      "progress": 0.688,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3314,
+      "elapsed": 74,
+      "progress": 0.723,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3315,
+      "elapsed": 75,
+      "progress": 0.758,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3316,
+      "elapsed": 76,
+      "progress": 0.793,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3317,
+      "elapsed": 77,
+      "progress": 0.828,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3318,
+      "elapsed": 78,
+      "progress": 0.863,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3319,
+      "elapsed": 79,
+      "progress": 0.898,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3320,
+      "elapsed": 80,
+      "progress": 0.933,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3321,
+      "elapsed": 81,
+      "progress": 0.968,
+      "stage": "building",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 16,
+        "matureTrees": 58,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "removedFromLiveRange": []
+    },
+    {
+      "t": 3322,
+      "elapsed": 82,
+      "progress": 1,
+      "stage": "complete",
+      "obstacleIndex": 1,
+      "stats": {
+        "forestCells": 15,
+        "matureTrees": 57,
+        "seasonCapacity": 13.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 13.5
+      },
+      "removedFromLiveRange": [
+        {
+          "id": 434,
+          "x": -3.84,
+          "z": -6.78,
+          "cell": 95,
+          "species": "oak",
+          "state": "stump",
+          "live": false
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "A = 放置前同一模拟时刻 forageRangeStats({x,z})，不扣任何占地；B = api.explain({building:\"gather\",...}).building.forage，静态扣除占地格；C = 竣工当秒实际 forageRangeStats(building)。",
+    "B→C 差异来自施工窗口内真实森林变化；施工清障障碍树与期间其他采伐按 removeTreeInstance 调用栈/障碍列表区分。占地障碍树在放置时已从 B 扣除，因此不计入 B→C 的活树差，只单列其物理移除时间。",
+    "季节容量受每格 cap 影响，成熟树减少数量与容量下降不是 1:1 线性关系。",
+    "归档 G3 的 gatherBuildingsEnd 是 3 年观察期末状态，不是竣工当秒状态；postCompletion 给出竣工→3 年期末的恢复/继续采伐变化。"
+  ]
+}
