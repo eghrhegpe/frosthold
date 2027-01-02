@@ -749,6 +749,14 @@
         ],
         [
           "node",
+          "tests/market-upgrade.mjs"
+        ],
+        [
+          "node",
+          "tests/bakery-upgrade.mjs"
+        ],
+        [
+          "node",
           "tests/verify_trade_r5.mjs"
         ]
       ],

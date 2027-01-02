@@ -128,8 +128,8 @@ function siteStatTiles(b){
    {label:'衣物覆盖',value:Math.round(p2ClothesCoverage()*100)+'%',sub:'每件耗 '+cost+' 皮革'}];
  }
  if(t==='market'){
-  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
-  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+MARKET_RADIUS+' 格'},{label:'产出加成',value:'+'+Math.round(MARKET_YIELD_BONUS*100)+'%',sub:'小贩在岗生效'},
+  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
+  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+marketRadius(b)+' 格'},{label:'产出加成',value:'+'+Math.round(MARKET_YIELD_BONUS*100)+'%',sub:'小贩在岗生效'},
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
  }
  if(t==='school'){

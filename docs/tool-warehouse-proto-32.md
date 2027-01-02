@@ -57,5 +57,5 @@ T3 基准与 `docs/tool-spatial-32-legal.md` 一致；720 秒，低工具库存�
 cd /home/user/frontier-tool-model
 node build.mjs
 node experiments/tool-warehouse-proto-32.mjs --warm=900 --seconds=720 --arms=T3,T4 \
-  --out=experiments/fixtures/tool-investment-32/results-warehouse-proto-720s.json
+  --out=experiments/fixtures/tool-investment-32/results-warehouse-proto-720s.json.gz
 ```

@@ -1,0 +1,24 @@
+wrote experiments/fixtures/perf-p2b-2027-01-02/wood-sparse-stone-n10.json
+{
+  "kind": "stone",
+  "warehouses": 10,
+  "firstTickMs": 10919.379474000001,
+  "totalStepMs": 17343.273462999998,
+  "lastSecondAvgTickMs": 23.535268749999886,
+  "hasRoom": 395970,
+  "eligible": 1078,
+  "dirty": 2546,
+  "activeClears": 539,
+  "clearBySource": {
+    "reserveLot": 539
+  },
+  "warehousesCall": 740,
+  "room": 5591,
+  "reservedTotal": 5591,
+  "reservedIters": 5581562,
+  "stockpile": 751,
+  "reachable": 955,
+  "bind": 539,
+  "add": 39,
+  "digest": "2e6537fca2faac59"
+}

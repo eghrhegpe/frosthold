@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
@@ -19,7 +20,7 @@ const fixturePath=param('snapshot')||path.resolve(import.meta.dirname,'fixtures/
 const warmSeconds=Number(param('warm')||900);
 const seconds=Number(param('seconds')||720);
 const arms=(param('arms')||'T0,T3,T4').split(',').filter(Boolean);
-const outPath=param('out')||path.resolve(import.meta.dirname,'fixtures/tool-investment-32/results-spatial-720s.json');
+const outPath=param('out')||path.resolve(import.meta.dirname,'fixtures/tool-investment-32/results-spatial-720s.json.gz');
 const raw=fs.readFileSync(fixturePath,'utf8');
 const fixture=JSON.parse(raw);
 assert.equal(fixture.world.seed,77);assert.equal(fixture.world.materialVersion,2);
@@ -231,6 +232,7 @@ const base=results.find(r=>r.arm==='T3');
 const summary={kind:'tool-warehouse-proto-32-nonlegal-probe',fixture:{path:path.basename(fixturePath),sha256:crypto.createHash('sha256').update(raw).digest('hex'),seed:77,time:fixture.gameTime,pop:results[0]?.start.pop??null},warm,seconds,arms:results.map(r=>({arm:r.arm,spatial:r.spatial,toolEconomy:r.toolEconomy,outputs:r.outputs,safety:r.safety,sectors:r.labor.sectors,logistics:r.logistics,startBuildings:r.start.buildings,endBuildings:r.end.buildings,warehouse:r.end.warehouse||null,actions:r.actions||[]})),note:'非合法机制探针：T4 使用内存 warehouse 原型 seedBuild 免费放置（容量60，仅木/矿），未计建设成本/工期、不支持石材；T3 为已提交合法迁建基准。'};
 if(base)summary.deltaVsT3=results.filter(r=>r.arm!=='T3').map(r=>({arm:r.arm,outputs:Object.fromEntries(OUT_KEYS.map(k=>[k,round((Number(r.outputs[k])||0)-(Number(base.outputs[k])||0),3)])),workSecondsBySector:Object.fromEntries(Object.keys({...r.labor.sectors,...base.labor.sectors}).map(k=>[k,round(((r.labor.sectors[k]?.work||0)+(r.labor.sectors[k]?.haul||0))-((base.labor.sectors[k]?.work||0)+(base.labor.sectors[k]?.haul||0)),1)])),toolsDeliveredDelta:round(r.toolEconomy.toolsDelivered-base.toolEconomy.toolsDelivered,3),directToolLaborDelta:round(r.logistics.directToolLabor-base.logistics.directToolLabor,1),oreHaulLaborDelta:round(r.logistics.oreHaulLabor-base.logistics.oreHaulLabor,1),stockpileOreAgeMeanDelta:round((r.logistics.stockpileOreTrips.ageMean??0)-(base.logistics.stockpileOreTrips.ageMean??0),2)}));
 fs.mkdirSync(path.dirname(outPath),{recursive:true});
-fs.writeFileSync(outPath,JSON.stringify({summary,results},null,2)+'\n');
+const outText=JSON.stringify({summary,results},null,2)+'\n';
+fs.writeFileSync(outPath,outPath.endsWith('.gz')?zlib.gzipSync(outText,{level:9}):outText);
 console.log(JSON.stringify(summary,null,2));
 console.log('wrote',outPath);

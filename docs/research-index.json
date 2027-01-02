@@ -1,0 +1,1163 @@
+{
+  "schemaVersion": 1,
+  "kind": "frosthold-research-index",
+  "generatedAt": "2027-01-02",
+  "repo": "https://github.com/eghrhegpe/frosthold",
+  "snapshotCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+  "schema": {
+    "id": "稳定短名，供 research-current.md 与报告互链",
+    "status": {
+      "validated": "在记录范围内已验证（研究结论，不等于生产规则）",
+      "conditional": "条件性验证/依赖特定夹具或布局",
+      "negative": "负结果/已冻结，不建议合入",
+      "unresolved": "根因或边界仍待验证",
+      "production": "正式生产实现并已有门禁",
+      "superseded": "被新条目/修复取代，旧数值作废"
+    },
+    "implementation": {
+      "production": "已进 src/ 生产规则",
+      "experiment-only": "只进实验脚本/证据，不改生产规则",
+      "research-only": "只读研究/审计，不改生产规则",
+      "prototype-invalid": "存在缺陷的原型数据，仅留历史",
+      "design-superseded": "旧设计文档，由后续实现取代"
+    },
+    "sourceOfTruth": "报告解释问题与方法；inputs/outputs 是证据；精确数值优先看报告引用的 summary/raw；主线规则以 src/ + tests 为准",
+    "supersedes": "本条目取代/修复了哪些旧条目；旧条目以 supersededBy 回指"
+  },
+  "readOrder": [
+    "AGENTS.md",
+    "docs/research-current.md",
+    "docs/research-index.json",
+    "对应实验 README/报告",
+    "对应脚本/fixture；需要复核时解压 .json.gz"
+  ],
+  "assetPolicy": {
+    "L0": "docs/research-current.md（当前结论，保持精简）",
+    "L1": "docs/research-index.json（机器可读元数据）",
+    "L2": "scripts + README + summary + 关键合法存档（明文 JSON，保留可读）",
+    "L3": "完整 raw JSON；无代码读取者的历史大 JSON 以 .json.gz 归档（gzip -9，保留原路径+.gz）",
+    "migratedInThisPass": 5
+  },
+  "entries": [
+    {
+      "id": "food-growth-50",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "22x22 seed719；旧 0a63acc 的 G2 合法 29 人存档 t=4320 → 自然增长到 50 并稳定 3 个完整年度；经营目标 480 粮/年只是本实验策略",
+      "codeCommit": "eaccb27d0ad3180b8e94d43ef6c77d38efacf933",
+      "inputCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "resultCommit": "e4af4dea50fa77b520bde40ea868de9f505d2257",
+      "report": "docs/food-growth-50-2027-01-02.md",
+      "scripts": [
+        "experiments/food-growth-50/food-growth-50-experiment.mjs",
+        "experiments/food-growth-50/food-flow.mjs",
+        "experiments/food-growth-50/README.md"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/pop29-g2-legacy-save-4320.json",
+          "sha256": "0150d7418c94da8bd2596f32af6b509ea6e071b903b19261acf27ee1af6cc80e",
+          "bytes": 122972
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz",
+          "sha256": "fbb60e294d4ca8f8b596097e1d26714b54b8002e69451d659b684d055e38a10f",
+          "bytes": 28794
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/food-growth-50-raw-summary.json",
+          "sha256": "5321970650ddaebb1bd3f02ec10ea801d0e315846323d87c49031898e52c085f",
+          "bytes": 120559
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+          "sha256": "846b01a7a40b70061851d4e2f38de2329a1afd722ac2a2187108cb399f970a24",
+          "bytes": 161055
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+          "sha256": "57537b7b579dda86402965ea6b4052603c51eac42bcdc5c929e2f821dc5f6e6b",
+          "bytes": 160787
+        }
+      ],
+      "runParams": {
+        "maxYears": 15,
+        "seed": 2027,
+        "targetPop": 50,
+        "save": "experiments/fixtures/food-growth-50/pop29-g2-legacy-save-4320.json",
+        "out": "experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz"
+      },
+      "keyFindings": {
+        "reached50": {
+          "t": 5280,
+          "elapsed": 960,
+          "yearIndex": 2,
+          "seasonIndex": 2
+        },
+        "finalPop": 53,
+        "populationCapEnd": 53,
+        "stableFullYears": 3,
+        "foodShortageSecondsStable": 0,
+        "buildActionsOk": 37,
+        "buildActionsRejected": 0,
+        "buildWood": 107,
+        "buildStone": 5,
+        "finalFoodStored": 355.55,
+        "finalStorageUsed": 363.55,
+        "finalStorageCap": 510,
+        "finalWood": 550,
+        "finalStone": 2,
+        "finalTools": 20,
+        "toolExecutionCoverage": 1,
+        "minHealthStable": 69.4659,
+        "heatingShortfallSecondsPerYearStable": [
+          34.45,
+          90,
+          45
+        ]
+      },
+      "notes": [
+        "首次与合并 origin/main 后重跑除计时/存档元信息外指标逐字段一致；raw Summary 与 raw 数值同源。",
+        "71.3% 是 storageUsed/510（363.55/510），不是即食 355.55/510；53 是当前床位而非地图极限。",
+        "重跑命令：node build.mjs && node experiments/food-growth-50/food-growth-50-experiment.mjs --out=experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz（约 2.5–3 分钟，自动停止）。"
+      ],
+      "unresolved": [
+        "heating-distribution-root-cause",
+        "stone-supply-tool-stockpile",
+        "100p-map-not-run"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "food-growth-50-diagnostics",
+      "kind": "diagnosis",
+      "status": "validated",
+      "implementation": "research-only",
+      "scope": "旧 G3 采集小屋放置前/扣占地/竣工当秒三时点；G2 第三年 t=4320 仓储构成与 120s 运输推进",
+      "codeCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "inputCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "resultCommit": "e4af4dea50fa77b520bde40ea868de9f505d2257",
+      "report": "docs/food-growth-50-2027-01-02.md",
+      "scripts": [
+        "experiments/food-growth-50/diagnose-gather-capacity.mjs",
+        "experiments/food-growth-50/diagnose-g2-storage.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/pop29-g2-legacy-save-4320.json",
+          "sha256": "0150d7418c94da8bd2596f32af6b509ea6e071b903b19261acf27ee1af6cc80e",
+          "bytes": 122972
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/gather-capacity-legacy-g3.json",
+          "sha256": "790a6892d571fea962c4d661dd49712da0e99a6c904265e24f4815f4ff827fe5",
+          "bytes": 23403
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/g2-storage-diagnose.json",
+          "sha256": "4d8502c7e46b43c393989e2b2fc24a4c5cdb571b38ba75fb27b976c0c064444b",
+          "bytes": 23853
+        }
+      ],
+      "keyFindings": {
+        "gatherCapacity": {
+          "beforePlacement": 16.5,
+          "afterFootprint": 16.0,
+          "completionTick": 13.5,
+          "year3End": 14.5
+        },
+        "g2Storage": {
+          "foodCap": 270,
+          "storedFood": 229.992,
+          "flour": 10,
+          "bakeryFlourCache": 2,
+          "used": 241.992,
+          "usedRatio": 0.896,
+          "groundRawGrain": 39.107111,
+          "rawGrainAvailableRoom": 16.008,
+          "millReserve": 12,
+          "reservedFood": 0,
+          "transportClearSeconds": 68
+        }
+      },
+      "notes": [
+        "A→B 占地扣除 1 格/1 树/0.5 容量；B→C 容量 -2.5 全部来自施工窗口 lumberWork 采伐 6 棵成熟树，不是预览误差或清障。",
+        "G2 期末账面即食 229.992+面粉10+建筑缓存2=241.992；地面原粮不占账面但物理即食约269.099。"
+      ],
+      "unresolved": [
+        "heating-distribution-root-cause"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "food-expansion",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "22x22 seed719，G0/G1/G2/G3 三年合法扩产；29 人口",
+      "codeCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "inputCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "resultCommit": "0a63accaf0a4c1a7d658139a553d13644efefeab",
+      "report": "docs/food-expansion-2027-01-02.md",
+      "scripts": [
+        "experiments/food-expansion/README.md"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+          "sha256": "40a488db634b870c93f32ee7d370722a883a3115fe6d5b7118ca1897ccec850b",
+          "bytes": 102465
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/food-expansion/food-expansion-3y.json.gz",
+          "sha256": "581fa36e7415df218920557440c8a5749174c6f78b3c360378e403a0fa0eeca5",
+          "bytes": 135239
+        }
+      ],
+      "keyFindings": {
+        "G1": {
+          "extraPlots": 8,
+          "note": "三年稳定增长，约 +14 粮/年"
+        },
+        "G2": {
+          "extraPlots": 12,
+          "note": "安全余量更大，但接近仓储/运输约束"
+        },
+        "G3": {
+          "clearedTrees": 1,
+          "year3WildFood": 57.5,
+          "note": "少清林、建成省，但长期劳动与生态依赖更高"
+        }
+      },
+      "unresolved": [
+        "long-term-forest-renewal-beyond-3y"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "food-collapse-29p",
+      "kind": "diagnosis",
+      "status": "validated",
+      "implementation": "research-only",
+      "scope": "旧合法 29 人口粮崩溃只读收支诊断（三年窗口）",
+      "codeCommit": "5804b2ce0de8b284fc3268acbb70f3a39b04b1b9",
+      "resultCommit": "f2f8c7fdcd8393511bdab8345adf73e7915d5755",
+      "report": "docs/food-collapse-29p-2027-01-02.md",
+      "inputs": [
+        {
+          "path": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+          "sha256": "40a488db634b870c93f32ee7d370722a883a3115fe6d5b7118ca1897ccec850b",
+          "bytes": 102465
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/winter-fuel-gate/food-collapse-pop25-3y.json.gz",
+          "sha256": "b7748711807c287ca0e27db380a7890c8e6273e5d6dbdf8c85bf89a976a6abe7",
+          "bytes": 33115
+        }
+      ],
+      "keyFindings": {
+        "annualFoodDeficitApprox": 58,
+        "rootClass": "年度收支不足，不是单次派工/工具损失"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "activity-center-baseline",
+      "kind": "experiment",
+      "status": "negative",
+      "implementation": "research-only",
+      "scope": "32 人 seed77 合法中期快照；职业活动中心选址 1 年对照",
+      "codeCommit": "ff971e22b9fc5155162b4e14d2f7c40f37b6ff12",
+      "inputCommit": "ff971e22b9fc5155162b4e14d2f7c40f37b6ff12",
+      "resultCommit": "afec56ff29d3de86175970090420c4b039a4b7b4",
+      "report": "docs/activity-center-baseline-2027-01-02.md",
+      "scripts": [
+        "experiments/activity-center-audit.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "keyFindings": {
+        "haulShareOfWalk": "约 70%",
+        "result": "岗位离家更近但总行走未降；未合入生产"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "bidirectional-labor-matching",
+      "kind": "experiment",
+      "status": "negative",
+      "implementation": "research-only",
+      "scope": "匹配 A/B/C：任务先选人 vs 居民顺序认领；含冻结决定",
+      "codeCommit": "fdbf436605034c7703b94033a94085a77aeec91c",
+      "inputCommit": "fdbf436605034c7703b94033a94085a77aeec91c",
+      "resultCommit": "fdbf436605034c7703b94033a94085a77aeec91c",
+      "report": "docs/bidirectional-labor-matching-2027-01-02.md",
+      "scripts": [
+        "experiments/bidirectional-labor-match.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "keyFindings": {
+        "decision": "A 保留默认；B 仅保留实验；C 结项；全局匹配与按人口动态切换不引入；运输反向匹配待独立研究"
+      },
+      "unresolved": [
+        "transport-reverse-matching"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "farmer-standby-support",
+      "kind": "experiment",
+      "status": "negative",
+      "implementation": "research-only",
+      "scope": "32 人 seed77；田边待命 vs 冬援截止 2 年 A/B/C",
+      "codeCommit": "ff971e22b9fc5155162b4e14d2f7c40f37b6ff12",
+      "inputCommit": "ff971e22b9fc5155162b4e14d2f7c40f37b6ff12",
+      "resultCommit": "801e00bb87b14daaf3ead766acf67e3074b295d4",
+      "report": "docs/farmer-standby-and-support-deadline-2027-01-02.md",
+      "scripts": [
+        "experiments/farmer-support-tasks.mjs"
+      ],
+      "keyFindings": {
+        "decision": "待命位置专项收口；无稳定收获/食物收益，未合入"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "f3-production-integration",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "36×36 新世界正式接入 F3 自然森林；22×22 旧 F；旧 36 档保留 version 1",
+      "codeCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "resultCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "report": "docs/f3-production-integration-2027-01-02.md",
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "keyFindings": {
+        "terrainVersionF3": 2,
+        "terrainVersionLegacy": 1,
+        "maxWorldSize": 36,
+        "64x64Opened": false
+      },
+      "notes": [
+        "当前 WORLD_MIN_SIZE=18/WORLD_MAX_SIZE=36 来自 src/00-scenario.js；64 地图未开放。"
+      ],
+      "unresolved": [
+        "64x64-formal-world-support"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "wilderness-f4-regional-consumption",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "F3 32 人合法存档，生产版工业堆场 V1 的区域消费复跑",
+      "codeCommit": "3a8fe466270b0c64637ee63ea162e73ebf0e168d",
+      "resultCommit": "3a8fe466270b0c64637ee63ea162e73ebf0e168d",
+      "report": "docs/wilderness-f4-regional-consumption-2027-01-02.md",
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "keyFindings": {
+        "result": "生产版堆场会影响局部物流与工具链；没有新增生产规则"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "industrial-warehouse-v1",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "工业堆场正式 V1：3×3、容量60、8木5石、wood/stone/ore 三开关、持久化/拆除/UI",
+      "codeCommit": "bcc93ea07fda1c733668d089235cd48ee36262b4",
+      "resultCommit": "520cb5db27c8462b11ab3d4a3468d9c25b2f7e34",
+      "report": "docs/industrial-warehouse-v1.md",
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json.gz",
+          "sha256": "0555d05cfb62c095588c992908ca9b83c693a2588cefe634f80d0b33306290d2",
+          "bytes": 104209
+        }
+      ],
+      "keyFindings": {
+        "size": "3x3",
+        "capacity": 60,
+        "cost": {
+          "wood": 8,
+          "stone": 5
+        },
+        "accept": [
+          "wood",
+          "stone",
+          "ore"
+        ],
+        "knownEffect": "矿石专用堆场在32人合法存档降低矿冶直接搬运；混合堆场会被木头占格锁容量"
+      },
+      "supersedes": [
+        "warehouse-experiment",
+        "industrial-warehouse-design"
+      ],
+      "unresolved": [
+        "far-warehouse-routing-when-central-ring-full",
+        "mixed-warehouse-slot-locking"
+      ],
+      "supersededBy": []
+    },
+    {
+      "id": "warehouse-experiment",
+      "kind": "experiment",
+      "status": "superseded",
+      "implementation": "prototype-invalid",
+      "scope": "旧 4 年仓库原型实验（存在返程站位兜底缺失与脏标记遗漏）",
+      "codeCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "resultCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "report": "docs/warehouse-experiment-2027-01-02.md",
+      "keyFindings": {
+        "validity": "旧表数值与“容量越大节省越多/施工供料全来自中央”等结论已作废"
+      },
+      "supersededBy": [
+        "industrial-warehouse-v1"
+      ],
+      "unresolved": [],
+      "supersedes": []
+    },
+    {
+      "id": "industrial-warehouse-design",
+      "kind": "design",
+      "status": "superseded",
+      "implementation": "design-superseded",
+      "scope": "早期 20木8石设计研究；由正式 V1 取代",
+      "codeCommit": "f1934a4d68cfffc9da13ea4d6915dc1d239caa79",
+      "resultCommit": "f1934a4d68cfffc9da13ea4d6915dc1d239caa79",
+      "report": "docs/industrial-warehouse-design-2027-01-02.md",
+      "supersededBy": [
+        "industrial-warehouse-v1"
+      ],
+      "unresolved": [],
+      "supersedes": []
+    },
+    {
+      "id": "storage-capacity-sensitivity",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "seed77 合法 12 年快照的仓储容量敏感性与地面批次核查（单快照）",
+      "codeCommit": "9e7de32147a63681d472e7584b0e6a11ea948dc2",
+      "resultCommit": "9e7de32147a63681d472e7584b0e6a11ea948dc2",
+      "report": "docs/storage-capacity-sensitivity-2027-01-02.md",
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "scripts": [
+        "experiments/d-logistics-batch-experiment.mjs"
+      ],
+      "keyFindings": {
+        "result": "容量敏感性为单存档证据；地面批次可承接溢出，不能把标称仓容当唯一库存口径"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "road-heat-roi",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "32 人 F3 快照（f3-mid719-32）连续 4 格道路 240 秒 ROI 与石路策略",
+      "codeCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "resultCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "report": "docs/road-heat-roi-2027-01-02.md",
+      "scripts": [
+        "experiments/road-heat-roi.mjs",
+        "experiments/road-segment-build-ab.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "keyFindings": {
+        "result": "局部通行/搬运时间收益存在；全局 ROI 未证，不能推出自动铺路"
+      },
+      "unresolved": [
+        "global-road-roi-and-material-acquisition-cost"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "tool-investment-32",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "32 人合法中期存档（12 年快照）；停用 vs 单套矿冶链 360/720/1440 秒与低工具分支",
+      "codeCommit": "c087d5809c1600466f6d98a1af853caa61124adf",
+      "resultCommit": "c087d5809c1600466f6d98a1af853caa61124adf",
+      "report": "docs/tool-investment-32-legal.md",
+      "scripts": [
+        "experiments/tool-investment-32.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-360s.json.gz",
+          "sha256": "a3eb00c7d13d7482678f2b43da5e050b92a0a063c02308ccd9b56d31a296a428",
+          "bytes": 23186
+        },
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-720s.json.gz",
+          "sha256": "0f3450d82602b92cdd46fc6d4a1611fa78df3e46face3217a9e7dd02a37e4a82",
+          "bytes": 42300
+        },
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-1440s.json.gz",
+          "sha256": "8660bb7051a43b60d018038dbb378d8148607375e638b8f7cf17373152f92f80",
+          "bytes": 80897
+        },
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-low-tool-720s.json.gz",
+          "sha256": "2d2f1bd307a8f85e7616b52f268aa2056f566ec63951858ec7b8a8e0334810aa",
+          "bytes": 65075
+        }
+      ],
+      "keyFindings": {
+        "initialTools": 20,
+        "note": "效率/覆盖有价值但不必然净省总劳动或增产；第二套工具产业未被需求触发"
+      },
+      "unresolved": [
+        "second-industry-trigger-condition"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "tool-spatial-32",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "32 人合法中期存档；矿冶工具产业 T0/T1/T3 空间组织（迁建矿场/木路）",
+      "codeCommit": "9c46e29d70aa9d2c6eb46ab3b7282c93d0ecac36",
+      "resultCommit": "9c46e29d70aa9d2c6eb46ab3b7282c93d0ecac36",
+      "report": "docs/tool-spatial-32-legal.md",
+      "scripts": [
+        "experiments/tool-spatial-32.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-spatial-720s.json.gz",
+          "sha256": "ea831cad212f61f57bfaefb2221b29e3724e9f19b4b00e8fb5666201f921d1b2",
+          "bytes": 54984
+        }
+      ],
+      "keyFindings": {
+        "result": "迁建矿场靠铁匠显著降直接工具劳动；短窗口道路收益不足以覆盖筑路成本"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "tool-tau9-unified-wear",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "统一连续工具磨损与 τ=9 参数迁移：η=0.6+0.4c、τ=9s/点、耐久40点/件",
+      "codeCommit": "c56fcd796be39da6350bd49f24aa5fe17b68fc26",
+      "resultCommit": "c56fcd796be39da6350bd49f24aa5fe17b68fc26",
+      "report": "docs/tool-tau9-unified-wear.md",
+      "keyFindings": {
+        "eta": "0.6+0.4*min(1,tools/actualUsers)",
+        "wearSecondsPerPoint": 9,
+        "durabilityPoints": 40,
+        "note": "未新增工具品质/物品类型；手工回收期部分为重算口径，真实经营回收期仍需实验"
+      },
+      "unresolved": [
+        "actual-game-payback-of-manual-T45-T60"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "tool-warehouse-proto-32-fixed",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "修复后 T0/T3/T4 矿冶空间+仓库原型对照（32 人合法起点）",
+      "codeCommit": "3a8fe466270b0c64637ee63ea162e73ebf0e168d",
+      "resultCommit": "3a8fe466270b0c64637ee63ea162e73ebf0e168d",
+      "report": "docs/tool-warehouse-proto-32-fixed-2027-01-02.md",
+      "scripts": [
+        "experiments/tool-warehouse-proto-32.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-spatial-720s.json.gz",
+          "sha256": "ea831cad212f61f57bfaefb2221b29e3724e9f19b4b00e8fb5666201f921d1b2",
+          "bytes": 54984
+        },
+        {
+          "path": "experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json.gz",
+          "sha256": "0555d05cfb62c095588c992908ca9b83c693a2588cefe634f80d0b33306290d2",
+          "bytes": 104209
+        }
+      ],
+      "supersedes": [
+        "tool-warehouse-proto-32"
+      ],
+      "keyFindings": {
+        "result": "修复后 T4 矿石专用堆场有正收益；固定 V1 正式化后作为历史原型证据保留"
+      },
+      "unresolved": [],
+      "supersededBy": []
+    },
+    {
+      "id": "tool-warehouse-proto-32",
+      "kind": "experiment",
+      "status": "superseded",
+      "implementation": "prototype-invalid",
+      "scope": "旧仓库原型 T0/T3/T4 对照（修复前，含兜底/脏标记缺陷）",
+      "codeCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "resultCommit": "4588ef374bdae3caf10f3575d38d31c5849528b5",
+      "report": "docs/tool-warehouse-proto-32.md",
+      "keyFindings": {
+        "validity": "全部数值作废，尤其“工具劳动 +186.5”不再有效"
+      },
+      "supersededBy": [
+        "tool-warehouse-proto-32-fixed"
+      ],
+      "unresolved": [],
+      "supersedes": []
+    },
+    {
+      "id": "building-upgrade-research",
+      "kind": "research-audit",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "铁匠铺补料/分料架、护林苗床 6→8、裁缝冬季作用；只读审查与受控实验",
+      "codeCommit": "f4c274d5dc8335fbb66da4b696868996f7e0a837",
+      "resultCommit": "1f032c04f5d293e8a142b8be6dfd76b63d35841f",
+      "report": "docs/building-upgrade-research-2027-01-02.md",
+      "scripts": [
+        "experiments/smithy-refill-control.mjs",
+        "experiments/smithy-refill-contracts.mjs"
+      ],
+      "keyFindings": {
+        "sortingRack": "供应充足时免费补料与付费升级效率接近，8年工具交付反而更少；先抽清批量规则",
+        "seedling6to8": "增益依赖令牌口径，暂不落地",
+        "tailor": "仅冬季取暖柴耗×0.70，约56年回本，不提高系数"
+      },
+      "unresolved": [
+        "refill-batch-ownership",
+        "seedling-cap-product-decision"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "forestry-density-v2",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "v2 基线（8be0e2c 之后）人工密植/令牌负反馈/树种 5–10 年轮伐；实验候选未改默认",
+      "codeCommit": "8be0e2cce2f05c2b18d02220ea1580c03485179d",
+      "resultCommit": "601075c963152f94a2cf9a7c264bc3583ce2b89f",
+      "report": "docs/forestry-density-experiments-2027-01-01.md",
+      "scripts": [
+        "experiments/forestry-live-probe.mjs",
+        "experiments/forestry-v2-probe.mjs"
+      ],
+      "keyFindings": {
+        "v2Yield": "成树统一1木；保留成熟树储备+负反馈令牌",
+        "densification": "D3→D8 木材+79%~115%，但先填槽、第2年才拉开，不是零资源首工具加速",
+        "understory": "林下食物每格每季封顶1粮，密植主要供木材",
+        "oakPine": "当前松树对橡树严格占优，是否给橡树生态位未拍板"
+      },
+      "unresolved": [
+        "D6-D8-cap-product-decision",
+        "oak-niche"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "forestry-spatial-closure",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "research-only",
+      "scope": "两站同岗位一年原生经营：覆盖/静态资源图 vs 实际入库木材",
+      "codeCommit": "3600bcc940e7f1892aa5fe44ea05aec8c01c1d6f",
+      "resultCommit": "b27e94c1b5d2e9bdf05ee199e463a5882a327c55",
+      "report": "docs/forestry-spatial-closure-2027-01-02.md",
+      "scripts": [
+        "experiments/forestry-spatial-closure.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/forestry-spatial-closure-2027-01-02/annual-compact.json",
+          "sha256": "8415db8f057d0911db5e2ff7b911cd093ffb6166966ff4695acab5b4ca9342a2",
+          "bytes": 161775
+        }
+      ],
+      "keyFindings": {
+        "coverage": [
+          61,
+          80,
+          91
+        ],
+        "actualStoredWood": [
+          32,
+          29,
+          25
+        ],
+        "result": "静态地图不能充当增产评分；看实际作业距离、入口、运输与投入"
+      },
+      "unresolved": [
+        "long-term-regeneration"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "forestry-logistics-abcd",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "原生四臂 90 秒护林组织/道路/本地 6 木集材；外围站边界反例",
+      "codeCommit": "b27e94c1b5d2e9bdf05ee199e463a5882a327c55",
+      "resultCommit": "e02b3a59f0ab867b0a6f5f126bfb00d76c4eaf01",
+      "report": "docs/forestry-logistics-abcd-2027-01-02.md",
+      "scripts": [
+        "experiments/forestry-logistics-abcd.mjs",
+        "experiments/forestry-local-wood-contracts.mjs"
+      ],
+      "keyFindings": {
+        "result": "能砍树不等于能当仓库；道路改变劳动时序但未证回收筑路成本；6木缓冲是实验机制"
+      },
+      "unresolved": [
+        "local-buffer-end-to-end-demand"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "forestry-reachable-timber",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "可达护林集材 #14 近央冗余 vs 新建 #60 合法站对照",
+      "codeCommit": "037fc91e840f849856919c041172476be61b6943",
+      "resultCommit": "484d876dc1be2b7cd55b960cae7d0f7037d62247",
+      "report": "docs/forestry-reachable-timber-2027-01-02.md",
+      "scripts": [
+        "experiments/forestry-logistics-abcd.mjs",
+        "experiments/forestry-local-wood-contracts.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/forestry-reachable-timber-2027-01-02/paired-compact.json",
+          "sha256": "25cb7c8a1a6c6af57aafb41149f157eedd73255522d6256ad352445ef7fc4b3f",
+          "bytes": 156316
+        }
+      ],
+      "keyFindings": {
+        "result": "#14 近央冗余；#60 有首段收益但满仓无真实端到端出库；暂不升级 18 容量"
+      },
+      "unresolved": [
+        "real-local-outbound-demand"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "forestry-protection-competition",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "护林补种欠账与食用林保护短竞争/真实再轮伐（实验 sourcePatch）",
+      "codeCommit": "601075c963152f94a2cf9a7c264bc3583ce2b89f",
+      "resultCommit": "2382619499fa8d7cd0deb81346a2d39fed5086aa",
+      "report": "docs/forestry-protection-competition.md",
+      "scripts": [
+        "experiments/forestry-frontier-experiment.mjs",
+        "experiments/forestry-protection-overlap.mjs"
+      ],
+      "keyFindings": {
+        "result": "为研究候选，不改正式生产源码/默认参数"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "winter-fuel-gate",
+      "kind": "research-audit",
+      "status": "production",
+      "implementation": "production",
+      "scope": "冬季燃料门禁/冬季面包房燃料/入口封堵保护修复与 25/32 人验证",
+      "codeCommit": "3d6f48b7b7f69a42e9067c3d5fd650e57fc2098c",
+      "resultCommit": "5804b2ce0de8b284fc3268acbb70f3a39b04b1b9",
+      "report": "docs/winter-fuel-gate-2027-01-02.md",
+      "scripts": [
+        "experiments/winter-fuel-gate/verify-winter-fix.mjs",
+        "experiments/winter-fuel-gate/winter-diagnose.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+          "sha256": "40a488db634b870c93f32ee7d370722a883a3115fe6d5b7118ca1897ccec850b",
+          "bytes": 102465
+        },
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "keyFindings": {
+        "fix": "fuelReserveGate 按剩余冬季需求；冬季面包房燃料保护；入口封堵保护",
+        "limitations": "既有封堵不自动修复；50人稳定期仍有34–90秒/年轻微供热缺口（根因待逐屋诊断）"
+      },
+      "unresolved": [
+        "heating-distribution-root-cause"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "population-20-30",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "两张地图（seed11/37）×三种五年合法经营策略；起点真实 20 人",
+      "codeCommit": "25c96ce88844329a324a7e2347abddfbe1e25a99",
+      "resultCommit": "edf1b7785ccd280812f061922742a9ad8aff399f",
+      "report": "docs/population-20-30-experiment.md",
+      "scripts": [
+        "experiments/population-20-30-study.mjs",
+        "experiments/population-20-30-summary.py"
+      ],
+      "keyFindings": {
+        "branchesRun": 6,
+        "branchesStrictPass": 2,
+        "note": "6/6 实际跑满五年；仅 2/6 满足完整越冬 ≥30 人标准；先保粮与仓容比快速扩房可靠"
+      },
+      "unresolved": [
+        "ore-supply-root-cause"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "population-capacity-audit",
+      "kind": "research-audit",
+      "status": "validated",
+      "implementation": "research-only",
+      "scope": "源码/地形/既有合法实验复核/合成压测：20→500 人瓶颈",
+      "codeCommit": "9b96a9cbf7db97fd5ccf41bb1bca45ac170e50b4",
+      "resultCommit": "9b96a9cbf7db97fd5ccf41bb1bca45ac170e50b4",
+      "report": "docs/population-capacity-source-audit.md",
+      "scripts": [
+        "experiments/population-capacity-audit.mjs",
+        "experiments/population-scale-probe.mjs"
+      ],
+      "keyFindings": {
+        "hardPopCap": "无（自然移民约18人/年上限）",
+        "renderSlotCap": 96,
+        "agriYieldPerPlot": 8,
+        "map22": "100人附近紧、200不可能",
+        "map500": "需64x64级地图",
+        "coldPerf": "500人首次派工寻路约189秒，reachableApproach占62.6%"
+      },
+      "unresolved": [
+        "64x64-formal-world-support",
+        "500p-cold-start-pathfinding"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "zero-frontier-research",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "反事实全零库存新局（保留初始布局 stocks/仅议事厅 bare）；严格 0 木0粮新世界对照",
+      "codeCommit": "e787c72bf47cc87720858bc0a847d89c941ba3ba",
+      "resultCommit": "b5e1deba5f20c158ef4be8b7a51620c24e39c370",
+      "report": "docs/zero-frontier-research.md",
+      "scripts": [
+        "experiments/zero-frontier-research.mjs"
+      ],
+      "keyFindings": {
+        "result": "全零库存是反事实研究，不是正式新局；正式新局仍为28木/86粮/12柴"
+      },
+      "unresolved": [
+        "zero-stock-opening-design-not-productized"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "zero-resource-start-deadlock",
+      "kind": "research-audit",
+      "status": "production",
+      "implementation": "production",
+      "scope": "全零库存启动探针 + 新殖民地 90 秒断粮宽限修复",
+      "codeCommit": "8f95b9562535eddcd6728f3acdf2aef1671a74c6",
+      "resultCommit": "8f95b9562535eddcd6728f3acdf2aef1671a74c6",
+      "report": "docs/zero-resource-start-deadlock-2027-01-01.md",
+      "scripts": [
+        "experiments/zero-resource-probe.mjs"
+      ],
+      "keyFindings": {
+        "formalStart": {
+          "wood": 28,
+          "food": 86,
+          "firewood": 12,
+          "stone": 0,
+          "tools": 0,
+          "ore": 0
+        },
+        "landed": "90秒新殖民地断粮宽限与参数化 zero-start 契约",
+        "caveat": "全零库存 idle 仍会人口流失；不可把全零库存结果当正式开局"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "legal-free-strategy",
+      "kind": "experiment",
+      "status": "validated",
+      "implementation": "experiment-only",
+      "scope": "37 号世界五年独立合法自由经营验收样本（非固定日程/不复刻历史库存）",
+      "codeCommit": "31b952e0185fb32038cb1ccf6316f8765785bdee",
+      "resultCommit": "31b952e0185fb32038cb1ccf6316f8765785bdee",
+      "report": "docs/legal-free-strategy.md",
+      "scripts": [
+        "experiments/legal-free-strategy.mjs",
+        "tests/legal-free-contract.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/legal-free/seed37-summary.json",
+          "sha256": "5da21372a6324440ff5782f01b25ec3a3f38e5afe35f5585c58afe95239e6c4e",
+          "bytes": 31036
+        }
+      ],
+      "keyFindings": {
+        "result": "独立合法五年样本可用于策略契约回归，不是默认玩家策略"
+      },
+      "unresolved": [],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-r1-r6-summary",
+      "kind": "research-audit",
+      "status": "validated",
+      "implementation": "production",
+      "scope": "大规模模拟性能专项 R1–R6 总览（R1–R5 生产优化，R6 验收矩阵）；非规则平衡实验",
+      "codeCommit": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "resultCommit": "4e9e7e8aa30f6b0e95405e880f116d088000cea9",
+      "report": "docs/perf-r1-r6-summary-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/acceptance-matrix.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz",
+          "sha256": "9ce8a640357715204a011e161c763e4b92169f4ba764d5a21299267560871ee4",
+          "bytes": 204482
+        }
+      ],
+      "keyFindings": {
+        "note": "R1–R5 优化已合入主线；R6/P 系列提供性能证据与待办；500人末秒实时预算尚未全部达成"
+      },
+      "unresolved": [
+        "500p-last-second-budget",
+        "s8-query-amplification"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p2-s8-dirty-audit",
+      "kind": "research-audit",
+      "status": "unresolved",
+      "implementation": "research-only",
+      "scope": "S8 仓储查询异常升高与 dirty 失效传播审计、存储规模探针、P3 hook map",
+      "codeCommit": "ec8381916670185a6955b0e5df0e271ba7956fc7",
+      "resultCommit": "ec8381916670185a6955b0e5df0e271ba7956fc7",
+      "report": "docs/perf-p2-s8-dirty-audit-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p2-s8-dirty-audit.mjs",
+        "experiments/perf/p2-storage-scale-probe.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p2-2027-01-02/s8-4e9e7e8-default.json.gz",
+          "sha256": "a5a858021f120b62b5fdd23bb2ee26a5d74819e845fb6457ddd9c4e9d7666a77",
+          "bytes": 1017895
+        },
+        {
+          "path": "experiments/fixtures/perf-p2-2027-01-02/steady-500-default.json.gz",
+          "sha256": "e096fd6c939bf104d67fec2de63f190937018130235b771b7315161153914250",
+          "bytes": 124595
+        }
+      ],
+      "keyFindings": {
+        "result": "突发派工/仓储查询放大来自全局 dirty 失效传播；未改模拟行为；待后续优化",
+        "caveat": "不等于行为错误或已达成500人预算"
+      },
+      "unresolved": [
+        "s8-query-amplification",
+        "dirty-invalidation-scope"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p2b-warehouse-integration",
+      "kind": "research-audit",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "工业堆场 V1 协调复查与仓储 N 扩展测量；500人/64² 空地与 wood 批次；只做诊断/插桩，不改 src",
+      "codeCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "resultCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "report": "docs/perf-p2b-warehouse-integration-review-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p2b-warehouse-scale.mjs",
+        "experiments/fixtures/perf-p2b-2027-01-02/summary.json"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p2b-2027-01-02/summary.json",
+          "sha256": "549d284c55ab88d00a7fb13013310f7631ce8fbcc910864056bb79fd26123042",
+          "bytes": 13980
+        }
+      ],
+      "keyFindings": {
+        "result": "V1 物资契约/写失效/测试基本合规，但工业库存/预留/容量/来源选择是未进入 storageFacts 且无 tick memo 的并行账；工业批次预留扫描随仓数线性，食物 S8 不经仓库；不建议直接合入仓库专属捷径",
+        "caveat": "N 扩展是单轮诊断/插桩结果，不等于稳定边际成本或已改生产缓存"
+      },
+      "unresolved": [
+        "industrial-warehouse-unified-storage-facts",
+        "industrial-warehouse-reserve-index-or-memo"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p6b-real-warehouse-scale",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "真实工业堆场 V1 的 W0–W5 规模复查（500人64² 20s / 1000人96² 30s），单轮；不改 src",
+      "codeCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "resultCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "report": "docs/perf-p6b-real-warehouse-w-scale-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/w-real-warehouse-probe.mjs",
+        "experiments/perf/summarize-w-real.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p6b-2027-01-02/w-real-summary.json",
+          "sha256": "49bbf3b68bd64c5b7b5d3e35ff6969439f61121d144e68dc433fe9ac583872cf",
+          "bytes": 17575
+        },
+        {
+          "path": "experiments/fixtures/perf-p6b-2027-01-02/w-real-summary.md",
+          "sha256": "ac86f6ef0ab0542464df97fd1166e254d1677fc1ffe5a05681da604cd192b1d6",
+          "bytes": 7424
+        }
+      ],
+      "keyFindings": {
+        "result": "真实堆场 W0–W5 复测确认预留扫描与仓库查询随仓数放大；W4(N=20/500人20s) reservedTotal groundLots 约1194.9万元素/141.4ms、sim 33.1s；W5(1000人96²30s) 进程约563.8s；W0–W4 每堆场 reservedGroundElements 斜率约59.5万",
+        "caveat": "单轮小样本/机器负载相关，不是稳定边际成本；仅证据，未改生产逻辑"
+      },
+      "unresolved": [
+        "real-warehouse-scale-cost",
+        "industrial-warehouse-routing-topology"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    }
+  ]
+}

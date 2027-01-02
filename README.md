@@ -3,6 +3,8 @@
 一款以乡村建设为核心的 3D 经营游戏。沿河开田、修路建屋，把农田、粮仓和作坊连成一个随四季变化的村庄。
 
 美术定位为**架空传统乡村**：建筑设计参考真实传统建筑的功能、材料和工艺，但不限定国家、民族或历史年代；先保证手机缩略视角下认得出来、看着协调。详见 [docs/art-direction.md](docs/art-direction.md)。
+
+> **研究与知识入口**：先读 [docs/research-current.md](docs/research-current.md)（当前有效结论与边界），再用 [docs/research-index.json](docs/research-index.json) 按需查实验元数据/证据；历史原始数据无需默认加载。整理说明见 [docs/research-assets-2027-01-02.md](docs/research-assets-2027-01-02.md)。
 岛上陆地直接开放。生产物资先落地，居民拾取送到堆场后才计入可用库存。可在「建筑与生产」切换自动搬运；作物显示、露天堆场点阵等仅影响显示的开关在「聚落总览」的「显示设置」（移动端在总览快捷图标盘）。
 
 ## 怎么玩

@@ -403,10 +403,15 @@ function offerBuildingInputLot(v, b, key) {
   // 按可达路线成本选择，并优先单源整批，避免新增仓库把原本完整的配方批次拆成零散任务。
   let source = null, store = null, lotAmount = amount;
   if (key === 'flour') {
-    for (const candidate of [null, ...granaries()]) {
-      if (storedFlour(candidate) + 1e-9 < amount) continue;
-      const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
-      if (ap) { source = ap; store = candidate; break; }
+    const stores = [null, ...granaries()];
+    // 总库存够大批时，仍可能只有分散的小批。先找可达的大批来源，再回退普通批。
+    for (const size of amount > entry.batch ? [amount, entry.batch] : [amount]) {
+      for (const candidate of stores) {
+        if (storedFlour(candidate) + 1e-9 < size) continue;
+        const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
+        if (ap) { source = ap; store = candidate; lotAmount = size; break; }
+      }
+      if (source) break;
     }
   } else if (industrialWarehouseSlots(key)) {
     const maxAmount = key === 'wood' ? Math.max(0, woodPolicy.available()) : Math.max(0, industrialStockTotal(key));

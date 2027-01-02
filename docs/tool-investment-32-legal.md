@@ -107,8 +107,8 @@ t=4320，32/32 人、59 栋建筑、矿场/铁匠铺各 1 座、工具 20、矿�
 
 ```bash
 node build.mjs
-node experiments/tool-investment-32.mjs --seconds=360 --out=experiments/fixtures/tool-investment-32/results-360s.json
-node experiments/tool-investment-32.mjs --seconds=720 --out=experiments/fixtures/tool-investment-32/results-720s.json
+node experiments/tool-investment-32.mjs --seconds=360 --out=experiments/fixtures/tool-investment-32/results-360s.json.gz
+node experiments/tool-investment-32.mjs --seconds=720 --out=experiments/fixtures/tool-investment-32/results-720s.json.gz
 ```
 
 ## 低工具库存合法分叉（warm=900 秒，之后 720 秒三臂）

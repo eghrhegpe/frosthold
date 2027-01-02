@@ -27,6 +27,7 @@ const savePath=arg('save',defaultSave);
 const outPath=arg('out','');
 const seconds=Number(arg('seconds','900'));
 const impl=arg('impl','proto');
+const oreOff=arg('oreOff','0')==='1';
 const arms=(arg('arms','A0,A1,A2,A3')).split(',').filter(Boolean);
 const raw=fs.readFileSync(savePath,'utf8');
 const OUTER={x:-11,z:-8,rot:0};
@@ -35,7 +36,9 @@ const round=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):null;
 
 const probePatch=`
 (()=>{
- const P={outerId:null,setOuterId(id){P.outerId=id},lots:new Map(),outerDelivered:{wood:0,lots:0},outerTransport:{sec:0,loaded:0,empty:0,dist:0,loadedDist:0,emptyDist:0},whAdd:{wood:0,stone:0,ore:0},whTake:{wood:0,stone:0,ore:0}};
+ const P={outerId:null,setOuterId(id){P.outerId=id},lots:new Map(),outerDelivered:{wood:0,lots:0},outerTransport:{sec:0,loaded:0,empty:0,dist:0,loadedDist:0,emptyDist:0},whAdd:{wood:0,stone:0,ore:0},whTake:{wood:0,stone:0,ore:0},oreLog:[]};
+ const origSP=stockpileApproach;
+ stockpileApproach=function(v,anyStore){const r=origSP.apply(this,arguments);const lot=v&&v.lot;if(lot&&lot.kind==='ore'&&P.oreLog.length<80){P.oreLog.push({t:Math.round(gameTime*10)/10,vx:Math.round((v.x||0)*10)/10,vz:Math.round((v.z||0)*10)/10,lx:Math.round((lot.x||0)*10)/10,lz:Math.round((lot.z||0)*10)/10,store:r&&r.store?r.store.id:null,storeType:r&&r.store?r.store.type:'central',cost:r&&r.pathCost!=null?Math.round(r.pathCost*100)/100:null,anyStore:!!anyStore});}return r;};
  const add=(o,k,n)=>{o[k]=(o[k]||0)+n};
  const origWhAdd=typeof industrialWarehouseAdd==='function'?industrialWarehouseAdd:null;
  if(origWhAdd){industrialWarehouseAdd=function(b,kind,amount,...rest){const r=origWhAdd.call(this,b,kind,amount,...rest);if(r>0)add(P.whAdd,kind,r);return r;};}
@@ -145,6 +148,7 @@ function runArm(arm){
   whId=r.result.buildingId;orderTimes.warehouse=sim.gameTime;planned.push({key:'warehouse',type:'warehouse',id:whId,x:whSite.x,z:whSite.z,cost:{wood:8,stone:5},site:whSite});
  }
  let oldWoodcuttersDeactivated=false;
+ let oreOffApplied=false;
  // Dynamic legal triggers after the warehouse is complete: only then can local consumption
  // actually pull from it (ordering A2/A3 before completion would test central logistics only).
  function maybeTrigger(remaining){
@@ -152,6 +156,10 @@ function runArm(arm){
   const whb=sim.buildings.find(b=>b.id===whId);
   if(!whb||whb.progress<1)return;
   const whWood=useProto?Number(sim.experimentProbe.warehouseTotal?.('wood')||0):Number(api.observe().warehouses?.stored?.wood||0);
+  if(useWh&&oreOff&&!oreOffApplied){
+   const r=act({type:'setWarehouseAccept',buildingId:whId,kind:'ore',enabled:false},'ore-off');
+   if(r.ok)oreOffApplied=true;else errors.push({phase:'ore-off',error:r.error});
+  }
   if(arm==='A2'&&woodcutterId==null&&whWood>=4&&remaining>=150){
    woodcutterSite=chooseNearSite(sim,api,'woodcutter',whSite);
    const w=act({type:'build',building:'woodcutter',x:woodcutterSite.x,z:woodcutterSite.z,rot:0},'woodcutter');
@@ -210,13 +218,13 @@ function runArm(arm){
  const buildTimes={};
  for(const pl of planned){const c=completed[pl.key];buildTimes[pl.key]={orderT:round(orderTimes[pl.key],2),completeT:c?c.t:null,duration:c?round(c.t-orderTimes[pl.key],2):null,materialsDelivered:c?c.materialsDelivered:null,cost:pl.cost,site:pl.site??null,id:pl.id};}
  const r={
-  arm,warehouseMode:useWh,seconds,wallMs:Math.round(performance.now()-t0),errors,
+  arm,warehouseMode:useWh,impl,oreOff,seconds,wallMs:Math.round(performance.now()-t0),errors,
   outer:{site:OUTER,id:outerId},planned,orderTimes,buildTimes,
   init,end:{t:round(sim.gameTime,2),pop:endObs.population.count,cap:endObs.population.cap,food:round(endObs.resources.food,2),wood:round(endObs.resources.wood,2),stone:round(endObs.resources.stone,2),firewood:round(sim.resources.firewood||0,2),tools:round(endObs.tools.stock,2),health:round(endObs.population.health,1),
    physicalWood,warehouseWood:round(whEndWood,2),totalWoodWithWarehouse:totalWood,centralWood:round(useProto&&whProbe.central?whProbe.central('wood'):(endObs.wood?.central??endObs.resources.wood),2),
    warehouseStores:whStores,warehouseCfg:whCfg,warehouseStats:whStats,deliveries:{...sim.deliveries},nearGathers,totalMature:sim.treeRecords.length-sim.removedTrees.size,stumps:sim.stumps.size,saplings:sim.saplingIds.size},
   deltas:{physicalWood:round(physicalWood-init.physicalWood,2),totalWoodWithWarehouse:round(totalWood-init.physicalWood,2),deliveredWood:round((sim.deliveries.wood||0)-init.deliveries.wood,2),deliveredFirewood:round((sim.deliveries.firewood||0)-(init.deliveries.firewood||0),2),food:round(endObs.resources.food-init.food,2),firewoodStock:round((sim.resources.firewood||0)-init.firewood,2)},
-  probe:{outerDeliveredWood:round(P.outerDelivered.wood,2),outerDeliveredLots:P.outerDelivered.lots,outerTransport:Object.fromEntries(Object.entries(P.outerTransport).map(([k,v])=>[k,round(v,2)])),lotsTracked:P.lots.size,whAdd:Object.fromEntries(Object.entries(P.whAdd).map(([k,v])=>[k,round(v,2)])),whTake:Object.fromEntries(Object.entries(P.whTake).map(([k,v])=>[k,round(v,2)]))},outerId,
+  probe:{outerDeliveredWood:round(P.outerDelivered.wood,2),outerDeliveredLots:P.outerDelivered.lots,outerTransport:Object.fromEntries(Object.entries(P.outerTransport).map(([k,v])=>[k,round(v,2)])),lotsTracked:P.lots.size,whAdd:Object.fromEntries(Object.entries(P.whAdd).map(([k,v])=>[k,round(v,2)])),whTake:Object.fromEntries(Object.entries(P.whTake).map(([k,v])=>[k,round(v,2)])),oreLog:P.oreLog},outerId,
   logistics:{warehouseStats:whStats,roles:summary.focus,sectors:summary.sectors},
   samples,actions,
  };

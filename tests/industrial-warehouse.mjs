@@ -1,5 +1,6 @@
 // Formal industrial warehouse V1 tests: production code only, no prototype runtime patch.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const near = (a, b, eps = 1e-5) => Math.abs(a - b) <= eps;
@@ -395,6 +396,94 @@ function walkableNear(sim, b, min = 2, max = 6) {
   assert.equal(sim.groundLots.includes(orphan), false);
   approx(groundTotal(sim, 'ore'), beforeOre, 'orphan lot credited to central without loss');
   console.log('ok 7 warehouse competition / removed-store fallback');
+}
+
+
+// 8. Central staging stations occupied must not route ore to a distant warehouse.
+// The central depot still has storage capacity; occupancy is a waiting cost, not a capacity loss.
+{
+  const {sim, api} = boot(11);
+  // Choose a far warehouse site so the old buggy behavior (only warehouse candidate) is observable.
+  const farSite = api.sites('warehouse', 200)
+    .map(s => ({s, d: Math.hypot(s[0] - sim.depotCenter.x, s[1] - sim.depotCenter.z)}))
+    .filter(o => o.d > 7)
+    .sort((a, b) => b.d - a.d)[0];
+  assert.ok(farSite, 'far warehouse site exists');
+  sim.seedBuild('warehouse', farSite.s[0], farSite.s[1]);
+  const wh = sim.buildings.filter(b => b.type === 'warehouse').at(-1);
+  assert.ok(wh && wh.progress >= 1);
+  for (const v of sim.villagers) clearVillager(sim, v);
+  // Occupy every free central ring station with synthetic working villagers.
+  const geom = sim.depotGeometry();
+  const fakes = [];
+  for (const k of geom.ring) {
+    const t = sim.grid[k];
+    fakes.push({x: t.wx, z: t.wz, state: 'working', path: [], job: null, lot: null, carry: null, carryAmount: 0});
+  }
+  sim.villagers.push(...fakes);
+  try {
+    // A neutral lot near the village center: central depot is much closer than the far warehouse.
+    let lotPos = null;
+    for (const t of sim.grid) {
+      if (t.build || t.type === 'water') continue;
+      if (Math.hypot(t.wx - sim.depotCenter.x, t.wz - sim.depotCenter.z) < 3.5) { lotPos = {x: t.wx, z: t.wz}; break; }
+    }
+    assert.ok(lotPos, 'walkable lot position near center');
+    const lot = addLot(sim, {kind: 'ore', amount: 2, x: lotPos.x, z: lotPos.z, source: 'mine'});
+    const ap = sim.stockpileApproach({x: lotPos.x, z: lotPos.z, lot});
+    assert.ok(ap, 'deposit approach exists');
+    assert.ok(!ap.store, 'crowded central ring still selects central shared fallback, not far warehouse');
+    assert.ok((ap.pathCost || 0) < Math.hypot(wh.x - lotPos.x, wh.z - lotPos.z), 'central fallback is nearer than far warehouse');
+    // When a warehouse actually is near the lot, it still wins over the central fallback.
+    const near = api.sites('warehouse', 120)
+      .map(s => { const w = {x: s[0], z: s[1]}; return {x: s[0], z: s[1], d: Math.hypot(s[0] - lotPos.x, s[1] - lotPos.z)}; })
+      .sort((a, b) => a.d - b.d)[0];
+    const prevLen = sim.buildings.length;
+    sim.seedBuild('warehouse', near.x, near.z);
+    const nearWh = sim.buildings.slice(prevLen).find(b => b.type === 'warehouse');
+    if (nearWh) {
+      const nearLot = addLot(sim, {kind: 'ore', amount: 2, x: near.x + 1.5, z: near.z, source: 'mine'});
+      const nearAp = sim.stockpileApproach({x: nearLot.x, z: nearLot.z, lot: nearLot});
+      assert.equal(nearAp && nearAp.store, nearWh, 'near warehouse still beats central fallback when closer');
+    }
+  } finally {
+    for (const f of fakes) { const i = sim.villagers.indexOf(f); if (i >= 0) sim.villagers.splice(i, 1); }
+  }
+  console.log('ok 8 crowded central ring vs distant warehouse competition');
+}
+
+
+// 9. Regression on the real F3 midgame fixture: central ring cells can be covered by
+// buildings while still reporting freeStation=true (occupancy checks villagers only).
+// With an active warehouse candidate, those unreachable ring cells must not let the
+// warehouse win: the central shared depot cells compete in the same shortest-path pass.
+{
+  const raw = fs.readFileSync('experiments/fixtures/wilderness/f3-mid719-32.json', 'utf8');
+  const {sim, api} = bootGame(719, {nativeRaw: raw, tutorial: false, ledger: false});
+  const geom = sim.depotGeometry();
+  assert.ok(geom.ring.length > 0, 'fixture has central ring');
+  assert.ok(geom.ring.every(k => { const t = sim.grid[k]; return t.build || t.type === 'water'; }),
+    'fixture central ring is covered by buildings/water (unwalkable but freeStation-true candidates)');
+  const site = api.sites('warehouse', 300)
+    .map(s => ({s, d: Math.hypot(s[0] - sim.depotCenter.x, s[1] - sim.depotCenter.z)}))
+    .filter(o => o.d > 8)
+    .sort((a, b) => b.d - a.d)[0];
+  assert.ok(site, 'far warehouse site exists on F3 fixture');
+  const prevLen = sim.buildings.length;
+  sim.seedBuild('warehouse', site.s[0], site.s[1]);
+  const wh = sim.buildings.slice(prevLen).find(b => b.type === 'warehouse');
+  assert.ok(wh && wh.progress >= 1, 'far warehouse active');
+  let lotPos = null;
+  for (const t of sim.grid) {
+    if (t.build || t.type === 'water' || t.type === 'rock') continue; // rock may be impassable; use plain walkable
+    if (Math.hypot(t.wx - sim.depotCenter.x, t.wz - sim.depotCenter.z) < 5) { lotPos = {x: t.wx, z: t.wz}; break; }
+  }
+  assert.ok(lotPos, 'walkable lot near center');
+  const lot = addLot(sim, {kind: 'ore', amount: 2, x: lotPos.x, z: lotPos.z, source: 'mine'});
+  const ap = sim.stockpileApproach({x: lotPos.x, z: lotPos.z, lot});
+  assert.ok(ap, 'central shared approach exists');
+  assert.ok(!ap.store, 'unreachable ring cells must not route ore to far warehouse');
+  console.log('ok 9 unreachable central ring cells vs reachable far warehouse');
 }
 
 console.log('industrial warehouse V1 tests passed');

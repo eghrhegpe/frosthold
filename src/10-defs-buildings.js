@@ -42,10 +42,16 @@ const houseUpgrade={action:'upgradeHouse',variant:'stone',label:buildingDefs.sto
  workLabel:'石基改造',duringWork:'施工期间可正常居住'};
 const blacksmithUpgrade={action:'upgradeBlacksmith',variant:'sortingRack',label:'分料架铁匠铺',stone:2,refill:{ore:4,wood:2},
  workLabel:'分料架改造',duringWork:'施工期间照常锻造'};
-const buildingUpgradeActions=[houseUpgrade.action,granaryUpgrade.action,blacksmithUpgrade.action];
+const marketUpgrade={action:'upgradeMarket',variant:'coveredStalls',label:'有棚市集',stone:2,radius:9,
+ workLabel:'市集加棚',duringWork:'施工期间维持原覆盖'};
+const bakeryUpgrade={action:'upgradeBakery',variant:'coveredPrep',label:'备料面包房',stone:2,refill:{flour:4},
+ workLabel:'面包房加棚',duringWork:'施工期间照常烘焙'};
+const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade};
+const buildingUpgradeActions=Object.values(buildingUpgrades).map(upgrade=>upgrade.action);
 // 升级变体的单次补料量：普通批次 = entry.batch；升级后按 refill 覆写（容量与开工所需 need 不变）。
 function buildingUpgradeRefill(type,variant,key,batch){
- if(type==='blacksmith'&&variant===blacksmithUpgrade.variant&&blacksmithUpgrade.refill[key])return blacksmithUpgrade.refill[key];
+ const upgrade=buildingUpgrades[type];
+ if(upgrade&&variant===upgrade.variant)return upgrade.refill?.[key]??batch;
  return batch;
 }
 const granaryCapacity=buildingDefs.granary.storageCapacity;
@@ -55,15 +61,19 @@ function granaryCapacityFor(variant){
 }
 function buildingUpgrade(b){
  if(!b||b.removed||!(b.progress>=1)||houseVariant(b))return null;
- return b.type==='house'?houseUpgrade:b.type==='granary'?granaryUpgrade:b.type==='blacksmith'?blacksmithUpgrade:null;
+ return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
+ if(upgrade===bakeryUpgrade)return `单次面粉补料 ${BUILDING_BUFFERS.bakery.batch} → ${upgrade.refill.flour}`;
  if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
+ if(upgrade===marketUpgrade)return `在岗覆盖半径 ${MARKET_RADIUS} → ${upgrade.radius} 格`;
  if(upgrade===blacksmithUpgrade)return '单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）';
  return `床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
+ if(upgrade===bakeryUpgrade)return [{label:'单次面粉补料',from:String(BUILDING_BUFFERS.bakery.batch),to:String(upgrade.refill.flour),unit:''}];
+ if(upgrade===marketUpgrade)return [{label:'在岗覆盖半径',from:String(MARKET_RADIUS),to:String(upgrade.radius),unit:'格'}];
  if(upgrade===granaryUpgrade)return [{label:'仓容',from:String(granaryCapacity),to:String(granaryCapacityFor(upgrade.variant)),unit:''}];
  if(upgrade===blacksmithUpgrade)return [{label:'单次补料',from:'1 炉（2 矿 + 1 木）',to:'2 炉（4 矿 + 2 木）',unit:''}];
  return [{label:'床位',from:String(buildingDefs.house.beds),to:String(buildingDefs.stoneHouse.beds),unit:'人'}];
@@ -181,7 +191,7 @@ function roofPart(m){m.userData.stage='roof';return m}
 // hall 的瓦是 roofBlue，其余是 mats.roof——与旧内联闭包的默认参数完全一致。
 const gable=createGable({g,box,roofPart,wood,roof,mats});
 // 模型分派：建筑注册表是唯一来源（阶段 4 起全部建筑都在 src/buildings/ 注册；p2.meshes 旧扩展点已移除）。
-// 漏注册在函数入口就抛错（见上），不再静默回退到通用小屋；market 的通用小屋由 core/generic.js 显式注册。
+// 漏注册在函数入口就抛错（见上），不再静默回退到通用小屋；基础市集显式复用通用小屋。
 resolved.model(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant:modelVariant,type:canonicalType,def});
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}

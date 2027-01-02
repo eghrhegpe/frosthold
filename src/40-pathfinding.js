@@ -485,12 +485,13 @@ function stockpileApproach(v,anyStore=false){
    if(w!==v&&['return','toSupply'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
   }
   const geom=depotGeometry();
-  const candidates=[];
+  const centralCandidates=[];
   if(allowCentral)for(const k of geom.ring){
    const t=grid[k];
-   if(freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz,store:null});
+   if(freeStation(spots,t.wx,t.wz))centralCandidates.push({x:t.wx,z:t.wz,store:null});
   }
   const whList=fixed?[fixed]:(fixed===undefined||anyStore?industrialWarehouseActive():[]);
+  const whCandidates=[];
   for(const b of whList){
    if(b.removed||b.progress<1)continue;
    const isFixed=fixed===b;
@@ -499,9 +500,17 @@ function stockpileApproach(v,anyStore=false){
    const need=Math.min(lot.amount||0,INDUSTRIAL_WAREHOUSE_MIN_DEPOSIT);
    if(room+1e-9<need)continue;
    for(const c of buildingAccessBoundaryCells(b)){
-    if(freeStation(spots,c.x,c.z))candidates.push({x:c.x,z:c.z,store:b});
+    if(freeStation(spots,c.x,c.z))whCandidates.push({x:c.x,z:c.z,store:b});
    }
   }
+  const candidates=centralCandidates.slice();
+  // 有可用仓库候选时，把中央堆场的共享兜底站位纳入同一轮最短路比较：
+  // 专属环位被占/不可达只是“当前没有空闲环位”，不等于中央失去存储能力，
+  // 不能让远仓仅因可达就抢走本可入库中央的批次。无仓库候选时保持原路径不变。
+  if(allowCentral&&whCandidates.length){
+   for(const k of geom.depot){const t=grid[k];candidates.push({x:t.wx,z:t.wz,store:null});}
+  }
+  for(const c of whCandidates)candidates.push(c);
   const free=reachableApproach(v,candidates);
   if(free)return free;
   if(fixed&&industrialWarehouses().includes(fixed)&&(industrialWarehouseAccepts(fixed,lot.kind)||(lot.reserved||0)>0)){

@@ -22,7 +22,7 @@
 | 文件 | 作用 |
 | --- | --- |
 | `src/26-industrial-warehouse.js` | 工业堆场核心：归一化、快照、接收开关、共享容量/预留、来源选择、目的地绑定、拆除释放、UI 开关绑定 |
-| `src/buildings/storage/warehouse.js` | 注册 `warehouse` 建筑模型（复用 `genericBuildingModel`） |
+| `src/buildings/storage/warehouse.js` | 注册 `warehouse` 的开放式基础外观，设木材、石料、矿石三种陈列 |
 | `src/10-defs-buildings.js` | 建筑定义与造价/占地/容量；建造石料扣费经聚合库存 |
 | `src/16-resource-policy.js` | 木材策略聚合中央+仓库；施工取货可指定仓库来源；取消交付按原路退回/溢出回中央 |
 | `src/12c-building-buffers.js` | 建筑输入（铁匠铺矿石、劈柴场/施工木材等）从中央+仓库选择来源，保持整批补料语义 |
@@ -39,7 +39,7 @@
 | `experiments/warehouse-prototype-patch.mjs` | 兼容旧原型探针（不再重写已进入生产的 `withdrawForBuilding` 锚点） |
 | `experiments/industrial-warehouse-economics.mjs` | 32 人中期存档 T0/T2a/T3/T4a/T4b 合法对照 |
 | `experiments/industrial-warehouse-wilderness.mjs` | F3 36×36 外围林业 B/W 合法对照（木材专用仓） |
-| `experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json` | 主实验原始结果 |
+| `experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json.gz` | 主实验原始结果 |
 | `experiments/fixtures/tool-investment-32/results-industrial-warehouse-wilderness-720s.json` | F3 实验原始结果 |
 
 ### 关键机制说明
@@ -88,7 +88,7 @@ node tests/core.mjs
 cd /home/user/frontier-tool-model
 # 默认 warm=900s 合法低工具库存分支，5 个对照臂
 node experiments/industrial-warehouse-economics.mjs --seconds=720 \
-  --out=experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json
+  --out=experiments/fixtures/tool-investment-32/results-industrial-warehouse-720s.json.gz
 
 # F3 外围林业 B/W 两臂（单臂约 160s，建议分臂跑）
 node experiments/industrial-warehouse-wilderness.mjs --arms=B --seconds=720 --out=/tmp/wh-wild-B.json

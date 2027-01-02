@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 export const R6_SEED = 77;
@@ -633,5 +634,10 @@ export function finalState(sim) {
 
 export function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+  const text = JSON.stringify(value, null, 2) + '\n';
+  if (String(file).endsWith('.gz')) {
+    fs.writeFileSync(file, zlib.gzipSync(text, { level: 9 }));
+  } else {
+    fs.writeFileSync(file, text);
+  }
 }

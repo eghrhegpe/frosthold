@@ -29,7 +29,7 @@
 - `incompleteBuildings=1`
 - digest `5d7bd74a0d0ad823`
 
-与旧 `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json` / `matrix.json` 一致。`nearComplete=0` 时不启用新增包装和改写逻辑。
+与旧 `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json.gz` / `matrix.json` 一致。`nearComplete=0` 时不启用新增包装和改写逻辑。
 
 ### 2.2 三轮中位数（每轮独立子进程，共享锁）
 
@@ -39,7 +39,7 @@
 node build.mjs
 node experiments/perf/acceptance-matrix.mjs \
   --rounds=3 --scenarios=S3,S5b,S6,S7 \
-  --out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json \
+  --out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json.gz \
   --md-out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md
 ```
 
@@ -82,7 +82,7 @@ node experiments/perf/acceptance-matrix.mjs \
 
 ```bash
 node experiments/perf/acceptance-matrix.mjs --smoke --rounds=3 \
-  --out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json \
+  --out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json.gz \
   --md-out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.md
 ```
 
@@ -224,13 +224,13 @@ node build.mjs
 
 # 三轮冒烟（9 场景，每轮 1s/32 人；S5b/S6 自动收缩到 12 栋）
 node experiments/perf/acceptance-matrix.mjs --smoke --rounds=3 \
-  --out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json \
+  --out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json.gz \
   --md-out=experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.md
 
 # 关键场景三轮（S7 为 90s/128²）
 node experiments/perf/acceptance-matrix.mjs --rounds=3 \
   --scenarios=S3,S5b,S6,S7 \
-  --out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json \
+  --out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json.gz \
   --md-out=experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.md
 
 # S5b/S6 单轮调试（全量 64 栋）

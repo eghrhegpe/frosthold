@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
+import zlib from 'node:zlib';
 import {bootGame} from '../game-api.mjs';
 import {makeLaborLedger} from '../labor-ledger.mjs';
 import {FOOD_PATCH, normalizeFlow} from './food-flow.mjs';
@@ -31,7 +32,8 @@ const arg = (name, def) => {
   return hit.slice(name.length + 3);
 };
 const SAVE = path.resolve(String(arg('save', path.join(REPO, 'experiments/fixtures/food-growth-50/pop29-g2-legacy-save-4320.json'))));
-const OUT = path.resolve(String(arg('out', path.join(REPO, 'experiments/fixtures/food-growth-50/food-growth-50-raw.json'))));
+const OUT = path.resolve(String(arg('out', path.join(REPO, 'experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz'))));
+const SUMMARY_OUT = OUT.endsWith('.json.gz') ? OUT.replace(/\.json\.gz$/, '-summary.json') : OUT.replace(/\.json$/, '-summary.json');
 const SAVE_DIR = path.resolve(String(arg('save-dir', path.join(path.dirname(OUT), 'saves'))));
 const MAX_YEARS = Math.max(4, Math.min(25, Number(arg('max-years', 15))));
 const SEED = Number(arg('seed', 2027));
@@ -763,7 +765,8 @@ const report = {
   ],
 };
 fs.mkdirSync(path.dirname(OUT), {recursive: true});
-fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
+const reportJson = JSON.stringify(report, null, 2);
+fs.writeFileSync(OUT, OUT.endsWith('.gz') ? zlib.gzipSync(reportJson, {level: 9}) : reportJson);
 const compact = {
   kind: report.kind, generatedAt: report.generatedAt, source: report.source, stop: report.stop,
   reached50: report.reached50, stability: report.stability,
@@ -778,7 +781,7 @@ const compact = {
   managerDecisions: report.managerDecisions,
   toolPolicyLog: report.toolPolicyLog,
 };
-fs.writeFileSync(OUT.replace(/\.json$/, '-summary.json'), JSON.stringify(compact, null, 2));
+fs.writeFileSync(SUMMARY_OUT, JSON.stringify(compact, null, 2));
 console.log(JSON.stringify({
   out: OUT, stop: report.stop, reached50: report.reached50, stability: report.stability,
   expansions: report.expansions.map(x => ({seq: x.seq, type: x.type, id: x.buildingId, at: [x.x, x.z], placed: x.placedAt, done: x.completedAt, elapsed: x.constructionElapsed, cost: x.costActual, work: x.sampledWorkSeconds, haul: x.sampledHaulSeconds, toBuild: x.sampledToBuildSeconds, obstacleTrees: x.obstacleTrees, complete: x.complete, forage: x.finalForage})),

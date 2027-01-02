@@ -9,7 +9,7 @@
 //    仓库不产出、不招人；未完工不计容量。R5 起拆除前若仍有食物/原粮存量会像粮仓一样拦截
 //    （见 30-bootstrap-input.js），清空后才可拆；旧的「存量回归中央堆场」路径只在空仓时成立。
 //  * market 1 岗位：完工且 workers 名册非空（已分配小贩，含正在前往岗位者）即视为在岗；
-//    半径 MARKET_RADIUS 格内的居民计入覆盖。覆盖居民的非工具产量 nonToolYieldMult +MARKET_YIELD_BONUS。
+//    各市集的服务半径内的居民计入覆盖。覆盖居民的非工具产量 nonToolYieldMult +MARKET_YIELD_BONUS。
 //    R4 只做效率加成；R5 另经 p2.marketNutritionExtra() 给健康目标加可复算的营养分发项
 //    （覆盖比例×品类多样性，见 _analysis/r5-market.md），不引入按居民的品类分配模型。
 //    yieldMult 是 11 文档明确的生产接线点，且默认无市集时倍率严格为 1。
@@ -18,6 +18,7 @@
 
 // 每座仓库容量由 buildingDefs.barn.storageCapacity 单点定义；35-hud.js 的 barnCapacity 仅为派生别名；粮仓支持原地扩容变体。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
+function marketRadius(b){return b.variant===marketUpgrade.variant?marketUpgrade.radius:MARKET_RADIUS}
 const MARKET_YIELD_BONUS=0.05;   // 被在岗市集覆盖的居民，采集/生产周期产出 +5%
 // R5 多品类分发：在岗市集按「覆盖人口比例 × 当前食物品类多样性」给全村平均营养满足率
 // 一个小幅加成，上限 MARKET_NUTRITION_BONUS（全覆盖且四类食物都有库存时）。
@@ -30,14 +31,17 @@ const MARKET_JOB_TYPE='market';
 function barns(){return buildings.filter(b=>b.type==='barn'&&b.progress===1)}
 function markets(){return buildings.filter(b=>b.type==='market'&&b.progress===1)}
 // 在岗：已完工、未停用，且已有分配到岗的小贩（workers 名册）。
+function marketStaffed(b){
+  return b.progress===1&&b.active!==false&&Array.isArray(b.workers)&&b.workers.length>0;
+}
 function staffedMarkets(){
-  return markets().filter(b=>b.active!==false&&Array.isArray(b.workers)&&b.workers.length>0);
+  return markets().filter(marketStaffed);
 }
 // 某居民是否落在任一在岗市集半径内。
 function isMarketCovered(v){
   if(!v)return false;
   for(const b of staffedMarkets()){
-    if(Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS)return true;
+    if(Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b))return true;
   }
   return false;
 }
@@ -97,7 +101,7 @@ p2.pages.newBuild.push(
 );
 // 并入「生产建筑管理」与居民页「生产岗位分配」白名单（p2.isProductive）。
 p2.pages.productionTypes.push(MARKET_JOB_TYPE);
-p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，半径 8 格内居民的采集/生产效率 +5%；并按覆盖人口比例与食物品类多样性小幅提升营养满足（见总览「仓储与市集」行）。';
+p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，服务范围内居民的采集/生产效率 +5%；并按覆盖人口比例与食物品类多样性小幅提升营养满足（见总览「仓储与市集」行）。';
 
 p2.pages.overviewLines.push(function(){
   const c=marketCoverage();
