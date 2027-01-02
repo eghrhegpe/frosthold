@@ -2014,6 +2014,48 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "heating-allocation-entry-guard-2027-01-02",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "逐屋冬季热需求封顶与公共缺口计算；入口不可达住宅从目标排除并诊断提示；放置入口保护扩展到在建工地；50 人合法存档修复前后一个冬季对照；MC5.3 夹具补齐施工清障前提",
+      "codeCommit": "288bd20de97e5ac6b528afef754c8a0fd14b1c5a",
+      "inputCommit": "3a1d49de26b51ca58b395ae559476ad49689e002",
+      "resultCommit": "288bd20de97e5ac6b528afef754c8a0fd14b1c5a",
+      "report": "docs/heating-allocation-entry-guard-2027-01-02.md",
+      "scripts": [
+        "experiments/diagnose-pop50-heating.mjs",
+        "tests/heating-fuel.mjs",
+        "tests/building-access.mjs",
+        "tests/material-conservation.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+          "sha256": "846b01a7a40b70061851d4e2f38de2329a1afd722ac2a2187108cb399f970a24",
+          "bytes": 161055
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/food-growth-50/heating-gap-diagnose-fix-2027-01-02.json",
+          "sha256": "7ee2d0119b4aa2f8e9c184dccb26549c370773ca37936364894cf170ab2aa362",
+          "bytes": 8476
+        }
+      ],
+      "keyFindings": {
+        "result": "逐屋封顶后，两住宅总库存充足但 A 超额锁定、B 缺口时有效供应低于需求，劈柴场按公共缺口生产；封死住宅不计入需求且产生 building-access-blocked/accessBlocked 提示；工地失去最后入口的放置被拒绝；50 人合法存档冬季观察未满足 8.242/57.24(14.4%)→4.641/57.24(8.1%)，可达住宅缺口 5.988→2.387(-60.1%)，住宅21封堵仍为2.254；期末中央0/本地12.684/物理16.684；MC5.3 夹具补立木占地后 27/27",
+        "caveat": "未满足热需求是 0.1s 观察口径而非引擎逐屋账本；仅一个 50 人合法存档、单种子；住宅21为旧档封堵不自动搬迁；未改取暖消耗/配方/跨屋调剂规则；未重跑 W4/W5 或 64×64"
+      },
+      "unresolved": [
+        "remaining-reachable-cold-distribution",
+        "legacy-sealed-home-player-repair",
+        "farm-plot-access-diagnostic"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }
