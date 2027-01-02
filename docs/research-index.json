@@ -3281,6 +3281,87 @@
         "verification": "34 agriculture-irrigation tests, core 533/533, F4 terrain integration 10/10, viewer smoke PASS"
       },
       "notes": "这是研究试点机制，尚未跑 32 人 F4 合法存档多臂水利/轮作对照；水车成本、水渠建筑载体、渠道继承基础工时与拆分地力归属需后续体验与实验复核。"
+    },
+    {
+      "id": "agriculture-economy-validation-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "production",
+      "scope": "A1 灌溉任务工时锁定修复验证；A2 合法 32 人 44×44 F4 seed2027 基线；A3 2 年 7 臂水利经济对照；A4 3 年豆麦轮作/休耕对照；A5 水渠阻路/施工/相邻外观/拆田地力显示的 Node+真机 Chromium 审查。单种子/单布局/固定动作，水车水渠参数与轮作结论未冻结。",
+      "codeCommit": "234fa5321faebc353cb748fe4094b70cd947abb4",
+      "resultCommit": "f940b5a76c28837a6908e1d1e0de0d0ade5d8179",
+      "report": "docs/agriculture-economy-validation-2027-01-02.md",
+      "scripts": [
+        "tests/agriculture-irrigation.mjs",
+        "experiments/f4-medium-growth.mjs",
+        "experiments/f4-medium-prepare.mjs",
+        "experiments/agriculture-economy.mjs",
+        "experiments/agriculture-a5-review.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/f4-medium/seed2027-32-baseline.json",
+          "sha256": "d05d76013584463f0304d655346c30d5df931a178095033b00e25d2d29000598",
+          "bytes": 294042
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/f4-medium/agriculture-economy-arms-2027-01-02.json",
+          "sha256": "0516df9130e982cbb27f19633114b84f8c96a8336fa67be762856e838011535d",
+          "bytes": 260575
+        },
+        {
+          "path": "experiments/fixtures/f4-medium/agriculture-a5-review-2027-01-02.json",
+          "sha256": "037389633e8e5eeefe47f58f2e5635219e78b1995798d245e8289dd66fa2592b",
+          "bytes": 8170
+        },
+        {
+          "path": "docs/assets/agriculture-a5-2027-01-02/channels-adjacent.png",
+          "sha256": "b4181fd92e412089a23f8e3dd697ecf9b245a5f7356b48de95e5db6288631564",
+          "bytes": 691949
+        },
+        {
+          "path": "docs/assets/agriculture-a5-2027-01-02/construction-in-progress.png",
+          "sha256": "587a67f6d143e7a2bde1b791966d5a2900306ad5a9ca2232ff97cf082f808a5e",
+          "bytes": 762678
+        },
+        {
+          "path": "docs/assets/agriculture-a5-2027-01-02/soil-split-fertile.png",
+          "sha256": "b3730c3fe71f4ad54b6e6ef47af40fcdac8a184f9598977478a7b7f9b12a3f9c",
+          "bytes": 806907
+        },
+        {
+          "path": "docs/assets/agriculture-a5-2027-01-02/soil-split-normal.png",
+          "sha256": "84d2cf7b2ae4edfdfe72172320fab294b2bc3d0f0ec2663a3bb6d7854207ca65",
+          "bytes": 793078
+        },
+        {
+          "path": "docs/assets/agriculture-a5-2027-01-02/waterwheel-close.png",
+          "sha256": "d731152792e0f1e5d805890a443b1dc5bf4c650e633c2816aa50b6e5603a9490",
+          "bytes": 750348
+        }
+      ],
+      "runParams": {
+        "baseline": "44x44 F4 seed2027, 32 pop, year17 spring t=5760, 32 plots, tools 12 coverage .462, owned 5 territories 605 cells",
+        "a3": "2 years t5760->6480; 7 water arms; single seed/layout; GameAPI only",
+        "a4": "3 years t5760->6840; waterwheel at (-2,8); continuous barley, beans-barley-beans, fallow-barley-barley",
+        "a5": "Node path/queue/split audit + Chromium WebGL screenshots; max wheel zoom using default OrbitControls",
+        "tests": "agriculture-irrigation 36 passed; cistern 8/8; farm-task-binding 3/3; r10-farm-impl 25/25; f4-terrain-integration 10/10"
+      },
+      "keyFindings": {
+        "a1": "irrigation executor consumes frozen effective seconds; tool-coverage changes mid-task and source loss covered by negative controls",
+        "a3_waterwheel": "5 wood 5 stone, 56 irrigated, 728 edible vs 484 baseline, +244 edible / +561.9 total labor-s = 0.4342 food/s (highest of 7 arms)",
+        "a3_channels": "adds coverage/output (waterwheel+10 channels 760 edible/62 irrigated) but lower marginal efficiency 0.2055-0.3029 due construction+irrigation labor; not default-prioritized",
+        "a3_accounting": "harvested raw grain differs from delivered field raw grain (storage/transport/consumption); food includes grain, never add both",
+        "a4_rotation": "beans-barley-beans 1097 edible vs 1096 continuous barley, total labor -835.1; fallow-barley-barley 737 edible, -359",
+        "a4_open": "field-level fertile +1 is consumed by first non-bean harvest (32-plot field only 1 fertile harvest +1 in year18); rule unchanged pending decision",
+        "a5_path": "channel at (-5,3) blocks hall(0,0)->gather(4,5): travel cost 52.8->53.2, route changed; temporarily hiding occupancy restores 52.8",
+        "a5_queue": "11 builds (1 waterwheel+10 channels) queued via GameAPI, all complete in 54s (browser max 50s after own 3s offset); 314.6 construction labor-s in 2y arm",
+        "a5_visual": "adjacent channels still read as segmented 1x1 square pools with repeated stone piers at close-up; channel carrier unchanged",
+        "a5_split": "beans year -> fertile; demolish joint plot id4 splits 32 into 30 fertile +1 and 1 normal; inspector labels match; no pre-demolish preview",
+        "a5_incidental": "yearbook modal primary button 继续经营 has no click listener (only first [data-yb-close] × closes); not fixed in agriculture scope"
+      }
     }
   ]
 }
