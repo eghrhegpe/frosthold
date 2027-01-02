@@ -124,12 +124,32 @@ function clearWatchSite(game) {
   assert.equal(high6.intercept, true);
   near(high6.killSec, 16 / 3, 1e-9);
 
+  // 现有哨塔协同：单木塔不足时，叠加一座同覆盖木塔应提示可拦截（与实际双塔模拟一致）。
+  const pair = sim.watchInterceptForecast(0, 4, 'wooden', [{ type: 'watch', x: 0, z: -4, variant: undefined }]);
+  assert.equal(pair.soloIntercept, false);
+  assert.equal(pair.supportTowers, 1);
+  assert.equal(pair.intercept, true);
+  near(pair.otherDamage, off.damage, 1e-9);
+  near(pair.totalDamage, off.damage * 2, 1e-9);
+  near(pair.killSec, (10 - Math.sqrt(20)) / .35 + 16 / 3, 1e-9);
+  const ignored = sim.watchInterceptForecast(0, 6, 'wooden', [{ type: 'watch', x: 0, z: 20, variant: undefined }]);
+  assert.equal(ignored.supportTowers, 0);
+  assert.equal(ignored.intercept, false);
+  const unfinished = sim.watchInterceptForecast(0, 4, 'wooden', [{ type: 'watch', x: 0, z: -4, variant: undefined, progress: .5 }]);
+  assert.equal(unfinished.supportTowers, 0, '在建或停用的哨塔不应计入协同');
+  assert.equal(unfinished.intercept, false);
+
   sim.setMode('watch'); sim.rotation = 0;
   const onText = sim.showWorkRange(-4, 0);
   assert.match(onText, /射程 6 格 · 每秒伤害 1\.5 · 预计可拦截狼群（约 10\.7 秒）/);
   assert.ok(!onText.includes('半径 6 格'), '预览不再重复输出抽象半径');
   const offText = sim.showWorkRange(0, 4);
   assert.match(offText, /射程 6 格 · 每秒伤害 1\.5 · 预计无法拦截（预计伤害 14\.0\/16，狼群剩余生命 2\.0）/);
+  sim.seedBuild('watch', 0, -4);
+  const pairText = sim.showWorkRange(0, 4);
+  assert.match(pairText, /射程 6 格 · 每秒伤害 1\.5 · 单塔不足，配合现有 1 座哨塔可拦截（约 21\.1 秒）/);
+  const aloneText = sim.showWorkRange(-4, 0);
+  assert.match(aloneText, /预计可拦截狼群（约 10\.7 秒，含现有 1 座哨塔）/, '现有塔尚未接敌时仍按单塔击杀时间并标注协同对象');
 }
 
 function raidOutcome({ variant, x, z, progress = 1, upgrade = null } = {}) {
@@ -168,6 +188,22 @@ function raidOutcome({ variant, x, z, progress = 1, upgrade = null } = {}) {
   const high6 = raidOutcome({ variant: 'high', x: 0, z: 6 });
   assert.equal(high6.breached, false);
   near(high6.t, 5.33, .1, '高层塔(0,6)击杀时间');
+
+  // 两座偏轴木塔叠加：实际狼袭应拦截，与预览预测的 21.1 秒一致。
+  {
+    const game = boot(), { sim } = game;
+    sim.buildings.splice(0, sim.buildings.length);
+    sim.seedBuild('watch', 0, 4);
+    sim.seedBuild('watch', 0, -4);
+    const breachBefore = sim.resources.lastBreachAt;
+    sim.raidTimer = 0;
+    sim.stepWorld(.05);
+    assert.ok(sim.raid);
+    let t = 0;
+    for (let i = 0; i < 1600 && sim.raid; i++) { sim.stepWorld(.05); t += .05; }
+    assert.equal(sim.resources.lastBreachAt, breachBefore, '双木塔应击退狼群');
+    near(t, 21.1, .25, '双木塔击杀时间');
+  }
 
   // 在建工地不提供防御：进度 < 1 时生成 tick 不应造成伤害。
   const building = raidOutcome({ x: -4, z: 0, progress: .5 });

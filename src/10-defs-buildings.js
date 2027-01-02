@@ -5,19 +5,60 @@ function watchTier(variant){return variant==='high'?'high':variant==='stone'?'st
 function watchStatsFor(target){const variant=typeof target==='string'?target:target?.variant;return WATCH_STATS[watchTier(variant)]}
 function watchLabelForVariant(variant){return watchStatsFor(variant).label}
 function raidSpawnPoint(){return {x:-(HALF_W-1),z:0}}
-function watchInterceptForecast(x,z,target){
- const tier=watchTier(typeof target==='string'?target:target?.variant),st=WATCH_STATS[tier];
+function watchPathCoverage(x,z,range){
  const spawn=raidSpawnPoint(),dx=RAID_TARGET_X-spawn.x,dz=RAID_TARGET_Z-spawn.z,L=Math.hypot(dx,dz);
- const pathLen=Math.max(0,L-RAID_BREACH_RADIUS),base={tier,label:st.label,range:st.range,dps:st.dps,effectiveSec:0,damage:0,remainingHp:RAID_WOLF_HP,intercept:false,killSec:null,entrySec:null};
- if(!(pathLen>0)||!(L>0))return base;
- const ux=dx/L,uz=dz/L,rx=x-spawn.x,rz=z-spawn.z,proj=rx*ux+rz*uz,perp2=Math.max(0,rx*rx+rz*rz-proj*proj),half=st.range*st.range-perp2;
- if(half<=0)return base;
- const q=Math.sqrt(half),start=Math.max(0,proj-q),end=Math.min(pathLen,proj+q),covered=Math.max(0,end-start),effectiveSec=covered/RAID_WOLF_SPEED,damage=effectiveSec*st.dps,intercept=damage>=RAID_WOLF_HP,entrySec=start/RAID_WOLF_SPEED;
- return {...base,effectiveSec,damage,remainingHp:Math.max(0,RAID_WOLF_HP-damage),intercept,killSec:intercept?entrySec+RAID_WOLF_HP/st.dps:null,entrySec};
+ const pathLen=Math.max(0,L-RAID_BREACH_RADIUS);
+ if(!(pathLen>0)||!(L>0))return null;
+ const ux=dx/L,uz=dz/L,rx=x-spawn.x,rz=z-spawn.z,proj=rx*ux+rz*uz,perp2=Math.max(0,rx*rx+rz*rz-proj*proj),half=range*range-perp2;
+ if(half<=0)return null;
+ const q=Math.sqrt(half),start=Math.max(0,proj-q),end=Math.min(pathLen,proj+q);
+ return end>start?{start,end}:null;
 }
-function watchInterceptText(x,z,target){
- const f=watchInterceptForecast(x,z,target);
- return f.intercept?`预计可拦截狼群（约 ${f.killSec.toFixed(1)} 秒）`:`预计无法拦截（预计伤害 ${f.damage.toFixed(1)}/${RAID_WOLF_HP}，狼群剩余生命 ${f.remainingHp.toFixed(1)}）`;
+function watchCombinedDamage(intervals){
+ const events=[];
+ for(const it of intervals){events.push({pos:it.start,delta:it.dps});events.push({pos:it.end,delta:-it.dps});}
+ events.sort((a,b)=>a.pos-b.pos||b.delta-a.delta);
+ let dps=0,prev=0,damage=0,killDist=null,i=0;
+ while(i<events.length){
+  const pos=events[i].pos,span=pos-prev;
+  if(span>0&&dps>0){
+   const add=dps*span/RAID_WOLF_SPEED;
+   if(killDist===null&&damage+add>=RAID_WOLF_HP)killDist=prev+(RAID_WOLF_HP-damage)*RAID_WOLF_SPEED/dps;
+   damage+=add;
+  }
+  while(i<events.length&&events[i].pos===pos){dps+=events[i].delta;i++;}
+  prev=pos;
+ }
+ return {totalDamage:damage,killSec:killDist===null?null:killDist/RAID_WOLF_SPEED};
+}
+function watchInterceptForecast(x,z,target,others=[]){
+ const tier=watchTier(typeof target==='string'?target:target?.variant),st=WATCH_STATS[tier];
+ const own=watchPathCoverage(x,z,st.range);
+ const effectiveSec=own?(own.end-own.start)/RAID_WOLF_SPEED:0,damage=effectiveSec*st.dps;
+ const intervals=own?[{...own,dps:st.dps}]:[];
+ let otherDamage=0,supportTowers=0;
+ for(const o of others||[]){
+  if(!o||o.active===false||(o.progress!==undefined&&o.progress<1))continue;
+  const ox=Number(o.x),oz=Number(o.z);
+  if(!Number.isFinite(ox)||!Number.isFinite(oz))continue;
+  const os=watchStatsFor(o),cov=watchPathCoverage(ox,oz,os.range);
+  if(!cov)continue;
+  supportTowers++;
+  otherDamage+=(cov.end-cov.start)/RAID_WOLF_SPEED*os.dps;
+  intervals.push({...cov,dps:os.dps});
+ }
+ const combined=watchCombinedDamage(intervals),totalDamage=combined.totalDamage,intercept=totalDamage>=RAID_WOLF_HP;
+ return {tier,label:st.label,range:st.range,dps:st.dps,effectiveSec,damage,remainingHp:Math.max(0,RAID_WOLF_HP-totalDamage),intercept,killSec:intercept?combined.killSec:null,entrySec:own?own.start/RAID_WOLF_SPEED:null,totalDamage,soloIntercept:damage>=RAID_WOLF_HP,otherDamage,supportTowers};
+}
+function watchInterceptText(x,z,target,others=[]){
+ const f=watchInterceptForecast(x,z,target,others);
+ if(f.intercept){
+  if(!f.soloIntercept&&f.supportTowers>0)return `单塔不足，配合现有 ${f.supportTowers} 座哨塔可拦截（约 ${f.killSec.toFixed(1)} 秒）`;
+  if(f.supportTowers>0)return `预计可拦截狼群（约 ${f.killSec.toFixed(1)} 秒，含现有 ${f.supportTowers} 座哨塔）`;
+  return `预计可拦截狼群（约 ${f.killSec.toFixed(1)} 秒）`;
+ }
+ if(f.supportTowers>0)return `预计无法拦截（含现有 ${f.supportTowers} 座哨塔合计伤害 ${f.totalDamage.toFixed(1)}/${RAID_WOLF_HP}，狼群剩余生命 ${f.remainingHp.toFixed(1)}）`;
+ return `预计无法拦截（预计伤害 ${f.damage.toFixed(1)}/${RAID_WOLF_HP}，狼群剩余生命 ${f.remainingHp.toFixed(1)}）`;
 }
 const ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
 // 居民基础步行速度：空手/前往取货 1.35，载货返程/送工地 1.15（道路倍率在此之上相乘）。

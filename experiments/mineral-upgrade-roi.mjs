@@ -42,8 +42,7 @@ function paired(s,root,upgrade,tools,caseName){
  sim.resources.tools=tools;sim.resources.toolWear=0;
  sim.resources[s.good]=caseName==="saturated"?100:0;
  const stop=api.execute({type:'setStopAt',buildingId:b.id,value:caseName==='saturated'?0:100});
- if(s.type==='mine')assert.ok(stop.ok);
- else assert.equal(stop.code,'blocked','quarry unexpectedly gained stock-stop policy');
+ assert.ok(stop.ok,JSON.stringify(stop));
  let pitIds=null;
  if(s.type==='stonePit'){
   const width=api.observe().world?.width??22;
@@ -55,10 +54,6 @@ function paired(s,root,upgrade,tools,caseName){
  if(caseName==='saturated'){
   const reason=batch.status().reason;
   for(let i=0;i<500;i++)batch.tick();
-  if(s.type==="stonePit"){
-   assert.equal(reason,null);assert.ok(batch.lots().length>0);
-   return {construction,caseName,tools,upgrade,reason,produced:batch.lots().reduce((n,l)=>n+l.produced,0),wear:sim.resources.toolWear,initialRemaining:initial,remaining:remaining()};
-  }
   assert.equal(reason,'stockReached');assert.deepEqual(batch.lots(),[]);
   assert.equal(sim.resources.toolWear,0);assert.equal(remaining(),initial);
   return {construction,caseName,tools,upgrade,reason,produced:0,wear:0};

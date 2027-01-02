@@ -714,10 +714,11 @@ function gameApiExecute(action){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
   const b=v.b;
   if(siteStockKey(b.type)==null)return gameApiFail('该建筑没有库存停产线','blocked');
-  const raw=action.value;
+  const raw=action.value,prior=b.stopAt;
   if(raw===null||raw==='auto')b.stopAt=undefined;
   else if(gameApiNumber(raw)&&raw>=0)b.stopAt=raw;
   else return gameApiFail('value 须为非负数、null 或 auto','badArguments');
+  if(prior!==b.stopAt)markDispatchDirty('gameApi.setStopAt');
   refreshHUD();
   return {ok:true,result:{buildingId:b.id,stopAt:b.stopAt??null}};
  }
@@ -874,7 +875,9 @@ function gameApiExplain(target){
    }
   }
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
-  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:siteFacts?siteFacts(b)?.[3]||'':''};
+  const detail=siteFacts(b,building.production,building.exteriorAccess);
+  building.diagnosis=detail[4];
+  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:detail[3]||''};
  }
  if(target&&typeof target==='object'&&target.building!==undefined){
   const type=target.building;

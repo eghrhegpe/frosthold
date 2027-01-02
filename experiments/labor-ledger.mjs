@@ -54,7 +54,7 @@ function classify(token,blocked,cancelled,failed) {
  if(token.state==='idle')return 'idle';
  return 'other';
 }
-export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null}={}) {
+export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null,onActorTime=null}={}) {
  const periods=[],events=[],identities=new WeakMap(),actors=new Map(),harvest=new WeakMap();
  let actorSeq=0,sequence=0,sim,active=null,tick=null,fuelBefore=0,heatDemand=0,period=null;
  const initialLots=new Set(), producedLots=new Set();
@@ -112,12 +112,15 @@ export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null}=
    tick.seen.add(v);const job=v.job,lot=v.lot;
    const token={v,ready,state:v.state,job,lot,x:v.x,z:v.z,role:roleOf(v,v.state,job,lot),retry:v.state==='idle'&&(v.retryAt||0)>sim.gameTime&&!!v.lastBlockReason,wander:v.state==='idle'&&!!v.wandering,pickupYoung:!!lot&&sim.gameTime-lot.since<.75,failed:false};
    token.sourceAudit=sourceObserver?.begin(sim,v,token)??null;
+   // Receipts clear/mutate the lot before actorEnd: retain the original input recipient.
+   if(onActorTime)token.inputBuilding=lot?.dest??lot?.mill;
    active=token;return token;
   },
   actorEnd(v,token,blocked,cancelled){
    fail(active===token&&token.v===v,'actor branch receipt mismatch');
    const dt=tick.dt, distance=Math.hypot(v.x-token.x,v.z-token.z);token.moved=distance>1e-10;
    const k=classify(token,blocked,cancelled,token.failed);
+   onActorTime?.({token,kind:k,dt});
    if(token.ready&&k==='other')period.unknown++;
    increment(period.counts,k,dt);if(token.ready){increment(period.readyCounts,k,dt);tick.readyCount++;}
    const actor=id(v);const row=period.byActor[actor]??=(blank());increment(row,k,dt);increment(actors.get(actor).time,k,dt);

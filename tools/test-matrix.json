@@ -716,6 +716,14 @@
         ],
         [
           "node",
+          "tests/quarry-stock-stop.mjs"
+        ],
+        [
+          "node",
+          "tests/building-economy-diagnosis.mjs"
+        ],
+        [
+          "node",
           "tests/verify_frost_r5.mjs"
         ],
         [

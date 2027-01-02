@@ -52,7 +52,7 @@ node tests/game-api.mjs
 node tests/dispatch-cache-parity.mjs
 ```
 
-本轮测试：`tests/core.mjs` 526/526 通过；`tests/game-api.mjs` 23 通过；`tests/dispatch-cache-parity.mjs` 通过。
+合并最新 `origin/main`（92 模块构建）后复跑：20 秒 production on 为 2,674 ms、`findPath` 168 次，快照/状态哈希仍与修复前一致；`tests/core.mjs` 526/526 通过；`tests/game-api.mjs` 23 通过；`tests/dispatch-cache-parity.mjs` 通过；`tests/building-economy-diagnosis.mjs` 通过。
 
 ## 未解决风险
 
