@@ -267,7 +267,7 @@ function buildingFact(key){
  if(key==='road')return `移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%`;
  if(key==='stoneRoad')return `移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%`;
  if(key==='watch'){const st=watchStatsFor('wooden');return `射程 ${st.range} 格 · 每秒伤害 ${st.dps}`}
- if(key==='market')return `效率 +${Math.round(MARKET_YIELD_BONUS*100)}% · 半径 ${MARKET_RADIUS} 格`;
+ if(key==='market')return `最多 3 名小贩 · 推车速度 ×${MARKET_CART_SPEED_MULT}`;
  if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
  if(key==='well')return `半径 ${IRRIGATION_RADIUS} 格 · 灌溉产量 ×${IRRIGATION_YIELD_MULT}`;
  const def=buildingDefs[key];if(!def)return '';

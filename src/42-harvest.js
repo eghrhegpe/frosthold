@@ -66,7 +66,7 @@ function collectLot(v){
  v.cargo.visible=true;
  v.cargo.children.forEach((o,i)=>o.visible=i===['wood','food','stone'].indexOf(dropShape(l.kind)));
  syncDrops();
- sendVillager(v,1.8,1.8,'return');
+ sendVillager(v,1.8,1.8,'return',villagerUsesCart(v)?v.job:null);
 }
 function finishLot(v){
  markDispatchDirty('finishLot');

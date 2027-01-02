@@ -9,7 +9,7 @@
 //    仓库不产出、不招人；未完工不计容量。R5 起拆除前若仍有食物/原粮存量会像粮仓一样拦截
 //    （见 30-bootstrap-input.js），清空后才可拆；旧的「存量回归中央堆场」路径只在空仓时成立。
 //  * market 1 岗位：完工且 workers 名册非空（已分配小贩，含正在前往岗位者）即视为在岗；
-//    各市集的服务半径内的居民计入覆盖。覆盖居民的非工具产量 nonToolYieldMult +MARKET_YIELD_BONUS。
+//    各市集的服务半径内的居民计入覆盖。覆盖范围用于营养分发。
 //    R4 只做效率加成；R5 另经 p2.marketNutritionExtra() 给健康目标加可复算的营养分发项
 //    （覆盖比例×品类多样性，见 _analysis/r5-market.md），不引入按居民的品类分配模型。
 //    yieldMult 是 11 文档明确的生产接线点，且默认无市集时倍率严格为 1。
@@ -19,7 +19,7 @@
 // 每座仓库容量由 buildingDefs.barn.storageCapacity 单点定义；35-hud.js 的 barnCapacity 仅为派生别名；粮仓支持原地扩容变体。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
 function marketRadius(b){return b.variant===marketUpgrade.variant?marketUpgrade.radius:MARKET_RADIUS}
-const MARKET_YIELD_BONUS=0.05;   // 被在岗市集覆盖的居民，采集/生产周期产出 +5%
+const MARKET_YIELD_BONUS=0; // 观测接口保留该字段，市集收益改由实际运输产生
 // R5 多品类分发：在岗市集按「覆盖人口比例 × 当前食物品类多样性」给全村平均营养满足率
 // 一个小幅加成，上限 MARKET_NUTRITION_BONUS（全覆盖且四类食物都有库存时）。
 // 只作用于 15 的健康目标，不改 foodTypes / nutritionRate 语义；无在岗市集、无覆盖、
@@ -86,22 +86,22 @@ p2.jobs[MARKET_JOB_TYPE]={
   work(v){if(v)v.wait=0;return true},
 };
 
-// ── 产出加成：仅被在岗市集覆盖的居民 +5%；由 12-p2-tools 的 nonToolYieldMult 显式乘入。 ──
-function marketYieldFactor(v){
-  return isMarketCovered(v)?1+MARKET_YIELD_BONUS:1;
+const MARKET_CART_SPEED_MULT=2.5;
+function marketYieldFactor(){
+  return 1+MARKET_YIELD_BONUS;
 }
 
 // ── UI：建造条按钮 / 建造页新行 / 生产与人员页白名单 / 总览追加行（不新增 statCard） ──
 p2.addBuildButton('barn','📦 仓库 · 30木10石');
-p2.addBuildButton('market','🏪 市集 · 25木5石');
+p2.addBuildButton('market','🏪 市集 · 7木3石');
 
 p2.pages.newBuild.push(
   ['barn','仓库','30 木材 + 10 石料',`3×3 独立仓库，无需岗位；每座完工新增一处 ${buildingDefs.barn.storageCapacity} 容量的独立食物仓，全村食物上限同步 +${buildingDefs.barn.storageCapacity}。`],
-  ['market','市集','25 木材 + 5 石料','3×3 市集，1 个岗位；小贩在岗时半径 8 格内居民采集/生产效率 +5%，并按覆盖比例与食物品类多样性小幅提升营养满足。']
+  ['market','市集','7 木材 + 3 石料','3×3 市集，最多 3 个搬运岗位。小贩推车搬运，移动速度为普通搬运的 2.5 倍。']
 );
 // 并入「生产建筑管理」与居民页「生产岗位分配」白名单（p2.isProductive）。
 p2.pages.productionTypes.push(MARKET_JOB_TYPE);
-p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，服务范围内居民的采集/生产效率 +5%；并按覆盖人口比例与食物品类多样性小幅提升营养满足（见总览「仓储与市集」行）。';
+p2.pages.productionDesc[MARKET_JOB_TYPE]='小贩用手推车快速搬运待收物资。服务范围仍用于营养分发。';
 
 p2.pages.overviewLines.push(function(){
   const c=marketCoverage();

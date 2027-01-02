@@ -1063,6 +1063,18 @@ function stepVillagers(dt){
 }
 function stepVillagersImpl(dt){
  const board={};
+ // Give staffed carts first claim before general labor picks up the same lots.
+ if(workOptions.haul&&groundLots.length){
+  const tried=new Set();
+  for(const v of villagers){
+   const market=v.job;
+   if(v.state!=='working'||market?.type!=='market'||market.active===false||market.removed)continue;
+   if(offerPickup(v,groundLots,tried,false)){
+    v.job=market;
+    invalidateDispatchRoleCounts();
+   }
+  }
+ }
  for(const v of villagers){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
@@ -1076,6 +1088,7 @@ function stepVillagersImpl(dt){
   });
    if(ripe.length)assignProduction(v,ripe,true);
   }
+  if(v.job?.removed&&villagerUsesCart(v)){leaveStation(v);v.job=null;invalidateDispatchRoleCounts();}
   if(v.job?.removed)interruptTask(v,'removed');
   else if(v.job?.active===false)interruptTask(v,'pause');
   if(v.state==='idle'){
@@ -1099,7 +1112,7 @@ function stepVillagersImpl(dt){
   }
   if(v.state==='toPickup'||v.state==='toSupply'||v.state==='toSite'||v.state==='toBuild'||v.state==='toWork'||v.state==='toRock'||v.state==='toRoad'||v.state==='return'){
    if(!routeOpen(v))rerouteTrip(v);
-   else if(moveAlongPath(v,dt,v.state==='return'||v.state==='toSite'?WALK_SPEED_LOADED:WALK_SPEED_EMPTY)){
+   else if(moveAlongPath(v,dt,(v.state==='return'||v.state==='toSite'?WALK_SPEED_LOADED:WALK_SPEED_EMPTY)*(villagerUsesCart(v)?MARKET_CART_SPEED_MULT:1))){
     if(v.state==='toPickup')collectLot(v);
     else if(v.state==='toSupply'){
      const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';invalidateDispatchRoleCounts();bumpWorkStationStateEpoch();continue}
@@ -1152,8 +1165,14 @@ function stepVillagersImpl(dt){
      if(v.lot?.mill&&(v.lot.mill.removed||v.lot.mill.active===false)){
       rerouteTrip(v);continue;
      }
+     const market=villagerUsesCart(v)?v.job:null;
      finishLot(v);
      p2.finishReturn(v);
+     if(market&&!market.removed&&market.active!==false&&market.workers.length<jobLimit(market)
+        &&roleWorkers('market').length<(roleCaps.market??Infinity)){
+      market.workers.push(v);v.job=market;v.state='working';v.wait=0;
+      invalidateDispatchRoleCounts();
+     }
     }
    }
   }
@@ -1337,8 +1356,7 @@ function stepVillagersImpl(dt){
   // The outfit is parented to the head: its local offset stays fixed.
   // Rise over the supporting foot, settle when the feet are spread.
   const loaded=v.cargo.visible&&!working;
-  // 小推车仅在 villagerUsesCart(v) 为真时启用；当前默认徒手搬运，保留模型给未来专业物流阶段。
-  const pushing=loaded&&!!v.cart&&villagerUsesCart(v);
+  const pushing=!!v.cart&&villagerUsesCart(v);
   if(v.cart)v.cart.visible=pushing;
   const gait=moving?Math.sin(v.stride):0,pass=moving?Math.cos(v.stride):0;
   const bob=moving?pass*pass*(pushing?.012:loaded?.018:.031):Math.sin(v.phase*.7)*.009;
