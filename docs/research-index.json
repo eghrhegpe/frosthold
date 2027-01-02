@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "14c34bac2befbc64b9ad675418c55a8e816e375e",
+  "snapshotCommit": "b102c720b72635cdf87b2b997931aac3f5b97eb6",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -2779,6 +2779,137 @@
         "industrial-warehouse-food-pickup-precheck-scope",
         "f3-20s-multiround-median",
         "quick-test-plan-preexisting-selector-mismatch"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-f3-task-funnel",
+      "kind": "experiment",
+      "status": "production",
+      "implementation": "production",
+      "scope": "F3 36x36 合法 32 人存档 t9150；20 秒窗口食物拾取任务漏斗、CPU profile 与 dispatch 读缓存共享交付可行性结果；含裸预检查基线与生产共享缓存后的三次重复计时/探针/快照对拍",
+      "codeCommit": "b102c720b72635cdf87b2b997931aac3f5b97eb6",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "b102c720b72635cdf87b2b997931aac3f5b97eb6",
+      "report": "docs/perf-f3-task-funnel-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/f3-task-funnel.mjs",
+        "experiments/perf/f3-search-opt.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/wilderness/f3-mid719-32.json",
+          "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb",
+          "bytes": 396494
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-f3-task-funnel/summary-pre-memo.json",
+          "sha256": "a4148d8594bb75c42992a08be1060d46d57979f100992f484ad5b3e8c3ef276e",
+          "bytes": 3375
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-task-funnel/summary.json",
+          "sha256": "520af3556fb6d133a6712d5bd8d8293e757f29efc13288da2d8739bd76ef11ed",
+          "bytes": 3367
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck+memo-off-1.json",
+          "sha256": "37a79d088b12b2bbc6b5bd52a0a5bb6406a162945a07ef85837f53bb37b43104",
+          "bytes": 1050
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck+memo-off-2.json",
+          "sha256": "274442bdec88d33dc57d4a0c9aa3ab1343bb0354c144595fd9084ce6899dabf3",
+          "bytes": 1050
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck+memo-off-3.json",
+          "sha256": "5a2631b275976656e6590a731900040cc0b6f89a535f6185a3bb5fed6bc99ed7",
+          "bytes": 1050
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck-off-1.json",
+          "sha256": "b5680e8472e333aa4ba185f5a8ff348d30f65fcbde9ae0c3b48357f15a089a0a",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck-off-2.json",
+          "sha256": "2306d472f07eb9c8af9321ada1c16669bfb4e3ec9dc46c8a2371e7eb8805b193",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/precheck-off-3.json",
+          "sha256": "f0f41e3052db717621e16026a6e5efd53e1d261d1bf133bafb02692ed6f4b617",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/production-off-1.json",
+          "sha256": "e1d3884817244100a2570addfb089a608cfc22e06ee7cbfa80cb1925546664fc",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/production-off-2.json",
+          "sha256": "5dde0f481cca72a250f29545642cca401c99743ff50166b7a4955545757d9622",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/production-off-3.json",
+          "sha256": "879b7106a16abd20768a0bc85199c2e57b9bc2c96ede325052b8af42470c6756",
+          "bytes": 1045
+        },
+        {
+          "path": "experiments/fixtures/perf-f3-pickup-memo/production-on.json",
+          "sha256": "0d68c734adfc3887e077a4a729861c285aa95247616aedd986a5f338f4df979a",
+          "bytes": 1396
+        }
+      ],
+      "runParams": {
+        "seconds": 20,
+        "seed": 719,
+        "memo": [
+          "off",
+          "shared"
+        ],
+        "repeats": 3,
+        "probe": [
+          "off",
+          "on"
+        ]
+      },
+      "keyFindings": {
+        "preMemoPrecheckCalls": 57657,
+        "preMemoReachableCalls": 115379,
+        "uniqueTickLotKeys": 9301,
+        "uniqueLotKeys": 320,
+        "uniqueTicks": 30,
+        "maxPrecheckRepeatPerTickLot": 26,
+        "maxPrecheckRepeatPerLot": 185,
+        "preMemoMedianAdvanceMs": 2711,
+        "productionMedianAdvanceMs": 1717,
+        "productionAdvanceDeltaPct": -36.7,
+        "productionSpeedupVsOriginalBaseline": 11.9,
+        "productionReachableCalls": 26067,
+        "productionPrecheckCalls": 13001,
+        "findPathCallsAfter": 168,
+        "findPathMsAfter": 10.5,
+        "snapshotHashEqual": true,
+        "stateDigestEqual": true
+      },
+      "notes": [
+        "CPU profile 剩余热点：stockpileApproach 272.5ms、reachableApproachPruned 262.6ms、offerPickupScan 166.6ms、workSpots 160ms；预检查的交付可行性是批次共享事实。",
+        "生产修复复用 memoDispatchRead 键 foodPickupApproach:<lot.id>，any markDispatchDirty 清空；reserveLot 保留最终 stockpileApproach 校验，不占仓、不改顺序。",
+        "三次 20 秒无探针：裸预检查 2697/2711/2742ms 中位 2711ms；共享缓存生产版 1658/1717/1726ms 中位 1717ms（-36.7%）；所有版本快照 SHA 75e02b7c... 与状态摘要 e8cb0e2e... 一致。",
+        "漏斗：预检查 stockpileApproach 57657→13001（-77.5%，null 57643→12987，ok 均为14），reachableApproach 115379→26067（-77.4%），workSpots 57821→13165，freeStation 461713→104465。",
+        "首次测量 f3-search-opt variant=precheck 时 precheckTransform 在生产源码上重复插入裸预检查导致 reachableCalls 多23；改为检测 foodPickupApproachAvailable 幂等后与漏斗一致。"
+      ],
+      "unresolved": [
+        "dispatch-dirty-coverage-static-audit",
+        "industrialsupply-construction-forestry-funnels",
+        "test-plan-orphan-workshop-production-utilization",
+        "production-target-projection-fixture-mismatch"
       ],
       "supersedes": [],
       "supersededBy": []
