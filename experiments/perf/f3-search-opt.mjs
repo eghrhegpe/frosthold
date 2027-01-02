@@ -231,6 +231,7 @@ const searchOptTransform = src => {
 // A 专项根因修复候选：在 offerPickupScan 里先确认食物批次存在可交付站位，再算 pickupRoute。
 // 对应 reserveLot 的食物分支（无 dest/mill 时 stockpileApproach 必须非空），不改认领与派工规则。
 const precheckTransform = src => {
+  if (src.includes('foodPickupApproachAvailable(l)')) return src;
   const re = /^([ \t]*)const ap=pickupRoute\(v,l\);\n([ \t]*)if\(ap&&reserveLot\(v,l,ap\.path\)\)return true;$/gm;
   let count = 0;
   const out = src.replace(re, (m, ind) => {
@@ -241,6 +242,19 @@ const precheckTransform = src => {
   });
   if (count === 0 && src.includes("Match reserveLot's food destination gate before paying for A*.")) return src;
   if (count < 2) throw new Error('offerPickupScan pickupRoute anchors missing: ' + count);
+  return out;
+};
+
+// 候选：同一 dispatch tick 内共享食物交付可行性结果；markDispatchDirty 会清空该缓存。
+const pickupMemoTransform = src => {
+  const re = /^([ \t]*)if\(l\.foodKind&&!l\.dest&&!l\.mill&&!stockpileApproach\(\{x:l\.x,z:l\.z,lot:l\}\)\)continue;$/gm;
+  let count = 0;
+  const out = src.replace(re, (m, ind) => {
+    count++;
+    return ind + "if(l.foodKind&&!l.dest&&!l.mill&&!memoDispatchRead('foodPickupApproach:'+l.id,()=>stockpileApproach({x:l.x,z:l.z,lot:l})))continue;";
+  });
+  if (count === 0 && src.includes('foodPickupApproachAvailable(l)')) return src;
+  if (count !== 2) throw new Error('expected 2 food precheck anchors for memo, got ' + count);
   return out;
 };
 
@@ -280,6 +294,7 @@ const sourcePatch = (src, sandbox) => {
   else {
     out = searchOptTransform(out);
     if (variant === 'precheck' || variant === 'precheck+heap') out = precheckTransform(out);
+    if (variant === 'precheck+memo') out = pickupMemoTransform(out);
   }
   return out;
 };

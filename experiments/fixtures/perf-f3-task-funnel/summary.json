@@ -1,0 +1,180 @@
+{
+  "kind": "frosthold-f3-task-funnel",
+  "seconds": 20,
+  "seed": 719,
+  "memoMode": "shared",
+  "fixture": {
+    "path": "f3-mid719-32.json",
+    "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb"
+  },
+  "map": "36x36",
+  "runtime": {
+    "bootMs": 250,
+    "advanceMs": 2315,
+    "totalMs": 2712
+  },
+  "stockpileApproach": {
+    "calls": 13036,
+    "precheckCalls": 13001,
+    "precheckNull": 12987,
+    "precheckOk": 14,
+    "precheckMs": 938,
+    "otherCalls": 35,
+    "otherNull": 0,
+    "otherOk": 35,
+    "otherMs": 66,
+    "lotFakeCalls": 21,
+    "villagerCalls": 14,
+    "uniqueKeys": 9301,
+    "maxRepeat": 5,
+    "repeatedKeys": 2446,
+    "uniqueLotKeys": 320,
+    "maxLotRepeat": 42,
+    "repeatedLotKeys": 317,
+    "uniqueTicks": 30
+  },
+  "reachableApproach": {
+    "calls": 26067,
+    "prunedCalls": 26067,
+    "reachableMs": 361.2,
+    "prunedMs": 278.3,
+    "stats": null
+  },
+  "workSpots": {
+    "calls": 13165,
+    "ms": 75.5
+  },
+  "freeStation": {
+    "calls": 104465,
+    "ms": 174.2
+  },
+  "pickupEligibleLots": {
+    "calls": 539,
+    "totalReturned": 168170,
+    "empty": 0
+  },
+  "pickupRoute": {
+    "calls": 21,
+    "nonNull": 21
+  },
+  "reserveLot": {
+    "calls": 21,
+    "ok": 21,
+    "fail": 0
+  },
+  "entries": {
+    "offerPickup": {
+      "calls": 350,
+      "truthy": 21,
+      "falsy": 329
+    },
+    "offerPickupScan": {
+      "calls": 350,
+      "truthy": 21,
+      "falsy": 329
+    },
+    "offerConstruction": {
+      "calls": 0,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "offerSiteSupply": {
+      "calls": 0,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "offerRoadJob": {
+      "calls": 0,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "assignProduction": {
+      "calls": 1215,
+      "truthy": 11,
+      "falsy": 1204
+    },
+    "chooseIdleTask": {
+      "calls": 1233,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "assignIdle": {
+      "calls": 1793,
+      "truthy": 32,
+      "falsy": 1761
+    },
+    "productionQueue": {
+      "calls": 1215,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "productionQueueImpl": {
+      "calls": 1215,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "forestryCandidates": {
+      "calls": 135,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "forestryPlan": {
+      "calls": 132,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "lumberApproach": {
+      "calls": 129,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "validTree": {
+      "calls": 14,
+      "truthy": 14,
+      "falsy": 0
+    },
+    "forestWork": {
+      "calls": 208,
+      "truthy": 208,
+      "falsy": 0
+    },
+    "memoForestWork": {
+      "calls": 218,
+      "truthy": 218,
+      "falsy": 0
+    },
+    "buildingApproach": {
+      "calls": 3,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "buildingWorkerApproachPruned": {
+      "calls": 0,
+      "truthy": 0,
+      "falsy": 0
+    },
+    "findPath": {
+      "calls": 168,
+      "truthy": 0,
+      "falsy": 0
+    }
+  },
+  "dispatchStats": null,
+  "idleFacts": null,
+  "start": {
+    "time": 9150,
+    "pop": 32,
+    "cap": 32
+  },
+  "end": {
+    "time": 9170,
+    "pop": 32,
+    "cap": 32,
+    "food": 258.65,
+    "wood": 658,
+    "stone": 6,
+    "tools": 13
+  },
+  "snapshotSHA": "75e02b7ceb127df8b13bcf5e0dcc6f56ae62d270fb6d2565e866e7dfbfde3791",
+  "stateDigest": "e8cb0e2e1bd2ca3607c26b0c503b4de193c0395a887c178e2faed35fa0967c6c"
+}

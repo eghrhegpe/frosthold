@@ -229,6 +229,11 @@ function hasRoom(l){
  const key='hasRoom:'+dispatchArrayId(l);
  return memoDispatchRead(key,()=>hasRoomScan(l));
 }
+// 食物交付可行性只依赖批次位置与当前仓储/占用状态；同一 dispatch 读作用域内复用结果，
+// 任何认领/容量/空间写入都会经 markDispatchDirty 清空缓存，reserveLot 仍做最终实时校验。
+function foodPickupApproachAvailable(l){
+ return memoDispatchRead('foodPickupApproach:'+l.id,()=>!!stockpileApproach({x:l.x,z:l.z,lot:l}));
+}
 let reserveLotFoodPending=false;
 function reserveFoodStore(l,store){
  industrialReservedIndexRemoveLot(l);
@@ -418,7 +423,7 @@ function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
    if(!hasRoom(l))continue;
    // Food lots with no deliverable stockpile slot fail in reserveLot after A* already ran.
    // Check the same destination condition first so dead-end guesses never enter findPath.
-   if(l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}))continue;
+   if(l.foodKind&&!l.dest&&!l.mill&&!foodPickupApproachAvailable(l))continue;
    const ap=pickupRoute(v,l);
    if(ap&&reserveLot(v,l,ap.path))return true;
   }
@@ -432,7 +437,7 @@ function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
   if(l.worker||tried.has(l))continue;
   tried.add(l);
   // Match reserveLot's food destination gate before paying for A*.
-  if(l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}))continue;
+  if(l.foodKind&&!l.dest&&!l.mill&&!foodPickupApproachAvailable(l))continue;
   const ap=pickupRoute(v,l);
   if(ap&&reserveLot(v,l,ap.path))return true;
  }
