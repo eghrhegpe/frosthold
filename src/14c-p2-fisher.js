@@ -125,7 +125,11 @@ p2.jobs.fisher={
 
 p2.pages.newBuild.push(['fisher','渔夫小屋','12 木材','紧邻水域建造，2 个岗位；每有效水域格每季 1 粮、每批 1 蛋白/人，同一水域格先下单优先（含施工工地）、不重复计数，不需要鹿群或耕地']);
 p2.pages.productionTypes.push('fisher');
-p2.pages.productionDesc.fisher='每有效水域格每季1粮、每批1蛋白/人（半径 4.5 格；已计入先下单渔夫小屋（含施工工地）的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具6秒、零工具约' + toolBareDuration(6) + '秒），不改变单批产量';
+function fisheryProductionDesc(b){
+  const duration=6*buildingCycleMultiplier(b);
+  return '每有效水域格每季1粮、每批1蛋白/人（半径 4.5 格；已计入先下单渔夫小屋（含施工工地）的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具'+Number(duration.toFixed(2))+'秒、零工具约'+toolBareDuration(duration)+'秒），不改变单批产量';
+}
+p2.pages.productionDesc.fisher=fisheryProductionDesc();
 p2.pages.overviewLines.push(()=>{
   const done=buildings.filter(b=>b.type==='fisher'&&b.progress>=1);
   const cells=done.reduce((n,b)=>n+fisheryStats(b).waterCells,0);

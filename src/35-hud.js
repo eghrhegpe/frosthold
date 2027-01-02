@@ -279,7 +279,7 @@ function buildingDetails(b,facts=null){
  }
  case 'fisher':{
   const q=fisheryStats(b);
-  return [q.ready?(q.seasonRemaining?'':'等待换季'):q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
+  return [q.ready?(q.seasonRemaining?'':'等待换季'):q.reason||'水域不足',fisheryRangeText(q)+'。'+fisheryProductionDesc(b)];
  }
  case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 ${buildingDefs.woodcutter.recipe.inputs.wood} 木材，基础产出 ${buildingDefs.woodcutter.recipe.outputs.firewood} 木柴；工具仅缩短工时（正常幸福时满工具${n(12*buildingCycleMultiplier(b))}秒、徒手约${toolBareDuration(12*buildingCycleMultiplier(b))}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(industrialStockTotal('wood'))} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
@@ -291,9 +291,9 @@ function buildingDetails(b,facts=null){
  }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
-  return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，基准 ${stoneSeconds()} 秒。工具齐备 12 秒，徒手 24 秒。`];
+  return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，当前工具覆盖下基准 ${n(stoneSeconds()*buildingCycleMultiplier(b))} 秒。`];
  }
- case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
+ case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具' + n(6*buildingCycleMultiplier(b)) + '秒、徒手约' + toolBareDuration(6*buildingCycleMultiplier(b)) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
  case 'blacksmith':{
   const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
   const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';

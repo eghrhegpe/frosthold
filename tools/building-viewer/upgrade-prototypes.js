@@ -2,10 +2,7 @@
 function installUpgradePrototypes() {
   for (const [type, key, label, build, accessPoints] of [
     ['lumber', 'seedlingYard', '育苗护林小屋（预制）', seedlingYardForesterModel],
-    ['fisher', 'netShelter', '理网渔夫小屋（预制）', netShelterFisherModel],
     ['gather', 'sortingShelf', '分拣采集小屋（预制）', sortingShelfGatherModel],
-    ['mine', 'bracedShaft', '支护矿场（预制）', bracedShaftMineModel],
-    ['stonePit', 'derrickYard', '吊架采石场（预制）', derrickYardQuarryModel],
     ['tradingPost', 'coveredDock', '带顶卸货贸易站（预制）', coveredDockTradingPostModel],
     ['hunter', 'hideFrame', '晾皮狩猎小屋（预制）', hideFrameHunterModel],
     ['lumber', 'timberCollect', '林边集材小屋（预制）', timberCollectForesterModel, [
@@ -72,54 +69,6 @@ function seedlingYardForesterModel(g, { box, roofPart, gable, mats }) {
   box(.11,.032,.026,leaf,.43,.628,.875);
 }
 
-function netShelterFisherModel(g, { box, roofPart, gable, mats }) {
-  const posts = cottagePaint(0x534339), boards = cottagePaint(0x947454), teal = cottagePaint(0x43666a);
-  const gray = cottagePaint(0xadc0be), cord = cottagePaint(0xc6ab7a), tar = cottagePaint(0x394749);
-  // 木桩平台不伸出地块；维持一只船，侧棚用来理网和挂鱼，不表示额外渔区。
-  for (const x of [-.79,-.26,.26,.79]) for (const z of [-.72,.66]) box(.107,.33,.107,posts,x,.167,z);
-  for (const x of [-.77,0,.77]) box(.119,.115,1.65,posts,x,.268,-.02);
-  for (let i=0;i<10;i++) box(1.80,.082,.161,i%4===0?mats.wood:boards,0,.341,-.766+i*.169);
-
-  const cx=-.47, cz=-.273, top=1.17;
-  box(.81,.79,1.04,boards,cx,.775,cz);
-  for (const y of [.51,.70,.90,1.095]) box(.824,.033,1.052,posts,cx,y,cz);
-  for (const x of [-.857,-.081]) for (const z of [-.781,.229]) box(.077,.814,.081,posts,x,.778,z);
-  gable(.81,1.04,top,.45,.044,boards,teal,posts,cx,cz);
-  const door = createDoor({width:.31,height:.56,depth:.061,slabMaterial:posts,
-    handleMaterial:mats.gold,handleSize:.042,handleDepth:.025,handleX:.09,handleY:.27,handleZ:.052});
-  door.position.set(-.52,.381,.259); g.add(door);
-  box(.17,.129,.034,tar,-.44,1.33,.255);
-  box(.108,.047,.025,gray,-.44,1.33,.283);
-
-  for (const x of [.085,.823]) for (const z of [-.732,.252]) box(.073,.87,.073,posts,x,.812,z);
-  for (const z of [-.732,.252]) box(.826,.075,.083,posts,.454,1.222,z);
-  roofPart(box(.899,.083,1.22,teal,.454,1.35,-.238)).rotation.x=.15;
-  for (const x of [.077,.346,.612,.839]) roofPart(box(.041,.033,1.20,boards,x,1.401,-.238)).rotation.x=.15;
-
-  // 后杆挂三条带鱼尾的鱼；前桌铺方格渔网，留出取货边。
-  box(.71,.048,.049,posts,.45,1.057,-.47);
-  for (const [x,y] of [[.21,.911],[.43,.879],[.65,.91]]) {
-    box(.024,.115,.027,cord,x,1.006,-.459);
-    box(.082,.186,.044,gray,x,y,-.447);
-    box(.109,.047,.042,gray,x,y-.103,-.447);
-  }
-  for (const x of [.17,.73]) for (const z of [-.136,.276]) box(.057,.31,.055,posts,x,.533,z);
-  box(.68,.077,.49,boards,.447,.712,.078);
-  for (const x of [.28,.38,.48,.58]) box(.018,.022,.33,cord,x,.759,.081);
-  for (const z of [-.044,.044,.132,.215]) box(.39,.022,.018,cord,.435,.762,z);
-  for (const [x,z] of [[.29,-.057],[.59,.207]]) box(.039,.035,.047,mats.gold,x,.771,z);
-
-  // 船托在前沿；舷板露出中间的暗色船舱。
-  box(.56,.077,.344,posts,.412,.46,.641);
-  for (const z of [.486,.797]) box(.53,.095,.062,boards,.412,.519,z);
-  box(.101,.091,.29,boards,.134,.516,.641);
-  box(.101,.091,.29,boards,.69,.516,.641);
-  box(.36,.016,.23,tar,.411,.506,.64);
-  box(.059,.04,.26,cord,.38,.54,.642);
-  box(.25,.17,.235,cord,-.167,.463,.677);
-  box(.18,.026,.159,gray,-.17,.556,.674);
-}
-
 function sortingShelfGatherModel(g, { box, roofPart, gable, mats }) {
   const timber = cottagePaint(0x624731), clay = cottagePaint(0xb49c6f), straw = cottagePaint(0xc6a255);
   const strawEdge = cottagePaint(0xa98444), weave = cottagePaint(0xc2955f), red = cottagePaint(0xb74847);
@@ -161,90 +110,6 @@ function sortingShelfGatherModel(g, { box, roofPart, gable, mats }) {
   box(.35,.229,.31,forest,.611,.187,.676);
   box(.22,.16,.22,herb,.545,.331,.685);
   for (const [x,z] of [[.483,.76],[.647,.708],[.748,.621]]) box(.075,.072,.072,red,x,.34,z);
-}
-
-function bracedShaftMineModel(g, { box, roofPart, gable, mats }) {
-  const rock = cottagePaint(0x656267), shale = cottagePaint(0x777479), ore = cottagePaint(0x877266);
-  const timber = cottagePaint(0x634b39), iron = cottagePaint(0x40494e), roof = cottagePaint(0x815b53);
-  g.add(createSoilPad({width:1.92,depth:1.89,thickness:.085,material:mats.soil}));
-
-  // 岩壁留出真实的凹口，坑木和短轨对齐；门口只有一辆装矿石的轨道车。
-  box(1.72,.81,.49,rock,-.025,.49,-.674);
-  for (const [x,w,h] of [[-.648,.465,.885],[.555,.64,.69]]) {
-    box(w,h,.81,shale,x,.085+h/2,-.474);
-    box(w*.82,.14,.63,rock,x-.018,.155+h,-.549);
-  }
-  box(.87,.173,.79,rock,-.165,1.001,-.48);
-  box(.63,.75,.045,mats.dark,-.223,.477,-.405);
-  for (const [x,y,z,s] of [[.574,.39,-.045,.14],[.726,.49,-.071,.15],[.438,.57,-.066,.12],[-.759,.512,-.044,.156]])
-    box(s,.093,.064,ore,x,y,z).rotation.z=x*.55;
-
-  for (const x of [-.614,.179]) {
-    box(.125,1.03,.139,timber,x,.612,-.057);
-    box(.185,.112,.204,mats.stone,x,.138,-.057);
-    box(.081,.36,.093,timber,x+(x<0?.087:-.087),.941,-.013).rotation.z=x<0?-.57:.57;
-  }
-  box(.951,.13,.175,timber,-.218,1.142,-.057);
-  gable(.879,.46,1.185,.36,.075,timber,roof,timber,-.218,-.19);
-  box(.042,.21,.04,timber,.135,.955,.089);
-  box(.092,.126,.099,iron,.135,.865,.089);
-  box(.070,.070,.105,mats.gold,.135,.868,.091);
-
-  for (let i=0;i<7;i++) box(.536,.048,.088,timber,-.223,.114,-.391+i*.207);
-  for (const x of [-.368,-.078]) box(.051,.052,1.366,iron,x,.162,.23);
-  for (const x of [-.389,-.057]) for (const z of [.367,.674]) {
-    box(.068,.125,.121,iron,x,.227,z);
-    box(.074,.063,.064,mats.stone,x,.236,z);
-  }
-  box(.43,.055,.47,timber,-.223,.315,.52);
-  for (const x of [-.429,-.017]) box(.055,.194,.475,iron,x,.43,.52);
-  for (const z of [.286,.749]) box(.412,.196,.049,iron,-.223,.43,z);
-  box(.341,.073,.365,ore,-.223,.492,.52);
-  for (const [x,z] of [[-.28,.41],[-.196,.56],[-.29,.65],[-.13,.41]])
-    box(.122,.087,.104,ore,x,.556,z).rotation.y=z*2;
-  box(.048,.51,.048,timber,.653,.39,.316).rotation.z=-.35;
-  box(.248,.061,.073,mats.stone,.738,.622,.316);
-}
-
-function derrickYardQuarryModel(g, { box, roofPart, mats }) {
-  const face = cottagePaint(0x838986), shade = cottagePaint(0x686f71), block = cottagePaint(0xb0b7ad);
-  const timber = cottagePaint(0x795238), brace = cottagePaint(0x573e30), rope = cottagePaint(0xbca070);
-  g.add(createSoilPad({width:1.92,depth:1.89,thickness:.085,material:mats.soil}));
-
-  // 与黑暗的矿口区分：裸露的浅色三级岩面，石块集中在前部平整的装卸台。
-  box(1.80,.235,1.13,face,-.021,.201,-.328);
-  box(1.61,.227,.787,shade,-.113,.423,-.492);
-  box(1.41,.239,.49,face,-.18,.645,-.641);
-  for (const [x,y,z,w,d] of [[-.57,.325,-.075,.31,.41],[-.07,.323,-.155,.36,.29],[-.6,.545,-.41,.46,.36],[-.20,.772,-.641,.53,.36]])
-    box(w,.034,d,block,x,y,z);
-  box(1.67,.087,.67,shade,.028,.123,.538);
-  for (const [x,y,z,w] of [[-.59,.251,.579,.42],[-.51,.434,.577,.36],[-.048,.255,.677,.35],[.651,.258,.714,.33]]) {
-    box(w,.178,.294,block,x,y,z);
-    box(w*.77,.016,.030,face,x,y+.09,z+.068);
-  }
-
-  // 后脚落在岩台、前脚落在铺地上的双斜撑吊架，横梁上不加第二只吊钩。
-  for (const [x,z,base] of [[-.61,.27,.164],[.55,.27,.164],[-.61,-.56,.77],[.55,-.56,.536]]) {
-    const top=1.54;
-    box(.237,.093,.22,shade,x,base+.043,z);
-    box(.103,top-base,.105,timber,x,(top+base)/2,z);
-  }
-  for (const x of [-.61,.55]) {
-    box(.119,.105,.976,brace,x,1.487,-.145);
-    box(.069,.71,.087,timber,x,1.232,.084).rotation.x=-.58;
-  }
-  for (const z of [-.56,.27]) box(1.36,.13,.144,timber,-.03,1.545,z);
-  roofPart(box(.15,.112,.974,brace,.335,1.642,-.148));
-  roofPart(box(.221,.135,.185,mats.dark,.335,1.663,.365));
-  const lift=roofPart(box(.037,.717,.037,rope,.326,1.277,.374));
-  lift.userData.auditPart='hoist';
-  roofPart(box(.39,.196,.329,block,.326,.768,.374));
-  for (const x of [.166,.486]) {
-    roofPart(box(.04,.286,.036,rope,(x+.326)/2,.884,.376)).rotation.z=x<.3?-.60:.60;
-    roofPart(box(.035,.038,.338,rope,x,.667,.374));
-  }
-  box(.19,.104,.075,mats.stone,-.722,.303,.775).rotation.y=.54;
-  box(.055,.054,.374,timber,-.672,.248,.681).rotation.y=.29;
 }
 
 function coveredDockTradingPostModel(g, { box, roofPart, gable, mats }) {

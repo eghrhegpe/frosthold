@@ -56,8 +56,14 @@ const woodcutterUpgrade={action:'upgradeWoodcutter',variant:'dryingRack',label:'
  workLabel:'柴棚改造',duringWork:'施工期间照常劈柴'};
 const tailorUpgrade={action:'upgradeTailor',variant:'displayBay',label:'展衣裁缝铺',stone:2,cycleMultiplier:.8,
  workLabel:'裁缝铺改造',duringWork:'施工期间照常缝制'};
+const fisherUpgrade={action:'upgradeFisher',variant:'netShelter',label:'理网渔夫小屋',stone:3,cycleMultiplier:.8,
+ workLabel:'理网棚改造',duringWork:'施工期间按原工时生产'};
+const mineUpgrade={action:'upgradeMine',variant:'bracedShaft',label:'支护矿场',stone:4,cycleMultiplier:.8,
+ workLabel:'矿道支护',duringWork:'施工期间按原工时生产'};
+const stonePitUpgrade={action:'upgradeStonePit',variant:'derrickYard',label:'吊架采石场',stone:3,cycleMultiplier:.8,
+ workLabel:'吊架改造',duringWork:'施工期间按原工时生产'};
 const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade,
- mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade};
+ mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade};
 const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade].map(upgrade=>upgrade.action);
 function buildingCycleMultiplier(b){
  const upgrade=buildingUpgrades[b?.type];
@@ -82,7 +88,7 @@ function buildingUpgrade(b){
  return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
- if(upgrade.cycleMultiplier)return `加工周期缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
+ if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
  if(upgrade===apartmentUpgrade)return `床位 ${buildingDefs.stoneHouse.beds} → ${apartmentHouseDef.beds} 人，占地仍为 2×2`;
  if(upgrade===bakeryUpgrade)return `单次面粉补料 ${BUILDING_BUFFERS.bakery.batch} → ${upgrade.refill.flour}`;
  if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
@@ -92,7 +98,7 @@ function buildingUpgradeEffect(upgrade){
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
- if(upgrade.cycleMultiplier)return [{label:'每批加工工时',from:'100',to:String(upgrade.cycleMultiplier*100),unit:'%'}];
+ if(upgrade.cycleMultiplier)return [{label:'每批作业工时',from:'100',to:String(upgrade.cycleMultiplier*100),unit:'%'}];
  if(upgrade===apartmentUpgrade)return [
   {label:'床位',from:String(buildingDefs.stoneHouse.beds),to:String(apartmentHouseDef.beds),unit:'人'},
   {label:'整冬基础柴耗',from:(buildingDefs.stoneHouse.heatBase*FARM_SEASON_SECONDS).toFixed(2),to:(apartmentHouseDef.heatBase*FARM_SEASON_SECONDS).toFixed(2),unit:'柴'}
