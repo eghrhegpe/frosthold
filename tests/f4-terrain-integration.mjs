@@ -213,5 +213,32 @@ check('F4.T9 territory save/reload, old-save default and tampered-territory reje
  return {ownedOnReload:5,oldDefault:4,rejected:cases.map(c=>c[0])};
 });
 
+check('F4.T10 territory survey previews exact resources without unlocking or changing ownership',()=>{
+ const b=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=44&tutorial=0'}),{api}=b;
+ const s=api.surveyTerritory(1,0);
+ assert.equal(s.ok,true);assert.equal(s.territory.status,'unlockable');assert.equal(s.cells,121);
+ assert.equal(s.geography.water,28);assert.equal(s.geography.forestCells,42);assert.equal(s.geography.forestTrees,70);
+ assert.ok(s.arable.farmAnchors>0&&s.arable.plotAnchors>0);
+ assert.equal(api.observe().territory.ownedCount,4);assert.equal(api.observe().territory.ownedCells,484);
+ const rich=api.surveyTerritory(0,1);
+ assert.equal(rich.ok,true);assert.equal(rich.territory.status,'unlockable');
+ assert.equal(rich.geography.visibleRockCells,3);assert.equal(rich.minerals.stone.remaining,180);assert.equal(rich.minerals.ore.remaining,90);
+ const before=api.openingAudit();
+ assert.equal(api.observe().territory.ownedCount,4);
+ assert.equal(api.execute({type:'unlockTerritory',tx:1,tz:0}).ok,true);
+ const after=api.openingAudit();
+ for(const k of ['water','forestCells','grassCells','forestTrees','matureTrees','clearableMatureTrees','clearWood','visibleRockCells','surfaceStone']){
+  assert.equal(+(after.geography[k]-before.geography[k]).toFixed(2),s.geography[k],k);
+ }
+ assert.equal(after.geography.rockCells-before.geography.rockCells,s.geography.visibleRockCells);
+ const locked=api.surveyTerritory(-2,-2);assert.equal(locked.ok,true);assert.equal(locked.territory.status,'locked');assert.equal(locked.territory.unlockable,false);
+ assert.equal(api.surveyTerritory(2,0).code,'outOfBounds');
+ const nonF4=bootGame(2027,{search:'?new=1&seed=2027&size=22&tutorial=0'}).api.surveyTerritory(1,0);
+ assert.equal(nonF4.ok,false);assert.equal(nonF4.code,'unsupported');
+ const ownedSurvey=api.surveyTerritory(1,0);assert.equal(ownedSurvey.territory.status,'owned');assert.equal(ownedSurvey.territory.owned,true);
+ assert.equal(api.observe().territory.ownedCount,5);
+ return {preview:{forest:s.geography.forestCells,trees:s.geography.forestTrees,water:s.geography.water,shore:s.geography.shore,farmAnchors:s.arable.farmAnchors,plotAnchors:s.arable.plotAnchors},oreTerritory:{rocks:rich.geography.visibleRockCells,stone:rich.minerals.stone.remaining,ore:rich.minerals.ore.remaining},deltasMatch:true,locked:locked.territory.status};
+});
+
 console.log(`F4 INTEGRATION SUMMARY: ${passed}/${passed+failed} passed`);
 if(failed)process.exit(1);

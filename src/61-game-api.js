@@ -1226,6 +1226,72 @@ function gameApiOpeningAudit(options={}){
   population:{count:villagers.length,cap:popCap(),annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(villagers.length),2),growthBlock:growth}
  };
 }
+// F4 territory survey (read-only): preview geographic resources of any fixed
+// 11×11 territory before unlocking. It temporarily includes the target block in
+// the same canPlace/tileInOwnedTerritory checks used by real construction, then
+// restores ownership without touching revision/save state. Anchors are candidate
+// counts, not simultaneous building capacity.
+function gameApiSurveyTerritory(tx,tz){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return {ok:false,code:'unsupported',error:'仅 F4 世界支持领土预览'};
+ if(!Number.isInteger(tx)||!Number.isInteger(tz))return {ok:false,code:'badArguments',error:'surveyTerritory 需要整数领土坐标 tx tz'};
+ if(typeof f4TerritoryInBounds!=='function'||!f4TerritoryInBounds(tx,tz))return {ok:false,code:'outOfBounds',error:`领土 (${tx}, ${tz}) 超出当前地图范围`};
+ const key=tx+','+tz,owned=typeof F4_OWNED_TERRITORY_KEYS!=='undefined'&&F4_OWNED_TERRITORY_KEYS.has(key);
+ const unlockable=typeof f4TerritoryIsUnlockable==='function'&&f4TerritoryIsUnlockable(tx,tz);
+ let cells=0,water=0,shore=0,forestCells=0,grassCells=0,dryCells=0,visibleRockCells=0,surfaceStone=0;
+ let forestTrees=0,matureTrees=0,clearableTrees=0,clearWood=0;
+ const stoneCells=[],oreCells=[],targetCells=[];
+ for(const t of grid){
+  if(!t||territoryKeyAtWorld(t.wx,t.wz)!==key)continue;
+  targetCells.push(t);cells++;
+  if(t.type==='water')water++;
+  else if(t.type==='forest')forestCells++;
+  else if(t.type==='rock'){visibleRockCells++;surfaceStone+=typeof surfaceRockRemaining==='function'?surfaceRockRemaining(t):(t.rockRemaining||0);}
+  if(t.type==='grass')grassCells++;else if(t.type==='dry')dryCells++;
+  if(t.type!=='water'){
+   for(const [nx,nz] of [[t.x+1,t.z],[t.x-1,t.z],[t.x,t.z+1],[t.x,t.z-1]]){
+    const n=(nx>=0&&nx<GRID_W&&nz>=0&&nz<GRID_H)?grid[nz*GRID_W+nx]:null;
+    if(n&&n.type==='water'){shore++;break}
+   }
+  }
+  if(typeof mineralRemaining==='function'){
+   if(mineralRemaining('stonePit',t)>0)stoneCells.push(t);
+   if(mineralRemaining('mine',t)>0)oreCells.push(t);
+  }
+ }
+ for(const p of treePositions){
+  if(!p)continue;const t=grid[p.cell];if(!t||territoryKeyAtWorld(t.wx,t.wz)!==key)continue;
+  forestTrees++;if(treeStateOf(p)!=='mature')continue;matureTrees++;
+  if(!t.build){clearableTrees++;clearWood+=typeof clearingTreeWood==='function'?clearingTreeWood(p.id):0;}
+ }
+ const stoneRemaining=stoneCells.reduce((sum,t)=>sum+mineralRemaining('stonePit',t),0);
+ const oreRemaining=oreCells.reduce((sum,t)=>sum+mineralRemaining('mine',t),0);
+ let farmAnchors=0,plotAnchors=0;
+ const had=owned||typeof F4_OWNED_TERRITORY_KEYS==='undefined'?true:F4_OWNED_TERRITORY_KEYS.has(key);
+ if(!had&&typeof F4_OWNED_TERRITORY_KEYS!=='undefined')F4_OWNED_TERRITORY_KEYS.add(key);
+ try{
+  const seen=new Set();
+  for(const t of targetCells){
+   if(t.type==='water'||t.build)continue;
+   const x=Math.round(t.wx),z=Math.round(t.wz),ak=x+','+z;if(seen.has(ak))continue;seen.add(ak);
+   for(const type of ['farm','plot']){
+    if(!buildingDefs[type])continue;
+    let ok=false;for(const rot of [0,1,2,3])if(canPlace(type,x,z,rot)){ok=true;break}
+    if(!ok)continue;
+    if(type==='farm')farmAnchors++;else plotAnchors++;
+   }
+  }
+ }finally{
+  if(!had&&typeof F4_OWNED_TERRITORY_KEYS!=='undefined')F4_OWNED_TERRITORY_KEYS.delete(key);
+ }
+ return {ok:true,terrainVersion:TERRAIN_VERSION,
+  territory:{tx,tz,key,owned,unlockable,status:owned?'owned':unlockable?'unlockable':'locked'},
+  cells,
+  geography:{water,shore,forestCells,grassCells,dryCells,grassAndDry:grassCells+dryCells,visibleRockCells,
+   surfaceStone:gameApiRound(surfaceStone,2),forestTrees,matureTrees,clearableMatureTrees:clearableTrees,clearWood:gameApiRound(clearWood,2)},
+  arable:{farmAnchors,plotAnchors,note:'农田/耕地候选锚点数量，用正式 canPlace 扫描；不是可同时建设数量，锚点可能重叠'},
+  minerals:{stone:{depositCells:stoneCells.length,remaining:gameApiRound(stoneRemaining,2)},ore:{depositCells:oreCells.length,remaining:gameApiRound(oreRemaining,2)}},
+  unlock:{cost:{wood:0,stone:0,population:0},note:'当前为免费技术基线；无木材/石料消耗，无人口门槛'}};
+}
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
@@ -1274,6 +1340,7 @@ const GameAPI={
  sites(type,limit){return gameApiReadFarmCache(gameApiSites,type,limit)},
  siteCount(type){return gameApiReadFarmCache(gameApiSiteCount,type)},
  openingAudit(options){return gameApiReadFarmCache(()=>gameApiOpeningAudit(options||{}))},
+ surveyTerritory(tx,tz){return gameApiSurveyTerritory(tx,tz)},
  executeBatch(actions){
   if(!Array.isArray(actions))return {ok:false,error:'actions 必须是数组',code:'badArguments',mode:'partial_sequential',rolledBack:false,completed:0,results:[]};
   const results=[];
