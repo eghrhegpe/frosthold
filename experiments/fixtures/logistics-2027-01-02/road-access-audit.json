@@ -1,0 +1,1358 @@
+{
+  "generatedAt": "2027-01-02T12:44:37.720Z",
+  "method": {
+    "roadNode": "t.road (completed; wood/stone/bridge; excludes roadSite)",
+    "connectivity": "4-neighbour",
+    "mainRoadNetwork": "road component touching hall boundary cells (equal or 4-adjacent)",
+    "buildingAccessCells": "declared buildingAccessCells(b,cargo) when accessPoints exists; otherwise buildingAccessBoundaryCells(b) geometry only",
+    "strictRoadAccess": "access cell is a road tile or 4-adjacent to a main-road tile"
+  },
+  "saves": [
+    {
+      "id": "f4-medium-32p",
+      "file": "experiments/fixtures/f4-medium/seed2027-32-baseline.json",
+      "note": "本轮 32 人合法 F4 中型基线（无道路）",
+      "grid": [
+        44,
+        44
+      ],
+      "population": 32,
+      "roadsCompleted": 0,
+      "roadsStone": 0,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 0,
+      "mainComponents": 0,
+      "strayComponents": 0,
+      "mainRoadTiles": 0,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": false,
+      "componentDetails": [],
+      "logisticsTotal": 0,
+      "logisticsConnectedToMainRoad": 0,
+      "logisticsTouchingAnyRoad": 0,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [],
+      "byType": {
+        "mill": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "legal-77p-highdensity",
+      "file": "experiments/fixtures/legal-growth-77-highdensity/final-save.json",
+      "note": "合法 22×22 高密度成长终局",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 89,
+      "roadsCompleted": 12,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 2,
+      "mainComponents": 1,
+      "strayComponents": 1,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 4,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        },
+        {
+          "tiles": 4,
+          "touchesHall": false,
+          "stone": 0,
+          "sample": [
+            [
+              11,
+              20
+            ],
+            [
+              11,
+              21
+            ],
+            [
+              10,
+              21
+            ],
+            [
+              9,
+              21
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 6,
+      "logisticsConnectedToMainRoad": 2,
+      "logisticsTouchingAnyRoad": 2,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 4,
+          "connectedToMain": 2,
+          "touchesAnyRoad": 2
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 55,
+          "type": "granary",
+          "label": "granary",
+          "x": 4,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 2,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 77,
+          "type": "granary",
+          "label": "granary",
+          "x": -2,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 1,
+          "roadAdjacent4": 3,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 100,
+          "type": "granary",
+          "label": "granary",
+          "x": -5,
+          "z": -6,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 102,
+          "type": "warehouse",
+          "label": "warehouse",
+          "x": -5,
+          "z": 10,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 9,
+          "walkableCells": 9,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 131,
+          "type": "granary",
+          "label": "granary",
+          "x": -6,
+          "z": -9,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "legal-77p-lowdensity",
+      "file": "experiments/fixtures/legal-growth-50-100/final-save.json",
+      "note": "合法 22×22 成长终局",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 77,
+      "roadsCompleted": 12,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 2,
+      "mainComponents": 1,
+      "strayComponents": 1,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 4,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        },
+        {
+          "tiles": 4,
+          "touchesHall": false,
+          "stone": 0,
+          "sample": [
+            [
+              11,
+              20
+            ],
+            [
+              11,
+              21
+            ],
+            [
+              10,
+              21
+            ],
+            [
+              9,
+              21
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 6,
+      "logisticsConnectedToMainRoad": 2,
+      "logisticsTouchingAnyRoad": 2,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 4,
+          "connectedToMain": 2,
+          "touchesAnyRoad": 2
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 55,
+          "type": "granary",
+          "label": "granary",
+          "x": 4,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 2,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 77,
+          "type": "granary",
+          "label": "granary",
+          "x": -2,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 1,
+          "roadAdjacent4": 3,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 100,
+          "type": "granary",
+          "label": "granary",
+          "x": -5,
+          "z": -6,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 102,
+          "type": "warehouse",
+          "label": "warehouse",
+          "x": -5,
+          "z": 10,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 9,
+          "walkableCells": 9,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 131,
+          "type": "granary",
+          "label": "granary",
+          "x": -6,
+          "z": -9,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pop53-stable3y",
+      "file": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+      "note": "合法 50 人口线稳定存档",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 53,
+      "roadsCompleted": 8,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 1,
+      "mainComponents": 1,
+      "strayComponents": 0,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 3,
+      "logisticsConnectedToMainRoad": 2,
+      "logisticsTouchingAnyRoad": 2,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 2,
+          "connectedToMain": 2,
+          "touchesAnyRoad": 2
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 55,
+          "type": "granary",
+          "label": "granary",
+          "x": 4,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 2,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 77,
+          "type": "granary",
+          "label": "granary",
+          "x": -2,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 1,
+          "roadAdjacent4": 3,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pop50-reached",
+      "file": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+      "note": "合法 50 人口线到达存档",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 50,
+      "roadsCompleted": 8,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 1,
+      "mainComponents": 1,
+      "strayComponents": 0,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 3,
+      "logisticsConnectedToMainRoad": 2,
+      "logisticsTouchingAnyRoad": 2,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 2,
+          "connectedToMain": 2,
+          "touchesAnyRoad": 2
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 55,
+          "type": "granary",
+          "label": "granary",
+          "x": 4,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 2,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 77,
+          "type": "granary",
+          "label": "granary",
+          "x": -2,
+          "z": -4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 1,
+          "roadAdjacent4": 3,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pop29-legal",
+      "file": "experiments/fixtures/food-growth-50/pop29-g2-legal-save-4320.json",
+      "note": "合法 29 人存档",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 29,
+      "roadsCompleted": 8,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 1,
+      "mainComponents": 1,
+      "strayComponents": 0,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 1,
+      "logisticsConnectedToMainRoad": 0,
+      "logisticsTouchingAnyRoad": 0,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pop25-legal",
+      "file": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+      "note": "合法 25 人存档",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 25,
+      "roadsCompleted": 8,
+      "roadsStone": 6,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 1,
+      "mainComponents": 1,
+      "strayComponents": 0,
+      "mainRoadTiles": 8,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": true,
+      "componentDetails": [
+        {
+          "tiles": 8,
+          "touchesHall": true,
+          "stone": 6,
+          "sample": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        }
+      ],
+      "logisticsTotal": 1,
+      "logisticsConnectedToMainRoad": 0,
+      "logisticsTouchingAnyRoad": 0,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 3,
+          "roadAdjacent4": 4,
+          "touchesAnyRoad": true,
+          "connectedToMainRoad": true,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 16,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 1,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    },
+    {
+      "id": "warehouse-32p-12y",
+      "file": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+      "note": "32 人仓库夹具（无道路）",
+      "grid": [
+        22,
+        22
+      ],
+      "population": 32,
+      "roadsCompleted": 0,
+      "roadsStone": 0,
+      "roadsBridge": 0,
+      "roadsPending": 0,
+      "roadComponents": 0,
+      "mainComponents": 0,
+      "strayComponents": 0,
+      "mainRoadTiles": 0,
+      "strayRoadTiles": 0,
+      "mainRoadTouchesHall": false,
+      "componentDetails": [],
+      "logisticsTotal": 6,
+      "logisticsConnectedToMainRoad": 0,
+      "logisticsTouchingAnyRoad": 0,
+      "logisticsStrayOnly": 0,
+      "declaredAccessTypes": [
+        "mill"
+      ],
+      "byType": {
+        "mill": {
+          "count": 1,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "warehouse": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "barn": {
+          "count": 3,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "granary": {
+          "count": 2,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "market": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        },
+        "tradingPost": {
+          "count": 0,
+          "connectedToMain": 0,
+          "touchesAnyRoad": 0
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "label": "hall",
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 21,
+          "type": "mill",
+          "label": "mill",
+          "x": 6,
+          "z": 4,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": true,
+          "validAccessCells": 8,
+          "walkableCells": 2,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 36,
+          "type": "granary",
+          "label": "granary",
+          "x": 1,
+          "z": 7,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 38,
+          "type": "granary",
+          "label": "granary",
+          "x": -1,
+          "z": 7,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 8,
+          "walkableCells": 8,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 56,
+          "type": "barn",
+          "label": "barn",
+          "x": -5,
+          "z": 1,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 57,
+          "type": "barn",
+          "label": "barn",
+          "x": -5,
+          "z": 6,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        },
+        {
+          "id": 58,
+          "type": "barn",
+          "label": "barn",
+          "x": -5,
+          "z": -2,
+          "rot": 0,
+          "active": true,
+          "hasAccessDef": false,
+          "validAccessCells": 12,
+          "walkableCells": 12,
+          "roadOnCell": 0,
+          "roadAdjacent4": 0,
+          "touchesAnyRoad": false,
+          "connectedToMainRoad": false,
+          "touchesStrayRoadOnly": false
+        }
+      ]
+    }
+  ],
+  "baselineSites": {
+    "file": "experiments/fixtures/f4-medium/seed2027-32-baseline.json",
+    "roads": 0,
+    "legalSites": {
+      "market": {
+        "legalSites": 257,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      },
+      "warehouse": {
+        "legalSites": 257,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      },
+      "barn": {
+        "legalSites": 257,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      },
+      "granary": {
+        "legalSites": 332,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      },
+      "tradingPost": {
+        "legalSites": 257,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      },
+      "mill": {
+        "legalSites": 17,
+        "sitesTouchingRoad": 0,
+        "sitesTouchingMainRoad": 0
+      }
+    }
+  }
+}
