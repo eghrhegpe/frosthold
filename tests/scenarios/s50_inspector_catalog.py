@@ -202,6 +202,39 @@ def scenario(pw, url):
             assert page.locator('#inspectPaneUpgrade').is_visible() and page.locator('#inspectPaneInfo').is_hidden(), 'G upgrade pane'
             assert page.inner_text('#upgradeTo') == '石基住宅' and '3 人' in page.inner_text('#upgradeRows') and '5 人' in page.inner_text('#upgradeRows'), 'H upgrade rows '+page.inner_text('#upgradeRows')
             assert page.get_attribute('#upgradeBuilding', 'data-ready') in ('0', '1'), 'I ready'
+            assert page.locator('#upgradeBuilding #upgradeNote').count() == 0, 'J upgrade note outside CTA'
+            assert page.locator('#upgradeDecision #upgradeNote').is_visible(), 'K upgrade decision visible'
+            assert page.inner_text('#upgradeReadiness').strip(), 'L upgrade readiness'
+            assert '完工后' not in page.inner_text('#upgradeBuilding'), 'M CTA only action and cost'
+            # 工业堆场：概况三层（主牌/仓储占用/接收状态）+ 次级诊断；接收开关归设置页
+            assert page.evaluate("""() => { const F=window.__frost; let b=F.buildings.find(x=>x.type==='warehouse');
+              if(!b){ for(const t of F.grid){ if(t && t.type!=='water' && !t.build && !t.road && F.canPlace('warehouse',t.x,t.z,0)){ F.seedBuild('warehouse',t.x,t.z); b=F.buildings.at(-1); break; } } }
+              if(!b) return false; F.inspect(b); return true; }"""), 'N warehouse seed/inspect'
+            page.click('#inspectTabInfo')
+            page.wait_for_timeout(80)
+            wh = page.evaluate("""() => { const q=s=>document.querySelector(s); const cells=sel=>[...document.querySelectorAll(sel+' .infoCell')].map(e=>({label:e.querySelector('small')?.textContent.trim(),value:e.querySelector('b')?.textContent.trim(),sub:e.querySelector('em')?.textContent.trim()||'',off:e.classList.contains('off')}));
+              return {title:q('#inspectTitle')?.textContent.trim(), tiles:[...document.querySelectorAll('#inspectStats .statTile')].map(e=>e.querySelector('small')?.textContent.trim()),
+                tileText:q('#inspectStats')?.textContent.replace(/\\s+/g,' ').trim(), breakdownTitle:q('#inspectBreakdownTitle')?.textContent.trim(),
+                breakdownVisible:!!q('#inspectBreakdown')?.offsetParent, breakdown:cells('#inspectBreakdownRows'),
+                receivingTitle:q('#inspectReceivingTitle')?.textContent.trim(), receiving:cells('#inspectReceivingRows'),
+                detail:q('#inspectText')?.textContent.trim(), diagnostics:q('#inspectDiagnosticsBody')?.textContent.trim(),
+                metaHidden:!!q('#inspectMeta')?.hidden, controlsVisible:!!q('#warehouseControls')?.offsetParent}; }""")
+            assert wh['title'] == '工业堆场' and wh['tiles'] == ['占地', '状态', '容量'], ('O warehouse tiles', wh)
+            assert '3×3' in wh['tileText'] and '已建成' in wh['tileText'] and '60' in wh['tileText'], ('P warehouse tile values', wh)
+            assert wh['breakdownVisible'] and wh['breakdownTitle'] == '仓储占用' and [r['label'] for r in wh['breakdown']] == ['木材', '石料', '矿石'], ('Q warehouse breakdown', wh)
+            assert wh['receivingTitle'] == '接收物资' and [r['value'] for r in wh['receiving']] == ['接收中', '接收中', '接收中'], ('R warehouse receiving', wh)
+            assert '在「设置」' in wh['detail'] and '在途预留' not in wh['detail'], ('S primary detail stays concise', wh)
+            assert '在途预留' in wh['diagnostics'] and '剩余容量' in wh['diagnostics'] and '外围可走' in wh['diagnostics'], ('T diagnostics secondary', wh)
+            assert wh['metaHidden'] and not wh['controlsVisible'], ('U settings separated from overview', wh)
+            page.click('#inspectTabSettings')
+            page.wait_for_timeout(80)
+            assert page.locator('#warehouseControls').is_visible(), 'V warehouse switches belong to settings'
+            page.click('#warehouseToggles [data-warehouse-kind="ore"]')
+            page.wait_for_timeout(80)
+            recv_after = page.evaluate("""() => [...document.querySelectorAll('#inspectReceivingRows .infoCell')].map(e=>({label:e.querySelector('small')?.textContent.trim(),value:e.querySelector('b')?.textContent.trim(),off:e.classList.contains('off')}))""")
+            assert recv_after[2] == {'label': '矿石', 'value': '已停收', 'off': True}, ('W overview reflects receive setting', recv_after)
+            page.click('#warehouseToggles [data-warehouse-kind="ore"]')
+            page.wait_for_timeout(80)
             for width, height in [(1360, 800), (360, 740), (320, 568)]:
                 page.set_viewport_size(dict(width=width, height=height))
                 page.evaluate('inspectAll()')

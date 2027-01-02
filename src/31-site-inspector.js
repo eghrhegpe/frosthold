@@ -1,11 +1,43 @@
 let siteView='',inspectTab='info';
-function siteFacts(b,production=productionFacts(b),exterior=siteExteriorAccess(b)){
+function siteFactParts(b,production=productionFacts(b),exterior=siteExteriorAccess(b)){
  const facts=siteBaseFacts(b,production);
  const diagnosis=buildingEconomyDiagnosis(b,production,exterior);
- facts[3]=[facts[3],siteExteriorAccessText(exterior),buildingEconomyDiagnosisText(diagnosis)].filter(Boolean).join(' · ');
+ const diagnostics=[siteExteriorAccessText(exterior),buildingEconomyDiagnosisText(diagnosis)].filter(Boolean);
+ return {facts,diagnosis,diagnostics};
+}
+function siteFacts(b,production=productionFacts(b),exterior=siteExteriorAccess(b)){
+ const {facts,diagnosis,diagnostics}=siteFactParts(b,production,exterior);
+ facts[3]=[facts[3],...diagnostics].filter(Boolean).join(' · ');
  facts[4]=diagnosis;
  return facts;
 }
+// 概况页信息分层：主数值牌只留结论；仓储占用/接收状态结构化；道路与经营诊断降入次级折叠区。
+// 保持 siteFacts 返回值不变，供 GameAPI/既有契约继续读取完整文本。
+function siteOverviewModel(b){
+ const production=productionFacts(b),exterior=siteExteriorAccess(b);
+ const parts=siteFactParts(b,production,exterior);
+ const tiles=siteStatTiles(b);
+ const diagnosis=parts.diagnosis;
+ if(b.type==='warehouse'&&b.progress>=1&&b.upgradeProgress==null){
+  industrialWarehouseNormalize(b);
+  const total=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null),cap=industrialWarehouseCapacity();
+  const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b),n=Math.floor,def=buildingDefs.warehouse;
+  const state=b.active===false?'已暂停':(buildingInfo(b).state||'已建成');
+  const kinds=[['wood','木材'],['stone','石料'],['ore','矿石']];
+  const mainTiles=[
+   {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},
+   {label:'状态',value:state,sub:b.active===false?'运行已暂停':'无需岗位'},
+   {label:'容量',value:String(cap),sub:'已用 '+n(total)+' · 剩余 '+n(room)+(room<=1e-9?'（已满）':'')}];
+  const breakdown={title:'仓储占用',rows:kinds.map(([k,label])=>({label,value:String(n(industrialWarehouseStored(b,k))),sub:'在途 '+n(byRes[k]||0)}))};
+  const receiving={title:'接收物资',rows:kinds.map(([k,label])=>{const on=industrialWarehouseAccepts(b,k);return {label,value:on?'接收中':'已停收',off:!on}})};
+  const diagnostics=[`在途预留 ${n(reserved)} · 剩余容量 ${n(room)}`,siteExteriorAccessText(exterior),buildingEconomyDiagnosisText(diagnosis)].filter(Boolean);
+  const detail='在「设置」里分别开关木材、石材、矿石的接收；关闭接收不影响已有库存取用，无需岗位。'+(room<=1e-9?'仓容已满，暂停接收新批次。':'');
+  return {tiles:mainTiles,detail,breakdown,receiving,diagnostics,diagnosis,diagnosticsOpen:!!(exterior?.villageReachable===0||diagnosis?.category||room<=1e-9),hideMeta:true};
+ }
+ return {tiles,detail:parts.facts[3],breakdown:null,receiving:null,diagnostics:parts.diagnostics,diagnosis,
+  diagnosticsOpen:!!(exterior?.villageReachable===0||diagnosis?.category),hideMeta:false};
+}
+function siteOverviewEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function siteBaseFacts(b,facts){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
@@ -191,21 +223,48 @@ function siteStatTiles(b){
  const info=buildingInfo(b);
  return [{label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},{label:'状态',value:info.state||'已建成',sub:''},{label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];
 }
-function renderInspectStats(b){
+function renderInspectStats(b,model){
  const el=$('inspectStats');
  if(!el)return;
- const tiles=siteStatTiles(b);
+ const tiles=model?model.tiles:siteStatTiles(b);
  const html=tiles.map(t=>`<div class="statTile"><small>${t.label}</small><b>${t.value}</b>${t.sub?`<em>${t.sub}</em>`:''}</div>`).join('');
  if(el.innerHTML!==html)el.innerHTML=html;
  el.dataset.count=String(tiles.length);
+}
+function renderInspectInfoSection(sectionId,titleId,rowsId,section){
+ const box=$(sectionId),title=$(titleId),rows=$(rowsId);
+ if(!box||!title||!rows)return;
+ if(!section){box.hidden=true;title.textContent='';rows.innerHTML='';rows.dataset.count='0';return}
+ box.hidden=false;title.textContent=section.title;
+ const html=section.rows.map(r=>`<div class="infoCell${r.off?' off':''}"><small>${siteOverviewEsc(r.label)}</small><b>${siteOverviewEsc(r.value)}</b>${r.sub?`<em>${siteOverviewEsc(r.sub)}</em>`:''}</div>`).join('');
+ if(rows.innerHTML!==html)rows.innerHTML=html;
+ rows.dataset.count=String(section.rows.length);
+}
+function renderInspectOverview(b){
+ const model=siteOverviewModel(b);
+ renderInspectStats(b,model);
+ $('inspectText').textContent=model.detail;
+ if($('inspectMeta'))$('inspectMeta').hidden=!!model.hideMeta;
+ renderInspectInfoSection('inspectBreakdown','inspectBreakdownTitle','inspectBreakdownRows',model.breakdown);
+ renderInspectInfoSection('inspectReceiving','inspectReceivingTitle','inspectReceivingRows',model.receiving);
+ const box=$('inspectDiagnostics'),body=$('inspectDiagnosticsBody');
+ if(box&&body){
+  if(model.diagnostics.length){
+   box.hidden=false;
+   const html=model.diagnostics.map(x=>`<p>${siteOverviewEsc(x)}</p>`).join('');
+   if(body.innerHTML!==html)body.innerHTML=html;
+   const sig=html+'|'+(model.diagnosticsOpen?'1':'0');
+   if(box.dataset.sig!==sig){box.dataset.sig=sig;box.open=!!model.diagnosticsOpen}
+  }else{box.hidden=true;box.open=false;body.innerHTML='';delete box.dataset.sig}
+ }
+ return model;
 }
 function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
- const [icon,value,title,detail,diagnosis]=siteFacts(b);
- renderInspectStats(b);
- $('inspectText').textContent=detail;
+ const model=renderInspectOverview(b);
+ const diagnosis=model.diagnosis;
  $('staffSetting').hidden=!staff;
  $('prioritySetting').hidden=done&&!staff&&b.type!=='hall';
  const rank=b.priority||1;

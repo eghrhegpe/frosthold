@@ -66,16 +66,19 @@
   <section class="inspect-status-section" data-ui-region="object-status" aria-label="建筑状态">
    <div id="inspectStats" class="inspect-stats" data-ui-role="status"></div>
    <div id="inspectMeta" class="inspect-meta-line" data-ui-role="status"></div>
-   <p id="inspectText"></p>
-   <section id="warehouseControls" class="inspect-subsection" data-ui-surface="contextual" data-ui-role="setting-group" aria-label="工业堆场接收设置" hidden>
-    <div class="inspect-subhead">允许接收的物资</div>
-    <div id="warehouseToggles" class="inspect-switch-row" role="group" aria-label="工业堆场物资接收开关">
-     <button type="button" role="switch" data-warehouse-kind="wood" aria-checked="true"><span>木材</span><small>接收中</small></button>
-     <button type="button" role="switch" data-warehouse-kind="stone" aria-checked="true"><span>石材</span><small>接收中</small></button>
-     <button type="button" role="switch" data-warehouse-kind="ore" aria-checked="true"><span>矿石</span><small>接收中</small></button>
-    </div>
-    <div id="warehouseSummary" class="inspect-meta-line" data-ui-role="status" style="margin-top:6px"></div>
+   <section id="inspectBreakdown" class="inspect-info-section" aria-label="仓储占用" hidden>
+    <div class="inspect-subhead" id="inspectBreakdownTitle"></div>
+    <div id="inspectBreakdownRows" class="inspect-info-grid"></div>
    </section>
+   <section id="inspectReceiving" class="inspect-info-section" aria-label="接收物资" hidden>
+    <div class="inspect-subhead" id="inspectReceivingTitle"></div>
+    <div id="inspectReceivingRows" class="inspect-info-grid"></div>
+   </section>
+   <p id="inspectText"></p>
+   <details id="inspectDiagnostics" class="inspect-diagnostics" hidden>
+    <summary id="inspectDiagnosticsTitle">运行诊断</summary>
+    <div id="inspectDiagnosticsBody" class="inspect-diagnostics-body"></div>
+   </details>
   </section>
  </div>
  <div id="inspectPaneSettings" class="inspect-pane" role="tabpanel" aria-labelledby="inspectTabSettings" hidden>
@@ -103,6 +106,15 @@
    </div>
    <button id="siteSow" data-ui-role="command" hidden></button>
   </div>
+  <section id="warehouseControls" class="inspect-section inspect-warehouse-settings" data-ui-surface="contextual" data-ui-role="setting-group" aria-label="工业堆场接收设置" hidden>
+   <div class="inspect-section-title">接收物资</div>
+   <div id="warehouseToggles" class="inspect-switch-row" role="group" aria-label="工业堆场物资接收开关">
+    <button type="button" role="switch" data-warehouse-kind="wood" aria-checked="true"><span>木材</span><small>接收中</small></button>
+    <button type="button" role="switch" data-warehouse-kind="stone" aria-checked="true"><span>石材</span><small>接收中</small></button>
+    <button type="button" role="switch" data-warehouse-kind="ore" aria-checked="true"><span>矿石</span><small>接收中</small></button>
+   </div>
+   <div id="warehouseSummary" class="inspect-meta-line" data-ui-role="status" style="margin-top:6px"></div>
+  </section>
   <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
    <div class="inspect-setting-row" id="staffSetting" data-ui-role="setting-stepper" data-scope="local-building" title="岗位上限只影响本楼；全图职业上限在「居民」调整" hidden>
     <span class="inspect-setting-label" title="岗位上限只影响本楼；全图职业上限在「居民」调整">岗位</span>
@@ -146,9 +158,13 @@
    </div>
    <ul id="upgradeRows" class="upgrade-rows"></ul>
    <div class="upgrade-during"><span>改造期间</span><b id="upgradeDuring"></b></div>
-   <button id="upgradeBuilding" data-ui-role="command" aria-describedby="upgradeEffect upgradeNote">
+   <div id="upgradeDecision" class="upgrade-decision">
+    <div class="upgrade-ready-row"><small>升级前检查</small><b id="upgradeReadiness" aria-live="polite"></b></div>
+    <p id="upgradeNote"></p>
+   </div>
+   <button id="upgradeBuilding" data-ui-role="command" aria-describedby="upgradeEffect upgradeReadiness upgradeNote">
     <span class="upArrow" aria-hidden="true">↑</span>
-    <span class="upBody"><b class="upTitle" id="upgradeEffect"></b><small class="upEffect" id="upgradeNote"></small></span>
+    <span class="upBody"><b class="upTitle" id="upgradeEffect"></b></span>
     <span class="upCost" id="upgradePrice"><strong id="upgradeCost"></strong><small>石料</small></span>
    </button>
   </section>
