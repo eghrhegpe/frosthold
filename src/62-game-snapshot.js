@@ -151,6 +151,7 @@ function gameSnapshotApplyRuntime(root,rt){
   if(rl.hasReserved&&rl.reserved!==null)l.reserved=rl.reserved;
   if(rl.storeSet){if(rl.storeNull)l.store=null;else if(rl.storeId!==null&&bById.has(rl.storeId))l.store=bById.get(rl.storeId)}
  }
+ industrialReservedIndexInvalidate();
  markDispatchDirty('snapshotRuntimeLots.fields');
  // 3) 村民：任务引用 + 任务进度/路径/计时器逐个还原；这些字段不是观察投影，而是下一 tick 的输入。
  for(const q of excavations)q.worker=null;
@@ -253,6 +254,14 @@ function gameSnapshotCanonical(value){
 function gameSnapshotCompare(a,b){
  const va=gameSnapshotState(a),vb=gameSnapshotState(b);
  if(!va.ok||!vb.ok)return {ok:false,equal:false,error:va.error||vb.error};
+ // 旧快照可能没有 terrainVersion；恢复路径按 savedTerrainVersion 默认 version 1。
+ // 比较时采用同一规范化视图，避免把“旧格式缺省字段”误报为模拟状态差异；显式版本不同仍在 gameSnapshotState 拒绝。
+ const comparable=state=>{
+  const w=state?.world;
+  return w&&typeof w==='object'&&!Object.hasOwn(w,'terrainVersion')
+   ? {...state,world:{...w,terrainVersion:savedTerrainVersion(state)}}
+   : state;
+ };
  const diffs=[];
  const walk=(x,y,path)=>{
   if(diffs.length>=50)return;
@@ -269,7 +278,7 @@ function gameSnapshotCompare(a,b){
   const keys=new Set([...Object.keys(x),...Object.keys(y)]);
   for(const k of keys)walk(x[k],y[k],path?`${path}.${k}`:k);
  };
- walk(va.state,vb.state,'state');
+ walk(comparable(va.state),comparable(vb.state),'state');
  walk(va.runtime,vb.runtime,'runtime');
  return {ok:true,equal:diffs.length===0,differences:diffs};
 }

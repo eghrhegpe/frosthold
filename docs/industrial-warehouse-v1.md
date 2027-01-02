@@ -22,7 +22,7 @@
 | 文件 | 作用 |
 | --- | --- |
 | `src/26-industrial-warehouse.js` | 工业堆场核心：归一化、快照、接收开关、共享容量/预留、来源选择、目的地绑定、拆除释放、UI 开关绑定 |
-| `src/buildings/storage/warehouse.js` | 注册 `warehouse` 建筑模型（复用 `genericBuildingModel`） |
+| `src/buildings/storage/warehouse.js` | 注册 `warehouse` 的开放式基础外观，设木材、石料、矿石三种陈列 |
 | `src/10-defs-buildings.js` | 建筑定义与造价/占地/容量；建造石料扣费经聚合库存 |
 | `src/16-resource-policy.js` | 木材策略聚合中央+仓库；施工取货可指定仓库来源；取消交付按原路退回/溢出回中央 |
 | `src/12c-building-buffers.js` | 建筑输入（铁匠铺矿石、劈柴场/施工木材等）从中央+仓库选择来源，保持整批补料语义 |

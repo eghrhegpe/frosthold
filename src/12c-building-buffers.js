@@ -125,12 +125,25 @@ function withTickDispatchCache(fn) {
 function invalidateDispatchRoleCounts() {
   if (_dispatchReadCache) _dispatchReadCache.delete('productionRoleCounts');
 }
+// R5b：认领/预留写点只改单个批次的 worker/store/reserved，保留已构建的
+// pickupEligible 共享板，由 42-harvest 在容量变化时做余量复核/局部失效。
+// 其它所有 dirty 仍整表清空；未列出的写点不会意外保留任何投影。
+const DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES = new Set([
+  'reserveLot', 'reserveLot.worker', 'reserveFoodStore', 'industrialWarehouse.bindDestination'
+]);
+const _pickupBoardMeta = new WeakMap();
 function markDispatchDirty(source = 'other') {
   const S = _dispatchCacheStats;
   if (S) { S.dirtyCalls++; bumpStat(S.dirtyBySource, source); }
   if (_dispatchReadCache && _dispatchReadCache.size) {
     if (S) { S.dirtyActiveCalls++; bumpStat(S.clearsBySource, source); }
-    _dispatchReadCache.clear();
+    if (DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES.has(source)) {
+      for (const key of Array.from(_dispatchReadCache.keys())) {
+        if (!String(key).startsWith('pickupEligible:')) _dispatchReadCache.delete(key);
+      }
+    } else {
+      _dispatchReadCache.clear();
+    }
   }
 }
 // Test-only differential switch: false runs the original uncached scans and
@@ -403,10 +416,15 @@ function offerBuildingInputLot(v, b, key) {
   // 按可达路线成本选择，并优先单源整批，避免新增仓库把原本完整的配方批次拆成零散任务。
   let source = null, store = null, lotAmount = amount;
   if (key === 'flour') {
-    for (const candidate of [null, ...granaries()]) {
-      if (storedFlour(candidate) + 1e-9 < amount) continue;
-      const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
-      if (ap) { source = ap; store = candidate; break; }
+    const stores = [null, ...granaries()];
+    // 总库存够大批时，仍可能只有分散的小批。先找可达的大批来源，再回退普通批。
+    for (const size of amount > entry.batch ? [amount, entry.batch] : [amount]) {
+      for (const candidate of stores) {
+        if (storedFlour(candidate) + 1e-9 < size) continue;
+        const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
+        if (ap) { source = ap; store = candidate; lotAmount = size; break; }
+      }
+      if (source) break;
     }
   } else if (industrialWarehouseSlots(key)) {
     const maxAmount = key === 'wood' ? Math.max(0, woodPolicy.available()) : Math.max(0, industrialStockTotal(key));

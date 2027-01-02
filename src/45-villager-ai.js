@@ -154,7 +154,11 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
  return result;
 }
 const FOREST_REGROW_SECONDS=(typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90)*6;
-p2.forestry={reserve:6,burst:2,regrow:FOREST_REGROW_SECONDS};
+p2.forestry={reserve:6,burst:2,regrow:FOREST_REGROW_SECONDS,spatialCoverage:true,stats:{plans:0,spatialPlans:0,legacyPlans:0,coverageBuilds:0,coverageTreeChecks:0}};
+p2.forestry.setSpatialCoverage=(enabled)=>{
+ p2.forestry.spatialCoverage=enabled!==false;
+ return p2.forestry.spatialCoverage;
+};
 function forestCutBudget(b,period=(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,forestMatureIn(b))){
  const burst=Math.max(1,p2.forestry.burst||1);
  if(!(b.forestCutTokens>=0)||b.forestCutClock==null){b.forestCutTokens=burst;b.forestCutClock=gameTime;}
@@ -219,6 +223,70 @@ function forestTreeAllowed(treeId,exclude,reserved,matureByHut=new Map()){
  }
  return true;
 }
+// C：单次 forestryPlan 内的空间覆盖复用。forestRange 只依赖树的格子/位置、
+// 地形、道路、建筑占用和小屋几何，不依赖 claims、树桩/移除状态或采伐额度；
+// 因此同一 plan 的 reserved 固定时，可把“覆盖树集合 + 排除预留后的成熟数”按小屋缓存。
+// 跨 plan 不保留：workers 认领、采伐、补种、地形/建筑/季节变化都会改变资格。
+function forestRangeTreeIds(b){
+ const R=FORESTRY_RADIUS,bx=b.x,bz=b.z;
+ const x0=Math.floor(bx-R)-1,x1=Math.floor(bx+R)+1,z0=Math.floor(bz-R)-1,z1=Math.floor(bz+R)+1;
+ let ids=null;
+ if([x0,x1,z0,z1,bx,bz].every(Number.isFinite)&&[x0,x1,z0,z1].every(Number.isSafeInteger)){
+  ids=[];
+  const rows=forestCandidateIndex().rows;
+  for(let z=z0;z<=z1;z++){
+   const row=rows.get(z);if(!row)continue;
+   for(let x=x0;x<=x1;x++){
+    const bucket=row.get(x);if(!bucket)continue;
+    for(const id of bucket)ids.push(id);
+   }
+  }
+  ids.sort((a,b)=>a-b);
+ }else{
+  ids=[];
+  for(let id=0;id<treePositions.length;id++)ids.push(id);
+ }
+ const covered=[];
+ for(const id of ids)if(forestRange(b,id))covered.push(id);
+ return covered;
+}
+function forestMatureCountInRange(reserved,rangeIds){
+ let mature=0;
+ for(const id of rangeIds){
+  if(reserved.has(id))continue;
+  const p=treePositions[id];
+  if(!p||p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
+  mature++;
+ }
+ return mature;
+}
+function forestCoverageEntry(b,reserved,cache){
+ let entry=cache.get(b);
+ if(entry)return entry;
+ const rangeIds=forestRangeTreeIds(b);
+ entry={ids:rangeIds,set:new Set(rangeIds),mature:forestMatureCountInRange(reserved,rangeIds)};
+ cache.set(b,entry);
+ if(p2.forestry?.stats){
+  p2.forestry.stats.coverageBuilds++;
+  p2.forestry.stats.coverageTreeChecks+=rangeIds.length;
+ }
+ return entry;
+}
+function forestTreeAllowedInPlan(treeId,exclude,reserved,cache){
+ if(reserved.has(treeId))return false;
+ const selfCounts=treePositions[treeId]?.cell!==undefined&&!removedForest.has(treeId)&&!stumps.has(treeId);
+ let covered=false;
+ for(const b of buildings){
+  if(b.type!=='lumber'||b.progress<1||b.active===false||!forestOptions(b).cut)continue;
+  if(!forestRange(b,treeId))continue;
+  const entry=forestCoverageEntry(b,reserved,cache);
+  if(!entry.set.has(treeId))continue;
+  covered=true;
+  const reserve=Math.max(0,Number(p2.forestry.reserve)||0);
+  if(entry.mature-(selfCounts?1:0)<reserve)return false;
+ }
+ return covered;
+}
 // The quota plan only uses cut candidates. An approach can pass its own
 // freshly scanned candidates; the quota plan updates only token/clock fields.
 function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
@@ -227,12 +295,22 @@ function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
  const tokens=raw.cut.length?(readOnly?forestCutTokensPreview(b):forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature))):0;
  const reserved=forestReservedIds(exclude),allowedCuts=new Set();
+ if(p2.forestry?.stats)p2.forestry.stats.plans++;
  // All candidates in one plan share the same reservation and forest state.
  // The count map is deliberately ephemeral: a later plan may see new claims,
  // felled trees, planted trees, or changed hut options, even in the same tick.
  if(tokens>=1){
-  const matureByHut=new Map();
-  for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
+  if(p2.forestry.spatialCoverage!==false){
+   if(p2.forestry?.stats)p2.forestry.stats.spatialPlans++;
+   const coverage=new Map();
+   for(const t of raw.cut){
+    if(forestTreeAllowedInPlan(t.id,exclude,reserved,coverage))allowedCuts.add(t.id);
+   }
+  }else{
+   if(p2.forestry?.stats)p2.forestry.stats.legacyPlans++;
+   const matureByHut=new Map();
+   for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
+  }
  }
  return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
 }

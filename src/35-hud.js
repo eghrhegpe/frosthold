@@ -99,6 +99,33 @@ function buildStorageFacts(){
    active:b.active!==false,
   });
  }
+ // 工业堆场同属统一仓储事实：完工仓库清单、库存与在途预留从工业预留持久聚合索引
+ // 与当前建筑字段读取。这里只建立只读索引，不修改建筑/批次，也不复制仓储算法。
+ const industrialReservedIndex=industrialReservedIndexEnsure();
+ const industrialWarehouses=[];
+ const industrialByStore=new Map();
+ const industrialStoredByKind={wood:0,stone:0,ore:0};
+ const industrialReservedByStore=industrialReservedIndex.byStore;
+ for(const b of buildings){
+  if(!b||b.removed||b.type!=='warehouse'||b.progress<1)continue;
+  industrialWarehouses.push(b);
+  const storage=b.storage||{};
+  const stored={
+   wood:Math.max(0,Number(storage.wood)||0),
+   stone:Math.max(0,Number(storage.stone)||0),
+   ore:Math.max(0,Number(storage.ore)||0),
+  };
+  const storedTotal=stored.wood+stored.stone+stored.ore;
+  const reservedEntry=industrialReservedByStore.get(b);
+  industrialStoredByKind.wood+=stored.wood;
+  industrialStoredByKind.stone+=stored.stone;
+  industrialStoredByKind.ore+=stored.ore;
+  industrialByStore.set(b,{
+   store:b,stored,storedTotal,
+   reserved:reservedEntry?reservedEntry.total:0,
+   reservedByKind:reservedEntry?reservedEntry.byKind:null,
+  });
+ }
  const depotFood=Math.max(0,resources.food-foodStockTotal);
  const depotFlour=Math.max(0,(resources.flour||0)-flourStockTotal);
  const depotReserved=reservedAggregate.byStore.get(null)||0;
@@ -125,6 +152,11 @@ function buildStorageFacts(){
   millGrain,
   globalReserved,
   globalUsed,
+  industrialWarehouses,
+  industrialByStore,
+  industrialReservedByStore,
+  industrialStoredByKind,
+  industrialWarehouseByKind:industrialReservedIndex.warehouseByKind,
  };
 }
 function storageFacts(){
@@ -270,8 +302,8 @@ function buildingDetails(b,facts=null){
  case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n基础 6 秒，工具只缩短缝制工时（满6秒、零工具约${toolBareDuration(6)}秒），每件计 1 点磨损 · 衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
  case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=WATCH_RANGE_CELLS?'射击中':'警戒中',`射程 ${WATCH_RANGE_CELLS} 格，自动攻击狼群，无需派人。`];
  case 'market':{
-  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
-  return ['',`半径 ${MARKET_RADIUS} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
+  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
+  return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
  }
  case 'tradingPost':{
   const visit=tradeActiveVisit();
@@ -341,6 +373,8 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
+ const upgradeSpec=buildingUpgrades[b.type];
+ if(upgradeSpec&&b.variant===upgradeSpec.variant)$('inspectTitle').textContent=upgradeSpec.label;
  if(b.type==='blacksmith')$('inspectTitle').textContent=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:buildingDefs.blacksmith.label;
  $('inspectMeta').textContent=meta;
  $('inspectTabs').hidden=false;

@@ -121,4 +121,32 @@ registerBuildingModel('bakery', function (g, ctx) {
   box(.26, .3, .26, wood, .58, .27, .92);
   box(.22, .025, .22, mats.stone, .58, .43, .92);
   box(.1, .05, .1, flour, .58, .47, .92);
+  if (ctx.variant === bakeryUpgrade.variant) addBakeryPrepShelter(ctx);
 });
+
+registerBuildingVariant('bakery', bakeryUpgrade.variant, { label: bakeryUpgrade.label, upgradeOnly: true });
+
+function addBakeryPrepShelter(ctx) {
+  const { roofPart, mats } = ctx;
+  const box = (...args) => {
+    const mesh = ctx.box(...args);
+    mesh.userData.auditPart = 'coveredPrep';
+    return mesh;
+  };
+  const timber = cottagePaint(0x5d3e2c), tile = cottagePaint(0xa84e36);
+
+  // 保留原炉、烟囱和门面，利用炉前原有备料区加木架与挡雨棚。
+  for (const x of [.44, 1.37]) box(.085, 1.13, .085, timber, x, .565, 1.355);
+  box(1.01, .09, .09, timber, .905, 1.11, 1.355);
+  for (const x of [.44, 1.37]) box(.085, .085, .83, timber, x, 1.23, 1.02).rotation.x = .21;
+  roofPart(box(1.08, .09, .91, tile, .91, 1.29, 1.015)).rotation.x = .21;
+  for (const x of [.47, .91, 1.35]) roofPart(box(.045, .035, .89, timber, x, 1.34, 1.015)).rotation.x = .21;
+  box(.73, .06, .27, mats.wood, .91, .66, 1.21);
+  for (const x of [.55, 1.27]) box(.065, .65, .08, timber, x, .325, 1.28);
+  for (const [x, w, h] of [[.68, .23, .29], [.97, .25, .34], [1.2, .16, .22]]) {
+    box(w, h, .22, mats.sack, x, .69 + h / 2, 1.215);
+    box(w * .64, .035, .14, mats.flour, x, .7 + h, 1.215);
+  }
+  for (let i = 0; i < 6; i++) box(.21, .075, .24, i % 2 ? mats.dark : mats.wood,
+    .71 + (i % 3) * .22, .09 + Math.floor(i / 3) * .081, 1.17);
+}

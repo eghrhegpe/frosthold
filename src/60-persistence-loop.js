@@ -280,7 +280,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   const savedChallenge=d.challenge&&typeof d.challenge==='object'?d.challenge:(d.lesson&&typeof d.lesson==='object'?d.lesson:null);
   if(savedChallenge){if(lesson)detachChallengeTask();attachChallengeTask(savedChallenge);}
   else if(lesson)detachChallengeTask();
- groundLots.splice(0,groundLots.length,...normalizedLots);markDispatchDirty('loadGroundLots.replace');workOptions.posts=SCENARIO.policies.labor.fixedPosts&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
+ groundLots.splice(0,groundLots.length,...normalizedLots);industrialReservedIndexInvalidate();markDispatchDirty('loadGroundLots.replace');workOptions.posts=SCENARIO.policies.labor.fixedPosts&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
  pendingHomeHouses=Array.isArray(d.homeHouses)?d.homeHouses:null;
  // 老档缺失或非法石料字段按零处理；已有合法库存与历史退款保留。
  if(!Number.isFinite(resources.stone)||resources.stone<0)resources.stone=0;
@@ -367,6 +367,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
    delete lot.reserved;
   }
  }
+ industrialReservedIndexInvalidate();
  markDispatchDirty('loadGroundLots.bindings');
  // Staffing cadence is simulation state, not a fresh plan to calculate on load.
  // Legacy saves without a valid cursor refresh normally on the next real tick;
@@ -423,11 +424,11 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   if(v.lot){
    const old=v.lot;
    const nl=groundLots.find(l=>l.id===old.id)||groundLots.find(l=>l.kind===old.kind&&l.since===old.since&&l.x===old.x&&l.z===old.z&&l.amount===old.amount);
-   if(nl){v.lot=nl;nl.worker=v;nl.reserved=old.reserved??nl.amount;if(old.store===null)nl.store=null;else if(old.store&&typeof old.store==='object'){const ns=buildings.find(b=>b.type===old.store.type&&b.x===old.store.x&&b.z===old.store.z);if(ns)nl.store=ns;else delete nl.store}else delete nl.store}
+   if(nl){v.lot=nl;nl.worker=v;nl.reserved=old.reserved??nl.amount;if(old.store===null)nl.store=null;else if(old.store&&typeof old.store==='object'){const ns=buildings.find(b=>b.type===old.store.type&&b.x===old.store.x&&b.z===old.store.z);if(ns)nl.store=ns;else delete nl.store}else delete nl.store;industrialReservedIndexInvalidate()}
    else{delete old.worker;delete old.reserved;delete old.store;v.lot=null;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;if(v.state==='toPickup'||v.state==='return')v.state='idle'}
   }
   restoreProductionCycle(v,d.productionCycles?.[i]);
- });reconcileFarmCrews();invalidateWalkConnectivity('loadRestored');if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());markDispatchDirty('loadGroundLots.afterLoad');if(typeof diagnoseWorldSpatialConflicts==='function')diagnoseWorldSpatialConflicts();
+ });reconcileFarmCrews();invalidateWalkConnectivity('loadRestored');if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());industrialReservedIndexInvalidate();markDispatchDirty('loadGroundLots.afterLoad');if(typeof diagnoseWorldSpatialConflicts==='function')diagnoseWorldSpatialConflicts();
  }catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
  if(rawOverride==null)persistenceLastSavedAt=Number.isFinite(d.savedAt)?d.savedAt:null;
  return true;

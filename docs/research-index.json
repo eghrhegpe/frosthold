@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+  "snapshotCommit": "58ad376efe0e0f0e5a88e5e8f856895e855b75ff",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -1155,6 +1155,205 @@
       "unresolved": [
         "real-warehouse-scale-cost",
         "industrial-warehouse-routing-topology"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p1-raised-first-tick",
+      "kind": "research-audit",
+      "status": "validated",
+      "implementation": "research-only",
+      "scope": "1000人/128²/raised/seed77 首 tick CPU profile（552 栋建筑，completeAll=0）；只诊断不改生产",
+      "codeCommit": "a2b05aae52d7a9777932c990088b4657a2ca1044",
+      "resultCommit": "a2b05aae52d7a9777932c990088b4657a2ca1044",
+      "report": "docs/perf-p1-raised-first-tick-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p1-first-tick-profile.mjs",
+        "experiments/perf/summarize-cpu-profile.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p1-2027-01-02/first-tick-summary.json",
+          "sha256": "7e1187c61b472e3c8cccdbef7cbdbb2cbbda8bf02b1d4019adaafb2532aecb6c",
+          "bytes": 76585
+        },
+        {
+          "path": "experiments/fixtures/perf-p1-2027-01-02/run-no-profile.json",
+          "sha256": "2dbc0d7c97edb0faa51ae0a787db93f169b6a34f9ce426c3a1bbe60b5835e423",
+          "bytes": 59514
+        },
+        {
+          "path": "experiments/fixtures/perf-p1-2027-01-02/run-cache-off.json",
+          "sha256": "67431dbdf9e14d40a13c22469de8710631128b760dde71b9b5d781b9319e19f1",
+          "bytes": 20276
+        },
+        {
+          "path": "experiments/fixtures/perf-p1-2027-01-02/first-tick.cpuprofile",
+          "sha256": "e90349e50f5ed185207ee010cba0296499c9ceca423206bf055612837c3403f0",
+          "bytes": 586064
+        }
+      ],
+      "keyFindings": {
+        "result": "无采样首 tick 约 14.65–15.29s；可达性寻路占采样 62.3%，林业候选/资格扫描 19.7%，production_queue 仅 1.8%；缓存关闭首 tick 77.109s 且 digest 不变",
+        "caveat": "首 tick 独占 profile 样本，不等于所有 1000 人稳态收益；未改 src"
+      },
+      "unresolved": [
+        "raised-first-tick-pathfinding-cost"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p4-distance-field",
+      "kind": "experiment",
+      "status": "negative",
+      "implementation": "experiment-only",
+      "scope": "源点距离场缓存与固定目标集反向距离场原型验证；1000人/128² raised 首派工与 500人/64² 稳态；未改生产",
+      "codeCommit": "8670884d36afd188327a07f30ce798c3fc0a69ec",
+      "resultCommit": "8670884d36afd188327a07f30ce798c3fc0a69ec",
+      "report": "docs/perf-p4-distance-field-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p4-distance-field.mjs",
+        "experiments/perf/p4-query-shape.mjs",
+        "experiments/perf/p4-real-timing.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p4-2027-01-02/random-6000.json",
+          "sha256": "9acac559d2251a18448cca7e3a71c36f3691aec7186c8796ad37f7bcb9fab992",
+          "bytes": 14238
+        },
+        {
+          "path": "experiments/fixtures/perf-p4-2027-01-02/bench.json",
+          "sha256": "99f57c5639ba7e820ee277f8dfc8140d51efb3bc7e972810847e0f3e9219631e",
+          "bytes": 2191
+        },
+        {
+          "path": "experiments/fixtures/perf-p4-2027-01-02/real-timing-paired-1000-128.json",
+          "sha256": "dae44fc2e7e7515047e930355d18b6416ad551d96b768a14dedde1a817e29dc4",
+          "bytes": 1643
+        },
+        {
+          "path": "experiments/fixtures/perf-p4-2027-01-02/real-timing-paired-500-64-steady.json",
+          "sha256": "ca50dd6c25d26906b93bf85fe5fd1f584482e95cc015d15cac35212aef439763",
+          "bytes": 1637
+        },
+        {
+          "path": "experiments/fixtures/perf-p4-2027-01-02/shape-1000-128-raised-2s.json",
+          "sha256": "71b750b532d859fd3eb7afbba8a86d60776afb0cdf9459fc00b22b0d1a9c0fef",
+          "bytes": 62266
+        }
+      ],
+      "keyFindings": {
+        "result": "源点距离场仅在1000人/128²首派工高度集中形状下配对实验有收益；500人稳态调用稀疏，48次全图构建约180ms与原路径同量级，LRU16还抖动；反向距离场1200例仅564例与前向完全一致，当前安全模式全部回退",
+        "caveat": "不建议把无条件源点场缓存或反向场作为默认 reachableApproach 替代；收益依赖夹具/缓存规模，需多轮独占基准确认"
+      },
+      "unresolved": [
+        "distance-field-default-benefit"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p5-reverse-selection",
+      "kind": "experiment",
+      "status": "negative",
+      "implementation": "experiment-only",
+      "scope": "任务先选人（建筑反向选人方案B）在32人合法存档 E1–E3 与500/1000人合成规模夹具；行为语义改变，非等价优化",
+      "codeCommit": "e4242780befeb7a006b3e09ff87dc3f2d81272c7",
+      "resultCommit": "e4242780befeb7a006b3e09ff87dc3f2d81272c7",
+      "report": "docs/perf-p5-reverse-selection-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p5-reverse-selection.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p5-2027-01-02/summary.json.gz",
+          "sha256": "6f5d137f229ecb3eb513080bc0622f04653023da4a4314f78da7a1fdff384348",
+          "bytes": 29415
+        },
+        {
+          "path": "experiments/fixtures/perf-p5-2027-01-02/E1-A.json",
+          "sha256": "ee99487f409a7d16e2047fee11b1bf39c9ad4fa906ccd9317a81c496ba15c2b6",
+          "bytes": 63131
+        },
+        {
+          "path": "experiments/fixtures/perf-p5-2027-01-02/E1-B.json",
+          "sha256": "1ae69fe29e78c60404e0b67ea4b1c02a19a9de9d204eda90db4a1529a6770544",
+          "bytes": 63039
+        },
+        {
+          "path": "experiments/fixtures/perf-p5-2027-01-02/scale-500-B.json",
+          "sha256": "916877f11a613319f8e7436706132700ab631bf0f250d68b71331b91b8177eab",
+          "bytes": 3238
+        },
+        {
+          "path": "experiments/fixtures/perf-p5-2027-01-02/scale-1000-B.json",
+          "sha256": "8ac78b35bfed117fd44df096589b8aa2a3d97175ae2b5d0e4cbb762255339bfe",
+          "bytes": 3273
+        }
+      ],
+      "keyFindings": {
+        "result": "32人合法存档 E1–E3 上岗通勤距离下降5%–9%，但总行走 E2/E3 略升，食物/柴/矿/年末库存互有胜负，无跨场景净经济优势；500/1000人首 tick resolver 约2.1s/12.0s，队列/候选访问高约两个数量级，稳态轻微墙钟优势受 retryAt 冷却与岗位饱和混淆",
+        "caveat": "行为语义改变，不能并入 R1–R6/P1–P4 等价优化收益；结论为不进默认生产"
+      },
+      "unresolved": [
+        "reverse-selection-net-benefit"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p6-fixtures",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "R6 验收夹具缺口修复与三轮测量：S5b/S6 近完工夹具、S7 F3 森林、W0–W5 合成仓储事实规模探针；未改生产规则",
+      "codeCommit": "9ff5ac66d798fa10f463d4c688e85dbc5088db49",
+      "resultCommit": "9ff5ac66d798fa10f463d4c688e85dbc5088db49",
+      "report": "docs/perf-p6-fixtures-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/acceptance-matrix.mjs",
+        "experiments/perf/idle-retry-probe.mjs",
+        "experiments/perf/w-storage-scale-probe.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p6-2027-01-02/matrix-key-rounds3.json.gz",
+          "sha256": "8c880aea451fb4a1a63dfa647a195a7565f5a0f3e58116d297351e61580ea5ed",
+          "bytes": 270779
+        },
+        {
+          "path": "experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json.gz",
+          "sha256": "dc055c054432a4788cfcace99133095ee6b279684281526e3610fce69b092e35",
+          "bytes": 94634
+        },
+        {
+          "path": "experiments/fixtures/perf-p6-2027-01-02/w-summary.json",
+          "sha256": "4b22bc4634296c86536f70ec6d4cf5c4ab0aa14ce9954388ea4c943b69167d7b",
+          "bytes": 4442
+        },
+        {
+          "path": "experiments/fixtures/perf-p6-2027-01-02/known-test-failures.json",
+          "sha256": "7cc5c277c0301d493ccb6eb9cf309a34879d8c7ec87ff1ab7d024a91c8ec70d0",
+          "bytes": 6559
+        }
+      ],
+      "keyFindings": {
+        "result": "补齐近完工施工/尾料夹具、F3 S7 与 W0–W5 规模探针并产出三轮矩阵；W0–W5 确认仓储事实源扫描/查询随规模放大（单轮，W5 6411万元素、339.7万次 storageRoom、2536次 facts 重建/1765.7ms）；S5b/S6 30秒窗口尾料多仍在途，不能评价完工吞吐",
+        "caveat": "W 为合成复杂度夹具非工业仓储收益证据；单轮/短窗口受负载与首tick影响，未改核心缓存或仓储算法"
+      },
+      "unresolved": [
+        "p6-short-window-completion",
+        "w-scale-single-round"
       ],
       "supersedes": [],
       "supersededBy": []
