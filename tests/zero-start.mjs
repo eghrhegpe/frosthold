@@ -142,7 +142,10 @@ check('opening advice: pending plot keeps the countdown, and an existing plot do
  assert.ok(spring,'营地完工后春播建议应可执行');
  const ps=api.sites('plot',1)[0];assert.ok(api.execute({type:'build',building:'plot',x:ps[0],z:ps[1],rot:ps[2]}).ok);
  api.advance(.5);const pend=sim.p2.buildAdvice.advice();assert.equal(pend.hint&&/1 格耕地施工中/.test(pend.hint),true,JSON.stringify(pend.hint));
- assert.notEqual(pend.id,'spring-plot');assert.equal(api.observe().diagnostics.advice.title,'春播窗口');
+ assert.notEqual(pend.id,'spring-plot');
+ // P0-1（audit 2027-01-02）：标题与动作必须出自同一决策对象——瓶颈是劈柴场时不再用「春播窗口」标题，倒计时降级为附注。
+ const diag=api.observe().diagnostics.advice;
+ assert.notEqual(diag.title,'春播窗口');assert.match(diag.title,/劈柴场/);assert.match(diag.note,/春播剩/);assert.equal(diag.goal,'fuel');assert.equal(diag.blockedReason,null);
  const plot=sim.buildings.find(b=>b.type==='plot');let sown=false;
  for(let i=0;i<160&&!sown;i++){api.advance(.5);if(plot.progress>=1&&!sown)sown=api.execute({type:'setFieldCrop',buildingId:plot.id,crop:'beans'}).ok&&true;sown=plot.progress>=1&&!!(plot.sown&&plot.sown[0]);}
  assert.ok(sown,'耕地应在春季内播下豆类');

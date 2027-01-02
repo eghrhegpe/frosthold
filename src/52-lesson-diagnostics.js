@@ -128,13 +128,26 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  // 这里只把同一条瓶颈的可执行行动改写成诊断文本，不再自己判断资源。
  const bott=typeof buildSeqAdvice==='function'?buildSeqAdvice():null;
  if(bott&&bott.id==='free-camp')return ['从零开始：先建营地',bott.reason,'danger'];
- // 春播窗（无耕地 / 耕地施工中 / 已完工待播种）：由共享瓶颈的 hint 给出倒计时；窗关后 hint 清空即自动停止提示。
- // 排在「断粮了」之前：刚建好营地的头几十秒口粮本来就是 0，这时唯一可执行的行动是赶春播。
- if(bott&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
+ // 春播窗标题只挂在瓶颈对象本身就是春播行动（建耕地/等待播种）时：标题与动作出自同一决策
+ // 对象（audit 2027-01-02）。其余瓶颈用自己的行动标题，倒计时降级为附注，不再张冠李戴。
+ if(bott&&bott.goal==='spring_sowing'&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
   const tail=bott.shortage?` 现在${bott.shortage}；${bott.prerequisite}`:'';
   return ['春播窗口',`${bott.hint}。${bott.id&&bott.id.startsWith('spring-plot')?bott.reason+'。':''}${tail}`,bott.springLeft<=30?'danger':'warn'];
  }
- if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮，暂停下一次入住。林边采集能绕过加工链。','danger'];
+ // 春播已无法赶上：明确宣告错过，并给出真实可执行的下一项建议，不再保留过期的抢种文案。
+ if(bott&&String(bott.hint||'').startsWith('今年春播窗口已错过')){
+  const act=bott.type?`${bott.phase==='prepare'?'先筹备':'当前建议'}：${buildingDefs[bott.type].label}`:(bott.title?`当前建议：${bott.title}`:'');
+  const h=String(bott.hint||'').replace(/。$/,'');
+  return ['今年春播已错过',`${h}。${act}${act?'。':''}`,'warn'];
+ }
+ // 春播窗仍开着/在途，但当前第一瓶颈是别的行动：标题跟随真实动作，倒计时作为附注保留。
+ if(bott&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
+  const label=bott.type?buildingDefs[bott.type].label:(bott.title||'等待施工');
+  const base=bott.type?(bott.phase==='build'?`建${label}`:bott.phase==='prepare'?`筹备：${label}`:label):(bott.title||'等待施工');
+  const tail=bott.shortage?` 现在${bott.shortage}；${bott.prerequisite}`:'';
+  return [base,`${bott.hint}。${bott.reason||''}${tail}`,bott.springLeft<=30?'danger':'warn'];
+ }
+ if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮。林边采集能绕过加工链。','danger'];
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&!storageCanStoreLot(l));
   if(full)return ['仓位不够','即食口粮和面粉都在等仓容；先吃原粮/面包，必要时增建粮仓或仓库。','danger'];
@@ -145,10 +158,10 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
   return ['过冬还缺柴',`给劈柴场留人和木材。每批 ${buildingDefs.woodcutter.recipe.inputs.wood} 木换 ${buildingDefs.woodcutter.recipe.outputs.firewood} 柴，送达后可用。`,'warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
-  return ['下顿饭等不到麦熟','减少入住，保住林边六棵树。下一次春播再扩田。','danger'];
+  return ['下顿饭等不到麦熟','先抢运即食口粮；保住林边的成树，下一次春播再扩田。','danger'];
  const land=lessonAcreage();
  if(land.short&&seasonIndex>=2&&f.store+f.supply+f.inside<12&&seconds<180)
-  return ['收成养不满全村','只靠小麦养 '+villagers.length+' 人，来春至少还要 '+land.short+' 格田。先留林地采食或少接人。','warn'];
+  return ['收成养不满全村','只靠小麦养 '+villagers.length+' 人，来春至少还要 '+land.short+' 格田。先留林地采食，下一次春播再补田。','warn'];
  if(f.finished>=2)return ['即食成品还在路上','已有 '+f.finished.toFixed(1)+' 即食口粮待入库，送到才够吃。','ok'];
  if(activeBakeryExists()){
   if(f.flourGround>0)return ['面粉待运','面粉不能直接吃，还会占仓容；送进面包房烤成面包才变成即食口粮。','ok'];

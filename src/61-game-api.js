@@ -354,6 +354,11 @@ function gameApiAdvice(){
   out.phaseLabel=b.phaseLabel||'';
   out.waitFor=b.waitFor||null;
   out.nextCheck=b.nextCheck??0;
+  // 统一建议事实源（audit 2027-01-02）：goal/deadline/feasible/blockedReason 与标题、动作同源。
+  out.goal=b.goal||null;
+  out.deadline=b.deadline??null;
+  out.feasible=b.feasible??null;
+  out.blockedReason=b.blockedReason??null;
   out.targetCost=b.targetCost||null;
   out.woodGap=b.woodGap||0;
   out.stoneGap=b.stoneGap||0;
