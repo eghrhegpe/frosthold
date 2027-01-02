@@ -58,7 +58,7 @@ function forestTarget(id){
  return t&&{x:t.wx,z:t.wz,cell};
 }
 function forestLand(t){
- return t&&!t.road&&!t.roadSite&&!t.build&&!t.clearing&&(t.type==='grass'||t.type==='forest')&&
+ return t&&!t.road&&!t.roadSite&&!t.build&&!t.clearing&&(t.type==='grass'||t.type==='forest')&&tileInOwnedTerritory(t)&&
   (t.x!==Math.floor(depotCenter.x+HALF_W)||t.z!==Math.floor(depotCenter.z+HALF_H));
 }
 function forestRange(b,id){

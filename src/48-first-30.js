@@ -197,7 +197,7 @@ function forestTrees(b){
  let cached=nearTrees.get(b);
  if(cached?.version!==forestPositionsVersion)
   nearTrees.set(b,cached={version:forestPositionsVersion,ids:forestFoodRange(b)});
- return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
+ return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build&&tileInOwnedTerritory(grid[treePositions[i].cell]));
 }
 function forestHabitatCount(x,z,type){return new Set(forestTrees({x,z,type}).map(i=>treePositions[i].cell)).size}
 function pendingGoods(kind){

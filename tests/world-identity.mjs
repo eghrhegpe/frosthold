@@ -31,12 +31,13 @@ function rejected(override,expectedField,pattern,unsupported=false){
 }
 rejected({frontierVersion:1},'frontierVersion',/开局地图与当前世界不一致/);
 rejected({terrainVersion:2},'terrainVersion',/地形生成版本与当前世界不一致/);
-rejected({terrainVersion:3},null,/地形生成版本不受支持/,true);
+rejected({terrainVersion:3},'terrainVersion',/地形生成版本与当前世界不一致/);
+rejected({terrainVersion:9},null,/地形生成版本不受支持/,true);
 rejected({materialVersion:1},null,/仅支持实体材料 V2/,true);
 rejected({frontierVersion:2},null,/开局与地图规则版本不受支持/,true);
 rejected({seed:12},'seed',/种子 12 与当前.*种子 11 不一致/);
 rejected({width:23},'dimensions',/23×22 与当前世界 22×22/);
-console.log('PASS 7 wrong-world/unsupported cases: native rejection, hot reason and non-mutation');
+console.log('PASS 8 wrong-world/unsupported cases: native rejection, hot reason and non-mutation');
 api.advance(1);
 const root=snapshot.capture();api.advance(2);const future=snapshot.capture();
 assert.equal(snapshot.restore(root).ok,true);assert.equal(snapshot.compare(root,snapshot.capture()).equal,true);

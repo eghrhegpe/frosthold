@@ -34,19 +34,26 @@ let persistenceLoadBlocked=false;
 // 这样旧存档/旧测试仍从统一槽恢复，同时多个世界可以独立保存、切换和继续经营。
 const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=36, WORLD_DEFAULT_HEIGHT=36;
 const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=36;
-// 地形生成版本：历史存档缺省 version 1（旧 F 生成器），新 36/64 地图使用 version 2（F3 径向自然森林）。
-const TERRAIN_VERSION_LEGACY=1, TERRAIN_VERSION_F3=2;
-function validTerrainVersion(v){return v===TERRAIN_VERSION_LEGACY||v===TERRAIN_VERSION_F3?v:null}
+// 地形生成版本：历史存档缺省 version 1（旧 F 生成器），36 地图默认 version 2（F3 径向森林）；
+// version 3（F4 世界坐标空间场）仅在显式指定 terrain=f4 / terrainVersion=3 时启用，第一阶段只开放 22/44。
+const TERRAIN_VERSION_LEGACY=1, TERRAIN_VERSION_F3=2, TERRAIN_VERSION_F4=3;
+const F4_GAME_SIZES=Object.freeze([22,44]), F4_DEFAULT_SIZE=22;
+function validTerrainVersion(v){return v===TERRAIN_VERSION_LEGACY||v===TERRAIN_VERSION_F3||v===TERRAIN_VERSION_F4?v:null}
 function defaultTerrainVersion(w,h){return (Number(w)>=36||Number(h)>=36)?TERRAIN_VERSION_F3:TERRAIN_VERSION_LEGACY}
 function savedTerrainVersion(d){
  const w=d?.world;
  if(!w||!Object.hasOwn(w,'terrainVersion'))return TERRAIN_VERSION_LEGACY;
  const v=w.terrainVersion;
- if(v!==TERRAIN_VERSION_LEGACY&&v!==TERRAIN_VERSION_F3)throw new Error('存档地形生成版本不受支持');
+ if(v!==TERRAIN_VERSION_LEGACY&&v!==TERRAIN_VERSION_F3&&v!==TERRAIN_VERSION_F4)throw new Error('存档地形生成版本不受支持');
  return v;
 }
 function validWorldDimension(v){return Number.isInteger(v)&&v>=WORLD_MIN_SIZE&&v<=WORLD_MAX_SIZE}
 function validWorldDimensions(w,h){return validWorldDimension(w)&&validWorldDimension(h)}
+function validF4GameDimensions(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w===h&&F4_GAME_SIZES.includes(w)}
+function terrainSupportsDimensions(v,w,h){return v===TERRAIN_VERSION_F4?validF4GameDimensions(w,h):validWorldDimensions(w,h)}
+function terrainDimensionError(v,w,h){
+ return v===TERRAIN_VERSION_F4?`F4 地形仅支持 22×22 或 44×44（收到 ${w}×${h}）`:`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${w}×${h}）`;
+}
 const WORLD_STORE_KEY='frosthold-worlds-v1';
 const WORLD_ARCHIVE_PREFIX='frosthold-world-v1:';
 function parseWorldSeed(raw){
@@ -64,8 +71,13 @@ function parseStoredWorld(raw){
  if(d.world!==undefined){
   if(!object(d.world))throw new Error('存档世界元数据无效');
   if(d.world.seed!==undefined&&(!Number.isInteger(d.world.seed)||d.world.seed<0||d.world.seed>0xffffffff))throw new Error('存档世界种子无效');
-  if((d.world.width!==undefined&&!validWorldDimension(d.world.width))||(d.world.height!==undefined&&!validWorldDimension(d.world.height)))
+  const tv=savedTerrainVersion(d);
+  const hasW=d.world.width!==undefined,hasH=d.world.height!==undefined;
+  if((hasW||hasH)&&tv===TERRAIN_VERSION_F4){
+   if(!validF4GameDimensions(d.world.width,d.world.height))throw new Error('存档 F4 地图尺寸不受支持（仅支持 22×22 或 44×44）');
+  }else if((hasW&&!validWorldDimension(d.world.width))||(hasH&&!validWorldDimension(d.world.height))){
    throw new Error(`存档地图尺寸不受当前版本支持（支持 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE}）`);
+  }
  }
  savedMaterialVersion(d);savedFrontierVersion(d);savedTerrainVersion(d);
  return d;
@@ -113,7 +125,12 @@ function readWorldStore(){
  if(!parsed||typeof parsed!=='object')parsed={};
  const worlds=Array.isArray(parsed.worlds)?parsed.worlds
   .filter(w=>w&&typeof w.id==='string'&&w.id&&parseWorldSeed(w.seed)!==null)
-  .map(w=>({...w,seed:parseWorldSeed(w.seed),width:validWorldDimension(w.width)?w.width:WORLD_DEFAULT_WIDTH,height:validWorldDimension(w.height)?w.height:WORLD_DEFAULT_HEIGHT})):[];
+  .map(w=>{
+   const tv=validTerrainVersion(w.terrainVersion)??defaultTerrainVersion(w.width,w.height);
+   const ok=terrainSupportsDimensions(tv,w.width,w.height);
+   const fallback=tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_WIDTH;
+   return {...w,seed:parseWorldSeed(w.seed),terrainVersion:tv,width:ok?w.width:fallback,height:ok?w.height:(tv===TERRAIN_VERSION_F4?F4_DEFAULT_SIZE:WORLD_DEFAULT_HEIGHT)};
+  }):[];
  const activeId=typeof parsed.activeId==='string'&&worlds.some(w=>w.id===parsed.activeId)?parsed.activeId:null;
  return {version:1,activeId,worlds};
 }
@@ -197,17 +214,33 @@ const WORLD_BOOT=(()=>{
  const wm=search.match(/(?:^|[?&])world=([^&]+)(?:&|$)/);
  let queryWorldId=null;
  if(wm){try{queryWorldId=decodeURIComponent(wm[1])}catch(e){queryWorldId=wm[1]}}
- let queryDims=null,queryDimError=null;
+ const tm=search.match(/(?:^|[?&])terrain=([^&]+)(?:&|$)/);
+ let queryTerrain=null,queryTerrainError=null;
+ if(tm){
+  let raw='';try{raw=decodeURIComponent(tm[1]).toLowerCase()}catch(e){raw=String(tm[1]).toLowerCase()}
+  if(raw==='f4'||raw==='3')queryTerrain=TERRAIN_VERSION_F4;
+  else if(raw==='f3'||raw==='2')queryTerrain=TERRAIN_VERSION_F3;
+  else queryTerrainError=`未知地形版本：${raw}（可选 f4）`;
+ }
+ let queryDims=null;
  {
   const sm=search.match(/(?:^|[?&])size=(\d+)(?:&|$)/);
   const qw=search.match(/(?:^|[?&])w=(\d+)(?:&|$)/);
   const qh=search.match(/(?:^|[?&])h=(\d+)(?:&|$)/);
   if(sm||qw||qh){
-   const sw=sm?Number(sm[1]):WORLD_DEFAULT_WIDTH,sh=sm?Number(sm[1]):WORLD_DEFAULT_HEIGHT;
-   const width=qw?Number(qw[1]):sw,height=qh?Number(qh[1]):sh;
-   if(!validWorldDimensions(width,height))queryDimError=`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`;
-   else queryDims={width,height};
+   queryDims={
+    width:qw?Number(qw[1]):(sm?Number(sm[1]):null),
+    height:qh?Number(qh[1]):(sm?Number(sm[1]):null),
+   };
   }
+ }
+ function defaultsFor(tv){return tv===TERRAIN_VERSION_F4?{width:F4_DEFAULT_SIZE,height:F4_DEFAULT_SIZE}:{width:WORLD_DEFAULT_WIDTH,height:WORLD_DEFAULT_HEIGHT}}
+ function dimsFor(tv,dims,fallback){
+  const base=fallback&&terrainSupportsDimensions(tv,fallback.width,fallback.height)?fallback:defaultsFor(tv);
+  if(!dims)return {width:base.width,height:base.height};
+  const width=dims.width==null?base.width:dims.width,height=dims.height==null?base.height:dims.height;
+  if(!terrainSupportsDimensions(tv,width,height))return {error:terrainDimensionError(tv,width,height)};
+  return {width,height};
  }
  let saved=null,fromLegacy=false,error=null;
  try{
@@ -227,15 +260,20 @@ const WORLD_BOOT=(()=>{
  let seed=WORLD_DEFAULT_SEED,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT,id=null,name=null,materialVersion=2,frontierVersion=1,terrainVersion=TERRAIN_VERSION_LEGACY;
  if(!error&&!saved&&!fresh){
   const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
-  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;materialVersion=2;frontierVersion=activeRec.frontierVersion===1?1:0;terrainVersion=validTerrainVersion(activeRec.terrainVersion)??defaultTerrainVersion(width,height);}
+  if(activeRec){
+   seed=activeRec.seed;id=activeRec.id;name=activeRec.name;materialVersion=2;frontierVersion=activeRec.frontierVersion===1?1:0;
+   terrainVersion=validTerrainVersion(activeRec.terrainVersion)??defaultTerrainVersion(activeRec.width,activeRec.height);
+   const dd=dimsFor(terrainVersion,null,{width:activeRec.width,height:activeRec.height});
+   width=dd.width;height=dd.height;
+  }
  }
- if(!error&&queryDimError&&(fresh||(!saved&&!id)))error=queryDimError;
  if(saved){
   materialVersion=2;frontierVersion=savedFrontierVersion(saved);
   if(savedSeed!==null)seed=savedSeed;
-  width=savedWorld&&validWorldDimension(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
-  height=savedWorld&&validWorldDimension(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
   terrainVersion=savedTerrainVersion(saved);
+  const base=defaultsFor(terrainVersion);
+  width=savedWorld&&terrainSupportsDimensions(terrainVersion,savedWorld.width??base.width,savedWorld.height??base.height)?(savedWorld.width??base.width):base.width;
+  height=savedWorld&&terrainSupportsDimensions(terrainVersion,savedWorld.width??base.width,savedWorld.height??base.height)?(savedWorld.height??base.height):base.height;
   id=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:makeWorldInstanceId(seed);
   name=savedWorld&&typeof savedWorld.name==='string'&&savedWorld.name?savedWorld.name:null;
  }else if(error){
@@ -243,17 +281,33 @@ const WORLD_BOOT=(()=>{
   if(id===null)id=makeWorldInstanceId(seed);
  }else if(fresh){
   const rec=queryWorldId?store.worlds.find(w=>w.id===queryWorldId):null;
-  if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;materialVersion=2;frontierVersion=rec.frontierVersion===1?1:0;terrainVersion=validTerrainVersion(rec.terrainVersion)??defaultTerrainVersion(width,height);}
-  else{
+  if(rec){
+   seed=rec.seed;id=rec.id;name=rec.name;materialVersion=2;frontierVersion=rec.frontierVersion===1?1:0;
+   terrainVersion=validTerrainVersion(rec.terrainVersion)??defaultTerrainVersion(rec.width,rec.height);
+   const dd=dimsFor(terrainVersion,null,{width:rec.width,height:rec.height});
+   width=dd.width;height=dd.height;
+  }else{
    seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;
-   width=queryDims?queryDims.width:WORLD_DEFAULT_WIDTH;height=queryDims?queryDims.height:WORLD_DEFAULT_HEIGHT;
-   terrainVersion=defaultTerrainVersion(width,height);
+   if(queryTerrainError)error=queryTerrainError;
+   else{
+    const probeW=queryDims&&queryDims.width!=null?queryDims.width:WORLD_DEFAULT_WIDTH;
+    const probeH=queryDims&&queryDims.height!=null?queryDims.height:WORLD_DEFAULT_HEIGHT;
+    terrainVersion=queryTerrain??defaultTerrainVersion(probeW,probeH);
+    const dd=dimsFor(terrainVersion,queryDims,null);
+    if(dd.error){error=dd.error;const fb=defaultsFor(terrainVersion);width=fb.width;height=fb.height;}else{width=dd.width;height=dd.height;}
+   }
    id=makeWorldInstanceId(seed);
   }
  }else if(id===null){
   if(querySeed!==null)seed=querySeed;
-  width=queryDims?queryDims.width:WORLD_DEFAULT_WIDTH;height=queryDims?queryDims.height:WORLD_DEFAULT_HEIGHT;
-  terrainVersion=defaultTerrainVersion(width,height);
+  if(queryTerrainError)error=queryTerrainError;
+  else{
+   const probeW=queryDims&&queryDims.width!=null?queryDims.width:WORLD_DEFAULT_WIDTH;
+   const probeH=queryDims&&queryDims.height!=null?queryDims.height:WORLD_DEFAULT_HEIGHT;
+   terrainVersion=queryTerrain??defaultTerrainVersion(probeW,probeH);
+   const dd=dimsFor(terrainVersion,queryDims,null);
+   if(dd.error){error=dd.error;const fb=defaultsFor(terrainVersion);width=fb.width;height=fb.height;}else{width=dd.width;height=dd.height;}
+  }
   id=makeWorldInstanceId(seed);
  }
  if(!error){

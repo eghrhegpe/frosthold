@@ -22,7 +22,7 @@ function mineralCells(type,x,z){
  for(let gz=Math.max(0,Math.ceil(z+HALF_H-.5-radius));gz<=Math.min(GRID_H-1,Math.floor(z+HALF_H-.5+radius));gz++){
   for(let gx=Math.max(0,Math.ceil(x+HALF_W-.5-radius));gx<=Math.min(GRID_W-1,Math.floor(x+HALF_W-.5+radius));gx++){
    const t=grid[gz*GRID_W+gx];
-   if((t.wx-x)**2+(t.wz-z)**2<=radius**2&&mineralRemaining(type,t)>0)cells.push(t);
+   if((t.wx-x)**2+(t.wz-z)**2<=radius**2&&mineralRemaining(type,t)>0&&tileInOwnedTerritory(t))cells.push(t);
   }
  }
  return cells;
