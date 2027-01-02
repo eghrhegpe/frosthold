@@ -32,7 +32,9 @@
  #raidAlert{top:calc(var(--hud-top) + 120px);font-size:12px}
  #taskHud{top:calc(var(--hud-top) + 112px);right:var(--hud-right);width:min(218px,calc(100vw - 24px))}
  #taskHud .taskHudHead{display:none}
- #taskHud .taskHudRow>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #taskHud .taskHudRow{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px}
+ #taskHud .taskHudRow>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1 1 auto;min-width:0}
+ #taskHud .taskHudHint{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35}
  #taskHud .taskHudCard{gap:4px;padding:6px 8px}
  #taskHud button{min-height:44px}
  body:has(#pagePanel.open) #taskHud,

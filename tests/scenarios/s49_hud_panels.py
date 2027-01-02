@@ -314,7 +314,7 @@ def scenario(pw, url):
             if not row.is_visible():
                 p.locator('#toolMore').evaluate('e=>e.click()')
             row.wait_for(state='visible', timeout=5000)
-            row.click()
+            row.evaluate('e=>e.click()')  # 生产管理列表每秒重渲染，避免 DOM 替换导致 Playwright 点击重试超时
             assert not p.is_visible('#pagePanel')
             p.click('#inspectTabSettings')
             p.click('#sitePriority [data-priority="2"]')

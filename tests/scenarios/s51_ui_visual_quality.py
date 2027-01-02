@@ -242,11 +242,20 @@ def check_viewport(page, url, viewport, shots):
     # ---------- 5) 视觉状态截图对比 + 模态/上下文规则 ----------
     inspect_lumber(page)
     page.click('#inspectTabSettings')
+    page.evaluate("() => document.getElementById('staffSetting').scrollIntoView({block:'center', inline:'nearest'})")
     page.wait_for_timeout(80)
-    before = page.locator('#staffSetting').screenshot()
+    box = page.locator('#staffSetting').bounding_box()
+    assert box and box['width'] > 0 and box['height'] > 0, box
+    before = page.screenshot(clip=box)
     limit = int(page.inner_text('#siteLimit').split('/')[-1])
+    old_limit = page.inner_text('#siteLimit')
     page.click('#siteMinus' if limit > 0 else '#sitePlus')
-    after = page.locator('#staffSetting').screenshot()
+    page.wait_for_function("(old)=>document.getElementById('siteLimit').innerText!==old", arg=old_limit, timeout=4000)
+    page.wait_for_timeout(450)
+    box2 = page.locator('#staffSetting').bounding_box()
+    assert box2 and abs(box2['x'] - box['x']) <= 1 and abs(box2['y'] - box['y']) <= 1, (box, box2)
+    after = page.screenshot(clip=box)
+    assert page.inner_text('#siteLimit') != old_limit, '岗位上限数值应更新'
     assert before != after, '岗位上限调整后界面截图应发生变化'
     layers = page.evaluate("""() => [...document.querySelectorAll('[data-ui-surface]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').map(e=>({id:e.id,surface:e.dataset.uiSurface,role:e.getAttribute('role'),modal:e.getAttribute('aria-modal')}))""")
     for layer in layers:

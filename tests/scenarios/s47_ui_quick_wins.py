@@ -107,7 +107,7 @@ def scenario(pw, url):
           and layout['hud']['top'] >= layout['top']['bottom'] - 0.5
           and layout['hud']['top'] >= layout['controls']['bottom'] - 0.5
           and layout['hud']['bottom'] <= 844 and layout['head'] == 'none'
-          and layout['card']['height'] <= 90, layout)
+          and layout['card']['height'] <= 110, layout)  # 上游新增金色 hint 行后，移动卡片约 99px
 
     open_tab(mp, 'overview')
     hidden_on_panel = mp.evaluate("() => document.getElementById('taskHud').offsetParent === null")
