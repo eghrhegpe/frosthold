@@ -60,17 +60,17 @@ function productionObjectModel(b){
   const tiles=siteStatTiles(head),key=siteStockKey(type);
   const inputs=facts?.inputs||[],lotsIn=groundLots.filter(l=>l&&(l.dest===head||l.mill===head));
   const outLots=isField(head)?fieldGroup(head).flatMap(fieldLots):fieldLots(head);
-  let outWaiting=0,outPickup=0,outCarrying=0;
-  for(const lot of outLots){if(!lot.worker)outWaiting++;else if(lot.worker.carry)outCarrying++;else outPickup++;}
+  const out=lotLifecycleSummary(outLots);
+  const outWaiting=out.waitingPickup.lots,outPickup=out.toPickup.lots,outCarrying=out.carrying.lots;
   const inIncoming=inputs.reduce((sum,e)=>sum+(Number(e.incoming)||0),0);
   const inAssigned=inputs.reduce((sum,e)=>sum+(Number(e.assigned)||0),0);
   const inCarried=inputs.reduce((sum,e)=>sum+(Number(e.carried)||0),0);
-  const taskCount=lotsIn.length+outLots.length,parts=[];
+  const taskCount=lotsIn.length+out.pending.lots,parts=[];
   if(inputs.length){
    if(inIncoming>0)parts.push(inputs.filter(e=>Number(e.incoming)>0).map(e=>`${e.label} ${pn(e.incoming)}`).join(' / ')+`（已认领 ${pn(inAssigned)} · 已提货 ${pn(inCarried)}）`);
    else parts.push(inputs.map(e=>e.label).join('/')+'无在途原料');
   }
-  if(outLots.length)parts.push([outWaiting&&`成品待认领 ${outWaiting} 批`,outPickup&&`待提货 ${outPickup} 批`,outCarrying&&`搬运中 ${outCarrying} 批`].filter(Boolean).join(' · '));
+  if(out.pending.lots)parts.push([outWaiting&&`成品待认领 ${outWaiting} 批`,outPickup&&`待提货 ${outPickup} 批`,outCarrying&&`搬运中 ${outCarrying} 批`].filter(Boolean).join(' · '));
   const transitSub=parts.join('；')||'无在途任务';
   if(isField(head)){
    const planted=tiles[0]||{value:'—',sub:''},ripe=tiles[1]||{value:'—',sub:''},phase=tiles[2]||{value:'—',sub:''};
