@@ -234,6 +234,19 @@ node build.mjs
 node tests/f4-preview-boundary-browser.mjs   # PASS（含页面转换闭合）
 ```
 
+## 3.6 状态审计后续：移除 farmSpeed 死字段（2027-01-02，单独提交）
+
+- **删除内容**：`src/16-fields.js` 中无任何读写消费者的运行时字段 `farmSpeedCache`、`farmSpeedComputing`；`src/61-game-api.js` 的只读 `gameApiReadFarmCache` 仅保留 `handmillPlan` 保存/恢复；`src/62-game-snapshot.js` 不再捕获/恢复这两个字段。
+- **旧快照兼容**：不改快照版本和业务语义；`gameSnapshotCompare()` 对旧快照里仍携带的 `farmSpeedCache/farmSpeedComputing` 做窄规范化后比较，避免历史夹具因已移除死字段被误报差异。新增 `tests/snapshot.mjs` SN7b：新快照不含这两个字段；旧快照副本注入这两个字段后仍可 `restore()`，恢复瞬间与后续 120 秒轨迹一致，且比较为 equal。
+- **验证命令**：
+  ```bash
+  node build.mjs
+  node tests/snapshot.mjs                  # SN7b PASS；SN9 为基线已有失败（见下）
+  node tests/production-target-projection.mjs  # 3/3（真实 P30-industry 旧夹具恢复后 compare equal）
+  node tests/core.mjs                      # 535/535
+  ```
+- **基线既有失败记录**：在 `b07009d` 基线 worktree 复现，`tests/snapshot.mjs` 的 SN9（测试前提：分支应改变岩石/石料状态）与 `tests/snapshot-feedback.mjs`（第 16 行 `fresh.api.execute(action).ok`）均失败，与本轮清理无关，本轮未修改这两个测试前提/夹具。
+
 ## 4. 实验结果摘要（2027-01-02）
 
 主实验：种子 2027，F4 22×22，自由经营（未启用五年挑战；玩家规则为单线程线性建造/清树，与

@@ -77,7 +77,6 @@ function gameSnapshotCaptureRuntime(){
    p2DeclineTimer:Number.isFinite(p2DeclineTimer)?p2DeclineTimer:0,
    familySettlerTimer:Number.isFinite(familySettlerTimer)?familySettlerTimer:0,
    lastFarmCapCheck:Number.isFinite(lastFarmCapCheck)?lastFarmCapCheck:-99,
-   farmSpeedCache:Number.isFinite(farmSpeedCache)?farmSpeedCache:1,
    p2LedgerFoodShort:!!p2LedgerFoodShort,p2LedgerYear,p2LedgerSeason,p2LedgerCold:!!p2LedgerCold,p2LedgerSick:!!p2LedgerSick,
    p2LedgerPopTick:Number.isFinite(p2LedgerPopTick)?p2LedgerPopTick:villagers.length,p2LedgerStepSeen:!!p2LedgerStepSeen,
    ybFbLastYear:Number.isFinite(ybFbLastYear)?ybFbLastYear:year,ybFbLastCheck:Number.isFinite(ybFbLastCheck)?ybFbLastCheck:-1,
@@ -215,8 +214,6 @@ function gameSnapshotApplyRuntime(root,rt){
  if(Number.isFinite(t.p2DeclineTimer))p2DeclineTimer=t.p2DeclineTimer;
  if(Number.isFinite(t.familySettlerTimer))familySettlerTimer=t.familySettlerTimer;
  if(Number.isFinite(t.lastFarmCapCheck))lastFarmCapCheck=t.lastFarmCapCheck;
- if(Number.isFinite(t.farmSpeedCache))farmSpeedCache=t.farmSpeedCache;
- farmSpeedComputing=false;
  p2LedgerFoodShort=!!t.p2LedgerFoodShort;if(Number.isFinite(t.p2LedgerYear))p2LedgerYear=t.p2LedgerYear;if(Number.isFinite(t.p2LedgerSeason))p2LedgerSeason=t.p2LedgerSeason;
  p2LedgerCold=!!t.p2LedgerCold;p2LedgerSick=!!t.p2LedgerSick;if(Number.isFinite(t.p2LedgerPopTick))p2LedgerPopTick=t.p2LedgerPopTick;p2LedgerStepSeen=!!t.p2LedgerStepSeen;
  if(Number.isFinite(t.ybFbLastYear))ybFbLastYear=t.ybFbLastYear;if(Number.isFinite(t.ybFbLastCheck))ybFbLastCheck=t.ybFbLastCheck;ybFbLastCap=Number.isFinite(t.ybFbLastCap)?t.ybFbLastCap:null;
@@ -290,8 +287,15 @@ function gameSnapshotCompare(a,b){
   const keys=new Set([...Object.keys(x),...Object.keys(y)]);
   for(const k of keys)walk(x[k],y[k],path?`${path}.${k}`:k);
  };
+ // 已移除的旧 farmSpeed 缓存字段不再写回；旧快照携带它们时按语义等价比较，兼容历史夹具。
+ const comparableRuntime=runtime=>{
+  const timers=runtime&&typeof runtime==='object'?runtime.timers:null;
+  if(!timers||typeof timers!=='object'||(!Object.hasOwn(timers,'farmSpeedCache')&&!Object.hasOwn(timers,'farmSpeedComputing')))return runtime;
+  const clean={...timers};delete clean.farmSpeedCache;delete clean.farmSpeedComputing;
+  return {...runtime,timers:clean};
+ };
  walk(comparable(va.state),comparable(vb.state),'state');
- walk(va.runtime,vb.runtime,'runtime');
+ walk(comparableRuntime(va.runtime),comparableRuntime(vb.runtime),'runtime');
  return {ok:true,equal:diffs.length===0,differences:diffs};
 }
 function gameSnapshotDigest(snapshot){

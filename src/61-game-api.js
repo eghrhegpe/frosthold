@@ -1138,10 +1138,8 @@ function gameApiExplainFromObservation(o){
 // Public reads must not change dispatch timers/caches for the next actual tick.
 // jobLimit(hall) can recalculate handmillTarget even on a pure observe/explain.
 function gameApiReadFarmCache(fn,...args){
- const speed=farmSpeedCache,computing=farmSpeedComputing;
  const handmill={...handmillPlan};
  try{return fn(...args)}finally{
-  farmSpeedCache=speed;farmSpeedComputing=computing;
   Object.assign(handmillPlan,handmill);
  }
 }

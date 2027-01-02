@@ -189,6 +189,29 @@ test('SN7 非法快照拒绝且不改变当前世界', () => {
   assert.equal(same(a.api.observe(), beforeObs), true);
 });
 
+test('SN7b 移除 farmSpeed 死字段后新快照不写回，旧快照携带该字段仍可恢复且轨迹一致', () => {
+  const { api, snapshot } = bootGame(11);
+  api.advance(120);
+  const s = snapshot.capture(), baseObs = api.observe();
+  assert.equal('farmSpeedCache' in s.runtime.timers, false, '新快照不再写入 farmSpeedCache');
+  assert.equal('farmSpeedComputing' in s.runtime.timers, false, '新快照不再写入 farmSpeedComputing');
+  const legacy = JSON.parse(JSON.stringify(s));
+  legacy.runtime.timers.farmSpeedCache = 0.25;
+  legacy.runtime.timers.farmSpeedComputing = true;
+  api.advance(120);
+  const expected = api.observe();
+  const r = snapshot.restore(legacy);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(same(api.observe(), baseObs), true, '恢复瞬间应与原快照捕获状态一致');
+  const rec = snapshot.capture();
+  assert.equal('farmSpeedCache' in rec.runtime.timers, false);
+  assert.equal('farmSpeedComputing' in rec.runtime.timers, false);
+  const cmp = snapshot.compare(legacy, rec);
+  assert.equal(cmp.equal, true, '旧快照的已移除字段应按等价规范化：' + JSON.stringify(cmp.differences));
+  api.advance(120);
+  assert.equal(same(api.observe(), expected), true, '旧快照中的已移除字段应被忽略，后续轨迹一致');
+});
+
 test('SN8 compare/digest 能定位分支差异并识别同一状态', () => {
   const { api, snapshot } = bootGame(11);
   api.advance(100);
