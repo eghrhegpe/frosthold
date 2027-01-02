@@ -319,7 +319,7 @@ function demolishBuildingCore(b,opts={}){
  markDispatchDirty('demolishBuilding.groundLots');
  b.inputs={};
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
- for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0;delete v.workCycleBasis}}
+ for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);if(villagerUsesCart(v)){v.job=null;continue}woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0;delete v.workCycleBasis}}
  const displacedHomes=(!housing&&b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
  const refund=buildingDemolishWoodRefund(b);
  resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材

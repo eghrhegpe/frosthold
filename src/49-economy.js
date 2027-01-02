@@ -224,7 +224,7 @@ function toggleReserve(){
  return toggleWorkOption('farmReserve')&&renderPage();
 }
 function roleOf(b){return isField(b)?'farm':b.type}
-function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')}
+function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork'||villagerUsesCart(v))}
 function roleWorkers(key){
  return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
 }
@@ -255,7 +255,7 @@ function crewDetail(b,crew){
 }
 function primaryPost(v){
  if(v.post)return v.post;
- if(v.job&&p2.isProductive(v.job.type)&&(v.state==='toWork'||v.state==='working'))return isField(v.job)?fieldGroup(v.job)[0]:v.job;
+ if(onProduction(v)&&p2.isProductive(v.job.type))return isField(v.job)?fieldGroup(v.job)[0]:v.job;
  if(carryingLot(v)&&resources.autoFarm&&v.farmPost&&!v.farmPost.removed)return fieldGroup(v.farmPost)[0];
  return null;
 }
@@ -297,7 +297,7 @@ function changeRoleCap(key,step){
 }
 function adjustStaff(b,delta){
  const max=maxJobs(b)||0;
- b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
+ b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??(b.type==='market'?buildingDefs.market.jobs:max))+delta));
  if(b.region){b.manual=true;sharePlan(b)}
  if(isField(b))reconcileFarmCrews();
  if(b.type==='lumber')trimPosts(b,b.staffLimit);

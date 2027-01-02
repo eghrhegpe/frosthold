@@ -136,7 +136,7 @@ function siteStatTiles(b){
  }
  if(t==='market'){
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
-  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+marketRadius(b)+' 格'},{label:'产出加成',value:'+'+Math.round(MARKET_YIELD_BONUS*100)+'%',sub:'小贩在岗生效'},
+  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+marketRadius(b)+' 格'},{label:'推车速度',value:'×'+MARKET_CART_SPEED_MULT,sub:'最多 3 名小贩'},
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
  }
  if(t==='well'){

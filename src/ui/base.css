@@ -336,14 +336,15 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[
 
 
 /* 常驻任务进度（建造阶段）：贴在右上角，不压暗不挡点击——容器 pointer-events:none，只有建议按钮可点。 */
-#taskHud{position:absolute;right:12px;top:122px;z-index:6;width:min(232px,calc(100vw - 24px));pointer-events:none;font-size:12px;color:var(--muted)}
+#taskHud{position:absolute;right:12px;top:122px;z-index:6;width:min(300px,calc(100vw - 24px));pointer-events:none;font-size:12px;color:var(--muted)}
 #taskHud[hidden]{display:none}
 .taskHudCard{display:grid;gap:5px;padding:8px 10px;background:var(--bar);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow)}
 .taskHudHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .taskHudHead b{color:var(--ink);font-size:14px;letter-spacing:.02em;white-space:nowrap}
 .taskHudProg{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
-.taskHudRow{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.4}
-.taskHudRow span{min-width:0;overflow-wrap:anywhere}
+.taskHudHint{color:var(--gold);font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.taskHudRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;line-height:1.45}
+.taskHudRow span{min-width:0;flex:1 1 100%;overflow-wrap:anywhere}
 #taskHud button{pointer-events:auto;flex:none;min-height:34px;padding:5px 11px;font-size:12px}
 
 /* 鼠标设备上操作提示数秒后淡出，避免长期占住右上角；触屏设备本就隐藏。 */

@@ -379,6 +379,7 @@ function plotJobs(count){
  return farmLaborNeed(count,FARM_SPRING_WINDOW,farmPlanningToolSpeed(),farmBaseWorkInterval(null));
 }
 function maxJobs(b){
+ if(b?.type==='market')return 3;
  if(!b||!isField(b))return buildingDefs[b?.type]?.jobs??0;
  return fieldJobsAtSpeed(b,farmPlanningToolSpeed());
 }
