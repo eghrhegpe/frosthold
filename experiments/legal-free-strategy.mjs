@@ -1,4 +1,5 @@
-// Standalone lawful current-world experiment; planner receives only public GameAPI.
+// Historical stocked-world experiment; planner receives only public GameAPI.
+// Keep the original fixture contract. This is not a current zero-stock growth entry.
 // Measurement uses the existing read-only labor/economy ledger, separate from decisions.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -17,8 +18,9 @@ if(!DESIGN_PROFILES[profile])throw new Error('unknown design profile: '+profile)
 assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&[3,5].includes(years),'one seed, three or five years only');
 const horizon=years*360, target=DEFAULT_POLICY.targetPopulation;
 if(args.includes('--plan')){
- console.log('LEGAL FREE PLAN '+JSON.stringify({seed,years,horizon,decisionSeconds:15,sampleSeconds:5,policy:DEFAULT_POLICY,profile,initial:'fresh no grants',targetLastFullYear:target,source:'public GameAPI, separate actual ledger'}));process.exit(0);
+ console.log('LEGAL FREE PLAN '+JSON.stringify({seed,years,horizon,decisionSeconds:15,sampleSeconds:5,policy:DEFAULT_POLICY,profile,initial:'historical stocked 22x22: wood=28, food=86, householdFuel=12; no extra grants',role:'historical-scenario-only',currentGrowthCommand:'npm run experiment:growth',targetLastFullYear:target,source:'public GameAPI, separate actual ledger'}));process.exit(0);
 }
+console.error('HISTORICAL STOCKED WORLD: this original receipt requires the old 22x22 fixture. For exact reproduction use its source commit (docs/legal-free-strategy.md); for current growth use npm run experiment:growth.');
 const t0=performance.now(),ledger=makeLaborLedger(),{api:rawApi,sim,worldSeed}=bootGame(seed,{ledger,tutorial:false});
 const api=profile==='neutral'?rawApi:withDesignPreference(rawApi,DESIGN_PROFILES[profile]);
 const initial=api.observe();

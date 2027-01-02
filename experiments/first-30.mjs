@@ -65,6 +65,7 @@ export function runCampaign(boot,seed,variant='base',verbose=false,report=null,q
 export function run(boot,args){
  if(args.includes('--lesson30'))return contracts(boot);
  if(args.includes('--first30')){
+  console.error('HISTORICAL SCHEDULE (not current zero-stock growth): npm run experiment:growth for staged economic diagnosis.');
   const seedListArg=args.find(a=>a.startsWith('--seeds='))?.slice(8);
   const runSeeds=args.includes('--all')?seeds:seedListArg?seedListArg.split(',').map(Number):[Number(args.find(a=>a.startsWith('--seed='))?.slice(7)||11)];
   for(const seed of runSeeds){

@@ -7,6 +7,7 @@ const arg=(name,fallback)=>{const hit=process.argv.find(a=>a.startsWith(`--${nam
 const seeds=arg('seeds','11,23,37').split(',').map(Number);
 const strict=process.argv.includes('--strict');
 const boot=(seed,_tutorial)=>bootGame(seed,{historicalFrontierFixture:true,first30:true,tutorial:false}).sim;
+console.error('HISTORICAL SCHEDULE + FRONTIER FIXTURE (not current zero-stock growth): npm run experiment:growth for staged economic diagnosis.');
 const rows=[];
 for(const seed of seeds){
   const t0=performance.now();
