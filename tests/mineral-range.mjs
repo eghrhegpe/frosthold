@@ -18,7 +18,7 @@ const experimentPatch = `
    mineralCells=timed(mineralCells);
    extractMineral=timed(extractMineral);
  }
- globalThis.__experimentProbe={mineralCells,mineralStock,mineralRemaining,mineralTiming};
+ globalThis.__experimentProbe={mineralCells,mineralStock,mineralRemaining,mineralStockText,extractMineral,tileInOwnedTerritory,mineralTiming};
 `;
 
 for (const [type, key, ledger, radius] of [
@@ -121,3 +121,30 @@ for(const type of ['stonePit','mine']){
   assert.ok(large.sim.experimentProbe.mineralStock(type,x,z)>0);
 }
 console.log('PASS shared mineral range, surface clearing, housing, depletion, demolition and save migration');
+
+const f4=bootGame(2027,{experimentPatch,search:'?new=1&seed=2027&terrain=f4&size=44&tutorial=0'});
+const {sim,api}=f4;
+const probe=sim.experimentProbe;
+for(const [type,ledger] of [['stonePit','pitLeft'],['mine','oreLeft']]){
+  const unownedLand=sim.grid.filter(t=>t.type!=='water'&&!probe.tileInOwnedTerritory(t));
+  const boundarySite=api.sites(type,sim.grid.length).find(([x,z])=>
+    unownedLand.some(t=>Math.hypot(x-t.wx,z-t.wz)<=8));
+  assert.ok(boundarySite);
+  const [x,z]=boundarySite;
+  const outside=unownedLand.find(t=>Math.hypot(x-t.wx,z-t.wz)<=8);
+  const site={type,x,z,rot:0};
+  const inside=sim.grid.find(t=>probe.tileInOwnedTerritory(t)&&t.type!=='water'&&Math.hypot(x-t.wx,z-t.wz)<=8);
+  assert.ok(inside);
+  sim.resources[ledger]=Object.fromEntries(sim.grid.map((t,i)=>[i,t===outside?7:0]));
+  assert.ok(!sim.canPlace(type,x,z,0));
+  assert.ok(!sim.p2.jobs[type].canAssign(site));
+  assert.match(probe.mineralStockText(type,x,z),/剩余 0 /);
+  assert.equal(probe.extractMineral(site,1),0);
+  sim.resources[ledger][sim.grid.indexOf(inside)]=2;
+  assert.ok(sim.canPlace(type,x,z,0));
+  assert.ok(sim.p2.jobs[type].canAssign(site));
+  assert.match(probe.mineralStockText(type,x,z),/剩余 2 /);
+  assert.equal(probe.extractMineral(site,3),2);
+  assert.equal(probe.mineralRemaining(type,outside),7);
+}
+console.log('PASS F4 territory gates placement, job assignment, displayed reserves and extraction');
