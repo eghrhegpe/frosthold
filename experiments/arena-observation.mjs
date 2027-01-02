@@ -72,6 +72,7 @@ export function arenaObservationV2(pair){
     storage:pick(o.storage,['used','cap']),
     labor:pick(o.labor,['working','traveling','idle','settling','assigned','planned']),
     arrivals:arrived(o.production.observed),
+    ...(o.activeRaid?{activeRaid:o.activeRaid}:{}),
     ...(o.frost&&(o.frost.beds>0||o.seasonIndex===2)?{frost:pick(o.frost,['allowed','code','beds','wood','hitAt','loss'])}:{}),
     buildings:o.buildings.map(building),
     issues:issues(pair.explanation.issues),

@@ -14,7 +14,7 @@ function watchPathCoverage(x,z,range){
  const q=Math.sqrt(half),start=Math.max(0,proj-q),end=Math.min(pathLen,proj+q);
  return end>start?{start,end}:null;
 }
-function watchCombinedDamage(intervals){
+function watchCombinedDamage(intervals,targetHp=RAID_WOLF_HP){
  const events=[];
  for(const it of intervals){events.push({pos:it.start,delta:it.dps});events.push({pos:it.end,delta:-it.dps});}
  events.sort((a,b)=>a.pos-b.pos||b.delta-a.delta);
@@ -23,7 +23,7 @@ function watchCombinedDamage(intervals){
   const pos=events[i].pos,span=pos-prev;
   if(span>0&&dps>0){
    const add=dps*span/RAID_WOLF_SPEED;
-   if(killDist===null&&damage+add>=RAID_WOLF_HP)killDist=prev+(RAID_WOLF_HP-damage)*RAID_WOLF_SPEED/dps;
+   if(killDist===null&&damage+add>=targetHp)killDist=prev+(targetHp-damage)*RAID_WOLF_SPEED/dps;
    damage+=add;
   }
   while(i<events.length&&events[i].pos===pos){dps+=events[i].delta;i++;}

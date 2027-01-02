@@ -34,9 +34,21 @@ assert(act({type:'build',building:'watch',x:3,z:1,rot:0}).ok);
 step(165);
 const a2=a.handle({op:'observe',mode:'full'}).observation;
 assert.equal(a2.buildings.find(b=>b.type==='watch').progress,1);
-step(70);
+step(45);
+const raidCheck=a.snapshot.capture();
+const inFlight=a.handle({op:'observe'}).observation.activeRaid;
+assert.equal(inFlight.basis,'remainingRouteWithOperationalTowers');
+assert.equal(inFlight.intercept,false);
+assert(inFlight.hp>0&&inFlight.hp<=16&&inFlight.breachSeconds>0);
+assert.equal(inFlight.towerIds.length,1);
+const activeQuote=query(0,-4);
+assert.equal(activeQuote.watchForecast.basis,'freshRaidAfterCompletion');
+assert.deepEqual(activeQuote.activeRaid,inFlight);
+assert(a.snapshot.compare(raidCheck,a.snapshot.capture()).equal);
+step(25);
 const a3=a.handle({op:'observe',mode:'full'}).observation;
 assert(a3.events.some(e=>e.type==='raid_breach'&&e.t>320));
+assert.equal(a3.activeRaid,null);
 
 // Isolated cooperation mechanism fixture; not real economy evidence.
 const coop=new Arena();assert(coop.handle({op:'init',seed:11}).ok);

@@ -335,6 +335,31 @@ function gameApiAdvice(){
  }
  return out;
 }
+// Current raid is visible in the HUD. Forecast the remaining route only, using towers that can fire now.
+function gameApiActiveRaid(){
+ if(!raid)return null;
+ const spawn=raidSpawnPoint(),length=Math.hypot(RAID_TARGET_X-spawn.x,RAID_TARGET_Z-spawn.z);
+ const distance=Math.hypot(RAID_TARGET_X-raid.x,RAID_TARGET_Z-raid.z);
+ const traveled=Math.max(0,length-distance);
+ const intervals=[],towerIds=[],currentlyInRange=[];
+ for(const b of buildings){
+  if(!b||b.removed||b.type!=='watch'||b.active===false||b.progress<1)continue;
+  const stats=watchStatsFor(b),coverage=watchPathCoverage(b.x,b.z,stats.range);
+  if(Math.hypot(b.x-raid.x,b.z-raid.z)<=stats.range)currentlyInRange.push(b.id);
+  if(!coverage||coverage.end<=traveled)continue;
+  intervals.push({start:Math.max(0,coverage.start-traveled),end:coverage.end-traveled,dps:stats.dps});
+  towerIds.push(b.id);
+ }
+ const forecast=watchCombinedDamage(intervals,raid.hp);
+ const breachSeconds=Math.max(0,distance-RAID_BREACH_RADIUS)/RAID_WOLF_SPEED;
+ return {basis:'remainingRouteWithOperationalTowers',time:gameApiRound(gameTime,2),
+  x:gameApiRound(raid.x,2),z:gameApiRound(raid.z,2),hp:gameApiRound(Math.max(0,raid.hp),2),maxHp:raid.maxHp,
+  breachSeconds:gameApiRound(breachSeconds,2),projectedDamage:gameApiRound(forecast.totalDamage,2),
+  projectedRemainingHp:gameApiRound(Math.max(0,raid.hp-forecast.totalDamage),2),
+  intercept:forecast.killSec!==null,killSeconds:forecast.killSec===null?null:gameApiRound(forecast.killSec,2),
+  towerIds,currentlyInRange,estimate:'continuous_noFutureConstruction'};
+}
+
 function gameApiObserve(){
  const clearingIndex=indexSiteClearing();
  const pop=villagers.length;
@@ -358,6 +383,7 @@ function gameApiObserve(){
    foodOutlook:{safeScope:'stockAndSownHarvestOnly',reserveMin:FOOD_FORECAST.reserveMin,shortStockThreshold:12,safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),naturalTrend:naturalFoodTrend(outlook),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null,nextMaturity:Number.isFinite(outlook.field.eta)?gameApiRound(outlook.field.eta,1):null,nextHarvest:outlook.arrivals.length?gameApiRound(outlook.arrivals[0].harvestEta,1):null,forecastKind:outlook.forecastKind,projectedEndStock:gameApiRound(outlook.projectedEndStock,2),stockOnly:{need:gameApiRound(outlook.stockOnly.need,2),minStock:gameApiRound(outlook.stockOnly.minStock,2),safe:outlook.stockOnly.safe}}},
   firewood:{global:gameApiRound(resources.firewood||0,2),housingStock:gameApiRound(fuelStock,2),winterTarget:gameApiRound(fuelTarget,2),coverage:fuelTarget>0?gameApiRound(fuelStock/fuelTarget,3):1,shortfall:gameApiRound(Math.max(0,fuelTarget-fuelStock),2)},
   tools,
+  activeRaid:gameApiActiveRaid(),
   wildlife:wildlifeSummary(),
   frost:{...p2.frost.quote(),hitAt:p2.frost.config.hitAt,loss:p2.frost.config.loss},
   storage,
@@ -1024,6 +1050,7 @@ function gameApiExplain(target){
   });
   const sites=!st.disabled?gameApiSites(type,3):[];
   if(type==='watch'){
+   spatial.activeRaid=gameApiActiveRaid();
    const existingWatches=buildings.filter(b=>b&&!b.removed&&b.type==='watch'&&b.progress>=1&&b.active!==false);
    if(at)spatial.watchForecast=footprint?.length&&footprint.every(Boolean)&&!spatial.placementBlockReason?
     gameApiWatchForecast(at.x,at.z,existingWatches):null;
