@@ -220,7 +220,7 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
   if(!wait)return null;
   const spring=buildSpringInfo();
   return {...wait,goal:BUILD_ADVICE_GOALS[wait.id]||'wait',deadline:wait.id==='wait-sowing'?spring.left:null,
-   feasible:true,blockedReason:wait.id==='wait-construction'?'construction_in_progress':'sowing_in_progress',
+   feasible:false,blockedReason:wait.id==='wait-construction'?'construction_in_progress':'sowing_in_progress',
    shortage:'',affordable:false,prerequisite:'',prereqTool:'',hint:spring.hint,springLeft:spring.left,action:null};
  }
  // 关键目标储蓄：总是以当前第一目标为准；付不起就明确进入「筹备」，不再跳到后面付得起的 1 木建筑截胡。
@@ -232,6 +232,7 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
  const stone=Math.max(0,Number(resources.stone)||0);
  const stoneGap=Math.max(0,Math.ceil((Number(cost.stone)||0)-stone));
  const phase=!shortage?'build':(woodGap>0||stoneGap>0)?'prepare':'wait';
+ const id=pick.id||pick.blocker||'build-'+pick.type;
  const goal=BUILD_ADVICE_GOALS[pick.id]||(pick.type==='woodcutter'?'fuel':pick.type==='lumber'?'wood':'expansion');
  const deadline=(goal==='spring_sowing'||goal==='food_security')&&spring.spring&&spring.left>0?spring.left:null;
  const prereqTool=phase==='prepare'?(woodGap>0?'fell':stoneGap>0?'quarry':''):'';
@@ -239,7 +240,7 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
  const phaseReason=phase==='build'?pick.reason
   :phase==='prepare'?`${pick.reason} 先筹备：还差${woodGap>0?` ${woodGap} 木`:''}${stoneGap>0?` ${stoneGap} 石`:''}；不要中途把木料花在低优先级建筑上。`
   :`${pick.reason} 当前材料暂未到位，等待配送/预留释放后再建。`;
- return {...pick,title:phase==='build'?pick.title:phase==='prepare'?`筹备：${buildingDefs[pick.type].label}`:pick.title,
+ return {...pick,id,title:phase==='build'?pick.title:phase==='prepare'?`筹备：${buildingDefs[pick.type].label}`:pick.title,
   reason:phaseReason,phase,phaseLabel,waitFor:phase==='wait'?'delivery':null,nextCheck:phase==='build'?0:5,
   goal,deadline,feasible:phase==='build',blockedReason:phase==='build'?null:phase==='prepare'?'resources_shortage':'delivery_pending',
   targetCost:{...cost},woodGap,stoneGap,shortage,affordable:phase==='build',prerequisite:buildSeqPrereqText(shortage),prereqTool,

@@ -1874,6 +1874,11 @@
       "reason": "pathfinding/road/placement; core T12.3m task-HUD copy"
     },
     {
+      "match": "^src/52-lesson-diagnostics\\.js$",
+      "groups": ["api"],
+      "reason": "public and tutorial advice share decision and diagnostic contracts"
+    },
+    {
       "match": "^src/61-game-api\\.js$",
       "groups": [
         "budget",

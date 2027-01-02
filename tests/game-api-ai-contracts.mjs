@@ -263,6 +263,40 @@ test('AC7 诊断信息与 tutorial.advice 一致并进入 explain issues', () =>
   check();
   assert.equal(api.advance(120).ok, true);
   check();
+  // Standalone short seasonal fixtures. No strategy/policy change: the existing
+  // build decision stays first; diagnostics are separately attributed.
+  const patch=`let __adviceCalls=0;const __originalAdvice=buildSeqAdvice;
+   buildSeqAdvice=(...args)=>{__adviceCalls++;return __originalAdvice(...args);};
+   globalThis.__experimentProbe={count:()=>__adviceCalls,buildSeqAdvice,dropGoods};`;
+  for(const [season,food,firewood,diagnosticTitle] of [[0,0,0,null],[1,0,40,'断粮了'],[2,50,40,'有粮等人搬'],[3,50,0,'过冬还缺柴']]){
+   const h=bootGame(11,{tutorial:false,historicalFrontierFixture:true,experimentPatch:patch}),{sim,api}=h,p=sim.experimentProbe;
+   sim.setSeasonForWorkTest(season);sim.resources.food=food;sim.resources.firewood=firewood;sim.resources.wood=30;
+   sim.resources.foodTypes={grain:food,bread:0,protein:0,vegetable:0,fruit:0};
+   if(season===2){
+    const [x,z,r]=api.sites('gather',1)[0];sim.seedBuild('gather',x,z,r);
+    const b=sim.buildings.at(-1);sim.setTimeForWorkTest(30);
+    p.dropGoods(sim.villagers[0],b,'food',3,0,false,true,'vegetable');sim.groundLots.at(-1).since-=20;
+   }
+   const decision=p.buildSeqAdvice(),before=p.count(),snap=h.snapshot.capture(),adv=api.tutorial.advice();
+   assert.equal(p.count()-before,1,'one decision calculation per public advice call');
+   assert.equal(adv.source,'decision');assert.equal(adv.building,decision.type);
+   assert.equal(adv.action?.type,decision.action?.type);assert.equal(adv.feasible,Boolean(adv.action));
+   assert.ok(adv.id,'decision has stable identity');
+   assert.match(adv.title,/劈柴场/);
+   if(diagnosticTitle){assert.equal(adv.diagnostic?.title,diagnosticTitle);assert.ok(adv.note.includes(decision.reason));}
+   assert.ok(h.snapshot.compare(snap,h.snapshot.capture()).equal);
+   assert.deepEqual(api.observe().diagnostics.advice,adv);
+  }
+  for(const [season,constructing,id] of [[0,false,'wait-sowing'],[1,true,'wait-construction']]){
+   const {sim,api}=bootGame(11,{tutorial:false,historicalFrontierFixture:true});
+   sim.setSeasonForWorkTest(season);sim.resources.food=0;sim.resources.wood=40;sim.resources.firewood=30;
+   sim.resources.foodTypes={grain:0,bread:0,vegetable:0,protein:0,fruit:0};
+   const [x,z,r]=api.sites('woodcutter',1)[0];
+   if(constructing){assert.ok(api.execute({type:'build',building:'woodcutter',x,z,rot:r}).ok)}
+   else sim.seedBuild('woodcutter',x,z,r);
+   const a=api.tutorial.advice();assert.equal(a.id,id);assert.equal(a.phase,'wait');
+   assert.equal(a.action,null);assert.equal(a.feasible,false);assert.ok(a.blockedReason);
+  }
 });
 
 test('AC8 optional legal action scope returns exact subset and skips unrelated dispatch', () => {

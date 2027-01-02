@@ -249,7 +249,7 @@ test('shared test oracle changes select real short consumers and report pending 
  const invalid={...matrix,rules:[{match:'^target$',groups:[],deferGroups:['not-a-formal-group'],reason:'invalid'}]};
  assert.throws(()=>select(['target'],'changed',invalid),/deferred group has no formal gate/);
 });
-test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
+test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/52-lesson-diagnostics.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
 test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
  must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','browser-build-area','site','api','budget']);
  must(['src/32-map-input.js','tests/scenarios/s46_interaction_contracts.py'],['browser-mobile','browser-build','browser-roads','budget','site']);

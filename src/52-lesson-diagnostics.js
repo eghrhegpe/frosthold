@@ -122,57 +122,62 @@ function lessonWatch(){
  if(!stalled)tutorialState.stallSince=null;
  else tutorialState.stallSince??=gameTime;
 }
-function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
+function lessonAdviceProjection(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
  // 共享瓶颈（src/33-build-advice.js）：免费营地、春播窗口与 HUD 发展建议同一份判断；
  // 这里只把同一条瓶颈的可执行行动改写成诊断文本，不再自己判断资源。
  const bott=typeof buildSeqAdvice==='function'?buildSeqAdvice():null;
- if(bott&&bott.id==='free-camp')return ['从零开始：先建营地',bott.reason,'danger'];
+ const project=(text,linked=false)=>({text,linked,decision:bott});
+ if(bott&&bott.id==='free-camp')return project(['从零开始：先建营地',bott.reason,'danger'],true);
  // 春播窗标题只挂在瓶颈对象本身就是春播行动（建耕地/等待播种）时：标题与动作出自同一决策
  // 对象（audit 2027-01-02）。其余瓶颈用自己的行动标题，倒计时降级为附注，不再张冠李戴。
  if(bott&&bott.goal==='spring_sowing'&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
   const tail=bott.shortage?` 现在${bott.shortage}；${bott.prerequisite}`:'';
-  return ['春播窗口',`${bott.hint}。${bott.id&&bott.id.startsWith('spring-plot')?bott.reason+'。':''}${tail}`,bott.springLeft<=30?'danger':'warn'];
+  return project(['春播窗口',`${bott.hint}。${bott.id&&bott.id.startsWith('spring-plot')?bott.reason+'。':''}${tail}`,bott.springLeft<=30?'danger':'warn'],true);
  }
  // 春播已无法赶上：明确宣告错过，并给出真实可执行的下一项建议，不再保留过期的抢种文案。
  if(bott&&String(bott.hint||'').startsWith('今年春播窗口已错过')){
   const act=bott.type?`${bott.phase==='prepare'?'先筹备':'当前建议'}：${buildingDefs[bott.type].label}`:(bott.title?`当前建议：${bott.title}`:'');
   const h=String(bott.hint||'').replace(/。$/,'');
-  return ['今年春播已错过',`${h}。${act}${act?'。':''}`,'warn'];
+  return project(['今年春播已错过',`${h}。${act}${act?'。':''}`,'warn']);
  }
  // 春播窗仍开着/在途，但当前第一瓶颈是别的行动：标题跟随真实动作，倒计时作为附注保留。
  if(bott&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
   const label=bott.type?buildingDefs[bott.type].label:(bott.title||'等待施工');
   const base=bott.type?(bott.phase==='build'?`建${label}`:bott.phase==='prepare'?`筹备：${label}`:label):(bott.title||'等待施工');
   const tail=bott.shortage?` 现在${bott.shortage}；${bott.prerequisite}`:'';
-  return [base,`${bott.hint}。${bott.reason||''}${tail}`,bott.springLeft<=30?'danger':'warn'];
+  return project([base,`${bott.hint}。${bott.reason||''}${tail}`,bott.springLeft<=30?'danger':'warn'],true);
  }
- if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮。林边采集能绕过加工链。','danger'];
+ if(f.edible<=1e-7)return project(['断粮了','先抢运即食口粮。林边采集能绕过加工链。','danger']);
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&!storageCanStoreLot(l));
-  if(full)return ['仓位不够','即食口粮和面粉都在等仓容；先吃原粮/面包，必要时增建粮仓或仓库。','danger'];
-  return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn'];
+  if(full)return project(['仓位不够','即食口粮和面粉都在等仓容；先吃原粮/面包，必要时增建粮仓或仓库。','danger']);
+  return project(['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn']);
  }
- if(c.ripe&&seasonIndex===2&&seasonTime>=60)return ['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn'];
- if(tutorialMillStalled())return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
+ if(c.ripe&&seasonIndex===2&&seasonTime>=60)return project(['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn']);
+ if(tutorialMillStalled())return project(['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn']);
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
-  return ['过冬还缺柴',`给劈柴场留人和木材。每批 ${buildingDefs.woodcutter.recipe.inputs.wood} 木换 ${buildingDefs.woodcutter.recipe.outputs.firewood} 柴，送达后可用。`,'warn'];
+  return project(['过冬还缺柴',`给劈柴场留人和木材。每批 ${buildingDefs.woodcutter.recipe.inputs.wood} 木换 ${buildingDefs.woodcutter.recipe.outputs.firewood} 柴，送达后可用。`,'warn']);
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
-  return ['下顿饭等不到麦熟','先抢运即食口粮；保住林边的成树，下一次春播再扩田。','danger'];
+  return project(['下顿饭等不到麦熟','先抢运即食口粮；保住林边的成树，下一次春播再扩田。','danger']);
  const land=lessonAcreage();
  if(land.short&&seasonIndex>=2&&f.store+f.supply+f.inside<12&&seconds<180)
-  return ['收成养不满全村','只靠小麦养 '+villagers.length+' 人，来春至少还要 '+land.short+' 格田。先留林地采食，下一次春播再补田。','warn'];
- if(f.finished>=2)return ['即食成品还在路上','已有 '+f.finished.toFixed(1)+' 即食口粮待入库，送到才够吃。','ok'];
+  return project(['收成养不满全村','只靠小麦养 '+villagers.length+' 人，来春至少还要 '+land.short+' 格田。先留林地采食，下一次春播再补田。','warn']);
+ if(f.finished>=2)return project(['即食成品还在路上','已有 '+f.finished.toFixed(1)+' 即食口粮待入库，送到才够吃。','ok']);
  if(activeBakeryExists()){
-  if(f.flourGround>0)return ['面粉待运','面粉不能直接吃，还会占仓容；送进面包房烤成面包才变成即食口粮。','ok'];
-  if(f.supply+f.inside>0)return ['水磨正在磨粉','面粉不可直接吃；接下来还要有人把它送进面包房。','ok'];
-  if(buildings.some(b=>b.type==='mill'&&b.progress<1))return ['等水磨完工','原粮可以直接吃；水磨建成后再把富余原粮磨成面粉喂给面包房。','ok'];
-  if(f.store>=2)return ['原粮可直接吃','有余粮时：水磨磨粉，面包房 2 面粉 + 1 木柴 → 3 面包，是净增口粮的可选链。','ok'];
+  if(f.flourGround>0)return project(['面粉待运','面粉不能直接吃，还会占仓容；送进面包房烤成面包才变成即食口粮。','ok']);
+  if(f.supply+f.inside>0)return project(['水磨正在磨粉','面粉不可直接吃；接下来还要有人把它送进面包房。','ok']);
+  if(buildings.some(b=>b.type==='mill'&&b.progress<1))return project(['等水磨完工','原粮可以直接吃；水磨建成后再把富余原粮磨成面粉喂给面包房。','ok']);
+  if(f.store>=2)return project(['原粮可直接吃','有余粮时：水磨磨粉，面包房 2 面粉 + 1 木柴 → 3 面包，是净增口粮的可选链。','ok']);
  }else if(buildings.some(b=>b.type==='mill'&&b.progress>=1)){
-  return ['有磨坊但还没有启用面包房','面粉不能直接吃；建好并启用面包房，才能把面粉烤成面包。','ok'];
+  return project(['有磨坊但还没有启用面包房','面粉不能直接吃；建好并启用面包房，才能把面粉烤成面包。','ok']);
  }
- if(c.ripe)return ['麦熟了','先收，再搬到仓里。原粮入库即可直接吃，不必等磨制。','ok'];
- if(c.growing)return ['麦子正在长','最早成熟后还要收割和搬运；原粮入库即可食用。','ok'];
- if(f.store>=2)return ['原粮已到仓','原粮入库即可直接食用；有余粮再考虑水磨 + 面包房加工链。','ok'];
- return ['先看口粮够吃多久','春播、秋收。第一次收成之前，靠存粮和林边采集。','ok'];
+ if(c.ripe)return project(['麦熟了','先收，再搬到仓里。原粮入库即可直接吃，不必等磨制。','ok']);
+ if(c.growing)return project(['麦子正在长','最早成熟后还要收割和搬运；原粮入库即可食用。','ok']);
+ if(f.store>=2)return project(['原粮已到仓','原粮入库即可直接食用；有余粮再考虑水磨 + 面包房加工链。','ok']);
+ return project(['先看口粮够吃多久','春播、秋收。第一次收成之前，靠存粮和林边采集。','ok']);
 }
+
+// Existing lesson UI reads the original three display fields; decision-aware consumers
+// use the same projection instead of computing a second build decision.
+function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){return lessonAdviceProjection(f,c).text;}

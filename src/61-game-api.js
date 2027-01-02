@@ -337,12 +337,18 @@ function gameApiStateRevision(){
  return h.toString(16).padStart(8,'0');
 }
 function gameApiAdvice(){
- if(typeof lessonAdvice!=='function')return null;
- const a=lessonAdvice();
+ if(typeof lessonAdviceProjection!=='function')return null;
+ const {text:a,linked,decision:b}=lessonAdviceProjection();
  if(!a)return null;
- const out={title:a[0],note:a[1],level:a[2]};
- // 与 HUD 发展建议同一个瓶颈对象：建筑类型、可执行行动与前置条件（缺料时 action=null）。
- const b=typeof buildSeqAdvice==='function'?buildSeqAdvice():null;
+ const out={title:a[0],note:a[1],level:a[2],source:b?'decision':'diagnostic'};
+ // The UI's standalone warnings still retain their original priority/text.
+ // A structured build action must use the matching decision's title/reason;
+ // preserve an unrelated warning separately and label its legacy note excerpt.
+ if(b&&!linked){
+  out.diagnostic={title:a[0],note:a[1],level:a[2]};
+  out.title=b.title;
+  out.note=b.reason+'。独立诊断：'+a[0]+'：'+a[1];
+ }
  if(b){
   out.id=b.id||null;
   out.building=b.type||null;
