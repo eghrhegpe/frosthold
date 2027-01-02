@@ -24,6 +24,46 @@ function fieldHarvestForecast(){
  }
  return {eta,ready,growing,yield:ready+growing,late,beds,items};
 }
+// A harvested crop leaves b.sown before its physical batch reaches the depot.
+// Count that landed edible batch exactly once (it remains in groundLots while
+// unclaimed, claimed, carried, blocked, or partially deposited) so the forecast
+// never pretends the food vanished at the harvest transition. Mill-bound and
+// building-input lots are excluded: they are no longer free food.
+function isEdibleLandedFoodLot(l){
+ if(!l||l.mill||l.dest)return false;
+ // Scope this fix to the field-harvest transition: only crops that used to be
+ // counted in fieldHarvestForecast and were removed from b.sown at harvest.
+ // Gather/hunter/clearing ground lots were never in the field schedule.
+ if(l.source!=='farm'&&l.source!=='plot')return false;
+ if(!(Number(l.amount)>1e-9))return false;
+ if(l.kind==='rawGrain'||l.kind==='hunter')return true;
+ return l.kind==='food'&&l.foodKind!=='flour';
+}
+function landedFoodLotState(l){
+ const w=l.worker&&l.worker.lot===l?l.worker:null;
+ const carrying=!!(w&&w.carry&&Number(w.carryAmount)>0);
+ // A carrying villager with blockedHaulSince has failed to reach a depot and
+ // may drop the batch back to the ground at the 20s timeout. Keep the lot's
+ // state explicit so forecast readers can see why the ETA is conservative.
+ if(carrying)return w.blockedHaulSince!=null?'blocked':'carried';
+ if(w)return 'claimed';
+ return 'unclaimed';
+}
+function landedFoodLotArrivals(){
+ const out=[];
+ for(const l of groundLots){
+  if(!isEdibleLandedFoodLot(l))continue;
+  const lotState=landedFoodLotState(l);
+  const carried=lotState==='carried'||lotState==='blocked';
+  // Heuristic state allowance, not a workforce/path schedule: an unblocked
+  // carried lot uses 6s; unclaimed/claimed ground lots and a blocked carrier
+  // keep the existing 18s harvestHaul allowance. Delivery may be later.
+  const eta=lotState==='carried'?FOOD_FORECAST.millOutputHaul:FOOD_FORECAST.harvestHaul;
+  out.push({t:eta,amount:Number(l.amount),source:carried?'carried':'ground',kind:'lot',
+   lotId:l.id,lotState,etaBasis:'heuristicStateAllowance',maturityEta:0,harvestEta:0,estimated:true});
+ }
+ return out;
+}
 function foodArrivalSchedule(){
  // 新三层语义：原粮收获入库后即可直接食用；水磨/手磨把原粮变成不可直接吃的面粉，
  // 面包房才有 2→3 的净增口粮。为避免二次预测/把面粉当口粮，这里只预测“成熟→收割搬运入库”的
@@ -44,9 +84,11 @@ function foodArrivalSchedule(){
   if((head.manual&&(head.staffLimit??0)<=0)||(roleCaps.farm??Infinity)<=0)continue;
   if(!actionByHead.has(head))actionByHead.set(head,farmActionDuration(farmEstimateWorker(head)));
   const harvestEta=it.eta+actionByHead.get(head);if(it.modern&&harvestEta>=winterStart-1e-8)continue;
-  if(it.raw>0)arrivals.push({t:harvestEta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source,maturityEta:it.eta,harvestEta,estimated:true});
+  if(it.raw>0)arrivals.push({t:harvestEta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source,kind:'field',maturityEta:it.eta,harvestEta,estimated:true});
  }
- return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
+ const landed=landedFoodLotArrivals();
+ arrivals.push(...landed);
+ return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle,landedLots:landed.length};
 }
 function foodOutlook(food=resources.food,pop=villagers.length,traceOpeningRequirement=false){
  const f=Math.max(0,Number(food)||0),sched=foodArrivalSchedule();
@@ -80,7 +122,7 @@ function foodOutlook(food=resources.food,pop=villagers.length,traceOpeningRequir
  const safe=pop<=0||minStock>FOOD_FORECAST.reserveMin;
  const short=pop>0&&(f<12||!safe);
  const stockMin=Math.max(0,f-stockNeed);
- return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery',...(traceOpeningRequirement?{requiredOpening,criticalIn}:{})};
+ return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery',includesLandedFood:true,landedLots:sched.landedLots,...(traceOpeningRequirement?{requiredOpening,criticalIn}:{})};
 }
 // All stock, seasonal resource quantities and true depot receipts have distinct units.
 // The estimate is conditional on recent deliveries continuing with the currently enabled sources;
@@ -109,7 +151,7 @@ function naturalFoodTrend(outlook){
   estimate+=n??0;
  }
  const need=horizon*villagers.length*(seasonIndex===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
- const harvest=outlook.arrivals.filter(a=>a.t<=horizon+1e-8).reduce((n,a)=>n+a.amount,0);
+ const harvest=outlook.arrivals.filter(a=>a.kind==='field'&&a.t<=horizon+1e-8).reduce((n,a)=>n+a.amount,0);
  const stock=outlook.food;
  return {kind:'conditionalRecentDepotRate',windowSeconds:round(elapsed),horizonSeconds:round(horizon),seasonRemainingSeconds:round(remaining),
   known:usable,status:!usable?'insufficientWindow':!estimate?'noProjectedNaturalDelivery':'conditionalIncome',
