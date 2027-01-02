@@ -19,12 +19,14 @@
 - 扩张组 51 粮实收入库，扣除消耗、损失等后库存仅净增 3.44；净变化并非产业纯利润。全年原生年账：林食 57、原粮 0、断粮 20.25s、受冻 90s。未安排燃料投资，不能把活着等同于全年安全。
 - 9 个合法行动，无拒绝。到第一个阶段截止就停：没有运行五年，也没有给出挑战胜负。不能据此断言当前地图无解、房屋都该提前或必须削弱移民门槛。下次只比较一个变量：在首餐前合法备下首畦木材与同一基线比较；不要同时换季节、建造顺序、岗位和资源规则。
 
+最新上游 `7155215` 重新合入本候选后的实跑（`68a32aa`，引擎 SHA-256 `b7c22cd97de3e0bd5d4670f4501c5faa51d7967b9a706c84d6efc0fc2a639e92`）结果与原始样本所有业务字段、动作、年度账、增长条件完全一致；只变更源码/构建指纹。故不另存一份重复账本。
+
 ## 运行、对照与保留边界
 
 ```sh
-node build.mjs
-node experiments/staged-growth.mjs --seed=11 --out=/tmp/staged-growth.json
-# 仅首餐：node experiments/staged-growth.mjs --seed=11 --through=1
+npm run build
+npm run experiment:growth -- --seed=11 --out=/tmp/staged-growth.json
+# 仅首餐：npm run experiment:growth -- --seed=11 --through=1
 ```
 
 [原始样本](../experiments/fixtures/staged-growth-seed11.json)含代码版本、引擎/策略指纹、完整动作、季末账和停止时的公开移民条件；是研究记录，不是要求今后永远失败的 golden。结算与季末均由原生引擎产生，阶段阻塞是合法实验结果；无效操作或非法初始世界才报错。
@@ -37,4 +39,4 @@ node experiments/staged-growth.mjs --seed=11 --out=/tmp/staged-growth.json
 | Arena / Beam / MCTS | 保留为自由经营入口和有独立预算的搜索实验，不参与线性阶段门禁。 |
 | 游戏端 HUD/教程、生产调度、原生挑战判定、守恒/动作回放测试 | 保留；不属于待删经营策略，不改规则、golden 或 CI 长跑。 |
 
-拟移除的是重复的**默认增长基准角色**，不是先删仍有调用者的文件。后续有迁移需求时再逐个迁移调用点。经济和检查条件来源见 `src/10-defs-buildings.js`、`src/16-fields.js`、`src/35-hud.js`、`src/46-scenario-engine.js` 及原生公开 growth 诊断。
+当前经营基准统一为 `experiment:growth`；旧 CLI 已显式提示其历史/专项角色，历史时间表与旧经济参数原样保留。没有更改 `--lesson30` 或 release 机制契约；旧五年挑战验证也不再被推荐作为新局经营基准。后续确有迁移需求时，再逐个迁移调用点。经济和检查条件来源见 `src/10-defs-buildings.js`、`src/16-fields.js`、`src/35-hud.js`、`src/46-scenario-engine.js` 及原生公开 growth 诊断。

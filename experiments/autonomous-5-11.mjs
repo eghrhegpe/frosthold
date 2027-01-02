@@ -119,6 +119,7 @@ const policies = [
   { name: '规则-多田15', houseMinFood: 55, granaryUtil: 0.85, maxPlots: 15, fieldCoverageTrigger: 1200 },
 ];
 
+console.error('LEGACY 5→11 POLICY (historical thresholds; not current zero-stock growth): npm run experiment:growth for staged economic diagnosis.');
 const results = [];
 // 人工对照
 for (const seed of seeds) results.push({ ...runOne(seed, 'manual'), label: '人工路线' });

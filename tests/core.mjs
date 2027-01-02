@@ -378,7 +378,7 @@ function challengeReport(records,strict=false){
  return a;
 }
 if(args.includes('--update-challenge-golden')){
- console.error('Historic challenge reference is immutable; use --challenge-current for new balancing and --challenge-replay for the explicit strict historical check.');
+ console.error('Historic challenge reference is immutable; use npm run experiment:growth for current growth, --challenge-current for fixed historical strategy, and --challenge-replay for strict historical comparison.');
  process.exit(2);
 }
 
@@ -421,12 +421,14 @@ if(challengeCLI.length){
  const reference=challengeReference();
  if(challengeCLI[0]==='--challenge-plan'){
   console.log('CHALLENGE PLAN '+JSON.stringify({seeds:challengeSeeds,ticksPerSeed:36000,
+   role:'historical-fixed-strategy',growthBaseline:'npm run experiment:growth',
    official:'actual CHALLENGE_SPEC verdict',fixedStrategy:'won + five-year zero dry/cold + actual tools + all historical scheduled orders',
    advanced:'independent reported achievement',historical:reference.meta,currentIdentity:identity(),
    replay:'explicit strict comparison; ordinary core reports drift without failing the historical inventory check'}));
   process.exit(0);
  }
- // Standalone commands explicitly run all three current seeds (no historical receipt is reused).
+ // Fixed historical policy on current engine; all three seeds are actually run.
+ console.error('HISTORICAL FIXED STRATEGY: current engine with the original schedule, not current zero-stock growth. Use npm run experiment:growth for staged diagnosis.');
  const result=challengeReport(runRows(boot,runCampaign),challengeCLI[0]==='--challenge-replay');
  process.exit(result.ok?0:1);
 }
