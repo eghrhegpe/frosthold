@@ -22,7 +22,7 @@ function resourceCellCount(worldSeed,cell,salt){
  x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
  return 1+((x^(x>>>16))>>>0)%3;
 }
-function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION){
+function generateLegacyTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const hw=width/2,hh=height/2;
@@ -50,21 +50,73 @@ function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VE
  if(frontierVersion===1)prepareFrontierLayout(worldSeed,width,height,cells,trees,buckets);
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
 }
+// F3 world generation (terrainVersion 2): radial spatially-correlated forest
+// calibrated in the 2027-01-02 wilderness survey. Same random stream order as
+// legacy F so a world remains deterministic for a given seed/size/version.
+function generateF3Terrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION){
+ let state=(worldSeed>>>0);
+ const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
+ const hw=width/2,hh=height/2;
+ const F3_SCALE=2.6;
+ const f2hash=(ix,iz)=>{let h=(Math.imul(ix|0,374761393)+Math.imul(iz|0,668265263)+Math.imul(worldSeed>>>0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296};
+ const f2val=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz);const a=f2hash(ix,iz),b=f2hash(ix+1,iz),c=f2hash(ix,iz+1),d=f2hash(ix+1,iz+1);return (a+(b-a)*sx)*(1-sz)+(c+(d-c)*sx)*sz};
+ const f2noise=(x,z)=>{let n=0,amp=1,tot=0;const fr=[1,2.03,4.1];for(let o=0;o<3;o++){const f=fr[o]/F3_SCALE;n+=f2val(x*f+(worldSeed%97)*0.31+o*17.3,z*f+(worldSeed%89)*0.37+o*9.7)*amp;tot+=amp;amp*=.5}return n/tot};
+ const f2u=(x,z)=>{const ix=Math.round(x*2),iz=Math.round(z*2);let h=(Math.imul(ix|0,668265263)+Math.imul(iz|0,2246822519)+Math.imul((worldSeed>>>0)^0x9e3779b9,3266489917))|0;h=Math.imul(h^(h>>>15),2246822519);h^=h>>>13;return (h>>>0)/4294967296};
+ const cells=[],buckets=[];
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){
+  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';let cand=false,candBand=0,candNoise=0,candRand=0;
+  const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;
+  const waterCorner=(x<3&&z<7)||(x>=width-4&&z>=height-7);
+  const rr=Math.hypot(wx,wz);
+  if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else{cand=true;candBand=rr<=11.2?0:1;candNoise=f2noise(wx,wz);candRand=f2u(wx,wz);}
+  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y,_cand:cand,_band:candBand,_noise:candNoise,_rand:candRand};
+  cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
+ }
+ const zoneTotal=[0,0];
+ for(const t of cells){if(t.type==='water')continue;const rr=Math.hypot(t.wx,t.wz);if(rr<=6.2||(Math.abs(t.wx)<4.5&&Math.abs(t.wz)<4.5))continue;zoneTotal[rr<=11.2?0:1]++;}
+ for(const band of [0,1]){
+  const frac=band===0?.40:.45;const k=Math.round(zoneTotal[band]*frac);const alpha=band===0?.6:1.0;
+  const raw=cells.filter(t=>t._cand&&t._band===band).sort((a,b)=>b._noise-a._noise||a.z-b.z||a.x-b.x);
+  const n=raw.length;for(let i=0;i<n;i++){const q=n>1?(n-1-i)/(n-1):.5;raw[i]._score=alpha*q+(1-alpha)*raw[i]._rand;}
+  raw.sort((a,b)=>b._score-a._score||a.z-b.z||a.x-b.x);
+  for(let i=0;i<Math.min(k,n);i++){const t=raw[i];t.type='forest';buckets[t.z*width+t.x]='forest';}
+ }
+ for(const t of cells){delete t._cand;delete t._band;delete t._noise;delete t._rand;delete t._score;}
+ const trees=[],allTreeSlots=[];
+ for(const t of cells)if(t.type==='forest'){
+  const rr=Math.hypot(t.wx,t.wz),nTreesForCell=rr<=11.2?2:3;
+  for(let k=0;k<3;k++){
+   const id=allTreeSlots.length;
+   allTreeSlots.push({keep:k<nTreesForCell,id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
+  }
+ }
+ for(const p of allTreeSlots){p.rot=next()*6.28;if(p.keep){delete p.keep;p.id=p.renderSlot=trees.length;trees.push(p)}}
+ for(const t of cells)if(t.type==='rock'){t.rockInitial=t.rockRemaining=resourceCellCount(worldSeed,t.z*width+t.x,0x4af321b2);const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
+ const shoreDraws=Math.max(1,Math.round(width*height/484*90));
+ for(let i=0;i<shoreDraws*6;i++)next();
+ // F3's natural radial layout is kept as generated; legacy frontier relocation
+ // is intentionally not applied, matching the calibrated F3 experiments.
+ return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
+}
+function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION,terrainVersion=TERRAIN_VERSION){
+ return terrainVersion===TERRAIN_VERSION_F3?generateF3Terrain(worldSeed,width,height,frontierVersion):generateLegacyTerrain(worldSeed,width,height,frontierVersion);
+}
 function createWorld(opts={}){
  const worldSeed=opts.seed==null?WORLD_DEFAULT_SEED:parseWorldSeed(opts.seed);
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
  const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
  if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
- const data=generateWorldTerrain(worldSeed,width,height,opts.frontierVersion??FRONTIER_VERSION);
- return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
+ const terrainVersion=opts.terrainVersion??defaultTerrainVersion(width,height);
+ const data=generateWorldTerrain(worldSeed,width,height,opts.frontierVersion??FRONTIER_VERSION,terrainVersion);
+ return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState,terrainVersion};
 }
 let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id});
+const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id,terrainVersion:WORLD_BOOT.terrainVersion});
 const grid=bootWorld.grid;
 // 按格交通流量：规则网格用稠密 Uint32Array 运行时计数，存档只写非零格。
 let trafficCounts=new Uint32Array(GRID_W*GRID_H),trafficLoaded=new Uint32Array(GRID_W*GRID_H);
-let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION};
+let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,terrainVersion:TERRAIN_VERSION};
 seed=bootWorld.rngState;
 function heightAt(x,z){return .12*Math.sin(x*.55)*Math.cos(z*.38)+.08*Math.sin(z*.7)}
 // 484 terrain tiles are drawn as 4 InstancedMeshes (one per material) instead of 484 individual meshes: 484 -> 4 draw calls, static matrices uploaded once.

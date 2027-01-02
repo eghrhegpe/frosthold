@@ -1,6 +1,7 @@
 // Mechanism tests for the in-memory warehouse experiment prototype.
 // These tests do not change production src/; they boot the same VM host used by experiments.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {bootGame} from '../experiments/game-api.mjs';
 import {warehouseRuntimePatch, warehouseSourcePatch} from '../experiments/warehouse-prototype-patch.mjs';
 
@@ -319,15 +320,38 @@ function groundTotal(sim, kind) {
   console.log('ok 8 no-warehouse hauling fallback when ring stations are occupied');
 }
 
-// 6. No warehouse: short run matches unpatched game decisions exactly (diagnostic field excluded).
+// 6. No warehouse: short run matches unpatched game decisions exactly (diagnostic field excluded)
+// and the full persisted save state matches byte-for-byte after canonicalising volatile metadata.
 {
+  const canonicalSaveDigest = sim => {
+    sim.save();
+    const data = JSON.parse(sim.savedRaw);
+    delete data.savedAt;
+    if (data.world) delete data.world.id;
+    return createHash('sha256').update(JSON.stringify(data)).digest('hex');
+  };
   const a = bootGame(77, {tutorial: false, ledger: false});
   const b = bootWh({capacity: 60});
-  for (let i = 0; i < 10; i++) { a.api.advance(30); b.api.advance(30); }
+  const checkpoints = [];
+  for (let i = 0; i < 10; i++) {
+    a.api.advance(30); b.api.advance(30);
+    if ([0, 1, 4, 9].includes(i)) {
+      const da = canonicalSaveDigest(a.sim), db = canonicalSaveDigest(b.sim);
+      checkpoints.push({t:(i+1)*30, digest:da, match:da===db});
+    }
+  }
+  const saveParity = checkpoints.every(c => c.match);
   const oa = a.api.observe(), ob = b.api.observe();
   delete ob.production.targets.ore.warehouse; // extra read-only diagnostic field
-  assert.equal(JSON.stringify(ob), JSON.stringify(oa), 'no-warehouse behavior must be identical');
-  console.log('ok 6 no-warehouse behavior unchanged');
+  const observeParity = JSON.stringify(ob) === JSON.stringify(oa);
+  assert.ok(saveParity, 'no-warehouse saves must match the unpatched world at every checkpoint');
+  assert.ok(observeParity, 'no-warehouse behavior must be identical');
+  // Negative control: a real state divergence must change the canonical digest.
+  const beforeNeg = canonicalSaveDigest(b.sim);
+  b.sim.experimentProbe.addLot({kind:'wood', amount:1, x:0, z:0, source:'lumber'});
+  const afterNeg = canonicalSaveDigest(b.sim);
+  assert.notEqual(beforeNeg, afterNeg, 'digest must detect a real state divergence');
+  console.log('ok 6 no-warehouse behavior + full save digest parity + negative control', JSON.stringify(checkpoints.map(c=>({t:c.t,sha256:c.digest,match:c.match}))));
 }
 
 console.log('warehouse prototype mechanism tests passed');

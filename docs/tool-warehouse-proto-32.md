@@ -1,3 +1,5 @@
+> **已废弃（2027-01-02 修复后重跑）**：本文数值由存在 `stockpileApproach` 兜底缺失与调度脏标记遗漏的旧原型产生，旧结论（包括“工具劳动 +186.5”）不再有效。修复后的 T0/T3/T4 对照见 [`docs/tool-warehouse-proto-32-fixed-2027-01-02.md`](tool-warehouse-proto-32-fixed-2027-01-02.md)。
+
 # 工业堆场独立机制探针（非合法 T4，2027-01-02）
 
 **性质：非合法机制探针，不是 T4 合法经营结果。** 使用既有 `warehouse-prototype-runtime.js` 内存原型，

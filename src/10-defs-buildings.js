@@ -1,5 +1,7 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
 const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
+// 居民基础步行速度：空手/前往取货 1.35，载货返程/送工地 1.15（道路倍率在此之上相乘）。
+const WALK_SPEED_EMPTY=1.35,WALK_SPEED_LOADED=1.15;
 // 石路只铺新陆地格；存在石路时 A* 启发式降到石路单位成本以下，保持可采纳。
 let hasStoneRoad=false;
 const depotCenter={x:1.8,z:1.8};

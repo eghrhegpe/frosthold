@@ -1,0 +1,74 @@
+PASS historical 5e9d6eb
+PASS historical 0e70b0d
+PASS historical 72e0904
+PASS historical ba47c5a
+PASS historical 49dbcee
+PASS historical 3f12665
+PASS historical cada46d
+PASS historical ae791df
+PASS historical 7b4021c
+PASS known industry economics research selects short validation, unknown neighbours stay fail safe
+PASS shared test oracle changes select real short consumers and report pending formal gates
+PASS critical single-file causes do not need coincident test edits
+PASS changed-domain selector covers unified demolish, mobile planning and snapshot changes
+PASS granular browser groups compress hot UI changes without core or full browser
+PASS unknown source and unresolved Git enlarge, never guess safe
+PASS full browser audit folds only matching scoped subsets and requires execution evidence
+PASS release includes unchanged full and long cases with independent axes
+PASS actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun
+PASS economy long supplement selects exactly one short and one long partition, never duplicates the short fixture
+PASS economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs
+PASS heating fuel contract selected and cannot be green with truncated result
+PASS demolition authority contract covers each entry and rejects incomplete evidence
+PASS house upgrade receipt retains all original checks and whole-household relocation coverage
+PASS farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected
+PASS historical economy sample replay selected; truncated result rejected
+PASS actual tool coverage contract selected; shortened result rejected
+PASS balance contract selected; missing bed/buffer contract rejected
+PASS woodcutter speed contract selected; missing half-coverage result rejected
+PASS mine speed contract selected; missing legal bootstrap rejected
+PASS lumber speed contract selected; missing planting result rejected
+PASS gather speed contract selected; missing seasonal quota result rejected
+PASS action wear contract selected; missing service-site rock result rejected
+PASS tool career unification selected and truncated or partial receipts rejected
+PASS tool career economics model selected and incomplete receipt rejected
+PASS forest food visibility selected and cannot be green with truncated results
+PASS forage existence oracle selected and incomplete or duplicate evidence rejected
+PASS forest food capacity selected and cannot be green with truncated results
+PASS wildlife herd contract selected and cannot be green with truncated results
+PASS legal free strategy short controls selected; incomplete receipts cannot pass
+PASS three-year current fixture and historical reference select contract, truncated receipt is rejected
+PASS current challenge evidence and historical reference always select contract, truncated receipt is rejected
+PASS formal frost rules selected and truncated result rejected
+PASS actual git docs-only commit preserves exact inputs and reports provenance
+PASS actual Git rename includes old/new, plus dirty/untracked files
+PASS five consecutive commits stay covered; main integration baseline rejects missing, dirty, failed, HEAD-changed, switched-branch and linked-worktree advances
+PASS baseline refuses explicit base jump and serializes concurrent advances with lock CAS
+PASS receipt exact match; changed dependency/seed/config, failure, truncation, corrupt log and external are never reusable
+RUN timing 2s estimate
+PASS timing node run.mjs 218ms
+TIMING cross-worktree child cold=446ms warm=182ms; same-fixture direct cold=330ms warm=62ms
+PASS shared cache is in Git common dir, baseline is outside shared cache
+TIMING singleflight two-process wall=983ms statuses=reused+passed waitMs=763,3
+PASS identical concurrent requests execute once via shared flight lock
+TIMING exact-key A→B→A reused actual original 217ms; 2 commands executed across 3 requests
+PASS exact receipt A→B→A beats newer other key; invalid or missing exact never falls back
+PASS source changed during real flight wait rejects stale receipt and does not publish under old key
+PASS isolated cacheInputs ignores unrelated files, re-executes on real dependencies; runtime closure stays conservative
+PASS tampered log, failed receipt and changed environment/context never create false reuse
+PASS cache diagnostics: shared worktree cache, cold/warm timing, concurrent singleflight, isolation and corrupt/failed/context guards
+EFFICIENCY hudSelectionSavings=97% referenceSeconds=1264 selectedSeconds=44
+PASS efficiency diagnostics report selection savings, invalidation warnings and actionable files/rules; no test hard-fail on low skip
+PASS worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics warn on contention/overcommit
+PASS dedupe scan preserves string bytes, narrows ID stripping, and reports same-file and cross-file bodies as review
+PASS AI receipt requires all eleven unique contracts, including dorm construction
+PASS Arena selects its short native protocol and requires all ten exact receipts
+PASS information facts select precise native groups and reject incomplete receipts
+PASS wide depot guard selects native oracle and requires complete receipts
+PASS forest spatial index selects exact native group and requires a complete receipt
+PASS production target projections select a native group and require exact receipts
+PASS production readiness selects a native group and requires complete ordered receipts
+PASS path priority selects precise group and rejects partial or duplicate receipts
+PASS save reliability receipt requires exactly the ordered 21 named contracts and final summary
+PASS material receipts require every unique physical contract and select only bounded groups
+TEST PLAN CONTRACTS 67/67 passed

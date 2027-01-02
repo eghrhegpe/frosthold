@@ -1,0 +1,29 @@
+S1 r1: exit=0 wall=593ms lock=12ms sim=105.09272200000021ms digest=eeeaf39f884b0c9c
+S1 r2: exit=0 wall=547ms lock=10ms sim=100.32438800000023ms digest=eeeaf39f884b0c9c
+S1 r3: exit=0 wall=548ms lock=10ms sim=99.708147ms digest=eeeaf39f884b0c9c
+S2 r1: exit=0 wall=950ms lock=10ms sim=273.1ms digest=6d592a100f45d23d
+S2 r2: exit=0 wall=906ms lock=10ms sim=251.4ms digest=6d592a100f45d23d
+S2 r3: exit=0 wall=909ms lock=10ms sim=255.6ms digest=6d592a100f45d23d
+S3 r1: exit=0 wall=958ms lock=11ms sim=246.4ms digest=6d592a100f45d23d
+S3 r2: exit=0 wall=945ms lock=11ms sim=271.8ms digest=6d592a100f45d23d
+S3 r3: exit=0 wall=948ms lock=10ms sim=271.5ms digest=6d592a100f45d23d
+S4 r1: exit=0 wall=940ms lock=11ms sim=269.5ms digest=6d592a100f45d23d
+S4 r2: exit=0 wall=921ms lock=10ms sim=260.4ms digest=6d592a100f45d23d
+S4 r3: exit=0 wall=925ms lock=10ms sim=263.4ms digest=6d592a100f45d23d
+S5a r1: exit=0 wall=3326ms lock=10ms sim=563ms digest=edeb1ef75e167569
+S5a r2: exit=0 wall=3397ms lock=10ms sim=601.9ms digest=edeb1ef75e167569
+S5a r3: exit=0 wall=3352ms lock=12ms sim=570.8ms digest=edeb1ef75e167569
+S5b r1: exit=0 wall=3340ms lock=11ms sim=506.4ms digest=b0dba02540015a65
+S5b r2: exit=0 wall=3328ms lock=11ms sim=505.3ms digest=b0dba02540015a65
+S5b r3: exit=0 wall=3303ms lock=11ms sim=531.2ms digest=b0dba02540015a65
+S6 r1: exit=0 wall=3493ms lock=11ms sim=755.3ms digest=7582b10fe2e42902
+S6 r2: exit=0 wall=3653ms lock=11ms sim=768.1ms digest=7582b10fe2e42902
+S6 r3: exit=0 wall=3473ms lock=11ms sim=738.7ms digest=7582b10fe2e42902
+S7 r1: exit=0 wall=2465ms lock=12ms sim=1413.37803ms digest=d8cf2836b3225cb3
+S7 r2: exit=0 wall=2492ms lock=11ms sim=1432.0930559999983ms digest=d8cf2836b3225cb3
+S7 r3: exit=0 wall=2545ms lock=11ms sim=1485.7671590000016ms digest=d8cf2836b3225cb3
+S8 r1: exit=0 wall=1094ms lock=11ms sim=359.8710619999997ms digest=04f4804989f01057
+S8 r2: exit=0 wall=1087ms lock=11ms sim=353.0947269999997ms digest=04f4804989f01057
+S8 r3: exit=0 wall=1104ms lock=11ms sim=360.43305799999996ms digest=04f4804989f01057
+wrote experiments/fixtures/perf-p6-2027-01-02/matrix.smoke-rounds3.json
+wrote experiments/fixtures/perf-r6-2027-01-02/matrix.md

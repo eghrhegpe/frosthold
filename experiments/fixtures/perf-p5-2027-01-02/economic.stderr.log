@@ -1,0 +1,8 @@
+E1 A: pop=32 openMean=16.3 move=8272.35 harvest=10/12 wall=13871.52ms stepMs=11808.18 resolver=0ms swaps=0
+E1 B: pop=32 openMean=16.43 move=7929.5 harvest=12/12 wall=14625.22ms stepMs=12656.78 resolver=1821.79ms swaps=0
+E2 A: pop=32 openMean=30.97 move=8936.79 harvest=29/30 wall=8907.29ms stepMs=6935.19 resolver=0ms swaps=0
+E2 B: pop=32 openMean=30.99 move=9094.5 harvest=30/31 wall=9086.96ms stepMs=7058.73 resolver=487.39ms swaps=0
+E3 A: pop=32 openMean=46.05 move=7726.85 harvest=31/31 wall=25984.28ms stepMs=23680.5 resolver=0ms swaps=0
+E3 B: pop=32 openMean=45.79 move=7899.63 harvest=31/31 wall=25492.14ms stepMs=23054.01 resolver=12050.67ms swaps=0
+repeat A/E1: identical
+wrote per-run JSON to experiments/fixtures/perf-p5-2027-01-02

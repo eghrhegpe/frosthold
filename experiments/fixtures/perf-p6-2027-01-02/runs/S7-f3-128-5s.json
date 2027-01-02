@@ -1,0 +1,288 @@
+{
+  "scenario": "S7",
+  "seed": 77,
+  "startedAt": "2027-01-02T00:50:48.583Z",
+  "params": {
+    "size": 128,
+    "pops": 500,
+    "seconds": 5,
+    "staff": "default",
+    "completeAll": true,
+    "forest": "F3",
+    "excludeForest": true,
+    "lots": 0,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "F3 wilderness generation (source commit 24f3c87) on seed77/64², then the standard 500-person town placed on non-forest cells. The F3 patch is experiment-only and does not change formal forest rules.",
+    "resources": "pressure",
+    "storageCapacity": null
+  },
+  "construction": {
+    "townCounts": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "staffMode": "default",
+    "resources": "pressure",
+    "incompleteBeforeComplete": 1,
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 100,
+    "totalMs": 6916.927452000004,
+    "firstTickMs": 4990.3783490000005,
+    "avgTickMs": 69.16927452000004,
+    "p95TickMs": 30.82140499999946,
+    "maxTickMs": 4990.3783490000005,
+    "lastSecondAvgTickMs": 15.264328850000037,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 5412.252263,
+        "ticks": 20
+      },
+      {
+        "second": 2,
+        "ms": 449.89617700000053,
+        "ticks": 20
+      },
+      {
+        "second": 3,
+        "ms": 372.55359599999974,
+        "ticks": 20
+      },
+      {
+        "second": 4,
+        "ms": 377.97945999999956,
+        "ticks": 20
+      },
+      {
+        "second": 5,
+        "ms": 305.28657700000076,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 376
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 376
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 376
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 376
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 376
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickupFalse": 1880
+  },
+  "calls": {
+    "offerPickup": 1880,
+    "reserveLot": 6,
+    "finishLot": 0,
+    "assignIdle": 37724,
+    "pickupRoute": 0,
+    "findPath": 398,
+    "taskOffers": 39604,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 37722,
+    "offerRefillTask": 2,
+    "offerUrgentFoodTask": 0
+  },
+  "forest": {
+    "source": {
+      "commit": "24f3c87",
+      "branch": "exp/wilderness-generation-survey",
+      "path": "experiments/wilderness-variants.mjs",
+      "copiedTo": "experiments/perf/f3-wilderness-source.mjs",
+      "params": {
+        "scale": 2.6,
+        "trans": 0.4,
+        "outer": 0.45,
+        "alphaNear": 0.6,
+        "alphaOuter": 1
+      }
+    },
+    "params": {
+      "scale": 2.6,
+      "trans": 0.4,
+      "outer": 0.45,
+      "alphaNear": 0.6,
+      "alphaOuter": 1
+    },
+    "initial": {
+      "forestCells": 7283,
+      "waterCells": 49,
+      "gridCells": 16384,
+      "treeRecordCount": 21740,
+      "activeTreeRecords": 21740,
+      "matureTrees": 21740,
+      "removedForestIds": 0,
+      "removedStateRecords": 0,
+      "treeStateCounts": {
+        "mature": 21740
+      },
+      "method": "grid type=forest plus treeRecords filtered by state=mature and removedForest ID set"
+    },
+    "afterTown": {
+      "forestCells": 7283,
+      "waterCells": 49,
+      "gridCells": 16384,
+      "treeRecordCount": 21740,
+      "activeTreeRecords": 21740,
+      "matureTrees": 21740,
+      "removedForestIds": 0,
+      "removedStateRecords": 0,
+      "treeStateCounts": {
+        "mature": 21740
+      },
+      "method": "grid type=forest plus treeRecords filtered by state=mature and removedForest ID set"
+    },
+    "final": {
+      "forestCells": 7283,
+      "waterCells": 49,
+      "gridCells": 16384,
+      "treeRecordCount": 21740,
+      "activeTreeRecords": 21740,
+      "matureTrees": 21740,
+      "removedForestIds": 0,
+      "removedStateRecords": 0,
+      "treeStateCounts": {
+        "mature": 21740
+      },
+      "method": "grid type=forest plus treeRecords filtered by state=mature and removedForest ID set"
+    }
+  },
+  "lots": null,
+  "final": {
+    "gameTime": 4.99999999999999,
+    "population": 500,
+    "buildings": 280,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "groundLots": 6,
+    "injectedGroundLots": 0,
+    "food": 999955.5555555504,
+    "rawGrain": 1000000,
+    "flour": 999992,
+    "villagerStates": {
+      "return": 4,
+      "working": 10,
+      "toWork": 108,
+      "toPickup": 2,
+      "idle": 376
+    },
+    "treeRecordCount": 21740,
+    "removedTrees": 0,
+    "activeTreeRecords": 21740,
+    "matureTrees": 21740,
+    "forestCells": 7283
+  },
+  "saveDigest": "f0db8fb4eb8686df"
+}
