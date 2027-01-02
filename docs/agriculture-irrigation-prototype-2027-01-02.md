@@ -88,8 +88,9 @@ node build.mjs
 
 ## 本次测试
 
-已通过（2027-01-02 本轮实跑）：
+已通过（2027-01-02 本轮实跑，已合并 `origin/main` 的 `47078d2` 并重新 `node build.mjs`）：
 
+- `tests/core.mjs`：531/531 passed（431 fresh sims；先重建 `frosthold-threejs.html` 后运行）
 - `tests/agriculture-irrigation.mjs`：11 passed
 - `tests/balance-contracts.mjs`：12/12
 - `tests/r10-farm-impl.test.mjs`：25 passed
@@ -100,12 +101,13 @@ node build.mjs
 - `tests/tool-wear-actions.mjs`：12/12
 - `tests/architecture-isolation.mjs`：通过
 - `tests/food-forecast.mjs`：4/4
-- 之前同一工作区还实跑通过：`tests/tool-coverage.mjs` 12/12、`tests/tool-career-contracts.mjs` 23/23、`tests/production-facts.mjs` 8/8、`tests/persistence-robustness.mjs` 14/14、`tests/building-access.mjs` 11/11、`tests/farm-calendar-quote.mjs`、`tests/ui-copy-contract.mjs`。
+- 同一工作区还实跑通过：`tests/tool-coverage.mjs` 12/12、`tests/tool-career-contracts.mjs` 23/23、`tests/production-facts.mjs` 8/8、`tests/persistence-robustness.mjs` 14/14、`tests/building-access.mjs` 11/11、`tests/farm-calendar-quote.mjs`、`tests/ui-copy-contract.mjs`。
 
-已知与本原型无关/尚未证实的失败：
+已知与本原型无关且已在 `origin/main`（`47078d2`）单独复现的失败：
 
-- `tests/core.mjs` 本轮早前两次 521/526：T14.1/T14.2/T14.6/T14.7/T15 木材送料与工地队列失败；现象与上游 `192f1ef`（无固定农职春季优先派田）和旧夹具预期冲突一致，但尚未在 `d12c7e13` 基线单独复跑确认。
-- `tests/persistence-farm-plan.mjs` 0/7、`tests/site-work.mjs` 第二段 `placeBuilding('house')` 返回 false：夹具前提疑似陈旧（starter plots/初始木材），未在基线单独复跑确认。
+- `tests/persistence-farm-plan.mjs` 0/7：测试 `bootGame(seed,{tutorial:false})` 期望 9 块 starter plots，但当前 strict frontier 开局只有议事厅蓝图、0 块田。
+- `tests/site-work.mjs`：第二段 `placeBuilding('house',...)` 返回 false；该段未设初始木材，strict frontier 默认 wood=0。
+- 这两个文件不在 `tools/test-matrix.json` 的 `fields` 组合门禁内；在干净 origin/main worktree 重建 HTML 后同样失败。
 
 ## 重点审查位置
 
