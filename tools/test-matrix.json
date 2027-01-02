@@ -1589,9 +1589,9 @@
       "reason": "native permission, geology and save contract"
     },
     {
-      "match": "^src/61-game-api\\.js$",
+      "match": "^(src/61-game-api\\.js|experiments/(play-session|arena-observation|ai-view)\\.mjs)$",
       "groups": ["f4-terrain-integration"],
-      "reason": "public territory expansion action"
+      "reason": "public territory expansion, warm sites and compact discovery"
     },
     {
       "match": "^(src/(00-f4-terrain|00-scenario|00-scene)\\.js|tests/f4-terrain-integration\\.mjs)$",

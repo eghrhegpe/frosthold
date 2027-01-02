@@ -34,6 +34,8 @@ test('F4 terrain and mineral suites preserve focused, formal and unknown coverag
  must([source],[id,'core','browser']);
  for(const p of ['src/00-scenario.js','src/00-scene.js'])must([p],[id,'terrain-parity','persistence']);
  assert.deepEqual(ids(['experiments/F4_TERRAIN_INTEGRATION.md']),[]);
+ for(const f of ['experiments/arena-observation.mjs','experiments/play-session.mjs'])assert.deepEqual(ids([f]).sort(),['arena',id].sort());
+ must(['experiments/ai-view.mjs'],[id]);
  const mineral='f4-mineral-oracle',entry2='tests/'+mineral+'.mjs';
  assert.deepEqual(ids([entry2]),[mineral]);
  for(const p of [source,'src/00-scenario.js','src/00-scene.js','src/12b-stone.js','src/12-p2-tools.js','src/61-game-api.js','src/60-persistence-loop.js','experiments/economy-accounting.mjs','experiments/game-api.mjs','tests/balance-contracts.mjs'])must([p],[mineral]);
@@ -809,7 +811,7 @@ test('AI receipt requires all eleven unique contracts, including dorm constructi
 });
 test('Arena selects its short native protocol and requires all ten exact receipts',()=>{
  const cmd=['node','tests/arena.mjs'],rows=Array.from({length:10},(_,i)=>'PASS AR'+(i+1)+' fixture'),summary='ARENA-CONTRACTS 10/10',full=[...rows,summary].join('\n');
- for(const f of ['experiments/arena.mjs','experiments/arena-observation.mjs','experiments/arena-replay.mjs','experiments/arena-observation-evidence.mjs','experiments/play-session.mjs','experiments/fixtures/arena-v1.json','experiments/fixtures/arena-observation-v2.json','experiments/fixtures/arena-observation-v2-legacy.json.gz','experiments/fixtures/arena-observation-v2-compact.json.gz','tests/arena.mjs','tests/snapshot-feedback.mjs'])assert.deepEqual(ids([f]),['arena']);
+ for(const f of ['experiments/arena.mjs','experiments/arena-replay.mjs','experiments/arena-observation-evidence.mjs','experiments/fixtures/arena-v1.json','experiments/fixtures/arena-observation-v2.json','experiments/fixtures/arena-observation-v2-legacy.json.gz','experiments/fixtures/arena-observation-v2-compact.json.gz','tests/arena.mjs','tests/snapshot-feedback.mjs'])assert.deepEqual(ids([f]),['arena']);
  for(const f of ['experiments/game-api.mjs','src/61-game-api.js','src/62-game-snapshot.js','experiments/play-cli.mjs'])must([f],['arena']);
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,[...rows.slice(0,9),summary].join('\n')));assert.ok(!resultOK(cmd,0,full.replace('PASS AR10 fixture','PASS AR9 duplicate')));assert.ok(!resultOK(cmd,0,full+'\n'+summary));
  const fb=['node','tests/snapshot-feedback.mjs'],receipt='PASS SFB1 fixture\nSNAPSHOT-FEEDBACK 1/1';assert.ok(resultOK(fb,0,receipt));assert.ok(!resultOK(fb,0,'SNAPSHOT-FEEDBACK 1/1'));assert.ok(!resultOK(fb,0,receipt+'\n'+receipt));
