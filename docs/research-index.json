@@ -2005,12 +2005,97 @@
         "最小防御夹具直接清理在建议事厅并设置口粮 100 仅用于测狼袭结果，不代表经济可负担性；木塔/高层参数只在沙箱 sourcePatch 中替换常量。",
         "结论：现行狼规则下防御只有击杀/无效两态，分级价值在射程带来的站位容错/覆盖而非磨血；无需增加狼群强度。",
         "生产化待确认：buildingUpgrade 两级链特判、buildingUpgradeEffect/Rows、按变体解析射程/伤害的函数（战斗+HUD/检查器/建议）、watch.js 变体外观。",
-        "采石场文案修复：src/12b-stone.js 读取 buildingDefs.stonePit.label / buildCostText('stonePit')；tests/balance-contracts.mjs B11。"
+        "采石场文案修复：src/12b-stone.js 读取 buildingDefs.stonePit.label / buildCostText('stonePit')；tests/balance-contracts.mjs B11。",
+        "2027-01-02 已在 watch-tiers-2027-01-02 完成正式生产化（含两级链、变体模型与预览/迁移）；本条保留为研究证据。"
       ],
       "unresolved": [
         "watch-two-tier-chain-productionization",
         "watch-model-variant-visuals",
         "high-tower-coverage-value-on-single-corridor"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "watch-tiers-2027-01-02",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "木质哨塔 9 木（6 格/1.5 秒伤，2×2/0 岗）→ 原地 +5 石石基（9 格/3）→ 原地 +6 石高层（12 格/3，只扩覆盖）；WATCH_STATS 统一战斗/HUD/检查器/建议/预览/GameAPI；建造预览按真实狼群路线与射程圆相交计算可拦截/剩余生命；旧档无 watchTierVersion 的哨塔（含在建）迁移为 stone，新档木塔保留；模型三档变体与四朝向",
+      "codeCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "inputCommit": "b4d4299715490d4c20a86e6d019d4730a3919f3a",
+      "resultCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "report": "docs/watch-tiers-2027-01-02.md",
+      "scripts": [
+        "tests/watch-tiers.mjs",
+        "tests/balance-contracts.mjs",
+        "tests/core.mjs"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "runParams": {
+        "map": "22x22 seed 11",
+        "fixtureRaidStartTimer": 0.1,
+        "wolfHp": 16,
+        "wolfSpeed": 0.35,
+        "tiers": {
+          "wooden": {
+            "cost": {
+              "wood": 9
+            },
+            "range": 6,
+            "dps": 1.5
+          },
+          "stone": {
+            "upgradeCost": {
+              "stone": 5
+            },
+            "range": 9,
+            "dps": 3
+          },
+          "high": {
+            "upgradeCost": {
+              "stone": 6
+            },
+            "range": 12,
+            "dps": 3
+          }
+        },
+        "placement": {
+          "size": [
+            2,
+            2
+          ],
+          "jobs": 0
+        }
+      },
+      "keyFindings": {
+        "watchTierTest": "PASS",
+        "balanceContracts": "12/12",
+        "coreParallel": "526/526",
+        "gameApi": "23/23",
+        "materialPricing": "6/6",
+        "zeroStart": "17/17",
+        "woodMinus4KillSeconds": 10.65,
+        "woodOffAxis4BreachSeconds": 25.15,
+        "stoneHall6KillSeconds": 14.75,
+        "highHall6KillSeconds": 5.3,
+        "windowUpgradeKeepsOldTierUntilComplete": true,
+        "legacyWatchMigratedToStone": true,
+        "newSaveWoodenWatchPreserved": true,
+        "modelTriangles": {
+          "wooden": 356,
+          "stone": 512,
+          "high": 680
+        },
+        "fourRotationOverflow": []
+      },
+      "notes": [
+        "正式数值与 b4d4299 哨塔研究报告一致；旧档已付 9 木+5 石的无变体哨塔（含未完工）迁移为 stone，stone 变体 legacyConstruction 允许旧档在建工地继续完工。",
+        "未强化狼群、未新增守卫职业或战斗资源、未重跑五年经营实验；未运行完整浏览器场景套件（定向测试、core --parallel-core 与 building_viewer 冒烟已通过）。"
+      ],
+      "unresolved": [
+        "watch-tier-full-browser-regression"
       ],
       "supersedes": [],
       "supersededBy": []
