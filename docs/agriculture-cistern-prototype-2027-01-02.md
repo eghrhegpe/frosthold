@@ -1,7 +1,7 @@
 # 农业集约化实验原型 2：水井原地升级为蓄水井
 
 日期：2027-01-02
-分支：`exp/irrigation-cistern-2027-01-02`（基线 `origin/main` `7155215`）
+分支：`exp/irrigation-cistern-2027-01-02`（基线 `origin/main` `7155215`，已合并 `origin/main` 的 `98bd403`、`9d719f9`、`9893c72`、`86db467`，合并提交 `66721e3`）
 性质：可运行实验原型 + 32 人合法存档四臂对照。半径 5 格、升级 4 石是用户给出的候选参数，尚未承诺为正式平衡。
 
 ## 问题
@@ -46,7 +46,7 @@
   - `single_well`：在 `(-2,7)` 建 1 口普通水井。
   - `upgraded_cistern`：同一位置建 1 口普通水井，等其完工后调用 `upgradeWell` 原地升级为蓄水井。
   - `two_wells`：在 `(-2,7)`、`(-2,-3)` 各建 1 口普通水井。
-- 运行：每 `0.05s` 步进，跑满 360 秒（第 13 年春 → 第 14 年春初）；确定性可复现。数值随上游劳动力 AI 变化，以 JSON 为准。
+- 运行：每 `0.05s` 步进，跑满 360 秒（第 13 年春 → 第 14 年春初）；确定性可复现。合并最新 `origin/main`（含 `86db467` 市集搬运手推车改动）后重新跑过，本轮四臂数字与合并前一致；数值随上游劳动力 AI 变化，以 JSON 为准。
 
 ### 总览（实际结果）
 
@@ -119,7 +119,7 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 已通过：
 
 - `node tests/agriculture-cistern.mjs`：**8/8 passed**
-- `node tests/core.mjs`：**531/531 passed**（432 fresh sims，约 131.9 秒）
+- `node tests/core.mjs`：**531/531 passed**（432 fresh sims，约 130 秒，最终合并后重跑）
 - `node tests/core.mjs --fields`：通过
 - `tests/agriculture-irrigation.mjs`：11 passed
 - `tests/seasonal-field-handoff.mjs`、`tests/r10-farm-impl.test.mjs`、`tests/architecture-isolation.mjs`、`tests/tool-wear-actions.mjs`、`tests/food-forecast.mjs`：通过
@@ -128,7 +128,7 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 - `python3 tests/building_viewer.py`：**VIEWER SMOKE: PASS**（well 渲染通过；well/cistern 变体校验通过）
 - 预览器截图：普通井 12 mesh / 144 tris；蓄水井 22 mesh / 264 tris；四向几何包围盒均在 ±0.48 内，无溢出。
 
-基线既有失败（已在同一 `origin/main` 基线核对，不是本轮引入）：
+基线既有失败（GA16/GA20、SN9 已在最终合并后重跑确认；`persistence-farm-plan`/`site-work` 沿用上一轮基线复现记录；均非本轮引入）：
 
 - `tests/game-api.mjs`：GA16、GA20 失败（21 passed）——与上一轮报告一致。
 - `tests/snapshot.mjs`：SN9 失败（10 passed）——测试前提不满足，与上一轮一致。
