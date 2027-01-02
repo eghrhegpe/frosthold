@@ -1,0 +1,568 @@
+{
+ "kind": "watch-progression-study",
+ "base": "12bf47c",
+ "generatedAt": "2027-01-02T04:29:43.744Z",
+ "sourceFacts": {
+  "wolf_spawn_fixed_target_center": true,
+  "wolf_speed": true,
+  "wolf_breach_distance": true,
+  "wolf_hp": true,
+  "wolf_spawn_edge": true,
+  "raid_timer_150": true,
+  "raid_interval_190": true,
+  "watch_default_range_9": true,
+  "watch_default_dps_3": true,
+  "watch_has_no_upgrade_entry": true
+ },
+ "model": {
+  "path": {
+   "spawnX": -10,
+   "spawnZ": 0,
+   "breachX": -1.2,
+   "speed": 0.35,
+   "hp": 16,
+   "pathSeconds": 25.14
+  },
+  "sites": [
+   {
+    "id": "west-approach",
+    "label": "西侧来路 (-4,0)",
+    "x": -4,
+    "z": 0,
+    "tiers": {
+     "none": {
+      "range": 0,
+      "dps": 0,
+      "uptime": 0,
+      "damage": 0,
+      "killed": false,
+      "killTime": null,
+      "breach": true
+     },
+     "wood": {
+      "range": 6,
+      "dps": 1.5,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 37.71,
+      "killed": true,
+      "killTimeFromSpawn": 10.67,
+      "breachTime": 25.14,
+      "marginHp": -21.71
+     },
+     "stone": {
+      "range": 9,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     },
+     "high": {
+      "range": 12,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     }
+    }
+   },
+   {
+    "id": "west-off5",
+    "label": "来路北侧 (-4,5)",
+    "x": -4,
+    "z": 5,
+    "tiers": {
+     "none": {
+      "range": 0,
+      "dps": 0,
+      "uptime": 0,
+      "damage": 0,
+      "killed": false,
+      "killTime": null,
+      "breach": true
+     },
+     "wood": {
+      "range": 6,
+      "dps": 1.5,
+      "coveredFromX": -7.3166247903554,
+      "coveredToX": -1.2,
+      "coveredUnits": 6.12,
+      "uptime": 17.48,
+      "damage": 26.21,
+      "killed": true,
+      "killTimeFromSpawn": 18.33,
+      "breachTime": 25.14,
+      "marginHp": -10.21
+     },
+     "stone": {
+      "range": 9,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     },
+     "high": {
+      "range": 12,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     }
+    }
+   },
+   {
+    "id": "hall-off4",
+    "label": "近议事厅侧翼 (0,4)",
+    "x": 0,
+    "z": 4,
+    "tiers": {
+     "none": {
+      "range": 0,
+      "dps": 0,
+      "uptime": 0,
+      "damage": 0,
+      "killed": false,
+      "killTime": null,
+      "breach": true
+     },
+     "wood": {
+      "range": 6,
+      "dps": 1.5,
+      "coveredFromX": -4.47213595499958,
+      "coveredToX": -1.2,
+      "coveredUnits": 3.27,
+      "uptime": 9.35,
+      "damage": 14.02,
+      "killed": false,
+      "killTimeFromSpawn": null,
+      "breachTime": 25.14,
+      "marginHp": 1.98
+     },
+     "stone": {
+      "range": 9,
+      "dps": 3,
+      "coveredFromX": -8.06225774829855,
+      "coveredToX": -1.2,
+      "coveredUnits": 6.86,
+      "uptime": 19.61,
+      "damage": 58.82,
+      "killed": true,
+      "killTimeFromSpawn": 10.87,
+      "breachTime": 25.14,
+      "marginHp": -42.82
+     },
+     "high": {
+      "range": 12,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     }
+    }
+   },
+   {
+    "id": "hall-off6",
+    "label": "近议事厅外围 (0,6)",
+    "x": 0,
+    "z": 6,
+    "tiers": {
+     "none": {
+      "range": 0,
+      "dps": 0,
+      "uptime": 0,
+      "damage": 0,
+      "killed": false,
+      "killTime": null,
+      "breach": true
+     },
+     "wood": {
+      "range": 6,
+      "dps": 1.5,
+      "coveredFromX": 0,
+      "coveredToX": -1.2,
+      "coveredUnits": 0,
+      "uptime": 0,
+      "damage": 0,
+      "killed": false,
+      "killTimeFromSpawn": null,
+      "breachTime": 25.14,
+      "marginHp": 16
+     },
+     "stone": {
+      "range": 9,
+      "dps": 3,
+      "coveredFromX": -6.708203932499369,
+      "coveredToX": -1.2,
+      "coveredUnits": 5.51,
+      "uptime": 15.74,
+      "damage": 47.21,
+      "killed": true,
+      "killTimeFromSpawn": 14.74,
+      "breachTime": 25.14,
+      "marginHp": -31.21
+     },
+     "high": {
+      "range": 12,
+      "dps": 3,
+      "coveredFromX": -10,
+      "coveredToX": -1.2,
+      "coveredUnits": 8.8,
+      "uptime": 25.14,
+      "damage": 75.43,
+      "killed": true,
+      "killTimeFromSpawn": 5.33,
+      "breachTime": 25.14,
+      "marginHp": -59.43
+     }
+    }
+   }
+  ],
+  "bounds": {
+   "wood": {
+    "range": 6,
+    "dps": 1.5,
+    "killSeconds": 10.67,
+    "neededCoveredUnits": 3.73,
+    "maxOffAxisForKill": 5.7,
+    "killBandWidth": 0.3,
+    "coverageArea": 113.1,
+    "coverageAreaRelative": 1
+   },
+   "stone": {
+    "range": 9,
+    "dps": 3,
+    "killSeconds": 5.33,
+    "neededCoveredUnits": 1.87,
+    "maxOffAxisForKill": 8.95,
+    "killBandWidth": 0.05,
+    "coverageArea": 254.47,
+    "coverageAreaRelative": 2.25
+   },
+   "high": {
+    "range": 12,
+    "dps": 3,
+    "killSeconds": 5.33,
+    "neededCoveredUnits": 1.87,
+    "maxOffAxisForKill": 11.96,
+    "killBandWidth": 0.04,
+    "coverageArea": 452.39,
+    "coverageAreaRelative": 4
+   }
+  }
+ },
+ "simulations": [
+  {
+   "id": "none",
+   "label": "无塔",
+   "tier": "none",
+   "towers": [],
+   "outcome": "breached",
+   "spawnT": 0.1,
+   "endT": 25.25,
+   "elapsed": 25.15,
+   "firstHitAfterSpawn": null,
+   "minWolfHp": 16,
+   "foodStart": 100,
+   "foodEnd": 85.76,
+   "foodLoss": 14.24
+  },
+  {
+   "id": "wood-west",
+   "label": "木塔·西侧来路",
+   "tier": "wood",
+   "towers": [
+    {
+     "tier": "wood",
+     "x": -4,
+     "z": 0
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 10.75,
+   "elapsed": 10.65,
+   "firstHitAfterSpawn": 0,
+   "minWolfHp": 0.03,
+   "foodStart": 100,
+   "foodEnd": 99.04,
+   "foodLoss": 0.96
+  },
+  {
+   "id": "stone-west",
+   "label": "石基·西侧来路",
+   "tier": "stone",
+   "towers": [
+    {
+     "tier": "stone",
+     "x": -4,
+     "z": 0
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 5.4,
+   "elapsed": 5.3,
+   "firstHitAfterSpawn": 0,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 99.52,
+   "foodLoss": 0.48
+  },
+  {
+   "id": "high-west",
+   "label": "高层·西侧来路",
+   "tier": "high",
+   "towers": [
+    {
+     "tier": "high",
+     "x": -4,
+     "z": 0
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 5.4,
+   "elapsed": 5.3,
+   "firstHitAfterSpawn": 0,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 99.52,
+   "foodLoss": 0.48
+  },
+  {
+   "id": "wood-hall4",
+   "label": "木塔·近议事厅侧翼",
+   "tier": "wood",
+   "towers": [
+    {
+     "tier": "wood",
+     "x": 0,
+     "z": 4
+    }
+   ],
+   "outcome": "breached",
+   "spawnT": 0.1,
+   "endT": 25.25,
+   "elapsed": 25.15,
+   "firstHitAfterSpawn": 15.8,
+   "minWolfHp": 1.98,
+   "foodStart": 100,
+   "foodEnd": 85.76,
+   "foodLoss": 14.24
+  },
+  {
+   "id": "stone-hall4",
+   "label": "石基·近议事厅侧翼",
+   "tier": "stone",
+   "towers": [
+    {
+     "tier": "stone",
+     "x": 0,
+     "z": 4
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 10.95,
+   "elapsed": 10.85,
+   "firstHitAfterSpawn": 5.55,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 99.03,
+   "foodLoss": 0.97
+  },
+  {
+   "id": "wood-hall6",
+   "label": "木塔·近议事厅外围",
+   "tier": "wood",
+   "towers": [
+    {
+     "tier": "wood",
+     "x": 0,
+     "z": 6
+    }
+   ],
+   "outcome": "breached",
+   "spawnT": 0.1,
+   "endT": 25.25,
+   "elapsed": 25.15,
+   "firstHitAfterSpawn": null,
+   "minWolfHp": 16,
+   "foodStart": 100,
+   "foodEnd": 85.76,
+   "foodLoss": 14.24
+  },
+  {
+   "id": "stone-hall6",
+   "label": "石基·近议事厅外围",
+   "tier": "stone",
+   "towers": [
+    {
+     "tier": "stone",
+     "x": 0,
+     "z": 6
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 14.85,
+   "elapsed": 14.75,
+   "firstHitAfterSpawn": 9.45,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 98.68,
+   "foodLoss": 1.32
+  },
+  {
+   "id": "high-hall6",
+   "label": "高层·近议事厅外围",
+   "tier": "high",
+   "towers": [
+    {
+     "tier": "high",
+     "x": 0,
+     "z": 6
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 5.4,
+   "elapsed": 5.3,
+   "firstHitAfterSpawn": 0,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 99.52,
+   "foodLoss": 0.48
+  },
+  {
+   "id": "wood-west-off5",
+   "label": "木塔·来路北侧5格",
+   "tier": "wood",
+   "towers": [
+    {
+     "tier": "wood",
+     "x": -4,
+     "z": 5
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 18.45,
+   "elapsed": 18.35,
+   "firstHitAfterSpawn": 7.7,
+   "minWolfHp": 0.03,
+   "foodStart": 100,
+   "foodEnd": 98.36,
+   "foodLoss": 1.64
+  },
+  {
+   "id": "two-wood-hall4",
+   "label": "两座木塔·侧翼夹击",
+   "tier": "wood",
+   "towers": [
+    {
+     "tier": "wood",
+     "x": 0,
+     "z": 4
+    },
+    {
+     "tier": "wood",
+     "x": 0,
+     "z": -4
+    }
+   ],
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 21.2,
+   "elapsed": 21.1,
+   "firstHitAfterSpawn": 15.8,
+   "minWolfHp": 0.1,
+   "foodStart": 100,
+   "foodEnd": 98.12,
+   "foodLoss": 1.88
+  }
+ ],
+ "upgradePrototype": {
+  "buildOk": true,
+  "buildResult": {
+   "buildingId": 2,
+   "building": "watch",
+   "x": 0,
+   "z": 6,
+   "rot": 0
+  },
+  "buildSeconds": 59.65,
+  "tier1": {
+   "action": "upgradeWatch",
+   "ok": true,
+   "stoneCost": 5,
+   "seconds": 28.65,
+   "variantAfter": "stone"
+  },
+  "tier2": {
+   "action": "upgradeWatchHigh",
+   "ok": true,
+   "stoneCost": 6,
+   "seconds": 29.45,
+   "variantAfter": "high"
+  },
+  "stoneBefore": 11,
+  "stoneAfter": 0,
+  "highTowerAtHall6Raid": {
+   "outcome": "killed",
+   "spawnT": 0.1,
+   "endT": 5.4,
+   "elapsed": 5.3,
+   "firstHitAfterSpawn": 0,
+   "minWolfHp": 0.1,
+   "foodStart": 89.53,
+   "foodEnd": 89.05,
+   "foodLoss": 0.48
+  },
+  "persistedVariant": "high",
+  "maxedBlocked": "blocked"
+ },
+ "copyCheck": {
+  "rowCostText": "7 木材",
+  "defWood": 7,
+  "expectedText": "7 木材",
+  "matches": true
+ },
+ "notes": [
+  "最小防御夹具：22×22 seed=11，清掉在建议事厅并把口粮设为 100 仅用于测量狼袭结果，不代表经济可负担性。",
+  "木塔/高层参数只通过实验沙箱 sourcePatch 替换 WATCH_RANGE_CELLS/WATCH_DAMAGE_PER_SEC；生产文件未改。",
+  "升级链原型只在实验沙箱 experimentPatch 内接入 buildingUpgrades/变体注册表/原版施工，未写入生产代码。"
+ ]
+}

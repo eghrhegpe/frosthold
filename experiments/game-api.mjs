@@ -33,7 +33,7 @@ globalThis.__sim = {
   get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
-  get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
+  get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime}, get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v}, get watchRange(){return WATCH_RANGE_CELLS}, get watchDps(){return WATCH_DAMAGE_PER_SEC},
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
   get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
   reservedFood, reservedFoodScan, reserveFoodStore, withTickDispatchCache, markDispatchDirty,

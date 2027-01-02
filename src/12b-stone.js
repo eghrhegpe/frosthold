@@ -29,7 +29,7 @@ p2.jobs.stonePit={
  }
 };
 
-p2.addBuildButton('stonePit','采石场 · 25木');
-p2.pages.newBuild.push(['stonePit','采石场','25 木材',pitDesc]);
+p2.addBuildButton('stonePit',buildingDefs.stonePit.label);
+p2.pages.newBuild.push(['stonePit',buildingDefs.stonePit.label,buildCostText('stonePit'),pitDesc]);
 p2.pages.productionTypes.push('stonePit');
 p2.pages.productionDesc.stonePit=pitDesc;

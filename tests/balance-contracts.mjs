@@ -231,6 +231,13 @@ export function verifyBalanceContracts() {
       assert.deepEqual(Object.fromEntries(['wood', 'stone'].filter(k => up[k] > 0).map(k => [k, up[k]])), expected, `upgrade ${type}`);
     }
   });
+  check('B11 build card prices follow building definitions (stonePit 7 wood)', () => {
+    const sim = fresh();
+    const row = sim.p2.pages.newBuild.find(r => r[0] === 'stonePit');
+    assert.ok(row, 'stonePit build row missing');
+    assert.equal(row[2], `${sim.buildingDefs.stonePit.cost.wood} 木材`);
+    assert.ok(!row[2].includes('25'), 'stale 25 wood copy must not return');
+  });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;
 }
