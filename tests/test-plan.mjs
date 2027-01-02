@@ -743,6 +743,24 @@ test('information facts select precise native groups and reject incomplete recei
  for(const f of ['tests/dense-building-upgrades.mjs','tests/bakery-upgrade.mjs','tests/smithy-upgrade.mjs'])assert.deepEqual(ids([f]),['rules']);
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
+test('formal warehouse suites are selected, not replaced by prototype receipts',()=>{
+ const id='industrial-warehouse';
+ const paths=['tests/industrial-warehouse.mjs','tests/warehouse-reserved-index.mjs','src/26-industrial-warehouse.js'];
+ for(const p of paths){const plan=select([p]);assert.deepEqual(plan.selected.map(g=>g.id),[id]);assert.deepEqual(plan.unknown,[]);}
+ assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(select([],'release').selected.some(g=>g.id===id));
+ assert.ok(select(['src/42-harvest.js']).deferred.some(g=>g.id===id));
+ const group=matrix.groups.find(g=>g.id===id);assert.equal(group.commands.length,2);
+ const [warehouse,index]=group.commands;
+ const rows=Array.from({length:13},(_,i)=>'ok '+(i+1)+' fixture'),summary='industrial warehouse V1 tests passed';
+ assert.ok(resultOK(warehouse,0,[...rows,summary].join('\n')));
+ assert.ok(!resultOK(warehouse,0,[...rows.slice(1),summary].join('\n')));
+ assert.ok(!resultOK(warehouse,0,summary));assert.ok(!resultOK(warehouse,0,'warehouse prototype mechanism tests passed'));
+ const checks=Array.from({length:4},(_,i)=>'PASS fixture '+i),end='WAREHOUSE RESERVED INDEX OK: 4/4 checks';
+ assert.ok(resultOK(index,0,[...checks,end].join('\n')));
+ assert.ok(!resultOK(index,0,[...checks.slice(1),end].join('\n')));
+ assert.ok(!resultOK(index,0,[...checks.slice(0,3),checks[0],end].join('\n')));
+});
 test('wide depot guard selects native oracle and requires complete receipts',()=>{
  const id='depot-wide-guard',cmd=['node','tests/depot-wide-guard.mjs'],rows=[1,2,3,4].map(n=>'PASS DW'+n+' fixture'),summary='DEPOT-WIDE-GUARD 4/4',valid=[...rows,summary].join('\n');
  assert.deepEqual(ids([cmd[1]]),[id]);must(['src/40-pathfinding.js'],[id]);

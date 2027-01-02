@@ -251,7 +251,15 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 8\/8 passed$/gm)].length===1;}
 if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 9\/9$/gm)].length===1;}
-if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
+ if(argv.includes('tests/industrial-warehouse.mjs')){
+  const rows=[...output.matchAll(/^ok (\d+) /gm)].map(m=>Number(m[1]));
+  return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11,12,13'&&[...output.matchAll(/^industrial warehouse V1 tests passed$/gm)].length===1;
+ }
+ if(argv.includes('tests/warehouse-reserved-index.mjs')){
+  const rows=[...output.matchAll(/^PASS (.+)$/gm)].map(m=>m[1]);
+  return rows.length===4&&new Set(rows).size===4&&[...output.matchAll(/^WAREHOUSE RESERVED INDEX OK: 4\/4 checks$/gm)].length===1;
+ }
+ if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
  if(argv.includes('tests/arena.mjs')){const rows=[...output.matchAll(/^PASS AR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^ARENA-CONTRACTS 10\/10$/gm)].length===1;}
  if(argv.includes('tests/forestry-stump-priority.mjs')){const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-PRIORITY-CONTRACTS 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^FORESTRY-PRIORITY-CONTRACTS /gm)].length===1;}
  if(argv.includes('tests/forestry-managed-slots.mjs')){const rows=[...output.matchAll(/^PASS FS(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-SLOT-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^FORESTRY-SLOT-CONTRACTS /gm)].length===1;}
