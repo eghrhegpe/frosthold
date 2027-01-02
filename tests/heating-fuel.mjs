@@ -98,12 +98,12 @@ check('H3 no jump across synthetic unbound/occupied deliveries, physical total i
   syntheticDeliver(emptyIncoming);
   assert.deepEqual(stock(), [13,5,5]);
 });
-check('H4 enough unbound output suppresses duplicate production before delivery', () => {
+check('H4 enough unbound output suppresses duplicate production before delivery; coverage is capped at house demand', () => {
   const sufficient = lot(1);
-  assert.deepEqual(stock(), [14,5,6]);
+  const s1 = stock(); assert.deepEqual(s1.slice(0,2), [14,5]); assert.ok(Math.abs(s1[2]-5.4)<1e-9);
   assert.deepEqual(decision(cutter), [0,false,true]);
   syntheticDeliver(sufficient);
-  assert.deepEqual(stock(), [14,6,6]);
+  const s2 = stock(); assert.deepEqual(s2.slice(0,2), [14,6]); assert.ok(Math.abs(s2[2]-5.4)<1e-9);
   assert.deepEqual(decision(cutter), [0,false,true]);
 });
 check('H5 manual stopAt is the player global-stock limit, not physical or heat-supply stock', () => {
@@ -186,4 +186,62 @@ check('H8 winter fuel-locked bakery pauses new flour demand while preserving in-
   ws.setSeasonForWorkTest(1);
   assert.equal(ws.flourBufferTarget(), 12); // spring preserves the original demand contract
 });
-console.log('HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)');
+function setupWinterHomeFixture(secondsIntoWinter=45){
+ const w=bootGame(37), s=w.sim, a=w.api;
+ const h=s.buildings.find(b=>b.type==='hall');
+ h.progress=1; h.stage='complete'; h.occupants=5; h.inputs.firewood=0;
+ s.setSeasonForWorkTest(3); s.setSeasonTimeForWorkTest(secondsIntoWinter);
+ s.resources.firewood=0;
+ const place=t=>{
+  const site=a.sites(t,s.grid.length).find(([x,z,rot])=>s.footprintCells(t,x,z,rot).every(cell=>cell.type==='grass'));
+  assert.ok(site,'site '+t);
+  assert.ok(s.placeBuilding(t,...site,true));
+  const b=s.buildings.at(-1); b.progress=1; b.materialsDelivered=b.materialsRequired; b.stage='complete'; return b;
+ };
+ const cutter=place('woodcutter'); cutter.inputs.wood=6;
+ return {w,s,cutter,place};
+}
+check('H9 two reachable homes with total local stock above demand but excess locked in house A: public shortfall still opens the automatic cutter', () => {
+ const {s,cutter,place}=setupWinterHomeFixture(45);
+ const h=s.buildings.find(b=>b.type==='hall'); h.inputs.firewood=3; // covers hall 2.7, surplus 0.3 locked here
+ const a=place('house'); a.occupants=3; a.inputs.firewood=4; // covers A 1.62, surplus 2.38 locked here
+ const b=place('house'); b.occupants=3; b.inputs.firewood=0; // B needs 1.62 from public stock
+ let t=s.productionTargets().firewood;
+ assert.ok(Math.abs(t.target-5.94)<1e-9,'effective demand 5.94, got '+t.target);
+ assert.ok(Math.abs(t.stock-4.32)<1e-9,'reachable covered 4.32, got '+t.stock);
+ assert.equal(s.productionJobStopped(cutter),false);
+ assert.equal(s.jobLimit(cutter),1);
+ s.resources.firewood=1; // still below B gap 1.62
+ assert.equal(s.productionJobStopped(cutter),false);
+ s.resources.firewood=2; // covers gap; A excess never counted
+ assert.ok(Math.abs(s.productionTargets().firewood.stock-5.94)<1e-9);
+ assert.equal(s.productionJobStopped(cutter),true);
+ assert.equal(s.jobLimit(cutter),0);
+});
+check('H10 unreachable home does not create infinite demand and does not stop the cutter for reachable homes', () => {
+ const {s,cutter,place}=setupWinterHomeFixture(45);
+ const h=s.buildings.find(b=>b.type==='hall'); h.inputs.firewood=3;
+ const a=place('house'); a.occupants=3; a.inputs.firewood=4;
+ const b=place('house'); b.occupants=3; b.inputs.firewood=0;
+ assert.ok(Math.abs(s.productionTargets().firewood.target-5.94)<1e-9);
+ // Seal every walkable boundary cell around house B in this synthetic fixture.
+ const foot=new Set(s.footprintCells('house',b.x,b.z,b.rot||0).map(t=>t.z*s.GRID_W+t.x));
+ for(const t of [...s.footprintCells('house',b.x,b.z,b.rot||0)]){
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=t.x+dx,z=t.z+dz,k=z*s.GRID_W+x;
+   if(x<0||z<0||x>=s.GRID_W||z>=s.GRID_H||foot.has(k))continue;
+   const q=s.grid[k];
+   if(q.build)continue;
+   Object.assign(q,{type:'water',road:false,roadSite:false,roadStone:false,bridge:false});
+  }
+ }
+ s.invalidateWalkConnectivity('H10seal');
+ s.depotGuardState().sigA=-999;
+ const t=s.productionTargets().firewood;
+ assert.ok(Math.abs(t.target-4.32)<1e-9,'unreachable house demand excluded: expected 4.32, got '+t.target);
+ assert.ok(Math.abs(t.stock-4.32)<1e-9,'reachable demand covered: expected 4.32, got '+t.stock);
+ s.resources.firewood=0;
+ assert.equal(s.productionJobStopped(cutter),true,'cutter stops instead of producing forever for a sealed house');
+ assert.equal(s.jobLimit(cutter),0);
+});
+console.log('HEATING-FUEL-CONTRACTS 10/10 (synthetic, 0 simulated seconds)');

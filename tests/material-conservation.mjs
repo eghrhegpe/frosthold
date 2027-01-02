@@ -55,9 +55,10 @@ globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
   get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get SIZE(){return SIZE},
   get buildingDefs(){return buildingDefs}, get groundLots(){return groundLots},
+  get treePositions(){return treePositions}, get GRID_W(){return GRID_W},
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
-  save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
+  save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected, footprintCells,
   finishLot, offerBuildingInputLot,
 };`;
 
@@ -98,6 +99,20 @@ function firstSpot(sim, type, rot = 0) {
     if (t.type === 'water' || t.build) continue;
     const x = Math.round(t.wx), z = Math.round(t.wz);
     if (sim.canPlace(type, x, z, rot)) return [x, z];
+  }
+  return null;
+}
+// MC5.3 must actually exercise construction clearing: pick a legal site whose
+// footprint overlaps at least one standing tree (central starter spots are cleared).
+function firstClearingSpot(sim, type, rot = 0) {
+  const treeCells = new Set(sim.treePositions.map(p => p.cell));
+  const W = sim.GRID_W;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!sim.canPlace(type, x, z, rot)) continue;
+    const cells = sim.footprintCells(type, x, z, rot);
+    if (cells.some(c => treeCells.has(c.z * W + c.x))) return [x, z];
   }
   return null;
 }
@@ -322,7 +337,9 @@ const stats = process.argv.includes('--quick')?null:(() => {
   sim.resources.foodTypes = { grain: 200, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
   const placed = [];
   for (const type of ['woodcutter', 'house', 'mine', 'blacksmith', 'tailor', 'hunter']) {
-    const sp = firstSpot(sim, type);
+    const sp = type === 'house'
+      ? (firstClearingSpot(sim, type) || firstSpot(sim, type))
+      : firstSpot(sim, type);
     if (sp && sim.placeBuilding(type, sp[0], sp[1], 0, true)) placed.push(type);
   }
   check('MC5.1 五年模拟夹具建成 6 类建筑', placed.length === 6, { placed });

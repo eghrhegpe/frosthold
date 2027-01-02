@@ -799,8 +799,10 @@ function depotSealReason(type,x,z,rot,cells=null){
  return depotSealedAfter(G,stamp,W,H)?DEPOT_SEAL_TEXT:'';
 }
 const APPROACH_SEAL_TEXT='会把已有建筑的入口围死：至少保留一条从议事厅走到该建筑入口的通道';
+const APPROACH_PURPOSE_LABELS={worker:'作业',input:'输入/补料',output:'输出',cargo:'装卸',storage:'仓储',entry:''};
 function approachWatchGroups(b){
- const label=(typeof buildingDefs!=='undefined'&&buildingDefs[b.type]&&buildingDefs[b.type].label)||b.type;
+ if(!b||!b.type||typeof buildingDefs==='undefined'||!buildingDefs[b.type])return [];
+ const label=buildingDefs[b.type].label||b.type;
  if(typeof buildingAccessHasDef==='function'&&buildingAccessHasDef(b)){
   const groups=[];
   for(const purpose of ['worker','input','output','cargo','storage']){
@@ -808,7 +810,7 @@ function approachWatchGroups(b){
    if(!cells.length)continue;
    const keys=[];
    for(const c of cells)keys.push(c.gz*GRID_W+c.gx);
-   groups.push({label,keys});
+   groups.push({label,purpose,purposeLabel:APPROACH_PURPOSE_LABELS[purpose]||purpose,keys});
   }
   return groups;
  }
@@ -816,7 +818,36 @@ function approachWatchGroups(b){
  if(typeof buildingAccessBoundaryCells!=='function')return [];
  const keys=[];
  for(const c of buildingAccessBoundaryCells(b))keys.push(c.gz*GRID_W+c.gx);
- return keys.length?[{label,keys}]:[];
+ return keys.length?[{label,purpose:'entry',purposeLabel:'',keys}]:[];
+}
+// 历史存档/既有建筑的入口诊断：按 purpose（或旧建筑全部边界格）逐组判断是否还能
+// 从议事厅主区域走到。返回 blocked 分组供诊断与提示使用；不修改建筑、不参与放置拦截。
+function buildingAccessBlockedGroups(b){
+ if(!b||b.removed||!b.type)return [];
+ let G=null;
+ try{G=typeof depotGuardState==='function'?depotGuardState():null}catch(e){G=null}
+ if(!G||G.village<0)return [];
+ const blocked=[];
+ for(const g of approachWatchGroups(b)){
+  if(!g.keys.length)continue;
+  const live=g.keys.filter(k=>G.mask[k]&&G.comp[k]===G.village);
+  if(!live.length)blocked.push({purpose:g.purpose||'entry',purposeLabel:g.purposeLabel||'',label:g.label,total:g.keys.length,reachable:0});
+ }
+ return blocked;
+}
+function buildingServiceAccessBlocked(b){
+ const groups=buildingAccessBlockedGroups(b);
+ return {blocked:groups.length>0,groups};
+}
+function buildingServiceAccessDiagnostic(b){
+ if(!b||b.removed||!buildingDefs[b.type]||b.type==='plot'||b.type==='farm')return null;
+ const groups=buildingAccessBlockedGroups(b);
+ if(!groups.length)return null;
+ const label=buildingDefs[b.type]?.label||b.type;
+ const kinds=[...new Set(groups.map(g=>g.purposeLabel).filter(Boolean))].join('/');
+ const stage=b.progress<1?'工地':'建筑';
+ return {blocked:true,groups,kind:'building-access-blocked',
+  message:`入口被封死：${stage}${label} #${b.id} 的${kinds?kinds+'入口':'入口'}都走不到（议事厅主区域不可达）；请拆除或调整周围建筑恢复通道（不自动迁移建筑）`};
 }
 // 新放置不得让既有已完工建筑失去原本连到议事厅主区域的全部入口格。
 // 在候选占地上临时打戳后重标一次连通块；旧档里已经失去入口的建筑不参与（只拦“放置造成的新丧失”）。
@@ -827,7 +858,7 @@ function approachSealReason(type,x,z,rot,cells=null){
  if(village<0)return '';
  const watched=[];
  for(const b of buildings){
-  if(!b||b.removed||b.progress<1)continue;
+  if(!b||b.removed)continue;
   for(const g of approachWatchGroups(b)){
    const live=g.keys.filter(k=>G.mask[k]&&G.comp[k]===village);
    if(live.length)watched.push({label:g.label,keys:live});
@@ -865,7 +896,9 @@ function siteExteriorAccess(b,proposed=false){
 }
 function siteExteriorAccessText(a){
  if(!a)return '';
- return `外围可走 ${a.exteriorWalkable} 格 · 议事厅相邻主区域连通 ${a.villageReachable??'未知'} 格（不计临时占位）`;
+ const base=`外围可走 ${a.exteriorWalkable} 格 · 议事厅相邻主区域连通 ${a.villageReachable??'未知'} 格（不计临时占位）`;
+ if(a.villageReachable===0)return base+' · ⚠ 入口被封死：请拆除或调整周围建筑恢复通道';
+ return base;
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  invalidateDispatchRoleCounts();

@@ -330,15 +330,79 @@ function fuelStockIncludingTransit(){
  for(const l of groundLots)if(l.kind==='firewood')total+=Number(l.amount)||0;
  return total;
 }
-// 自动备暖只看当前住宅可用木柴与未指定去向的已产柴批。
-// firewoodHousingStock 已计入住住宅本地/在途，故只补无 dest 的批次，
-// 不把厨房或空置住宅锁存的木柴误充住宅保障，也不重复计入已绑定住宅批次。
-function heatingFuelSupply(){
- return memoDispatchRead('heatingFuelSupply',()=>{
-  let total=firewoodHousingStock();
-  for(const l of groundLots)if(l.kind==='firewood'&&!l.dest)total+=Number(l.amount)||0;
-  return total;
+// 住宅热需求分配的入口格是否仍能从议事厅主区域走到（忽略临时村民占位）。
+// 历史封堵（例如旧档住宅 21）没有可达入口：它的需求不能驱动无限生产，只在诊断中提示。
+function heatingHomeAccessKeys(b){
+ if(typeof buildingAccessHasDef==='function'&&buildingAccessHasDef(b)){
+  return typeof buildingAccessCells==='function'?buildingAccessCells(b,'input').map(c=>c.gz*GRID_W+c.gx):[];
+ }
+ if(typeof buildingAccessBoundaryCells==='function')return buildingAccessBoundaryCells(b).map(c=>c.gz*GRID_W+c.gx);
+ return [];
+}
+function heatingHomeReachable(b){
+ const keys=heatingHomeAccessKeys(b);
+ if(!keys.length)return false;
+ try{
+  const G=typeof depotGuardState==='function'?depotGuardState():null;
+  if(G&&G.village>=0)return keys.some(k=>G.mask[k]&&G.comp[k]===G.village);
+  if(typeof walkable==='function')return keys.some(k=>walkable(k%GRID_W,Math.floor(k/GRID_W)));
+ }catch(e){return true}
+ return true;
+}
+// 逐屋供热需求与有效供应：每栋可达有人住宅的本地+在途柴最多抵扣本屋需求，
+// 超额本地库存不能抵扣其他住宅；公共木柴（中央+无主地面柴）只补各屋缺口。
+// 入口不可达住宅不计入公共目标，避免用无限增产掩盖空间封堵。
+function heatingHeatFacts(){
+ return memoDispatchRead('heatingHeatFacts',()=>{
+  const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+  const seconds=seasonIndex===3?Math.max(0,season-(Number(seasonTime)||0)):season;
+  const mult=typeof housingHeatMultiplier==='function'?housingHeatMultiplier():1;
+  let housed=0,demand=0,localCovered=0,unreachableNeed=0,unreachableLocal=0;
+  for(const b of buildings){
+   if(!b||b.removed||!isResidentialHeatBuilding(b))continue;
+   housed+=b.occupants||0;
+   if(b.progress<1||!(b.occupants>0))continue;
+   // 非冬季沿用整季规划储备，仍把暂停的有人住宅计入（历史 fuelCoverTarget 口径）；
+   // 冬季只按实际启用的有人住宅计算，与 stepWorld 本季耗柴对象保持一致。
+   if(seasonIndex===3&&b.active===false)continue;
+   const rate=buildingHeatRate(b);
+   if(!(rate>0))continue;
+   const need=buildingHeatNeed(b,seconds);
+   if(!(need>0))continue;
+   const local=Math.max(0,Number(b.inputs?.firewood)||0);
+   const incoming=typeof buildingInputIncoming==='function'?buildingInputIncoming(b,'firewood'):0;
+   if(!heatingHomeReachable(b)){
+    unreachableNeed+=need;unreachableLocal+=local+incoming;continue;
+   }
+   demand+=need;
+   localCovered+=Math.min(need,local+incoming);
+  }
+  const homeless=Math.max(0,(typeof villagers!=='undefined'?villagers.length:0)-housed);
+  if(homeless>0)demand+=HOMELESS_HEAT_PER_PERSON_SEC*mult*homeless*seconds;
+  let publicWood=Math.max(0,Number(resources.firewood)||0);
+  for(const l of groundLots)if(l&&l.kind==='firewood'&&!l.dest)publicWood+=Math.max(0,Number(l.amount)||0);
+  const gap=Math.max(0,demand-localCovered);
+  const supply=localCovered+Math.min(publicWood,gap);
+  return {demand,localCovered,publicWood,gap,supply,unreachableNeed,unreachableLocal,seconds};
  });
+}
+// 自动备暖只看逐屋封顶后的有效保障：住宅本地/在途超额不外溢，公共木柴只补缺口。
+// firewoodHousingStock 仍是物理观测口径；加工建筑燃料由 spare（公共盈余）约束。
+function heatingFuelSupply(){
+ return heatingHeatFacts().supply;
+}
+// 可用于面包房等加工建筑、且不会让可达住宅重新缺柴的公共木柴盈余。
+function heatingFuelSpare(){
+ const f=heatingHeatFacts();
+ return Math.max(0,f.publicWood-f.gap);
+}
+// 劈柴场自动线需要同时覆盖住宅缺口与加工建筑木柴缓存：extra 计入同一公共缺口。
+function heatingProductionFacts(extra=0){
+ const f=heatingHeatFacts();
+ const e=Math.max(0,Number(extra)||0);
+ const target=f.demand+e;
+ const supply=f.localCovered+Math.min(f.publicWood,f.gap+e);
+ return {...f,target,supply,need:Math.max(0,target-supply)};
 }
 function fuelCoverTarget(){
  return memoDispatchRead('fuelCoverTarget',()=>{
@@ -347,15 +411,10 @@ function fuelCoverTarget(){
   return Math.max(0,rate*season);
  });
 }
-// 实际放行门槛：非冬季沿用整季规划储备；冬季只锁住剩余季节尚未消耗的取暖需求，
-// 避免整季常数在冬天线性消耗后把供暖池/面包房永远压在门槛下。
+// 实际放行门槛：非冬季沿用整季规划储备；冬季只锁住剩余季节尚未消耗的取暖需求。
+// 逐屋封顶后目标只计可达住宅与无家可归者的有效需求，历史封堵住宅不驱动生产。
 function fuelReserveGate(){
- return memoDispatchRead('fuelReserveGate',()=>{
-  if(seasonIndex!==3)return fuelCoverTarget();
-  const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
-  const remaining=Math.max(0,season-(Number(seasonTime)||0));
-  return typeof housingHeatNeed==='function'?housingHeatNeed(remaining):fuelCoverTarget()*remaining/season;
- });
+ return memoDispatchRead('fuelReserveGate',()=>heatingHeatFacts().demand);
 }
 // 生产建筑（面包房）本楼木柴缓存还缺多少：它们会把木柴搬出取暖池。
 // 自动劈柴线要把这份尚未填满的加工需求算进去，否则取暖池一到采暖目标就停产，
@@ -372,8 +431,8 @@ function firewoodProcessingReserve(){
   return total;
  });
 }
-// 劈柴场自动停产线：一季取暖目标 + 生产建筑木柴缓存容量。手动停产线仍只看全村木柴库存。
-function woodcutterAutoStopTarget(){return fuelReserveGate()+firewoodProcessingReserve()}
+// 劈柴场自动停产线：逐屋封顶后的取暖需求 + 生产建筑木柴缓存容量。手动停产线仍只看全村木柴库存。
+function woodcutterAutoStopTarget(){return heatingProductionFacts(firewoodProcessingReserve()).target}
 // Optional read-only facts expose exactly the same quantity and threshold
 // used by the actual stock gate. Scheduler callers still get a Boolean.
 function stockReached(b,facts=null,query=null){
@@ -382,8 +441,9 @@ function stockReached(b,facts=null,query=null){
  const stored=resources[key]??0;
  let stock=stored,target=b.stopAt??null,basis='stored',reached=false;
  if(b.type==='woodcutter'&&b.stopAt==null){
-  stock=heatingFuelSupply();target=woodcutterAutoStopTarget();basis='heatingSupply';
-  reached=stock>=target;
+  const hp=heatingProductionFacts(firewoodProcessingReserve());
+  stock=hp.supply;target=hp.target;basis='heatingSupply';
+  reached=stock+1e-9>=target;
  }else if(b.type==='mine'||b.type==='blacksmith'){
   const t=productionTargets(b.type==='mine'?'ore':'tools',query);
   if(b.type==='mine'){

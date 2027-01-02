@@ -158,6 +158,10 @@ function gameApiBuildingBlockers(b,work,production){
  const facts=production??productionFacts(b);
  if(facts?.reason)out.push(facts.reason);
  else if(b.active===false)out.push({code:'paused',text:'建筑已暂停'});
+ if(typeof buildingServiceAccessDiagnostic==='function'){
+  const diag=buildingServiceAccessDiagnostic(b);
+  if(diag)out.push({code:'accessBlocked',text:diag.message,groups:diag.groups});
+ }
  return out;
 }
 function gameApiBuildingSummary(b,index,facts){
