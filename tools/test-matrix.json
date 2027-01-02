@@ -451,8 +451,9 @@
     },
     {
       "id": "api",
-      "seconds": 60,
+      "seconds": 63,
       "commands": [
+        ["node","tests/fixed-farm-option.mjs"],
         [
           "node",
           "tests/game-api.mjs"
@@ -663,8 +664,9 @@
     },
     {
       "id": "fields",
-      "seconds": 15,
+      "seconds": 27,
       "commands": [
+        ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
           "tests/r10-farm-impl.test.mjs"
