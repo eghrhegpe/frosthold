@@ -21,7 +21,7 @@ External scenarios (parallel development):
   Scenario files are auto-discovered at startup (sorted by numeric prefix) and
   merged into SCENARIOS, so `python tests/audit.py <html> s19` works unchanged.
 """
-import sys, json, pathlib, math, time, re, importlib.util, subprocess
+import sys, json, pathlib, math, time, re, inspect, importlib.util, subprocess
 from contextlib import contextmanager
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -88,6 +88,54 @@ RESULTS = []
 def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (" | " + str(detail) if detail else ""))
+
+# --- scenario coverage accounting (see "test coverage honesty" design) -------------------------------------
+# A scenario body runs as one function, so a failed *assertion* never aborts the rest (check() only appends a
+# row and returns); only an *uncaught exception* aborts it. When that happens the checks that were meant to run
+# afterwards are absent from RESULTS and, if we do nothing, are silently indistinguishable from "never defined".
+# That is a coverage lie, not a pass. We reconcile the run against a statically-declared expectation and record
+# the never-produced tail as SKIP, plus a scenario-level CRASH marker. The expected set is derived from the
+# scenario's *literal* check()/step_check("...") names; names built from f-strings/templates are deliberately
+# excluded so a produced name can only match its own literal source.
+_CHECK_LIT_RE = re.compile(r'\b(?:check|step_check)\(\s*(["\'])(.*?)\1')
+_EXPECTED_CACHE = {}
+
+def expected_checks(fn):
+    """Ordered, deduped, literal check names a scenario declares; [] when the source is unavailable."""
+    key = id(fn)
+    cached = _EXPECTED_CACHE.get(key)
+    if cached is not None:
+        return cached
+    try:
+        src = inspect.getsource(fn)
+    except (OSError, TypeError):
+        src = ""
+    names = []
+    for m in _CHECK_LIT_RE.finditer(src):
+        name = m.group(2)
+        if "{" in name or "}" in name:      # templated names we synthesize ourselves (e.g. "{n} crashed")
+            continue
+        if name not in names:
+            names.append(name)
+    _EXPECTED_CACHE[key] = names
+    return names
+
+def reconcile_scenario(fn, results):
+    """Split a crashed scenario's checks into (produced, skipped): produced = rows emitted before the crash in
+    declaration order; skipped = declared literals never produced. If an out-of-order row appears we cannot
+    attribute the tail safely and return no skips rather than mislabel coverage."""
+    produced = [row for row in results if row[0] in (expected := expected_checks(fn))]
+    produced_names = {row[0] for row in produced}
+    skipped = [name for name in expected if name not in produced_names]
+    if not produced:
+        return [], skipped
+    positions = [expected.index(row[0]) for row in produced]
+    if positions == sorted(positions):
+        return produced, skipped
+    return produced, []   # non-linear control flow: never guess, never claim a false skip
+
+def crash_reason(exc):
+    return "step failed: " + (str(exc)[:300] if str(exc) else type(exc).__name__) if isinstance(exc, ScenarioStepFailed) else repr(exc)[:300]
 
 class ScenarioStepFailed(Exception):
     """Raised by step_check after it records a failed grouped assertion."""
@@ -353,7 +401,7 @@ def scenario_default_run(pw, url, seconds=300):
     staffing = page.evaluate("""() => {
       const F=window.__frost, plots=F.buildings.filter(b=>b.type==='plot');
       return {workers:plots.reduce((n,b)=>n+b.workers.length,0),
-              limit:plots[0].staffLimit,
+              limit:(plots.length?plots[0].staffLimit:null),
               over:plots.filter(b=>b.workers.length > Math.max(0, b.staffLimit ?? 1)).length,
               deliveredFood:F.deliveries.food||0,
               deliveredRawGrain:F.deliveries.rawGrain||0};
@@ -1227,6 +1275,7 @@ def main(argv):
         args = []
     names = args or list(SCENARIOS)
     verified_required = set()
+    SCENARIO_COVERAGE = {}
     httpd, url = serve(html)
     started = time.time()
     with sync_playwright() as pw:
@@ -1234,22 +1283,55 @@ def main(argv):
             for n in names:
                 t0 = time.time()
                 result_start = len(RESULTS)
+                crashed = None
+                skipped = []
                 try:
                     SCENARIOS[n](pw, url)
                 except Exception as e:
-                    check(f"{n} crashed", False, repr(e)[:400])
+                    crashed = crash_reason(e)
+                    _, skipped = reconcile_scenario(SCENARIOS[n], RESULTS[result_start:])
+                for sname in skipped:
+                    print("SKIP  " + sname + f" (after {n} crash)")
+                if crashed is not None:
+                    print(f"{n} CRASH: {crashed}")
+                    check(f"{n} crashed", False, crashed)   # keep a failed row so the gate's SUMMARY parse stays conservative
                 if n in required:
                     scenario_results = RESULTS[result_start:]
-                    if not scenario_results:
+                    if crashed is not None:
+                        pass  # a crashed scenario is never fully verified, whatever its checks show
+                    elif not scenario_results:
                         check(f"{n} ran without any checks", False)
                     elif all(row[1] for row in scenario_results):
                         verified_required.add(n)
+                check_rows = [r for r in RESULTS[result_start:] if r[0] != f"{n} crashed"]
+                SCENARIO_COVERAGE[n] = {
+                    "executed": len(check_rows),
+                    "passed": sum(1 for r in check_rows if r[1]),
+                    "failed": sum(1 for r in check_rows if not r[1]),
+                    "skipped": len(skipped),
+                    "crashed": crashed is not None,
+                    "skipList": skipped,
+                }
                 print(f"  [{n} {time.time() - t0:.1f}s]", flush=True)
         finally:
             close_shared_browser()
     httpd.shutdown()
     fails = [r for r in RESULTS if not r[1]]
     print(f"\nSUMMARY: {len(RESULTS) - len(fails)}/{len(RESULTS)} passed; {len(fails)} failed ({time.time() - started:.1f}s)")
+    cov_executed = sum(c["executed"] for c in SCENARIO_COVERAGE.values())
+    cov_passed = sum(c["passed"] for c in SCENARIO_COVERAGE.values())
+    cov_failed = sum(c["failed"] for c in SCENARIO_COVERAGE.values())
+    cov_skipped = sum(c["skipped"] for c in SCENARIO_COVERAGE.values())
+    cov_crashed = sum(1 for c in SCENARIO_COVERAGE.values() if c["crashed"])
+    print("AUDIT COVERAGE " + json.dumps({"executed": cov_executed, "passed": cov_passed,
+          "failed": cov_failed, "skipped": cov_skipped, "crashed": cov_crashed}))
+    if cov_skipped or cov_crashed:
+        for n, c in SCENARIO_COVERAGE.items():
+            if c["crashed"] or c["skipped"]:
+                print(f"  {n}: executed={c['executed']} passed={c['passed']} failed={c['failed']} "
+                      f"skipped={c['skipped']} crashed={int(c['crashed'])}"
+                      + (f" skip={c['skipList']}" if c["skipList"] else ""))
+        print("  (CRASH/SKIP are scenario-level coverage state; the SUMMARY passed/failed line above is unchanged.)")
     if required:
         print("AUDIT REQUIRED " + json.dumps([n for n in required if n in verified_required]))
 
