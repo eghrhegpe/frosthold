@@ -299,7 +299,7 @@ function directJob(type,input,mutate=null) {
   const fakeOre=directJob('mine',{},f=>{
     f.sim.injectExtraDropForTest('ore',1);return f.rule.work;
   });
-  check('EC4 negative 矿场额外产1矿被独立配方拒绝',!!fakeOre.ok&&!fakeOre.matched&&fakeOre.actual.ore===2&&fakeOre.expected.ore===1,fakeOre);
+  check('EC4 negative 矿场额外产1矿被独立配方拒绝',!!fakeOre.ok&&!fakeOre.matched&&fakeOre.sourceOK&&fakeOre.actual.ore===2&&fakeOre.expected.ore===1,fakeOre);
   const fakeStone=directJob('stonePit',{},f=>{
     f.sim.injectExtraDropForTest('stone',1);return f.rule.work;
   });
@@ -383,7 +383,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
     const prior=capturePitSource(sim,b);
     const arrived=actualAdvanceUntil(sim,()=>sim.deliveries.stone>initialDelivery,180);
     const later=capturePitSource(sim,b);
-    const used=prior.keys.reduce((n,k)=>n+(prior.values[k]??15)-(later.values[k]??15),0);
+    const used=prior.keys.reduce((n,k)=>n+(prior.values[k]??0)-(later.values[k]??0),0);
     const stock=snap(sim).stone;
     const carried=sim.groundLots.filter(l=>l.kind==='stone').reduce((n,l)=>n+l.amount,0);
     check('EC4 actual 真实采石源扣量=库存+在途，至少一次真实交付',arrived!==null&&used>0&&stock-initial.stone===used&&sim.deliveries.stone-initialDelivery>0&&sim.resources.stone-initial.stone+carried===used,{arrived,used,stock,initial:initial.stone,inventory:sim.resources.stone,carried,delivered:sim.deliveries.stone-initialDelivery});
