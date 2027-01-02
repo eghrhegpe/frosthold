@@ -155,6 +155,7 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
   }
   return null;
  };
+ const pendingTypes=new Set(buildings.filter(b=>b&&!b.removed&&(b.progress||0)<1).map(b=>b.type));
  const strict=typeof strictFrontierEnabled==='function'&&strictFrontierEnabled();
  const campFree=typeof frontierCampAvailable==='function'&&frontierCampAvailable();
  const gatherOrders=buildSeqCount('gather');
@@ -176,7 +177,7 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  // 3) 春播窗：留够施工+播种时间，窗尾不再推荐新耕地。
  if(springBuildable&&spring.readyPlots===0&&spring.pendingPlots===0)add({type:'plot',id:'spring-plot',title:'赶在春播前建耕地',reason:`春播剩 ${Math.ceil(spring.left)} 秒（至少留 ${BUILD_ADVICE_SPRING_LEAD} 秒施工+播种）：耕地要先施工完工再播种，豆类 72 秒成熟；错过只能等明年春季。`});
  // 4) 起步链：先建立持续木柴与木材，再谈住房。空木料时贸然筹备民居会截胡过冬工具。
- for(const type of ['woodcutter','lumber'])if(buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
+ for(const type of ['woodcutter','lumber'])if(buildSeqDone(type)===0&&!pendingTypes.has(type))add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
  // 5) 住房：只有人口确实能增长（粮食展望/健康达标）且空床≤1或已满时才建；食物不足时不提前占木料。
  const housePending=buildings.some(b=>b&&b.type==='house'&&!b.removed&&(b.progress||0)<1);
  const freeBeds=Math.max(0,cap-pop);
@@ -207,7 +208,7 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  }
  // 8) 其余建筑沿用原顺序（未建过、且对应前置或真实需要成立时才推荐）。
  const optionalSafe=hallReady&&!houseNeed&&!housePending&&!foodConcern&&!defenseNeed&&!defense.pending&&!springWaiting&&outlookSafe&&growthCode==='ready'&&freeBeds>=2;
- if(optionalSafe)for(const type of BUILD_ADVICE_ORDER)if(type!=='watch'&&buildingDefs[type]&&!BUILD_ADVICE_BOTTLENECK.has(type)&&buildSeqDone(type)===0&&buildSeqOptionalReady(type))add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
+ if(optionalSafe)for(const type of BUILD_ADVICE_ORDER)if(type!=='watch'&&buildingDefs[type]&&!BUILD_ADVICE_BOTTLENECK.has(type)&&buildSeqDone(type)===0&&!pendingTypes.has(type)&&buildSeqOptionalReady(type))add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
  // 9) 其余卡点（原粮富余、工具不足、待运）仍排在最后；硬瓶颈未解时不让可选面包链/铁匠铺分走木料。
  const hardBottleneck=houseNeed||housePending||foodConcern||defenseNeed||defense.pending;
  for(const b of blockers)if(b&&b.id!=='firewood'&&!(b.id==='housing'&&(housePending||houseNeed))&&!(hardBottleneck&&(b.id==='grain'||b.id==='tools')))add(blockerAdvice(b));
