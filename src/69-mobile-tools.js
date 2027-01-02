@@ -340,6 +340,6 @@ function quickPanel(content,page){
 const mobileToolIcons = {
  barn:'🏚️',stonePit:'🪨',tailor:'🧵',market:'🛒',tradingPost:'⚖️',school:'📚',dorm:'🛏️',
  house:'🏠', plot:'🌾', farm:'🌾', granary:'📦', mill:'⚙️', lumber:'🪓', woodcutter:'🔥',
- gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹', well:'💧',
+ gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹', well:'💧', waterwheel:'⚙️',
 
 };

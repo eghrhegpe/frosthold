@@ -270,6 +270,7 @@ function buildingFact(key){
  if(key==='market')return `最多 3 名小贩 · 推车速度 ×${MARKET_CART_SPEED_MULT}`;
  if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
  if(key==='well')return `半径 ${IRRIGATION_RADIUS} 格 · 可升级 ${wellUpgrade.radius} 格 · 灌溉产量 ×${IRRIGATION_YIELD_MULT}`;
+ if(key==='waterwheel')return `需临河 · 半径 ${WATERWHEEL_RADIUS} 格 · 基础 ${WATERWHEEL_WORK_SECONDS} 秒 · 灌溉产量 ×${IRRIGATION_YIELD_MULT}`;
  const def=buildingDefs[key];if(!def)return '';
  const recipe=typeof industryRecipeOf==='function'?industryRecipeOf(key):null;
  const outs=recipe?Object.entries(recipe.outputs).filter(([,v])=>Number(v)>0):[];

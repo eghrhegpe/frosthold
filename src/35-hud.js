@@ -322,6 +322,11 @@ function buildingDetails(b,facts=null){
   return [tier===buildingDefs.well.label?'':tier,`半径 ${radius} 格内覆盖 ${fields} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${pending} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
 每畦每生长周期最多一次，标准 ${FARM_ACTION_SEC} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。无需固定水井工人。`];
  }
+ case 'waterwheel':{
+  const {fields,beds,pending}=irrigationCoverageFacts(b,{includePending:true}),radius=WATERWHEEL_RADIUS;
+  return ['河岸水车',`半径 ${radius} 格内覆盖 ${fields} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${pending} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
+每畦每生长周期最多一次，基础 ${WATERWHEEL_WORK_SECONDS} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。需紧邻实际河岸，无需固定工人。`];
+ }
  case 'warehouse':{
   industrialWarehouseNormalize(b);
   const cap=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);

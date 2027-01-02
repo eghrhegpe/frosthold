@@ -484,4 +484,184 @@ check('S5 停用锁定来源使任务失效并清锁归零；重新启用后重�
   assert.equal(v.wait, 0, 'starts from zero after invalidation');
 });
 
+// ── Stage B：河岸水车（临河放置、8 秒服务、与井竞争/回退、锁源失效、读档） ──
+function findRiverbank(sim, type = 'waterwheel') {
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build || t.road || t.roadSite) continue;
+    if (sim.canPlace(type, t.x, t.z, 0)) return t;
+  }
+  return null;
+}
+function findLandNear(sim, origin, { min = 1, max = 6 } = {}) {
+  let best = null, bestD = Infinity;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build || t.road || t.roadSite) continue;
+    const d = Math.hypot(t.x - origin.x, t.z - origin.z);
+    if (d < min || d > max || d >= bestD) continue;
+    if (!sim.canPlace('plot', t.x, t.z, 0)) continue;
+    best = t; bestD = d;
+  }
+  return best;
+}
+
+check('B1 河岸水车定义/目录/地形放置：1×1、临水才可建、水域/内陆拒绝', () => {
+  const { sim } = boot();
+  const def = sim.buildingDefs.waterwheel;
+  assert.ok(def, 'waterwheel def');
+  assert.equal(def.label, '河岸水车');
+  assert.deepEqual([def.w, def.d, def.jobs], [1, 1, 0]);
+  assert.equal(def.cost.wood, 5); assert.equal(def.cost.stone, 5);
+  assert.ok(sim.p2.pages.newBuild.some(r => r[0] === 'waterwheel'), 'build catalog row');
+  assert.equal(sim.p2.irrigation.waterwheelRadius, 6);
+  assert.equal(sim.p2.irrigation.waterwheelWorkSeconds, 8);
+  const g = sim.makeBuilding('waterwheel', 0, 0, 0, 1);
+  assert.equal(g?.userData?.type, 'waterwheel', 'model registered');
+  const bank = findRiverbank(sim);
+  assert.ok(bank, 'seed map has a buildable owned riverbank cell');
+  assert.equal(sim.canPlace('waterwheel', bank.x, bank.z, 0), true, 'actual riverbank cell allowed');
+  assert.equal(sim.p2.irrigation.waterwheelRiverAdjacent({ x: bank.x, z: bank.z, rot: 0 }), true);
+  const water = sim.grid.find(t => t.type === 'water');
+  assert.ok(water);
+  assert.ok(sim.placeBlockReason('waterwheel', water.x, water.z, 0), 'empty water tile rejected');
+  let inland = null;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build || t.road || t.roadSite) continue;
+    if (!sim.canPlace('waterwheel', t.x, t.z, 0)) {
+      const why = sim.placeBlockReason('waterwheel', t.x, t.z, 0);
+      if (why.includes('河岸水车需要紧邻实际水域')) { inland = { t, why }; break; }
+    }
+  }
+  assert.ok(inland, 'inland owned cell rejected with riverbank reason');
+});
+
+check('B2 水车服务：半径6/基础8秒/实际临河校验/未完工停用移除无效', () => {
+  const { sim } = boot();
+  const bank = findRiverbank(sim);
+  assert.ok(bank);
+  const keep = sim.buildings.splice(0);
+  try {
+    const w = { id: 501, type: 'waterwheel', x: bank.x, z: bank.z, rot: 0, progress: 1, active: true };
+    sim.buildings.push(w);
+    const near = { type: 'plot', x: bank.x + 2, z: bank.z + 1, progress: 1, active: true };
+    const far = { type: 'plot', x: bank.x + 6, z: bank.z + 1, progress: 1, active: true };
+    const svc = sim.p2.irrigation.irrigationServiceFor(near);
+    assert.ok(svc, 'waterwheel service in range');
+    assert.equal(svc.eligible, true);
+    assert.equal(svc.sourceType, 'waterwheel');
+    assert.equal(svc.sourceId, '501');
+    assert.equal(svc.baseWorkSeconds, 8);
+    assert.equal(svc.irrigationMultiplier, 1.5);
+    const normal = +sim.farmActionDuration(null).toFixed(4);
+    assert.ok(Math.abs(svc.effectiveWorkSeconds - normal * 8 / 12) < 1e-3, 'effective work scales existing duration by 8/12');
+    assert.equal(sim.p2.irrigation.irrigationServiceFor(far), null, 'outside radius 6');
+    w.progress = 0.99; assert.equal(sim.p2.irrigation.irrigationServiceFor(near), null, 'unfinished');
+    w.progress = 1; w.active = false; assert.equal(sim.p2.irrigation.irrigationServiceFor(near), null, 'paused');
+    w.active = true; w.removed = true; assert.equal(sim.p2.irrigation.irrigationServiceFor(near), null, 'removed');
+    w.removed = false;
+    // 同坐标但没有实际临水地形（移到内陆）时不提供资格。
+    const inland = { ...w, x: 0, z: 0, rot: 0 };
+    assert.equal(sim.p2.irrigation.waterwheelRiverAdjacent(inland), false, 'inland coordinates lose river adjacency');
+    assert.equal(sim.p2.irrigation.irrigationServiceFor({ type: 'plot', x: 1, z: 0, progress: 1, active: true }), null);
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+function waterwheelFixture() {
+  const a = boot(37);
+  const { sim } = a;
+  const bank = findRiverbank(sim);
+  assert.ok(bank, 'riverbank');
+  sim.seedBuild('waterwheel', bank.x, bank.z); const ww = sim.buildings.at(-1);
+  const v = sim.villagers[0];
+  for (const b of sim.buildings) b.workers = [];
+  for (const actor of sim.villagers) Object.assign(actor, { state: 'idle', job: null, path: [], retryAt: 0, readyAt: actor === v ? 0 : 10000 });
+  // 在半径内寻找一块从聚落可达的耕地（河岸附近有些格子临水但无可达工作位）。
+  let plot = null;
+  const candidates = sim.grid.filter(t => t.type !== 'water' && !t.build && !t.road && !t.roadSite)
+    .map(t => ({ t, d: Math.hypot(t.x - bank.x, t.z - bank.z) }))
+    .filter(o => o.d >= 1.5 && o.d <= 5.9 && sim.canPlace('plot', o.t.x, o.t.z, 0))
+    .sort((a, c) => a.d - c.d);
+  for (const { t } of candidates) {
+    sim.seedBuild('plot', t.x, t.z);
+    const p = sim.buildings.at(-1);
+    if (sim.buildingApproach(p, v, 'worker')?.path?.length) { plot = p; break; }
+    sim.buildings.pop(); t.build = null;
+  }
+  assert.ok(plot, 'reachable field within waterwheel radius');
+  plot.sown = [{ id: 'barley', batchId: 7101, heat: 0, start: sim.gameTime, duration: 90 }];
+  plot.sownYears = [sim.year];
+  sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
+  Object.assign(sim.resources, { happiness: 100, tools: 10, toolWear: 0, autoFarm: false });
+  const tick = (game, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      game.sim.stepVillagers(DT);
+      game.sim.setTimeForWorkTest(game.sim.gameTime + DT);
+      game.sim.setSeasonTimeForWorkTest(game.sim.seasonTime + DT);
+    }
+  };
+  const assign = () => {
+    const cell = sim.nearestWalkableCell(plot.x + 1, plot.z + 1) || { x: plot.x, z: plot.z };
+    Object.assign(v, { state: 'idle', job: null, path: [], x: cell.x, z: cell.z, tx: cell.x, tz: cell.z });
+    assert.ok(sim.assignProduction(v, null, false, new Set()));
+    assert.equal(v.job, plot);
+    Object.assign(v, { state: 'working', wait: 0, path: [], x: plot.x + 1, z: plot.z + 1, tx: plot.x + 1, tz: plot.z + 1 });
+  };
+  return { a, sim, ww, plot, v, tick, assign };
+}
+
+check('B3 水车执行：基础8秒完成灌溉并计磨损，锁源工时=8', () => {
+  const { a, sim, plot, v, tick, assign } = waterwheelFixture();
+  assign();
+  const svc = sim.p2.irrigation.irrigationServiceFor(plot, { v });
+  assert.equal(svc.sourceType, 'waterwheel');
+  assert.equal(v.farmAction, 'irrigate');
+  assert.equal(v.irrigationSourceType, 'waterwheel');
+  assert.equal(v.irrigationBaseSeconds, 8);
+  const expected = sim.farmActionDuration(v) * 8 / 12;
+  assert.ok(Math.abs(expected - 8) < 1e-6, 'fixture full tools gives 8s effective');
+  let t = 0, ticks = 0;
+  while (!plot.sown[0].irrigated && ticks < 400) { tick(a); t += DT; ticks++; }
+  assert.equal(plot.sown[0].irrigated, true, 'waterwheel irrigation completes');
+  assert.ok(Math.abs(t - 8) <= 0.11, `waterwheel irrigation ~8s, got ${t.toFixed(2)}`);
+  assert.ok(sim.resources.toolWear > 0, 'continuous wear charged while irrigating');
+});
+
+check('B4 多水源选择与回退：水车优先8秒；停用水车回退井12秒；锁定水车失效则归零而非中途换源', () => {
+  const { a, sim, ww, plot, v, tick, assign } = waterwheelFixture();
+  sim.seedBuild('well', plot.x, plot.z - 2); // 半径 3 内且不占耕地工作位；水车与井都覆盖
+  const wellBuilding = sim.buildings.at(-1);
+  assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).sourceType, 'waterwheel');
+  ww.active = false;
+  assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).sourceType, 'well');
+  assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).baseWorkSeconds, 12);
+  ww.active = true;
+  assign();
+  assert.equal(v.irrigationSourceId, String(ww.id));
+  tick(a, 20);
+  assert.ok(v.wait > 0.9);
+  ww.active = false;
+  tick(a, 1);
+  assert.equal(v.job, null, 'locked waterwheel loss cancels task even though well exists');
+  assert.equal(v.wait, 0);
+  assert.equal(v.irrigationSourceId, undefined);
+  assign();
+  assert.equal(v.irrigationSourceId, String(wellBuilding.id), 'next task falls back to well');
+  assert.equal(v.irrigationBaseSeconds, 12);
+});
+
+check('B5 水车原生存档读档后服务恢复，临水校验仍基于地形', () => {
+  const { sim, plot } = waterwheelFixture();
+  const svcBefore = sim.p2.irrigation.irrigationServiceFor(plot);
+  assert.equal(svcBefore.sourceType, 'waterwheel');
+  sim.save();
+  const c = bootGame(37, { tutorial: false, experimentPatch: PROBE, nativeRaw: sim.savedRaw });
+  const loadedPlot = c.sim.buildings.find(b => b.id === plot.id);
+  assert.ok(loadedPlot, 'plot restored');
+  const loadedWw = c.sim.buildings.find(b => b.type === 'waterwheel');
+  assert.ok(loadedWw, 'waterwheel restored');
+  const svc = c.sim.p2.irrigation.irrigationServiceFor(loadedPlot);
+  assert.ok(svc);
+  assert.equal(svc.sourceType, 'waterwheel');
+  assert.equal(svc.baseWorkSeconds, 8);
+});
+
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);

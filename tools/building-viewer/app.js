@@ -15,8 +15,9 @@ const VIEWER_SUPPLEMENT_DEFS = {
   dorm: { label: '宿舍', w: 2, d: 2 },
   // 面包房在游戏中由 19-bakery.js 登记。
   bakery: { label: '面包房', w: 3, d: 3 },
-  // 水井由 16-irrigation.js 登记；预览器不加载农业模块，只补标题/占地和升级变体。
+  // 水井/河岸水车由 16-irrigation.js 登记；预览器不加载农业模块，只补标题/占地和升级变体。
   well: { label: '水井', w: 1, d: 1 },
+  waterwheel: { label: '河岸水车', w: 1, d: 1 },
 };
 for (const [t, d] of Object.entries(VIEWER_SUPPLEMENT_DEFS)) if (!buildingDefs[t]) buildingDefs[t] = d;
 if (!getBuildingVariants('well').some(v => v.key === 'cistern')) registerBuildingVariant('well', 'cistern', { label: '蓄水井', upgradeOnly: true });
