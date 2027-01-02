@@ -96,6 +96,14 @@ node experiments/play-cli.mjs --file /tmp/play.json history
 node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 ```
 
+**按楼回看近期工时（可选离线诊断，不改存档）**：先构建同一版游戏，再运行
+`node experiments/production-utilization.mjs /tmp/play.json 12 60`。
+参数是 play-cli 动作账本、建筑 ID、最近 1–300 个模拟秒（默认 60）。记录来源版本；跨版本动作不一定仍合法。农田使用田区首栋 ID。
+
+每模拟秒采样一次建筑状态，另按真实 dt 累计派到该楼的生产、赴岗和绑定来料运输人秒。前者是**状态样本数**，后者是**人秒**；多人同时上工时工时可以大于窗口长度。只有窗口内真实产出事件所关联的批次 ID 才可将成品外运归到生产楼；窗口开始前的批次和未派工居民仍为未知。赴岗生产、绑定来料、可追溯成品外运三组人秒互斥。产出键和全村交付账本鍵可能不同（面包/口粮、tool/tools），不可相减宣称物料守恒。未观测理论产能和全量外运工时为 null。未知原因保留原始编码，没有观察证据返回 `known:false` 而非 0% 利用率。每次诊断在恢复的副本上观察，并对拍无观察器的原生快照；不在 HUD、正常游戏或 Arena 默认回合中采集数据。
+
+例：`node tests/production-utilization.mjs` 从 seed 11 开局，玩家合法建造、清树和派工。对比采集小屋正常工作/达到停产量及劈柴场缺料/再获木材，不把“生产能力提升”当作实测增产。
+
 支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / buildarea <type> <x1> <z1> <x2> <z2> [rot] / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / fieldauto / forest / species / work / step / advance / spots / fork / history / reset`。`buildarea` 对应 `buildArea`（矩形范围按 z 外层、x 内层生成 cells）；`fieldauto` 与 `species` 分别对应 `setFieldAuto` 和 `setForestSpecies`，与浏览器检查面板共用同一 GameAPI 动作。错误命令返回非零退出码且不写入动作账本。
 
 已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；Phase C 已补上内存分支快照 `GameSnapshot`（见 `docs/phase-c-snapshot.md`，`tests/snapshot.mjs`），恢复基于模拟状态契约 + runtime 精确回填，不再需要每个分支从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
