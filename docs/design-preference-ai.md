@@ -1,5 +1,7 @@
 # 建筑设计偏好 AI 实验（独立实验，不改 GameAPI / 规则 / 默认策略）
 
+> 此历史布局偏好实验沿用富库存策略；保持原报告与阈值。当前零库存增长基准见 [阶段验收](staged-growth-checkpoints.md)，不要拿下列五年结果判断新局。
+
 ## 做了什么
 
 新增一个只影响“在合法位置里建哪里”的偏好层，经营决策仍由 `experiments/adaptive-village-policy.mjs` 负责：

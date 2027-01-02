@@ -1,13 +1,13 @@
 # core 测试分层盘点（初筛）
 
-- 来源：`tests/core.mjs --list`，静态标题 **464** 条；运行期循环展开断言更多。
+- 来源：`tests/core.mjs --list`，静态标题 **468** 条；运行期循环展开断言更多。
 - 分类规则为标题关键词初筛，下一步逐条人工确认；不是最终删并清单。
 - `T6.1 / T6.2 / T6.4` 已改为默认 core 跳过，只有传 `--include-strategy` 才运行，独立长期实验见 `experiments/challenge-strategy-eval.mjs`。
 
 | 分类 | 静态标题数 | 源码 boot( 调用点粗计 |
 |---|---:|---:|
-| L0-invariant | 90 | 76 |
-| L1-economy-mechanic | 108 | 97 |
+| L0-invariant | 92 | 81 |
+| L1-economy-mechanic | 110 | 97 |
 | L1-mechanism-other | 250 | 110 |
 | L2-opening-capability | 1 | 0 |
 | L3-strategy | 4 | 1 |
@@ -30,10 +30,10 @@
 - T10.2 2 小时旧档跨世界读档后持久状态一致（资源/交付/时间/建筑/批次/地块），再次存读档幂等（无离线推进/无工具柴火磨损）
 - T12.1 可直接建造的建筑行展示且入口只有 shortage 真实约束，没有仅限升级的石基住宅行或阶段锁定字段/API
 - T12.6 旧档缺阶段字段正常读档，全部建筑行仍可选且无水磨不阻挡工具产业
-- T12.8 注册表包含全部 23 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher 与工业堆场 warehouse，无预览候选）
+- T12.8 注册表包含全部 24 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher、工业堆场 warehouse 与水井 well 实验原型，无预览候选）
 - T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）
+- T12.9 market 显式注册，默认变体保留通用小屋并登记 coveredStalls 升级变体（工厂不再等于 genericBuildingModel 本身）
 - T12.9 已注册建筑 mill 正常产出（对照组）
-- T12.10 house 变体表只有 stone，且带展示名、def 指针与仅限升级标记
 
 ### L1-mechanism-other
 - T15

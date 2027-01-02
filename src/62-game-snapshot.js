@@ -45,7 +45,7 @@ function gameSnapshotCaptureRuntime(){
    state:v.state,stride:v.stride??0,phase:v.phase??0,wait:v.wait??0,...(Number.isFinite(v.workCycleBasis)?{workCycleBasis:v.workCycleBasis}:{}),slot:v.slot??-1,colorIndex:v.colorIndex??0,
    carry:v.carry??null,carryAmount:v.carryAmount??0,carryLeather:v.carryLeather??0,
    homeX:v.homeX??0,homeZ:v.homeZ??0,homeHouseKey:v.homeHouseKey??null,readyAt:v.readyAt??0,
-   treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,bed:v.bed??null,
+   treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,bed:v.bed??null,farmAction:v.farmAction??null,cropBatchId:v.cropBatchId??null,
    checkHarvestAt:v.checkHarvestAt??null,retryAt:v.retryAt??0,routeRetryAt:v.routeRetryAt??0,pickupRetry:v.pickupRetry??0,
    lastBlockReason:v.lastBlockReason??'',lastClaim:v.lastClaim??null,lastInterrupt:v.lastInterrupt?gameSnapshotClone(v.lastInterrupt):null,
    wandering:!!v.wandering,forage:v.forage&&typeof v.forage==='object'?gameSnapshotClone(v.forage):null,
@@ -163,7 +163,7 @@ function gameSnapshotApplyRuntime(root,rt){
   p.state=rv.state;p.stride=rv.stride||0;p.phase=rv.phase||0;p.wait=rv.wait||0;if(Number.isFinite(rv.workCycleBasis)&&rv.workCycleBasis>0)p.workCycleBasis=rv.workCycleBasis;else delete p.workCycleBasis;p.slot=rv.slot??-1;p.colorIndex=rv.colorIndex??0;
   p.carry=rv.carry??null;p.carryAmount=rv.carryAmount||0;p.carryLeather=rv.carryLeather||0;
   p.homeX=rv.homeX;p.homeZ=rv.homeZ;p.homeHouseKey=rv.homeHouseKey??null;p.readyAt=rv.readyAt||0;
-  p.treeId=Number.isInteger(rv.treeId)?rv.treeId:-1;p.planting=!!rv.planting;p.bed=rv.bed??null;
+  p.treeId=Number.isInteger(rv.treeId)?rv.treeId:-1;p.planting=!!rv.planting;p.bed=rv.bed??null;if(rv.farmAction)p.farmAction=rv.farmAction;else delete p.farmAction;if(rv.cropBatchId!=null)p.cropBatchId=rv.cropBatchId;else delete p.cropBatchId;
   if(rv.checkHarvestAt!==null&&rv.checkHarvestAt!==undefined)p.checkHarvestAt=rv.checkHarvestAt;else delete p.checkHarvestAt;
   p.retryAt=rv.retryAt||0;p.routeRetryAt=rv.routeRetryAt||0;p.pickupRetry=rv.pickupRetry||0;p.lastBlockReason=rv.lastBlockReason||'';
   if(rv.lastClaim===null||rv.lastClaim===undefined)delete p.lastClaim;else p.lastClaim=rv.lastClaim;

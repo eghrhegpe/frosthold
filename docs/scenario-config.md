@@ -58,7 +58,7 @@ const SCENARIO = {
 - `tests/equivalence.mjs` 只保留规范化世界投影与差异比较，已删除 `COMMON_POLICY`、`applyCommonConfig`、`makeCanonicalFixture`、`loadCanonicalFixture`；`projectSimulation` 不投影任务进度，始终读公共 `resources.forestForage`。
 - `tests/core.mjs` 中旧挑战政策测试改为单基线/两入口等价/任务附加解除测试；T59 直接 `boot(seed)` 与 `boot(seed,true)` 真入口比较；T63.6 验证旧槽只读迁移；T6.4 使用重写后的 `tests/challenge_golden.json`。
 - `tests/longrun.mjs` 从两个真入口分别 `boot(seed)` 与 `boot(seed,true)` 成对跑 1/5/10 年，不覆盖政策/不用夹具；按真实资源积累放置待建队列，比较逐 tick 不变量、每 10 秒投影与每年末存读重绑。
-- `experiments/first-30.mjs` 在同一世界上附加任务跑五年计划；`--lesson30` 验证附加/解除/旧档/动态选址契约。
+- `experiments/first-30.mjs` 保留附加任务后的历史固定五年计划（不再作为当前新局增长基准）；`--lesson30` 验证附加/解除/旧档/动态选址契约。
 
 ## 验证与当前基线
 

@@ -1,4 +1,5 @@
-// Shared observation-driven GameAPI policy, extracted from autonomous-5-11.mjs.
+// Historical/scenario-specific GameAPI policy, extracted from autonomous-5-11.mjs.
+// Preserved for its existing mechanism and tool-chain experiments, not current default growth.
 // Optional sustainable mode adds resource-chain/season guards; old defaults are unchanged.
 const round=(v,d=1)=>Number.isFinite(v)?Number(v.toFixed(d)):v;
 function buildingsOf(o, type) { return o.buildings.filter(b => b.type === type); }

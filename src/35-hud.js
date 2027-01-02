@@ -309,13 +309,19 @@ function buildingDetails(b,facts=null){
  case 'watch':{const st=watchStatsFor(b);return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=st.range?'射击中':'警戒中',`${watchLabelForVariant(b.variant)} · 射程 ${st.range} 格 · 每秒伤害 ${st.dps}，自动攻击狼群，无需派人。`]}
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
-  return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
+  return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。最多 3 名小贩，手推车搬运速度 ×${MARKET_CART_SPEED_MULT}。`];
  }
  case 'tradingPost':{
   const visit=tradeActiveVisit();
   return [visit?'商队驻留':'等待商队',visit?'在总览查看报价并交易。':'商队抵达后可在总览交易。贸易站不生产物资。'];
  }
  case 'school':return ['',`全村在读 ${villagers.filter(v=>v.enrolled).length} 人 · 已受教育 ${villagers.filter(v=>v.educated).length} 人。教师负责招收和培养儿童。`];
+ case 'well':{
+  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0);
+  const growing=seasonIndex===1?fields.reduce((sum,x)=>{let n=0;for(let bed=0;bed<farmBeds(x);bed++)if(fieldAction(x,bed)==='irrigate')n++;return sum+n;},0):0;
+  return ['',`半径 ${IRRIGATION_RADIUS} 格内覆盖 ${fields.length} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${growing} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
+每畦每生长周期最多一次，标准 ${FARM_ACTION_SEC} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。无需固定水井工人。`];
+ }
  case 'warehouse':{
   industrialWarehouseNormalize(b);
   const cap=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);

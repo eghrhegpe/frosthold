@@ -6,21 +6,23 @@
 
 - **机制**：短合约、守恒、存读档、工作和交易等独立验收。正常局部开发优先
   `npm run test:changed`、短专项、`npm run test:quick`，未知依赖仍保守扩大。
-- **当前策略**：T6.4 仍真实运行 3/11/19，每种子 36,000 个 0.05 秒 tick、一次 boot；
+- **显式历史策略复测（非当前零库存增长基准）**：T6.4 仅在 `--include-strategy` 等明确策略长测时运行 3/11/19，每种子 36,000 个 0.05 秒 tick、一次 boot；
   T6.4a 保留历史无人值守策略的自给门禁：实际普通胜利、五年不断粮柴、工具交付及固定
   行动顺序全部完成。这个比游戏胜利更严格的特定策略，失败意味着该策略需要复核，
   不自动说明所有新平衡或玩家策略不可行。自由经营容量仍需要独立玩法实验。
 - **历史数值**：`challenge_golden.json` 是 2984df0 的已记录余额/产量参考，
-  `challenge_golden.meta.json` 固定其来源和字节 SHA。默认 Core 仍输出每个字段差异，
+  `challenge_golden.meta.json` 固定其来源和字节 SHA。显式策略复测仍输出每个字段差异，
   但不因合法的新平衡改变最后库存、产量等数值而单独判失败；
   缺失/重复种子、缩短步进、无效字段及上述自给门禁仍是失败。
   不会因文件缺失或数值漂移自动重录历史参考。
 
-命令（先 `node build.mjs`）：
+当前零库存经营诊断统一用 [阶段验收](staged-growth-checkpoints.md)；它与以下固定历史策略及正式挑战判定是不同用途。
+
+历史策略和机制命令（先 `node build.mjs`）：
 
 ```sh
 node tests/core.mjs --challenge-plan     # 只打印当前输入、目标和历史参考，不推进世界
-node tests/core.mjs --challenge-current  # 独立实际跑当前三种子完整五年
+node tests/core.mjs --challenge-current  # 当前源码下的历史固定表三种子完整五年
 node tests/core.mjs --challenge-replay   # 实际跑当前三种子，显式与历史参考逐字段严格比较
 node tests/challenge-contracts.test.mjs  # 仅证据/判定负控，不冒称五年实跑
 ```

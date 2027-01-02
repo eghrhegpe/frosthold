@@ -1,0 +1,2163 @@
+{
+  "generatedAt": "2027-01-02T08:16:27.421Z",
+  "save": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+  "horizonSeconds": 360,
+  "dt": 0.05,
+  "wellSites": [
+    [
+      -2,
+      7,
+      0
+    ],
+    [
+      -2,
+      -3,
+      0
+    ]
+  ],
+  "results": [
+    {
+      "id": "baseline_no_wells_farm_off",
+      "wells": false,
+      "farmReserve": false,
+      "start": {
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85
+      },
+      "actions": [],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 0,
+        "wellsBuilt": 0,
+        "wood": 261,
+        "stone": 10,
+        "tools": 18,
+        "toolWear": 7.28,
+        "food": 416.9,
+        "grain": 180.1,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 32,
+        "irrigatedPlantedUnique": 0,
+        "wearTotal": 255.28,
+        "wearBy": {
+          "unknown": 170.01,
+          "field:sow": 42.61,
+          "field:harvest": 42.66
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "labor": {
+            "sow": 453.8500000000689,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 7.049999999999983,
+            "haul": 1233.5999999994258,
+            "construction": 28.650000000000272,
+            "production": 1071.9999999995728,
+            "otherWork": 0,
+            "idle": 84.84999999999732,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 54.84999999999902,
+            "haul": 1640.249999999056,
+            "construction": 0,
+            "production": 1088.3999999995578,
+            "otherWork": 0,
+            "idle": 96.49999999999666,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 524.9500000000703,
+            "mill": 39.3999999999999,
+            "haul": 1364.099999999307,
+            "construction": 0,
+            "production": 945.8499999996875,
+            "otherWork": 0,
+            "idle": 5.699999999999988,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 0,
+            "haul": 1819.8999999988926,
+            "construction": 0,
+            "production": 965.9999999996692,
+            "otherWork": 0,
+            "idle": 94.0999999999968,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 32,
+          "amount": 256,
+          "irrigatedCount": 0,
+          "irrigatedAmount": 0,
+          "byCrop": {
+            "barley": {
+              "count": 32,
+              "amount": 256,
+              "irrigatedCount": 0,
+              "irrigatedAmount": 0
+            }
+          }
+        }
+      },
+      "summerSamples": [
+        {
+          "t": 4410,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 271.7
+        },
+        {
+          "t": 4425,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 270.2
+        },
+        {
+          "t": 4440,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 265.6
+        },
+        {
+          "t": 4455,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 268.1
+        },
+        {
+          "t": 4470,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 261.6
+        },
+        {
+          "t": 4485,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 261
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4513.200000007653,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.200000000000053,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4514.700000007659,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 14.700000000000074,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4516.200000007664,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 16.200000000000095,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4516.200000007664,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 16.200000000000095,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4519.6000000076765,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 19.600000000000144,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4522.000000007685,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 22.000000000000178,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.600000007706,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.600000000000257,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.350000007708,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.350000000000268,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4529.050000007711,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 29.050000000000278,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4529.850000007714,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 29.85000000000029,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4533.200000007726,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 33.20000000000025,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4535.600000007735,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 35.600000000000115,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.450000007752,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.44999999999984,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.200000007755,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.1999999999998,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4542.65000000776,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 42.649999999999714,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4544.250000007766,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 44.24999999999962,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4548.4500000077815,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 48.449999999999385,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4550.450000007789,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 50.44999999999927,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4550.70000000779,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 50.69999999999926,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.000000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.99999999999907,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.050000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.049999999999066,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.050000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.049999999999066,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4557.150000007813,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 57.14999999999889,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4562.100000007831,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 62.09999999999861,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4564.9500000078415,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 64.94999999999845,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4567.650000007851,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 67.6499999999983,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4567.750000007852,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 67.7499999999983,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4569.850000007859,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.84999999999818,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4570.850000007863,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 70.84999999999812,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4581.200000007901,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 81.19999999999753,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4582.800000007906,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 82.79999999999744,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4584.100000007911,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 84.09999999999737,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "wells_farm_off",
+      "wells": true,
+      "farmReserve": false,
+      "start": {
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85
+      },
+      "actions": [
+        {
+          "label": "build well @-2,7",
+          "ok": true
+        },
+        {
+          "label": "build well @-2,-3",
+          "ok": true
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 2,
+        "wellsBuilt": 2,
+        "wood": 255,
+        "stone": 2,
+        "tools": 17,
+        "toolWear": 19.46,
+        "food": 469.9,
+        "grain": 240.1,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 32,
+        "irrigatedPlantedUnique": 15,
+        "wearTotal": 267.46,
+        "wearBy": {
+          "unknown": 162.6,
+          "field:sow": 42.67,
+          "field:irrigate": 20,
+          "field:harvest": 42.19
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "labor": {
+            "sow": 456.25000000006946,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 5.04999999999999,
+            "haul": 1205.949999999451,
+            "construction": 107.49999999999604,
+            "production": 1011.3499999996279,
+            "otherWork": 0,
+            "idle": 93.89999999999681,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "labor": {
+            "sow": 0,
+            "irrigate": 218.3500000000154,
+            "harvest": 0,
+            "mill": 15.15000000000008,
+            "haul": 1566.3499999991232,
+            "construction": 0,
+            "production": 968.5999999996668,
+            "otherWork": 0,
+            "idle": 111.5499999999958,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 490.55000000007726,
+            "mill": 20.400000000000155,
+            "haul": 1479.699999999202,
+            "construction": 0,
+            "production": 881.9499999997456,
+            "otherWork": 0,
+            "idle": 7.399999999999982,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 0,
+            "haul": 1581.4999999991094,
+            "construction": 0,
+            "production": 1026.699999999614,
+            "otherWork": 0,
+            "idle": 271.8000000000275,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 32,
+          "amount": 316,
+          "irrigatedCount": 15,
+          "irrigatedAmount": 180,
+          "byCrop": {
+            "barley": {
+              "count": 32,
+              "amount": 316,
+              "irrigatedCount": 15,
+              "irrigatedAmount": 180
+            }
+          }
+        }
+      },
+      "summerSamples": [
+        {
+          "t": 4410,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 2,
+          "food": 265.2
+        },
+        {
+          "t": 4425,
+          "planted": 32,
+          "irrigated": 0,
+          "wells": 2,
+          "food": 264.7
+        },
+        {
+          "t": 4440,
+          "planted": 32,
+          "irrigated": 5,
+          "wells": 2,
+          "food": 261.1
+        },
+        {
+          "t": 4455,
+          "planted": 32,
+          "irrigated": 10,
+          "wells": 2,
+          "food": 263.6
+        },
+        {
+          "t": 4470,
+          "planted": 32,
+          "irrigated": 13,
+          "wells": 2,
+          "food": 261.1
+        },
+        {
+          "t": 4485,
+          "planted": 32,
+          "irrigated": 14,
+          "wells": 2,
+          "food": 257.5
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4513.050000007653,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.05000000000005,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4513.750000007655,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.75000000000006,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.900000007656,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.900000000000063,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.250000007661,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.250000000000082,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4517.000000007667,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 17.000000000000107,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4521.600000007684,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 21.600000000000172,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4526.250000007701,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 26.250000000000238,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4527.8500000077065,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.85000000000026,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.4000000077085,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.40000000000027,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.450000007709,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.45000000000027,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.550000007709,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.55000000000027,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4530.150000007715,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 30.150000000000293,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4535.250000007733,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 35.250000000000135,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.100000007747,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.099999999999916,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4540.700000007753,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.699999999999825,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.250000007755,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.249999999999794,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.400000007756,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.399999999999785,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4542.050000007758,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 42.04999999999975,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4548.950000007783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 48.949999999999356,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4551.850000007794,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 51.84999999999919,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4552.000000007794,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 51.99999999999918,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.150000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.14999999999906,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.350000007803,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.34999999999905,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4555.150000007806,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 55.149999999999004,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4561.450000007829,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.449999999998646,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4561.85000000783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.84999999999862,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4564.750000007841,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 64.74999999999847,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4566.450000007847,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 66.44999999999837,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4572.6500000078695,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 72.64999999999802,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4573.100000007871,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 73.09999999999799,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4574.700000007877,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 74.6999999999979,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4578.25000000789,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 78.2499999999977,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "baseline_no_wells_farm_on",
+      "wells": false,
+      "farmReserve": true,
+      "start": {
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85
+      },
+      "actions": [
+        {
+          "label": "farmReserve on",
+          "ok": true
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 0,
+        "wellsBuilt": 0,
+        "wood": 259,
+        "stone": 10,
+        "tools": 17,
+        "toolWear": 4.36,
+        "food": 399.4,
+        "grain": 166.4,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 31,
+        "irrigatedPlantedUnique": 0,
+        "wearTotal": 252.36,
+        "wearBy": {
+          "field:sow": 41.69,
+          "unknown": 169.35,
+          "field:harvest": 41.31
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "labor": {
+            "sow": 440.40000000006586,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 22.450000000000184,
+            "haul": 1259.5999999994021,
+            "construction": 28.650000000000272,
+            "production": 1051.2999999995916,
+            "otherWork": 0,
+            "idle": 77.59999999999773,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 16.6000000000001,
+            "haul": 1653.399999999044,
+            "construction": 0,
+            "production": 978.9499999996574,
+            "otherWork": 0,
+            "idle": 231.0500000000183,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 515.350000000079,
+            "mill": 10.100000000000009,
+            "haul": 1374.5499999992976,
+            "construction": 0,
+            "production": 950.2999999996835,
+            "otherWork": 0,
+            "idle": 29.700000000000287,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 0,
+            "haul": 1521.1499999991643,
+            "construction": 0,
+            "production": 1032.8999999996083,
+            "otherWork": 0,
+            "idle": 325.95000000003984,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 31,
+          "amount": 244,
+          "irrigatedCount": 0,
+          "irrigatedAmount": 0,
+          "byCrop": {
+            "barley": {
+              "count": 31,
+              "amount": 244,
+              "irrigatedCount": 0,
+              "irrigatedAmount": 0
+            }
+          }
+        }
+      },
+      "summerSamples": [
+        {
+          "t": 4410,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 268.2
+        },
+        {
+          "t": 4425,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 262.7
+        },
+        {
+          "t": 4440,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 265.1
+        },
+        {
+          "t": 4455,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 265.6
+        },
+        {
+          "t": 4470,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 265.1
+        },
+        {
+          "t": 4485,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 0,
+          "food": 266.5
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4513.800000007655,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.800000000000061,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4514.500000007658,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 14.500000000000071,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4514.700000007659,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 14.700000000000074,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.500000007662,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.500000000000085,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4518.300000007672,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 18.300000000000125,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.400000007705,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.400000000000254,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.550000007705,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.550000000000257,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.100000007707,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.100000000000264,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.350000007708,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.350000000000268,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4531.1500000077185,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 31.150000000000308,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4536.850000007739,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 36.850000000000044,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.250000007752,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.24999999999985,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.400000007752,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.39999999999984,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.950000007754,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.94999999999981,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4542.800000007761,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 42.799999999999706,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4544.000000007765,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 43.99999999999964,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4549.700000007786,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 49.699999999999314,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4553.100000007798,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.09999999999912,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4553.250000007799,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.24999999999911,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4553.800000007801,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.79999999999908,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4555.650000007808,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 55.649999999998975,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4557.200000007813,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 57.19999999999889,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4557.400000007814,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 57.399999999998876,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4562.550000007833,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 62.54999999999858,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4566.650000007848,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 66.64999999999836,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4566.750000007848,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 66.74999999999835,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4569.250000007857,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.24999999999821,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4576.450000007883,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 76.4499999999978,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4580.150000007897,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 80.14999999999759,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4582.0000000079035,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 81.99999999999748,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4586.750000007921,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 86.74999999999721,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "wells_farm_on",
+      "wells": true,
+      "farmReserve": true,
+      "start": {
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85
+      },
+      "actions": [
+        {
+          "label": "farmReserve on",
+          "ok": true
+        },
+        {
+          "label": "build well @-2,7",
+          "ok": true
+        },
+        {
+          "label": "build well @-2,-3",
+          "ok": true
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 2,
+        "wellsBuilt": 2,
+        "wood": 250,
+        "stone": 2,
+        "tools": 17,
+        "toolWear": 13.5,
+        "food": 450.4,
+        "grain": 222.2,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 31,
+        "irrigatedPlantedUnique": 14,
+        "wearTotal": 261.5,
+        "wearBy": {
+          "field:sow": 42.18,
+          "unknown": 159.32,
+          "field:irrigate": 18.67,
+          "field:harvest": 41.33
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "labor": {
+            "sow": 444.6500000000668,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 5.04999999999999,
+            "haul": 1243.249999999417,
+            "construction": 107.49999999999604,
+            "production": 996.6499999996413,
+            "otherWork": 0,
+            "idle": 82.89999999999743,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "labor": {
+            "sow": 0,
+            "irrigate": 212.30000000001402,
+            "harvest": 0,
+            "mill": 51.84999999999919,
+            "haul": 1511.7499999991728,
+            "construction": 0,
+            "production": 1021.6499999996186,
+            "otherWork": 0,
+            "idle": 82.44999999999746,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 443.50000000006656,
+            "mill": 39.94999999999987,
+            "haul": 1580.9499999991099,
+            "construction": 0,
+            "production": 810.099999999811,
+            "otherWork": 0,
+            "idle": 5.4999999999999885,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "labor": {
+            "sow": 0,
+            "irrigate": 0,
+            "harvest": 0,
+            "mill": 4.099999999999993,
+            "haul": 1705.7499999989964,
+            "construction": 0,
+            "production": 1004.0999999996345,
+            "otherWork": 0,
+            "idle": 166.0500000000035,
+            "other": 0
+          },
+          "personSeconds": 2880.0000000017117
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 31,
+          "amount": 304,
+          "irrigatedCount": 14,
+          "irrigatedAmount": 168,
+          "byCrop": {
+            "barley": {
+              "count": 31,
+              "amount": 304,
+              "irrigatedCount": 14,
+              "irrigatedAmount": 168
+            }
+          }
+        }
+      },
+      "summerSamples": [
+        {
+          "t": 4410,
+          "planted": 31,
+          "irrigated": 0,
+          "wells": 2,
+          "food": 265.2
+        },
+        {
+          "t": 4425,
+          "planted": 31,
+          "irrigated": 1,
+          "wells": 2,
+          "food": 266.7
+        },
+        {
+          "t": 4440,
+          "planted": 31,
+          "irrigated": 5,
+          "wells": 2,
+          "food": 268.1
+        },
+        {
+          "t": 4455,
+          "planted": 31,
+          "irrigated": 8,
+          "wells": 2,
+          "food": 263.6
+        },
+        {
+          "t": 4470,
+          "planted": 31,
+          "irrigated": 11,
+          "wells": 2,
+          "food": 261.1
+        },
+        {
+          "t": 4485,
+          "planted": 31,
+          "irrigated": 13,
+          "wells": 2,
+          "food": 262.5
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4512.30000000765,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 12.30000000000004,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4512.30000000765,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 12.30000000000004,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4512.800000007652,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 12.800000000000047,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.0000000076525,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.00000000000005,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4520.000000007678,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 20.00000000000015,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4524.400000007694,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 24.40000000000021,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4525.150000007697,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 25.150000000000222,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4525.6500000076985,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 25.65000000000023,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4525.850000007699,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 25.850000000000232,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4526.0000000077,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 26.000000000000234,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4533.600000007727,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 33.60000000000023,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4536.150000007737,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 36.150000000000084,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4537.250000007741,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 37.25000000000002,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4538.000000007743,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 37.99999999999998,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.300000007748,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.299999999999905,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4539.500000007749,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.49999999999989,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.600000007753,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.59999999999983,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4547.200000007777,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 47.199999999999456,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4549.0000000077835,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 48.99999999999935,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4550.1000000077875,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 50.09999999999929,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4553.750000007801,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.74999999999908,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.700000007804,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.69999999999903,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4555.000000007805,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.99999999999901,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4561.85000000783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.84999999999862,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4562.450000007832,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 62.44999999999859,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4562.950000007834,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 62.94999999999856,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4568.300000007854,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 68.29999999999826,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4569.450000007858,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.4499999999982,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4575.800000007881,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 75.79999999999784,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4576.050000007882,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 76.04999999999782,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4581.900000007903,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 81.89999999999749,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        }
+      ]
+    }
+  ]
+}

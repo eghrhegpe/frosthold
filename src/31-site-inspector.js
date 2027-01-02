@@ -136,7 +136,14 @@ function siteStatTiles(b){
  }
  if(t==='market'){
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
-  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+marketRadius(b)+' 格'},{label:'产出加成',value:'+'+Math.round(MARKET_YIELD_BONUS*100)+'%',sub:'小贩在岗生效'},
+  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+marketRadius(b)+' 格'},{label:'推车速度',value:'×'+MARKET_CART_SPEED_MULT,sub:'最多 3 名小贩'},
+   {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
+ }
+ if(t==='well'){
+  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0);
+  return [{label:'覆盖农田',value:fields.length+' 格',sub:'半径 '+IRRIGATION_RADIUS+' 格'},
+   {label:'可灌畦数',value:beds+' 畦',sub:'夏季生长期逐畦一次'},
+   {label:'单畦增益',value:'×'+IRRIGATION_YIELD_MULT,sub:'已完成灌溉的作物'},
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
  }
  if(t==='school'){

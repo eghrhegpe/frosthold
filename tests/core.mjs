@@ -378,7 +378,7 @@ function challengeReport(records,strict=false){
  return a;
 }
 if(args.includes('--update-challenge-golden')){
- console.error('Historic challenge reference is immutable; use --challenge-current for new balancing and --challenge-replay for the explicit strict historical check.');
+ console.error('Historic challenge reference is immutable; use npm run experiment:growth for current growth, --challenge-current for fixed historical strategy, and --challenge-replay for strict historical comparison.');
  process.exit(2);
 }
 
@@ -421,12 +421,14 @@ if(challengeCLI.length){
  const reference=challengeReference();
  if(challengeCLI[0]==='--challenge-plan'){
   console.log('CHALLENGE PLAN '+JSON.stringify({seeds:challengeSeeds,ticksPerSeed:36000,
+   role:'historical-fixed-strategy',growthBaseline:'npm run experiment:growth',
    official:'actual CHALLENGE_SPEC verdict',fixedStrategy:'won + five-year zero dry/cold + actual tools + all historical scheduled orders',
    advanced:'independent reported achievement',historical:reference.meta,currentIdentity:identity(),
    replay:'explicit strict comparison; ordinary core reports drift without failing the historical inventory check'}));
   process.exit(0);
  }
- // Standalone commands explicitly run all three current seeds (no historical receipt is reused).
+ // Fixed historical policy on current engine; all three seeds are actually run.
+ console.error('HISTORICAL FIXED STRATEGY: current engine with the original schedule, not current zero-stock growth. Use npm run experiment:growth for staged diagnosis.');
  const result=challengeReport(runRows(boot,runCampaign),challengeCLI[0]==='--challenge-replay');
  process.exit(result.ok?0:1);
 }
@@ -3635,11 +3637,11 @@ if (includeStrategy) {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','woodcutter'];
+ const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','well','woodcutter'];
  const registered=sim.listBuildingModels();
  // 面包房/工业堆场已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 23 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher 与工业堆场 warehouse，无预览候选）',
+ check('T12.8 注册表包含全部 24 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher、工业堆场 warehouse 与水井 well 实验原型，无预览候选）',
    expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
