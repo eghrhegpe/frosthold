@@ -191,11 +191,15 @@
     },
     {
       "id": "production-facts",
-      "seconds": 8,
+      "seconds": 9,
       "commands": [
         [
           "node",
           "tests/production-facts.mjs"
+        ],
+        [
+          "node",
+          "tests/workshop-production-utilization.mjs"
         ]
       ],
       "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative"]}

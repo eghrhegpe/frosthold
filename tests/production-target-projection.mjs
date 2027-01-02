@@ -6,7 +6,7 @@ import {bootGame} from '../experiments/game-api.mjs';
 const root=JSON.parse(fs.readFileSync(new URL('../experiments/harness/snapshots/P30-industry.seed37.snapshot.json',import.meta.url),'utf8'));
 const fullOracle=`
 function independentFullTargets(){
- const firewoodTarget=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
+ const firewoodTarget=typeof fuelReserveGate==='function'?fuelReserveGate():(typeof fuelCoverTarget==='function'?fuelCoverTarget():0);
  const firewoodStock=heatingFuelSupply();
  const pendingTool=pendingGoods('tool'),posts=p2ToolPosts(),cap=p2ToolCap(posts),autoTarget=p2ToolAutoTarget(posts,cap);
  const tools={posts,cap,autoTarget,target:autoTarget,stock:resources.tools+pendingTool,pending:pendingTool,orderDemand:0};

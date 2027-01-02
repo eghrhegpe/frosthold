@@ -314,11 +314,12 @@ check('offerPickup：共享排序/backlog 不改变尝试顺序、tried、retry�
   const off = runOfferSequence(false);
   const on = runOfferSequence(true);
   assert.deepEqual(on.traces, off.traces);
-  // 第一次普通调用按 food 优先且稳定顺序尝试；成功 reserve 后立即返回。
-  assert.deepEqual(on.traces[0].route, [2]);
+  // 第一次普通调用按 food 优先且稳定顺序尝试；无交付站位的食物候选在寻路前被跳过，
+  // 因而实际路由到木料批次 1，成功 reserve 后立即返回（tried 仍记录被跳过的 2、3）。
+  assert.deepEqual(on.traces[0].route, [1]);
   assert.equal(on.traces[0].result, true);
-  assert.deepEqual(on.traces[0].reserve, [2]);
-  assert.equal(on.traces[0].workers[0], 2);
+  assert.deepEqual(on.traces[0].reserve, [1]);
+  assert.equal(on.traces[0].workers[0], 1);
 });
 
 check('offerPickup：同 tick 多居民共享候选队列构建，但各自 retry/tried/route', () => {

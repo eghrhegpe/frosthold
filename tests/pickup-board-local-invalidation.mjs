@@ -230,6 +230,77 @@ check('退款/入库 dirty 负控：容量变化后旧共享板必须失效', ()
   assert.equal(JSON.stringify(out.after), '[]', '非认领 dirty 后必须丢弃旧板并按新仓容重建');
 });
 
+check('仓容释放：同一 tick 缓存作用域内从无仓容恢复为可交付', () => {
+  const { sim } = fresh();
+  const b = addGranary(sim, 5, 5);
+  b.foodStock = 120;
+  sim.resources.food = 390;
+  const lot = { id: 9200, kind: 'food', foodKind: 'protein', amount: 1, x: 1.5, z: 0.5, since: 90 };
+  sim.groundLots.push(lot);
+  sim.markDispatchDirty('capacity-test-lot');
+  const v = sim.villagers[0];
+  let first, second;
+  sim.withTickDispatchCache(() => {
+    first = sim.offerPickup(v, [lot], new Set(), false, true);
+    sim.resources.food = 389;
+    sim.markDispatchDirty('capacity-test-release');
+    second = sim.offerPickup(v, [lot], new Set(), false, true);
+  });
+  assert.equal(first, false, '满仓时不可认领');
+  assert.equal(second, true, '释放 1 格仓容后同一作用域内必须重新可行');
+  return { first, second };
+});
+
+check('仓储完工释放：同一 tick 作用域内固定粮仓从在建到完工后恢复可行', () => {
+  const { sim } = fresh();
+  const b = addGranary(sim, 5, 5);
+  b.progress = 0;
+  const lot = { id: 9210, kind: 'food', foodKind: 'protein', amount: 1, x: 1.5, z: 0.5, since: 90, store: b };
+  sim.groundLots.push(lot);
+  sim.markDispatchDirty('completion-test-lot');
+  const v = sim.villagers[0];
+  let first, second;
+  sim.withTickDispatchCache(() => {
+    first = sim.offerPickup(v, [lot], new Set(), false, true);
+    b.progress = 1;
+    sim.markDispatchDirty('buildingComplete');
+    second = sim.offerPickup(v, [lot], new Set(), false, true);
+  });
+  assert.equal(first, false, '固定粮仓尚未完工时没有可交付站位');
+  assert.equal(second, true, '粮仓完工写入后同一作用域内必须重新可行');
+  return { first, second };
+});
+
+check('拓扑开放：道路/连通性失效不写批次也必须使旧失败缓存失效', () => {
+  const { sim } = fresh();
+  addGranary(sim, 5, 5);
+  const W = sim.GRID_W, H = sim.GRID_H;
+  let target = null;
+  for (let z = 4; z < H - 4 && !target; z++) for (let x = 4; x < W - 4; x++) {
+    const t = sim.grid[z * W + x];
+    if (t.type !== 'grass') continue;
+    const ns = [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]].map(([a, c]) => sim.grid[c * W + a]);
+    if (ns.every(n => n.type === 'grass')) { target = { t, ns }; break; }
+  }
+  assert.ok(target, '需要一块四周为草地的隔离测试格');
+  for (const n of target.ns) n.type = 'water';
+  sim.invalidateWalkConnectivity('seal-test-lot');
+  const lot = { id: 9220, kind: 'food', foodKind: 'protein', amount: 1, x: target.t.wx, z: target.t.wz, since: 90 };
+  sim.groundLots.push(lot);
+  sim.markDispatchDirty('topology-test-lot');
+  const v = sim.villagers[0];
+  let first, second;
+  sim.withTickDispatchCache(() => {
+    first = sim.offerPickup(v, [lot], new Set(), false, true);
+    target.ns[0].type = 'grass';
+    sim.invalidateWalkConnectivity('open-test-lot');
+    second = sim.offerPickup(v, [lot], new Set(), false, true);
+  });
+  assert.equal(first, false, '批次被水格封住时不可达');
+  assert.equal(second, true, '打通一格后同一作用域内必须重新可行');
+  return { first, second };
+});
+
 if (failures.length) {
   console.error(`PICKUP BOARD LOCAL INVALIDATION FAILED: ${failures.length}`);
   process.exit(1);

@@ -657,7 +657,7 @@ function moveAlongPath(v,dt,speed){
  const precision=final&&(v.state==='toBuild'||(v.state==='toWork'&&(v.job?.type==='lumber'||isField(v.job))));
  if(d<(precision?.005:.09)){
   if(final){
-   if(WORK_STATION_CURRENT_STATES.includes(v.state)||WORK_STATION_PATH_STATES.includes(v.state))resetWorkStationIndex('arriveStation');
+   if(WORK_STATION_CURRENT_STATES.includes(v.state)||WORK_STATION_PATH_STATES.includes(v.state)){resetWorkStationIndex('arriveStation');bumpWorkStationStateEpoch();}
    return true;
   }
   const next=v.path[++v.pathIndex];
@@ -1077,10 +1077,10 @@ function stepVillagersImpl(dt){
    else if(moveAlongPath(v,dt,v.state==='return'||v.state==='toSite'?WALK_SPEED_LOADED:WALK_SPEED_EMPTY)){
     if(v.state==='toPickup')collectLot(v);
     else if(v.state==='toSupply'){
-     const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';invalidateDispatchRoleCounts();continue}
+     const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';invalidateDispatchRoleCounts();bumpWorkStationStateEpoch();continue}
      if(!getSiteWorkState(job).canDeliver){releaseVillager(v);continue}
-     v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD,v.woodSourceStore);
-     if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';delete v.woodSourceStore;invalidateDispatchRoleCounts();v.retryAt=gameTime+1;continue}
+      v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD,v.woodSourceStore);
+     if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';delete v.woodSourceStore;invalidateDispatchRoleCounts();bumpWorkStationStateEpoch();v.retryAt=gameTime+1;continue}
      v.cargo.visible=true;v.cargo.children[0].visible=true;v.cargo.children[1].visible=false;v.cargo.children[2].visible=false;
      const ap=siteApproach(job,v);
      if(!ap||!sendVillager(v,ap.x,ap.z,'toSite',job,ap.path)){
@@ -1175,7 +1175,7 @@ function stepVillagersImpl(dt){
    if(q.progress>=1){
     const t=q.t||grid[q.z*GRID_W+q.x],wasUpgrade=!!q.upgrade;
     q.worker=null;finishRoadTile(t);
-    v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.wait=0;v.path=[];
+    v.job=null;v.state='idle';invalidateDispatchRoleCounts();bumpWorkStationStateEpoch();v.wait=0;v.path=[];
     message(wasUpgrade?'石路升级完成！':t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
    }
   }

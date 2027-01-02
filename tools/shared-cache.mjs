@@ -98,8 +98,18 @@ function withReapLock(lockPath,fn){
   }
 }
 
+export function foreignLockTtlMs(){
+  const raw=Number(process.env.FROSTHOLD_FOREIGN_LOCK_TTL_MS);
+  return Number.isFinite(raw)&&raw>0?raw:30*60*1000;
+}
+function lockAgeMs(lockPath){
+  try{return Math.max(0,Date.now()-fs.statSync(lockPath).mtimeMs);}catch{return 0;}
+}
+
 // Try once to take an exclusive advisory filesystem lock. A lock whose holder
-// PID is gone is reclaimed (the holder process may have crashed mid-run).
+// PID is gone is reclaimed (the holder process may have crashed mid-run); a
+// lock from another (possibly dead sandbox) host is reclaimed once its
+// heartbeat lease is stale.
 export function tryAcquireLock(lockPath,{meta={}}={}){
   ensureDir(path.dirname(lockPath));
   const token=crypto.randomBytes(12).toString('hex');
@@ -134,7 +144,22 @@ export function tryAcquireLock(lockPath,{meta={}}={}){
         if(reaped)continue;
         return null;
       }
-      if(cur.host&&cur.host!==os.hostname())return null;
+      if(cur.host&&cur.host!==os.hostname()){
+        // Sandbox hostnames are ephemeral but share one Git common dir. A lock
+        // from another host cannot be probed with process.kill; rely on a
+        // heartbeat lease (cpu-budget-exec refreshes mtime while its child
+        // runs) and reclaim only after the lease is stale.
+        const ageMs=lockAgeMs(lockPath);
+        if(ageMs<=foreignLockTtlMs())return null;
+        const reaped=withReapLock(lockPath,()=>{
+          const again=lockInfo(lockPath);
+          if(!again||again.token!==cur.token||!again.host||again.host===os.hostname())return false;
+          if(lockAgeMs(lockPath)<=foreignLockTtlMs())return false;
+          try{fs.unlinkSync(lockPath);return true;}catch{return false;}
+        });
+        if(reaped)continue;
+        return null;
+      }
       if(cur.pid===process.pid)return null;
       if(pidAlive(cur.pid))return null;
       // Dead holder on this host: re-check and delete under the reap lock.
@@ -176,7 +201,9 @@ export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export function describeLock(lockPath){
   const cur=lockInfo(lockPath);
   if(!cur)return null;
-  return {...cur,alive:pidAlive(cur.pid)};
+  const hostMatches=!cur.host||cur.host===os.hostname();
+  const ageMs=lockAgeMs(lockPath);
+  return {...cur,hostMatches,ageMs,alive:hostMatches?pidAlive(cur.pid):null,stale:hostMatches?!pidAlive(cur.pid):ageMs>foreignLockTtlMs()};
 }
 
 // ---- Cross-worktree weighted CPU budget (no daemon; slot locks under Git common dir) ----
@@ -196,22 +223,32 @@ export async function acquireCpuBudget(weight=1,{cwd=process.cwd(),timeoutMs=30*
   const info=cpuBudgetInfo(cwd);
   if(w>info.slots)throw Error('cpu budget weight '+w+' exceeds available slots '+info.slots);
   const slotDir=ensureDir(path.join(info.root,'slots'));
+  const slotPaths=Array.from({length:info.slots},(_,i)=>path.join(slotDir,'slot-'+i+'.lock'));
   const started=Date.now();let waitMs=0,notified=false;
+  const timeoutError=elapsed=>{
+    const holders=slotPaths.map(p=>({path:p,lock:describeLock(p)})).filter(x=>x.lock);
+    const err=Error('CPU budget wait timed out after '+elapsed+'ms (weight '+w+'/'+info.slots+')'+(holders.length?' holders='+JSON.stringify(holders.map(x=>x.lock)):''));
+    err.code='CPU_BUDGET_TIMEOUT';err.waitMs=elapsed;err.holders=holders;
+    return err;
+  };
+  const decorate=held=>{
+    const lockPaths=held.map(l=>l.lockPath);
+    const heartbeat=()=>{for(const p of lockPaths){try{const now=new Date();fs.utimesSync(p,now,now);}catch{}}};
+    let released=false;
+    const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
+    return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release,lockPaths,heartbeat};
+  };
   for(;;){
     const held=[];
     for(let i=0;i<info.slots&&held.length<w;i++){
-      const lock=tryAcquireLock(path.join(slotDir,'slot-'+i+'.lock'),{meta:{kind:'cpu-slot',weight:w}});
+      const lock=tryAcquireLock(slotPaths[i],{meta:{kind:'cpu-slot',weight:w}});
       if(lock)held.push(lock);
     }
-    if(held.length===w){
-      let released=false;
-      const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
-      return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release};
-    }
+    if(held.length===w)return decorate(held);
     for(const l of held)l.release();
     if(!notified){notified=true;if(onWait)onWait({weight:w,slots:info.slots});}
     const elapsed=Date.now()-started;
-    if(elapsed>timeoutMs)throw Error('CPU budget wait timed out after '+elapsed+'ms (weight '+w+'/'+info.slots+')');
+    if(elapsed>timeoutMs)throw timeoutError(elapsed);
     await new Promise(r=>setTimeout(r,pollMs));
     waitMs=Date.now()-started;
   }
@@ -222,22 +259,32 @@ export function acquireCpuBudgetSync(weight=1,{cwd=process.cwd(),timeoutMs=30*60
   const info=cpuBudgetInfo(cwd);
   if(w>info.slots)throw Error('cpu budget weight '+w+' exceeds available slots '+info.slots);
   const slotDir=ensureDir(path.join(info.root,'slots'));
+  const slotPaths=Array.from({length:info.slots},(_,i)=>path.join(slotDir,'slot-'+i+'.lock'));
   const started=Date.now();let waitMs=0,notified=false;
+  const timeoutError=elapsed=>{
+    const holders=slotPaths.map(p=>({path:p,lock:describeLock(p)})).filter(x=>x.lock);
+    const err=Error('CPU budget wait timed out after '+elapsed+'ms (weight '+w+'/'+info.slots+')'+(holders.length?' holders='+JSON.stringify(holders.map(x=>x.lock)):''));
+    err.code='CPU_BUDGET_TIMEOUT';err.waitMs=elapsed;err.holders=holders;
+    return err;
+  };
+  const decorate=held=>{
+    const lockPaths=held.map(l=>l.lockPath);
+    const heartbeat=()=>{for(const p of lockPaths){try{const now=new Date();fs.utimesSync(p,now,now);}catch{}}};
+    let released=false;
+    const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
+    return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release,lockPaths,heartbeat};
+  };
   for(;;){
     const held=[];
     for(let i=0;i<info.slots&&held.length<w;i++){
-      const lock=tryAcquireLock(path.join(slotDir,'slot-'+i+'.lock'),{meta:{kind:'cpu-slot',weight:w}});
+      const lock=tryAcquireLock(slotPaths[i],{meta:{kind:'cpu-slot',weight:w}});
       if(lock)held.push(lock);
     }
-    if(held.length===w){
-      let released=false;
-      const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
-      return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release};
-    }
+    if(held.length===w)return decorate(held);
     for(const l of held)l.release();
     if(!notified){notified=true;if(onWait)onWait({weight:w,slots:info.slots});}
     const elapsed=Date.now()-started;
-    if(elapsed>timeoutMs)throw Error('CPU budget wait timed out after '+elapsed+'ms (weight '+w+'/'+info.slots+')');
+    if(elapsed>timeoutMs)throw timeoutError(elapsed);
     sleepSync(pollMs);
     waitMs=Date.now()-started;
   }

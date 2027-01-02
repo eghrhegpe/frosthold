@@ -229,10 +229,12 @@ function hasRoom(l){
  const key='hasRoom:'+dispatchArrayId(l);
  return memoDispatchRead(key,()=>hasRoomScan(l));
 }
-// 食物交付可行性只依赖批次位置与当前仓储/占用状态；同一 dispatch 读作用域内复用结果，
-// 任何认领/容量/空间写入都会经 markDispatchDirty 清空缓存，reserveLot 仍做最终实时校验。
+// 食物交付可行性依赖批次位置、仓储/预留与工位占用；同一 dispatch 读作用域内复用结果。
+// 认领/容量写入经 markDispatchDirty 清空缓存；到达/派工/释放/拓扑变化不写批次或仓容，
+// 但会改变 workSpots（例如 toSite/toSupply 到达或修路），因此键里带工位状态纪元。
+// reserveLot 仍做最终实时校验，缓存只用于提前排除明显不可交付的候选。
 function foodPickupApproachAvailable(l){
- return memoDispatchRead('foodPickupApproach:'+l.id,()=>!!stockpileApproach({x:l.x,z:l.z,lot:l}));
+ return memoDispatchRead('foodPickupApproach:'+l.id+':'+workStationStateEpoch,()=>!!stockpileApproach({x:l.x,z:l.z,lot:l}));
 }
 let reserveLotFoodPending=false;
 function reserveFoodStore(l,store){

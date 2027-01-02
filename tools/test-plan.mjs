@@ -207,7 +207,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
- if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 8\/8 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5,6,7,8].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
+ if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 10\/10 \(synthetic, 0 simulated seconds\)$/m.test(output)&&Array.from({length:10},(_,i)=>i+1).every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-career-contracts.mjs')){
   const career=['TC1','TC2','TC4','TC5','TC6'].every(id=>new RegExp('^PASS '+id+' ', 'm').test(output));
@@ -236,7 +236,7 @@ export function resultOK(argv,status,output){
   return rows.join(',')===Array.from({length:n},(_,i)=>i+1).join(',')&&output.split(/\r?\n/).filter(x=>x===summary).length===1;
  }
  if(argv.includes('tests/forest-food-capacity.mjs'))return /^FOREST-FOOD-CAPACITY 7\/7$/m.test(output)&&Array.from({length:7},(_,i)=>i+1).every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
- if(argv.includes('tests/wildlife-herd-contract.mjs'))return /^WILDLIFE-HERD-CONTRACT 7\/7$/m.test(output)&&[8,9,10,11,12,13,14].every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
+ if(argv.includes('tests/wildlife-herd-contract.mjs'))return /^WILDLIFE-HERD-CONTRACT 8\/8$/m.test(output)&&[8,9,10,11,12,13,14,15].every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));
  if(argv.includes('tests/gather-speed.mjs'))return /^GATHER-SPEED-CONTRACTS 11\/11$/m.test(output)&&[0,1,2].every(n=>new RegExp('^PASS GS1/'+n+'$', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS GS'+n+' ', 'm').test(output));
  if(argv.includes('tests/snapshot-feedback.mjs'))return [...output.matchAll(/^PASS SFB1 /gm)].length===1&&[...output.matchAll(/^SNAPSHOT-FEEDBACK 1\/1$/gm)].length===1;
@@ -250,7 +250,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 8\/8 passed$/gm)].length===1;}
-if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 9\/9$/gm)].length===1;}
+if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 11\/11$/gm)].length===1;}
  if(argv.includes('tests/industrial-warehouse.mjs')){
   const rows=[...output.matchAll(/^ok (\d+) /gm)].map(m=>Number(m[1]));
   return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11,12,13'&&[...output.matchAll(/^industrial warehouse V1 tests passed$/gm)].length===1;
@@ -260,9 +260,10 @@ if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^
   return rows.length===4&&new Set(rows).size===4&&[...output.matchAll(/^WAREHOUSE RESERVED INDEX OK: 4\/4 checks$/gm)].length===1;
  }
  if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
+ if(argv.includes('tests/workshop-production-utilization.mjs'))return ['mill','woodcutter','tailor','blacksmith','bakery'].every(n=>new RegExp('^'+n+' \\{','m').test(output));
  if(argv.includes('tests/arena.mjs')){const rows=[...output.matchAll(/^PASS AR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^ARENA-CONTRACTS 10\/10$/gm)].length===1;}
  if(argv.includes('tests/forestry-stump-priority.mjs')){const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-PRIORITY-CONTRACTS 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^FORESTRY-PRIORITY-CONTRACTS /gm)].length===1;}
- if(argv.includes('tests/forestry-managed-slots.mjs')){const rows=[...output.matchAll(/^PASS FS(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-SLOT-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^FORESTRY-SLOT-CONTRACTS /gm)].length===1;}
+ if(argv.includes('tests/forestry-managed-slots.mjs')){const rows=[...output.matchAll(/^PASS FS(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-SLOT-CONTRACTS 7\/7$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7'&&[...output.matchAll(/^FORESTRY-SLOT-CONTRACTS /gm)].length===1;}
  if(argv.includes('tests/lumber-speed.mjs'))return /^LUMBER-SPEED-CONTRACTS 12\/12$/m.test(output)&&['oak','pine'].every(sp=>[0,1,2].every(n=>new RegExp('^PASS LS1 '+sp+' tools='+n+'$', 'm').test(output))&&[0,2].every(n=>new RegExp('^PASS LS4 planting '+sp+' tools='+n+'$', 'm').test(output)))&&[2,3].every(n=>new RegExp('^PASS LS'+n+' ', 'm').test(output));
  if(argv.includes('tests/mine-speed.mjs'))return /^MINE-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS MS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS MS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/woodcutter-speed.mjs'))return /^WOODCUTTER-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS WS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS WS1 constant stock '+n+' ', 'm').test(output));
@@ -431,7 +432,11 @@ export function resultWarnings({mode,reuseAllowed,metrics,summaries,history=[],f
   }
   if(flightTimeouts>0)warnings.push({code:'singleflight-timeout',message:`${flightTimeouts} 个相同指纹请求等待执行权超时后改为自行执行；存在重复计算`,count:flightTimeouts,estimatedSeconds:0,suggestion:'检查残留 .lock 文件或等待中的进程是否卡住。'});
   if(cpuWaitMs>5000&&cpuWaitMs>executedMs){
-   warnings.push({code:'cpu-budget-contention',message:`CPU 预算排队 ${Math.round(cpuWaitMs)}ms 超过实际执行 ${Math.round(executedMs)}ms（槽位 ${cpuBudget?.slots??'?'}）；存在资源竞争`,cpuWaitMs,executedMs,slots:cpuBudget?.slots,estimatedSeconds:Math.round(cpuWaitMs/1000),suggestion:'核对是否有多余进程绕过预算直接并发运行；减少并发或等待其他任务结束。'});
+   warnings.push({code:'cpu-budget-contention',message:`CPU 预算排队 ${Math.round(cpuWaitMs)}ms 超过实际执行 ${Math.round(executedMs)}ms（槽位 ${cpuBudget?.slots??'?'}）；存在资源竞争或残留槽锁`,cpuWaitMs,executedMs,slots:cpuBudget?.slots,estimatedSeconds:Math.round(cpuWaitMs/1000),suggestion:'核对是否有多余进程绕过预算直接并发运行；检查超时日志里的 holder host/pid/age，必要时调整 FROSTHOLD_CPU_WAIT_TIMEOUT_MS。'});
+  }
+  const cpuTimeouts=summaries.flatMap(s=>s.results||[]).filter(r=>r.cpuTimeout);
+  if(cpuTimeouts.length){
+   warnings.push({code:'cpu-budget-timeout',message:`${cpuTimeouts.length} 个命令在取得 CPU 槽前等待超时；实际测试未执行`,count:cpuTimeouts.length,cpuWaitMs,slots:cpuBudget?.slots,estimatedSeconds:0,suggestion:'查看日志中的 CPU WAIT FAILED holders（host/pid/age）；修复残留锁或调低并发权重。'});
   }
  }
  if(cpuBudget&&Number(cpuBudget.slots)>Number(cpuBudget.parallelism))warnings.push({code:'cpu-budget-overcommit',message:`CPU 预算槽位 ${cpuBudget.slots} 超过可用逻辑 CPU 并行度 ${cpuBudget.parallelism}（由 FROSTHOLD_CPU_BUDGET 覆盖），可能发生 CPU 超额分配`,slots:cpuBudget.slots,parallelism:cpuBudget.parallelism,estimatedSeconds:0,suggestion:'将 FROSTHOLD_CPU_BUDGET 设为不超过可用逻辑 CPU 并行度的值，或依赖默认值。'});
@@ -506,11 +511,13 @@ export function executeGroupWithCache(group,opts={}){
    const argv=group.commands[i],metaFile=path.join(layout.stats,'.cpu-'+process.pid+'-'+crypto.randomBytes(6).toString('hex')+'.json');
    const r=execute([process.execPath,cpuExec,String(cpuWeight),'--',...argv],cwd,{...childEnv,FROSTHOLD_CPU_META_FILE:metaFile});
    let meta=null;try{meta=JSON.parse(fs.readFileSync(metaFile,'utf8'));}catch{}finally{try{fs.unlinkSync(metaFile);}catch{}}
-   if(meta){cpuWaitMs+=Number(meta.waitMs)||0;cpuSlots=meta.slots??cpuSlots;cpuEffectiveWeight=meta.weight??cpuEffectiveWeight;if(meta.waitMs>0)console.log('CPU WAIT',group.id,meta.waitMs+'ms','weight='+meta.weight+'/'+meta.slots);}
+   let metaWaitMs=0,metaTimeout=false;
+   if(meta){metaWaitMs=Number(meta.waitMs)||0;cpuWaitMs+=metaWaitMs;metaTimeout=!!meta.timeout;cpuSlots=meta.slots??cpuSlots;cpuEffectiveWeight=meta.weight??cpuEffectiveWeight;if(meta.waitMs>0)console.log('CPU WAIT',group.id,meta.waitMs+'ms','weight='+meta.weight+'/'+meta.slots);if(metaTimeout)console.error('CPU TIMEOUT',group.id,meta.error||'slot acquire timed out');}
    const passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
+   const execMs=Number.isFinite(meta?.execMs)?meta.execMs:(metaTimeout?0:Math.max(0,r.elapsedMs-metaWaitMs));
    fs.writeFileSync(path.join(layout.logs,log),r.output);
-   results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});
-   console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed)console.error(r.output.slice(-5000));
+   results.push({argv,status:r.status,elapsedMs:execMs,passed,log,logSha256:sha(r.output),cpuWaitMs:metaWaitMs,...(metaTimeout?{cpuTimeout:true}:{}),...(Number.isFinite(meta?.execMs)?{wrapperElapsedMs:r.elapsedMs}:{})});
+   console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),execMs+'ms'+(metaWaitMs>0?' (cpu wait '+metaWaitMs+'ms)':''));if(!passed)console.error(r.output.slice(-5000));
   }
   let afterKey=key,ok=results.every(r=>r.passed),receiptFile=null;
   if(cacheable){

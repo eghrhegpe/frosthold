@@ -305,8 +305,8 @@ test('heating fuel contract selected and cannot be green with truncated result',
  must(['tests/heating-fuel.mjs'],['economy-quick']);
  const g=matrix.groups.find(g=>g.id==='economy-quick'),cmd=['node','tests/heating-fuel.mjs'];
  assert.ok(g.commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const summary='HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)';
- const complete=[1,2,3,4,5,6,7,8].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
+ const summary='HEATING-FUEL-CONTRACTS 10/10 (synthetic, 0 simulated seconds)';
+ const complete=[1,2,3,4,5,6,7,8,9,10].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
  assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
@@ -376,7 +376,7 @@ test('lumber speed contract selected; missing planting result rejected',()=>{
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const full=['oak','pine'].flatMap(sp=>[0,1,2].map(n=>'PASS LS1 '+sp+' tools='+n).concat([0,2].map(n=>'PASS LS4 planting '+sp+' tools='+n))).concat(['PASS LS2 exact','PASS LS3 exact']).join('\n')+'\nLUMBER-SPEED-CONTRACTS 12/12';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS LS4 planting oak tools=0','')));
- const slots=['node','tests/forestry-managed-slots.mjs'];must([slots[1]],['economy-quick','persistence']);assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(slots)));const sl=[1,2,3,4,5,6].map(n=>'PASS FS'+n+' actual').join('\n')+'\nFORESTRY-SLOT-CONTRACTS 6/6';assert.ok(resultOK(slots,0,sl));assert.ok(!resultOK(slots,0,sl.replace('PASS FS5 actual','')));assert.ok(!resultOK(slots,0,sl+'\nFORESTRY-SLOT-CONTRACTS 6/6'));
+ const slots=['node','tests/forestry-managed-slots.mjs'];must([slots[1]],['economy-quick','persistence']);assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(slots)));const sl=[1,2,3,4,5,6,7].map(n=>'PASS FS'+n+' actual').join('\n')+'\nFORESTRY-SLOT-CONTRACTS 7/7';assert.ok(resultOK(slots,0,sl));assert.ok(!resultOK(slots,0,sl.replace('PASS FS5 actual','')));assert.ok(!resultOK(slots,0,sl+'\nFORESTRY-SLOT-CONTRACTS 7/7'));
  const priority=['node','tests/forestry-stump-priority.mjs'];must([priority[1]],['economy-quick']);assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(priority)));const pr=[1,2,3,4,5].map(n=>'PASS FP'+n+' actual').join('\n')+'\nFORESTRY-PRIORITY-CONTRACTS 5/5';assert.ok(resultOK(priority,0,pr));assert.ok(!resultOK(priority,0,pr.replace('PASS FP1 actual','')));assert.ok(!resultOK(priority,0,pr+'\nFORESTRY-PRIORITY-CONTRACTS 5/5'));
 });
 test('gather speed contract selected; missing seasonal quota result rejected',()=>{
@@ -440,9 +440,9 @@ test('forest food capacity selected and cannot be green with truncated results',
 test('wildlife herd contract selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/wildlife-herd-contract.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[8,9,10,11,12,13,14].map(n=>'PASS FC'+n+' exact').join('\n')+'\nWILDLIFE-HERD-CONTRACT 7/7';
- assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC11 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC14 exact','')));
- assert.ok(!resultOK(cmd,0,full.replace('7/7','4/4')));
+ const full=[8,9,10,11,12,13,14,15].map(n=>'PASS FC'+n+' exact').join('\n')+'\nWILDLIFE-HERD-CONTRACT 8/8';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC11 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC15 exact','')));
+ assert.ok(!resultOK(cmd,0,full.replace('8/8','4/4')));
 });
 test('legal free strategy short controls selected; incomplete receipts cannot pass',()=>{
  const cmd=['node','tests/legal-free-contract.mjs'];must([cmd[1]],['legal-free-contract']);must(['experiments/adaptive-village-policy.mjs'],['legal-free-contract']);must(['experiments/legal-free-strategy.mjs'],['legal-free-contract']);

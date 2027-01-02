@@ -87,13 +87,32 @@ var reachabilityStats={
  lastLargestComponentRatio:0
 };
 var workStationIndex=null;
-function resetWorkStationIndex(reason='topology'){
- workStationIndex=null;
+// Epoch for dispatch queries that depend on spatial station/crowd occupancy
+// (food pickup destination feasibility). A cached false is unsafe after a
+// topology change, a work-station arrival nudge, or removal of an occupied
+// work/return/toSupply spot; a cached true is still checked by reserveLot.
+// Batch begin/end only recycle the spatial index, not the dispatch facts.
+var workStationStateEpoch=0;
+function bumpWorkStationStateEpoch(){workStationStateEpoch++;}
+function resetWorkStationIndex(reason='topology'){workStationIndex=null;}
+// Occupancy points visible to stockpileApproach's other-villager crowd scan.
+function workCrowdPoint(v){
+ const p=workStationPoint(v);
+ if(p)return p;
+ if(v&&['return','toSupply'].includes(v.state)&&v.path?.length)return v.path.at(-1);
+ return null;
+}
+function noteWorkCrowdPointChange(prev,next){
+ if(!prev)return false;
+ const moved=!next||Math.abs(next.x-prev.x)>1e-4||Math.abs(next.z-prev.z)>1e-4;
+ if(moved)bumpWorkStationStateEpoch();
+ return moved;
 }
 function invalidateWalkConnectivity(reason='topology'){
  if(!Number.isFinite(walkConnectivityEpoch))walkConnectivityEpoch=0;
  walkConnectivityEpoch++;
  walkConnectivityCache=null;
+ bumpWorkStationStateEpoch();
  resetWorkStationIndex(reason);
  if(reachabilityStats)reachabilityStats.invalidations++;
 }
@@ -901,6 +920,7 @@ function siteExteriorAccessText(a){
  return base;
 }
 function sendVillager(v,x,z,state,job=null,route=null){
+ const prevCrowdPoint=workCrowdPoint(v);
  invalidateDispatchRoleCounts();
  resetWorkStationIndex('sendVillager');
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
@@ -912,9 +932,10 @@ function sendVillager(v,x,z,state,job=null,route=null){
   // A sealed depot must not consume cargo or count as a successful delivery.
   if(!route){
    v.job=job;v.state=state;v.path=[];v.routeRetryAt=gameTime+1;
+   noteWorkCrowdPointChange(prevCrowdPoint,workCrowdPoint(v));
    return true;
   }
  }
- const path=route||findPath(v.x,v.z,x,z);if(!path.length){v.job=null;v.state='idle';v.path=[];v.retryAt=gameTime+2;if(job?.workers)job.workers=job.workers.filter(w=>w!==v);if(job?.deliveryWorkers)job.deliveryWorkers=job.deliveryWorkers.filter(w=>w!==v);return false}
- v.job=job;v.state=state;v.path=walkingLane(path);v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;noteYieldWalker(v);return true;
+ const path=route||findPath(v.x,v.z,x,z);if(!path.length){v.job=null;v.state='idle';v.path=[];v.retryAt=gameTime+2;if(job?.workers)job.workers=job.workers.filter(w=>w!==v);if(job?.deliveryWorkers)job.deliveryWorkers=job.deliveryWorkers.filter(w=>w!==v);noteWorkCrowdPointChange(prevCrowdPoint,workCrowdPoint(v));return false}
+ v.job=job;v.state=state;v.path=walkingLane(path);v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;noteWorkCrowdPointChange(prevCrowdPoint,workCrowdPoint(v));noteYieldWalker(v);return true;
 }

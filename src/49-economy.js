@@ -339,11 +339,11 @@ function heatingHomeAccessKeys(b){
  if(typeof buildingAccessBoundaryCells==='function')return buildingAccessBoundaryCells(b).map(c=>c.gz*GRID_W+c.gx);
  return [];
 }
-function heatingHomeReachable(b){
+function heatingHomeReachable(b,guardProvider){
  const keys=heatingHomeAccessKeys(b);
  if(!keys.length)return false;
  try{
-  const G=typeof depotGuardState==='function'?depotGuardState():null;
+  const G=typeof guardProvider==='function'?guardProvider():(typeof depotGuardState==='function'?depotGuardState():null);
   if(G&&G.village>=0)return keys.some(k=>G.mask[k]&&G.comp[k]===G.village);
   if(typeof walkable==='function')return keys.some(k=>walkable(k%GRID_W,Math.floor(k/GRID_W)));
  }catch(e){return true}
@@ -354,6 +354,15 @@ function heatingHomeReachable(b){
 // 入口不可达住宅不计入公共目标，避免用无限增产掩盖空间封堵。
 function heatingHeatFacts(){
  return memoDispatchRead('heatingHeatFacts',()=>{
+  // 同一次逐屋供热统计共享同一份村庄连通块与入口掩码；否则每栋住宅
+  // 都会重建 depotGuardState 的整张连通块/签名，而本循环对建筑与地形只读。
+  let depotGuardLoaded=false,depotGuardValue=null;
+  const getDepotGuard=()=>{
+   if(depotGuardLoaded)return depotGuardValue;
+   depotGuardValue=typeof depotGuardState==='function'?depotGuardState():null;
+   depotGuardLoaded=true;
+   return depotGuardValue;
+  };
   const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
   const seconds=seasonIndex===3?Math.max(0,season-(Number(seasonTime)||0)):season;
   const mult=typeof housingHeatMultiplier==='function'?housingHeatMultiplier():1;
@@ -371,7 +380,7 @@ function heatingHeatFacts(){
    if(!(need>0))continue;
    const local=Math.max(0,Number(b.inputs?.firewood)||0);
    const incoming=typeof buildingInputIncoming==='function'?buildingInputIncoming(b,'firewood'):0;
-   if(!heatingHomeReachable(b)){
+   if(!heatingHomeReachable(b,getDepotGuard)){
     unreachableNeed+=need;unreachableLocal+=local+incoming;continue;
    }
    demand+=need;

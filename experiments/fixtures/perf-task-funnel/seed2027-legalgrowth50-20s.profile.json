@@ -1,0 +1,3165 @@
+{
+  "profile": "seed2027-legalgrowth50-20s.cpuprofile",
+  "nodes": 1008,
+  "samples": 1633,
+  "sampledTotalMs": 1870.5,
+  "sampling": {
+    "intervalUs": 1146,
+    "startTime": 5796278156,
+    "endTime": 5798149106
+  },
+  "categories": [
+    {
+      "name": "villager_ai",
+      "ms": 456.1,
+      "pct": 24.4
+    },
+    {
+      "name": "pathfinding",
+      "ms": 299,
+      "pct": 16
+    },
+    {
+      "name": "inventory_buffers",
+      "ms": 175.4,
+      "pct": 9.4
+    },
+    {
+      "name": "node_internal_or_other",
+      "ms": 173.9,
+      "pct": 9.3
+    },
+    {
+      "name": "mod:49-economy.js",
+      "ms": 96.7,
+      "pct": 5.2
+    },
+    {
+      "name": "farm_fields",
+      "ms": 93.7,
+      "pct": 5
+    },
+    {
+      "name": "render_sync",
+      "ms": 69.2,
+      "pct": 3.7
+    },
+    {
+      "name": "tools_ledger",
+      "ms": 55.9,
+      "pct": 3
+    },
+    {
+      "name": "scene_defs",
+      "ms": 54.6,
+      "pct": 2.9
+    },
+    {
+      "name": "headless_stub",
+      "ms": 49.3,
+      "pct": 2.6
+    },
+    {
+      "name": "building_access",
+      "ms": 46.4,
+      "pct": 2.5
+    },
+    {
+      "name": "mod:21-storage-market.js",
+      "ms": 40.3,
+      "pct": 2.2
+    },
+    {
+      "name": "mod:__appended_patch_or_hook__",
+      "ms": 39.5,
+      "pct": 2.1
+    },
+    {
+      "name": "gc",
+      "ms": 36.8,
+      "pct": 2
+    },
+    {
+      "name": "mod:buildings/core/registry.js",
+      "ms": 35.9,
+      "pct": 1.9
+    },
+    {
+      "name": "world_step",
+      "ms": 35.1,
+      "pct": 1.9
+    },
+    {
+      "name": "mod:42-harvest.js",
+      "ms": 22.3,
+      "pct": 1.2
+    },
+    {
+      "name": "villagers_core",
+      "ms": 13.8,
+      "pct": 0.7
+    },
+    {
+      "name": "mod:22-family.js",
+      "ms": 12.9,
+      "pct": 0.7
+    },
+    {
+      "name": "game_api",
+      "ms": 12.2,
+      "pct": 0.7
+    },
+    {
+      "name": "mod:13-p2-food-types.js",
+      "ms": 9.3,
+      "pct": 0.5
+    },
+    {
+      "name": "mod:26-industrial-warehouse.js",
+      "ms": 7.5,
+      "pct": 0.4
+    },
+    {
+      "name": "mod:48-first-30.js",
+      "ms": 6.5,
+      "pct": 0.3
+    },
+    {
+      "name": "mod:46-scenario-engine.js",
+      "ms": 4.5,
+      "pct": 0.2
+    },
+    {
+      "name": "mod:21-school.js",
+      "ms": 4.4,
+      "pct": 0.2
+    },
+    {
+      "name": "production_targets",
+      "ms": 3.5,
+      "pct": 0.2
+    },
+    {
+      "name": "mod:70-pages.js",
+      "ms": 3.2,
+      "pct": 0.2
+    },
+    {
+      "name": "mod:15-p2-wellbeing.js",
+      "ms": 3.2,
+      "pct": 0.2
+    },
+    {
+      "name": "mod:23-trade.js",
+      "ms": 2.2,
+      "pct": 0.1
+    },
+    {
+      "name": "game_snapshot",
+      "ms": 2.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:35-hud.js",
+      "ms": 2.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:11-p2-hooks.js",
+      "ms": 1.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:19-almanac.js",
+      "ms": 1.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:19-bakery.js",
+      "ms": 0.7,
+      "pct": 0
+    },
+    {
+      "name": "program_or_native",
+      "ms": 0.1,
+      "pct": 0
+    }
+  ],
+  "modules": [
+    {
+      "name": "45-villager-ai.js",
+      "ms": 456.1,
+      "pct": 24.4
+    },
+    {
+      "name": "40-pathfinding.js",
+      "ms": 299,
+      "pct": 16
+    },
+    {
+      "name": "__appended_patch_or_hook__",
+      "ms": 205.8,
+      "pct": 11
+    },
+    {
+      "name": "12c-building-buffers.js",
+      "ms": 175.4,
+      "pct": 9.4
+    },
+    {
+      "name": "16-fields.js",
+      "ms": 107,
+      "pct": 5.7
+    },
+    {
+      "name": "49-economy.js",
+      "ms": 96.7,
+      "pct": 5.2
+    },
+    {
+      "name": "20-villagers.js",
+      "ms": 69.7,
+      "pct": 3.7
+    },
+    {
+      "name": "12-p2-tools.js",
+      "ms": 52.7,
+      "pct": 2.8
+    },
+    {
+      "name": "game-api.mjs",
+      "ms": 49.3,
+      "pct": 2.6
+    },
+    {
+      "name": "10b-building-access.js",
+      "ms": 46.4,
+      "pct": 2.5
+    },
+    {
+      "name": "node:inspector",
+      "ms": 42.3,
+      "pct": 2.3
+    },
+    {
+      "name": "21-storage-market.js",
+      "ms": 40.3,
+      "pct": 2.2
+    },
+    {
+      "name": "buildings/core/registry.js",
+      "ms": 35.9,
+      "pct": 1.9
+    },
+    {
+      "name": "50-world-step.js",
+      "ms": 35.1,
+      "pct": 1.9
+    },
+    {
+      "name": "10-defs-buildings.js",
+      "ms": 30.4,
+      "pct": 1.6
+    },
+    {
+      "name": "00-scene.js",
+      "ms": 24.1,
+      "pct": 1.3
+    },
+    {
+      "name": "42-harvest.js",
+      "ms": 22.3,
+      "pct": 1.2
+    },
+    {
+      "name": "22-family.js",
+      "ms": 12.9,
+      "pct": 0.7
+    },
+    {
+      "name": "61-game-api.js",
+      "ms": 12.2,
+      "pct": 0.7
+    },
+    {
+      "name": "13-p2-food-types.js",
+      "ms": 9.3,
+      "pct": 0.5
+    },
+    {
+      "name": "26-industrial-warehouse.js",
+      "ms": 7.5,
+      "pct": 0.4
+    },
+    {
+      "name": "48-first-30.js",
+      "ms": 6.5,
+      "pct": 0.3
+    },
+    {
+      "name": "46-scenario-engine.js",
+      "ms": 4.5,
+      "pct": 0.2
+    },
+    {
+      "name": "21-school.js",
+      "ms": 4.4,
+      "pct": 0.2
+    },
+    {
+      "name": "47-production-targets.js",
+      "ms": 3.5,
+      "pct": 0.2
+    },
+    {
+      "name": "17-causal-ledger.js",
+      "ms": 3.2,
+      "pct": 0.2
+    },
+    {
+      "name": "70-pages.js",
+      "ms": 3.2,
+      "pct": 0.2
+    },
+    {
+      "name": "15-p2-wellbeing.js",
+      "ms": 3.2,
+      "pct": 0.2
+    },
+    {
+      "name": "23-trade.js",
+      "ms": 2.2,
+      "pct": 0.1
+    },
+    {
+      "name": "62-game-snapshot.js",
+      "ms": 2.1,
+      "pct": 0.1
+    },
+    {
+      "name": "35-hud.js",
+      "ms": 2.1,
+      "pct": 0.1
+    },
+    {
+      "name": "validators",
+      "ms": 1.1,
+      "pct": 0.1
+    },
+    {
+      "name": "11-p2-hooks.js",
+      "ms": 1.1,
+      "pct": 0.1
+    },
+    {
+      "name": "19-almanac.js",
+      "ms": 1.1,
+      "pct": 0.1
+    },
+    {
+      "name": "performance",
+      "ms": 1.1,
+      "pct": 0.1
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "(anonymous)",
+      "ms": 246.5,
+      "pct": 13.2
+    },
+    {
+      "name": "stepVillagersImpl",
+      "ms": 228.9,
+      "pct": 12.2
+    },
+    {
+      "name": "now",
+      "ms": 130.5,
+      "pct": 7
+    },
+    {
+      "name": "findPath",
+      "ms": 77,
+      "pct": 4.1
+    },
+    {
+      "name": "depotComputeSignature",
+      "ms": 65.1,
+      "pct": 3.5
+    },
+    {
+      "name": "memoDispatchRead",
+      "ms": 64.3,
+      "pct": 3.4
+    },
+    {
+      "name": "post",
+      "ms": 42.3,
+      "pct": 2.3
+    },
+    {
+      "name": "moveAlongPath",
+      "ms": 40.4,
+      "pct": 2.2
+    },
+    {
+      "name": "syncVillagerInstance",
+      "ms": 37.7,
+      "pct": 2
+    },
+    {
+      "name": "buildingAccessBoundaryCells",
+      "ms": 37.1,
+      "pct": 2
+    },
+    {
+      "name": "(garbage collector)",
+      "ms": 36.8,
+      "pct": 2
+    },
+    {
+      "name": "walkable",
+      "ms": 36.7,
+      "pct": 2
+    },
+    {
+      "name": "reachableApproachPruned",
+      "ms": 33.8,
+      "pct": 1.8
+    },
+    {
+      "name": "get",
+      "ms": 30,
+      "pct": 1.6
+    },
+    {
+      "name": "walkBlockReason",
+      "ms": 29.4,
+      "pct": 1.6
+    },
+    {
+      "name": "forestryCandidates",
+      "ms": 25.1,
+      "pct": 1.3
+    },
+    {
+      "name": "getBuildingVariants",
+      "ms": 19.8,
+      "pct": 1.1
+    },
+    {
+      "name": "commitVillagerInstances",
+      "ms": 18.3,
+      "pct": 1
+    },
+    {
+      "name": "stepWorld",
+      "ms": 17.9,
+      "pct": 1
+    },
+    {
+      "name": "footprintCells",
+      "ms": 16.6,
+      "pct": 0.9
+    },
+    {
+      "name": "marketCoverage",
+      "ms": 15.4,
+      "pct": 0.8
+    },
+    {
+      "name": "forestRange",
+      "ms": 14.5,
+      "pct": 0.8
+    },
+    {
+      "name": "resolveBuilding",
+      "ms": 14.2,
+      "pct": 0.8
+    },
+    {
+      "name": "farmPendingBeds",
+      "ms": 14.2,
+      "pct": 0.8
+    },
+    {
+      "name": "toolUsingWorker",
+      "ms": 14,
+      "pct": 0.7
+    },
+    {
+      "name": "buildingHeatNeed",
+      "ms": 13.9,
+      "pct": 0.7
+    },
+    {
+      "name": "bumpStat",
+      "ms": 13.5,
+      "pct": 0.7
+    },
+    {
+      "name": "heightAt",
+      "ms": 13.4,
+      "pct": 0.7
+    },
+    {
+      "name": "syncBeds",
+      "ms": 13.3,
+      "pct": 0.7
+    },
+    {
+      "name": "workSpots",
+      "ms": 12.7,
+      "pct": 0.7
+    },
+    {
+      "name": "yieldToTraffic",
+      "ms": 12.1,
+      "pct": 0.6
+    },
+    {
+      "name": "set",
+      "ms": 11.8,
+      "pct": 0.6
+    },
+    {
+      "name": "productionQueueImpl",
+      "ms": 11.6,
+      "pct": 0.6
+    },
+    {
+      "name": "gameApiExecute",
+      "ms": 10.9,
+      "pct": 0.6
+    },
+    {
+      "name": "farmBeds",
+      "ms": 10.8,
+      "pct": 0.6
+    },
+    {
+      "name": "stockReached",
+      "ms": 10.1,
+      "pct": 0.5
+    },
+    {
+      "name": "stockpileApproach",
+      "ms": 10.1,
+      "pct": 0.5
+    },
+    {
+      "name": "heatingHomeAccessKeys",
+      "ms": 10,
+      "pct": 0.5
+    },
+    {
+      "name": "add",
+      "ms": 8.9,
+      "pct": 0.5
+    },
+    {
+      "name": "marketNutritionExtra",
+      "ms": 8.7,
+      "pct": 0.5
+    },
+    {
+      "name": "buildingLane",
+      "ms": 8.6,
+      "pct": 0.5
+    },
+    {
+      "name": "inField",
+      "ms": 8.6,
+      "pct": 0.5
+    },
+    {
+      "name": "staffedMarkets",
+      "ms": 8.4,
+      "pct": 0.4
+    },
+    {
+      "name": "buildingInputIncoming",
+      "ms": 8,
+      "pct": 0.4
+    },
+    {
+      "name": "growFields",
+      "ms": 7.6,
+      "pct": 0.4
+    }
+  ],
+  "topSelfDetailed": [
+    {
+      "name": "45-villager-ai.js|stepVillagersImpl",
+      "ms": 228.9,
+      "pct": 12.2,
+      "module": "45-villager-ai.js",
+      "functionName": "stepVillagersImpl"
+    },
+    {
+      "name": "__appended_patch_or_hook__|now",
+      "ms": 129.4,
+      "pct": 6.9,
+      "module": "__appended_patch_or_hook__",
+      "functionName": "now"
+    },
+    {
+      "name": "45-villager-ai.js|(anonymous)",
+      "ms": 76.7,
+      "pct": 4.1,
+      "module": "45-villager-ai.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "40-pathfinding.js|findPath",
+      "ms": 71.3,
+      "pct": 3.8,
+      "module": "40-pathfinding.js",
+      "functionName": "findPath"
+    },
+    {
+      "name": "12c-building-buffers.js|memoDispatchRead",
+      "ms": 64.3,
+      "pct": 3.4,
+      "module": "12c-building-buffers.js",
+      "functionName": "memoDispatchRead"
+    },
+    {
+      "name": "49-economy.js|(anonymous)",
+      "ms": 62.4,
+      "pct": 3.3,
+      "module": "49-economy.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "40-pathfinding.js|depotComputeSignature",
+      "ms": 57.8,
+      "pct": 3.1,
+      "module": "40-pathfinding.js",
+      "functionName": "depotComputeSignature"
+    },
+    {
+      "name": "node:inspector|post",
+      "ms": 42.3,
+      "pct": 2.3,
+      "module": "node:inspector",
+      "functionName": "post"
+    },
+    {
+      "name": "45-villager-ai.js|moveAlongPath",
+      "ms": 40.4,
+      "pct": 2.2,
+      "module": "45-villager-ai.js",
+      "functionName": "moveAlongPath"
+    },
+    {
+      "name": "20-villagers.js|syncVillagerInstance",
+      "ms": 37.7,
+      "pct": 2,
+      "module": "20-villagers.js",
+      "functionName": "syncVillagerInstance"
+    },
+    {
+      "name": "10b-building-access.js|buildingAccessBoundaryCells",
+      "ms": 37.1,
+      "pct": 2,
+      "module": "10b-building-access.js",
+      "functionName": "buildingAccessBoundaryCells"
+    },
+    {
+      "name": "__appended_patch_or_hook__|(garbage collector)",
+      "ms": 36.8,
+      "pct": 2,
+      "module": "__appended_patch_or_hook__",
+      "functionName": "(garbage collector)"
+    },
+    {
+      "name": "40-pathfinding.js|walkable",
+      "ms": 36.7,
+      "pct": 2,
+      "module": "40-pathfinding.js",
+      "functionName": "walkable"
+    },
+    {
+      "name": "40-pathfinding.js|walkBlockReason",
+      "ms": 29.4,
+      "pct": 1.6,
+      "module": "40-pathfinding.js",
+      "functionName": "walkBlockReason"
+    },
+    {
+      "name": "game-api.mjs|get",
+      "ms": 28.9,
+      "pct": 1.5,
+      "module": "game-api.mjs",
+      "functionName": "get"
+    },
+    {
+      "name": "40-pathfinding.js|reachableApproachPruned",
+      "ms": 27.4,
+      "pct": 1.5,
+      "module": "40-pathfinding.js",
+      "functionName": "reachableApproachPruned"
+    },
+    {
+      "name": "12c-building-buffers.js|(anonymous)",
+      "ms": 26.9,
+      "pct": 1.4,
+      "module": "12c-building-buffers.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "12-p2-tools.js|(anonymous)",
+      "ms": 23,
+      "pct": 1.2,
+      "module": "12-p2-tools.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "45-villager-ai.js|forestryCandidates",
+      "ms": 20.3,
+      "pct": 1.1,
+      "module": "45-villager-ai.js",
+      "functionName": "forestryCandidates"
+    },
+    {
+      "name": "buildings/core/registry.js|getBuildingVariants",
+      "ms": 19.8,
+      "pct": 1.1,
+      "module": "buildings/core/registry.js",
+      "functionName": "getBuildingVariants"
+    },
+    {
+      "name": "20-villagers.js|commitVillagerInstances",
+      "ms": 18.3,
+      "pct": 1,
+      "module": "20-villagers.js",
+      "functionName": "commitVillagerInstances"
+    },
+    {
+      "name": "50-world-step.js|stepWorld",
+      "ms": 17.9,
+      "pct": 1,
+      "module": "50-world-step.js",
+      "functionName": "stepWorld"
+    },
+    {
+      "name": "10-defs-buildings.js|footprintCells",
+      "ms": 16.6,
+      "pct": 0.9,
+      "module": "10-defs-buildings.js",
+      "functionName": "footprintCells"
+    },
+    {
+      "name": "21-storage-market.js|marketCoverage",
+      "ms": 15.4,
+      "pct": 0.8,
+      "module": "21-storage-market.js",
+      "functionName": "marketCoverage"
+    },
+    {
+      "name": "16-fields.js|(anonymous)",
+      "ms": 14.9,
+      "pct": 0.8,
+      "module": "16-fields.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "45-villager-ai.js|forestRange",
+      "ms": 14.5,
+      "pct": 0.8,
+      "module": "45-villager-ai.js",
+      "functionName": "forestRange"
+    },
+    {
+      "name": "buildings/core/registry.js|resolveBuilding",
+      "ms": 14.2,
+      "pct": 0.8,
+      "module": "buildings/core/registry.js",
+      "functionName": "resolveBuilding"
+    },
+    {
+      "name": "16-fields.js|farmPendingBeds",
+      "ms": 14.2,
+      "pct": 0.8,
+      "module": "16-fields.js",
+      "functionName": "farmPendingBeds"
+    },
+    {
+      "name": "12-p2-tools.js|toolUsingWorker",
+      "ms": 14,
+      "pct": 0.7,
+      "module": "12-p2-tools.js",
+      "functionName": "toolUsingWorker"
+    },
+    {
+      "name": "50-world-step.js|buildingHeatNeed",
+      "ms": 13.9,
+      "pct": 0.7,
+      "module": "50-world-step.js",
+      "functionName": "buildingHeatNeed"
+    },
+    {
+      "name": "12c-building-buffers.js|bumpStat",
+      "ms": 13.5,
+      "pct": 0.7,
+      "module": "12c-building-buffers.js",
+      "functionName": "bumpStat"
+    },
+    {
+      "name": "00-scene.js|heightAt",
+      "ms": 13.4,
+      "pct": 0.7,
+      "module": "00-scene.js",
+      "functionName": "heightAt"
+    },
+    {
+      "name": "16-fields.js|syncBeds",
+      "ms": 13.3,
+      "pct": 0.7,
+      "module": "16-fields.js",
+      "functionName": "syncBeds"
+    },
+    {
+      "name": "45-villager-ai.js|yieldToTraffic",
+      "ms": 12.1,
+      "pct": 0.6,
+      "module": "45-villager-ai.js",
+      "functionName": "yieldToTraffic"
+    },
+    {
+      "name": "game-api.mjs|set",
+      "ms": 11.8,
+      "pct": 0.6,
+      "module": "game-api.mjs",
+      "functionName": "set"
+    },
+    {
+      "name": "40-pathfinding.js|workSpots",
+      "ms": 11.7,
+      "pct": 0.6,
+      "module": "40-pathfinding.js",
+      "functionName": "workSpots"
+    },
+    {
+      "name": "45-villager-ai.js|productionQueueImpl",
+      "ms": 11.6,
+      "pct": 0.6,
+      "module": "45-villager-ai.js",
+      "functionName": "productionQueueImpl"
+    },
+    {
+      "name": "61-game-api.js|gameApiExecute",
+      "ms": 10.9,
+      "pct": 0.6,
+      "module": "61-game-api.js",
+      "functionName": "gameApiExecute"
+    },
+    {
+      "name": "16-fields.js|farmBeds",
+      "ms": 10.8,
+      "pct": 0.6,
+      "module": "16-fields.js",
+      "functionName": "farmBeds"
+    },
+    {
+      "name": "49-economy.js|stockReached",
+      "ms": 10.1,
+      "pct": 0.5,
+      "module": "49-economy.js",
+      "functionName": "stockReached"
+    },
+    {
+      "name": "49-economy.js|heatingHomeAccessKeys",
+      "ms": 10,
+      "pct": 0.5,
+      "module": "49-economy.js",
+      "functionName": "heatingHomeAccessKeys"
+    },
+    {
+      "name": "10b-building-access.js|(anonymous)",
+      "ms": 9.4,
+      "pct": 0.5,
+      "module": "10b-building-access.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "45-villager-ai.js|add",
+      "ms": 8.9,
+      "pct": 0.5,
+      "module": "45-villager-ai.js",
+      "functionName": "add"
+    },
+    {
+      "name": "42-harvest.js|(anonymous)",
+      "ms": 8.8,
+      "pct": 0.5,
+      "module": "42-harvest.js",
+      "functionName": "(anonymous)"
+    },
+    {
+      "name": "21-storage-market.js|marketNutritionExtra",
+      "ms": 8.7,
+      "pct": 0.5,
+      "module": "21-storage-market.js",
+      "functionName": "marketNutritionExtra"
+    },
+    {
+      "name": "16-fields.js|buildingLane",
+      "ms": 8.6,
+      "pct": 0.5,
+      "module": "16-fields.js",
+      "functionName": "buildingLane"
+    },
+    {
+      "name": "40-pathfinding.js|inField",
+      "ms": 8.6,
+      "pct": 0.5,
+      "module": "40-pathfinding.js",
+      "functionName": "inField"
+    },
+    {
+      "name": "21-storage-market.js|staffedMarkets",
+      "ms": 8.4,
+      "pct": 0.4,
+      "module": "21-storage-market.js",
+      "functionName": "staffedMarkets"
+    },
+    {
+      "name": "12c-building-buffers.js|buildingInputIncoming",
+      "ms": 8,
+      "pct": 0.4,
+      "module": "12c-building-buffers.js",
+      "functionName": "buildingInputIncoming"
+    },
+    {
+      "name": "16-fields.js|growFields",
+      "ms": 7.6,
+      "pct": 0.4,
+      "module": "16-fields.js",
+      "functionName": "growFields"
+    },
+    {
+      "name": "16-fields.js|farmBaseWorkInterval",
+      "ms": 7.5,
+      "pct": 0.4,
+      "module": "16-fields.js",
+      "functionName": "farmBaseWorkInterval"
+    },
+    {
+      "name": "__appended_patch_or_hook__|depotComputeSignature",
+      "ms": 7.3,
+      "pct": 0.4,
+      "module": "__appended_patch_or_hook__",
+      "functionName": "depotComputeSignature"
+    },
+    {
+      "name": "10-defs-buildings.js|residentialHeatSpec",
+      "ms": 7.3,
+      "pct": 0.4,
+      "module": "10-defs-buildings.js",
+      "functionName": "residentialHeatSpec"
+    },
+    {
+      "name": "12c-building-buffers.js|firewoodHousingStock",
+      "ms": 7.2,
+      "pct": 0.4,
+      "module": "12c-building-buffers.js",
+      "functionName": "firewoodHousingStock"
+    },
+    {
+      "name": "45-villager-ai.js|routeOpen",
+      "ms": 6.4,
+      "pct": 0.3,
+      "module": "45-villager-ai.js",
+      "functionName": "routeOpen"
+    },
+    {
+      "name": "__appended_patch_or_hook__|reachableApproachPruned",
+      "ms": 6.4,
+      "pct": 0.3,
+      "module": "__appended_patch_or_hook__",
+      "functionName": "reachableApproachPruned"
+    },
+    {
+      "name": "40-pathfinding.js|stockpileApproach",
+      "ms": 6.4,
+      "pct": 0.3,
+      "module": "40-pathfinding.js",
+      "functionName": "stockpileApproach"
+    },
+    {
+      "name": "45-villager-ai.js|toolWorkReady",
+      "ms": 6.4,
+      "pct": 0.3,
+      "module": "45-villager-ai.js",
+      "functionName": "toolWorkReady"
+    },
+    {
+      "name": "40-pathfinding.js|less",
+      "ms": 6.1,
+      "pct": 0.3,
+      "module": "40-pathfinding.js",
+      "functionName": "less"
+    },
+    {
+      "name": "__appended_patch_or_hook__|findPath",
+      "ms": 5.7,
+      "pct": 0.3,
+      "module": "__appended_patch_or_hook__",
+      "functionName": "findPath"
+    }
+  ],
+  "topCallers": [
+    {
+      "name": "(anonymous) -> stepVillagersImpl",
+      "ms": 228.9,
+      "pct": 12.2
+    },
+    {
+      "name": "now -> now",
+      "ms": 129.4,
+      "pct": 6.9
+    },
+    {
+      "name": "memoDispatchRead -> (anonymous)",
+      "ms": 125.1,
+      "pct": 6.7
+    },
+    {
+      "name": "findPath -> findPath",
+      "ms": 71.3,
+      "pct": 3.8
+    },
+    {
+      "name": "withTickDispatchCache -> (anonymous)",
+      "ms": 61.5,
+      "pct": 3.3
+    },
+    {
+      "name": "depotComputeSignature -> depotComputeSignature",
+      "ms": 57.8,
+      "pct": 3.1
+    },
+    {
+      "name": "(anonymous) -> post",
+      "ms": 42.3,
+      "pct": 2.3
+    },
+    {
+      "name": "stepVillagersImpl -> moveAlongPath",
+      "ms": 40.4,
+      "pct": 2.2
+    },
+    {
+      "name": "stepVillagersImpl -> syncVillagerInstance",
+      "ms": 37.7,
+      "pct": 2
+    },
+    {
+      "name": "heatingHomeAccessKeys -> buildingAccessBoundaryCells",
+      "ms": 37.1,
+      "pct": 2
+    },
+    {
+      "name": "(root) -> (garbage collector)",
+      "ms": 36.8,
+      "pct": 2
+    },
+    {
+      "name": "findPath -> walkable",
+      "ms": 30.1,
+      "pct": 1.6
+    },
+    {
+      "name": "walkable -> walkBlockReason",
+      "ms": 29.4,
+      "pct": 1.6
+    },
+    {
+      "name": "reachableApproachPruned -> reachableApproachPruned",
+      "ms": 27.4,
+      "pct": 1.5
+    },
+    {
+      "name": "forestryCandidates -> forestryCandidates",
+      "ms": 20.3,
+      "pct": 1.1
+    },
+    {
+      "name": "resolveBuilding -> getBuildingVariants",
+      "ms": 19.8,
+      "pct": 1.1
+    },
+    {
+      "name": "stepVillagersImpl -> commitVillagerInstances",
+      "ms": 18.3,
+      "pct": 1
+    },
+    {
+      "name": "syncVillagerInstance -> get",
+      "ms": 18.2,
+      "pct": 1
+    },
+    {
+      "name": "gameApiExecute -> stepWorld",
+      "ms": 17.9,
+      "pct": 1
+    },
+    {
+      "name": "buildingInputEntries -> memoDispatchRead",
+      "ms": 17.1,
+      "pct": 0.9
+    },
+    {
+      "name": "marketNutritionExtra -> marketCoverage",
+      "ms": 15.4,
+      "pct": 0.8
+    },
+    {
+      "name": "buildingAccessBoundaryCells -> footprintCells",
+      "ms": 14.5,
+      "pct": 0.8
+    },
+    {
+      "name": "p2ToolPosts -> memoDispatchRead",
+      "ms": 14.4,
+      "pct": 0.8
+    },
+    {
+      "name": "(anonymous) -> buildingHeatNeed",
+      "ms": 13.9,
+      "pct": 0.7
+    },
+    {
+      "name": "memoDispatchRead -> bumpStat",
+      "ms": 13.5,
+      "pct": 0.7
+    },
+    {
+      "name": "stepVillagersImpl -> heightAt",
+      "ms": 13.4,
+      "pct": 0.7
+    },
+    {
+      "name": "fieldJobsAtSpeed -> farmPendingBeds",
+      "ms": 13.1,
+      "pct": 0.7
+    },
+    {
+      "name": "stepWorld -> syncBeds",
+      "ms": 12.8,
+      "pct": 0.7
+    },
+    {
+      "name": "stepVillagersImpl -> yieldToTraffic",
+      "ms": 12.1,
+      "pct": 0.6
+    },
+    {
+      "name": "stepVillagersImpl -> set",
+      "ms": 11.8,
+      "pct": 0.6
+    },
+    {
+      "name": "workSpots -> workSpots",
+      "ms": 11.7,
+      "pct": 0.6
+    },
+    {
+      "name": "productionQueueImpl -> productionQueueImpl",
+      "ms": 11.6,
+      "pct": 0.6
+    },
+    {
+      "name": "advance -> gameApiExecute",
+      "ms": 10.9,
+      "pct": 0.6
+    },
+    {
+      "name": "heatingHomeReachable -> heatingHomeAccessKeys",
+      "ms": 10,
+      "pct": 0.5
+    },
+    {
+      "name": "(anonymous) -> toolUsingWorker",
+      "ms": 9.7,
+      "pct": 0.5
+    },
+    {
+      "name": "forestTask -> forestRange",
+      "ms": 9.7,
+      "pct": 0.5
+    },
+    {
+      "name": "buildingAccessBoundaryCells -> (anonymous)",
+      "ms": 9.4,
+      "pct": 0.5
+    },
+    {
+      "name": "forestryCandidates -> add",
+      "ms": 8.9,
+      "pct": 0.5
+    },
+    {
+      "name": "houseCapacity -> resolveBuilding",
+      "ms": 8.9,
+      "pct": 0.5
+    },
+    {
+      "name": "p2MarketNutritionExtra -> marketNutritionExtra",
+      "ms": 8.7,
+      "pct": 0.5
+    }
+  ],
+  "hotStacks": [
+    {
+      "ms": 228.9,
+      "pct": 12.2,
+      "samples": 204,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        }
+      ]
+    },
+    {
+      "ms": 70.2,
+      "pct": 3.8,
+      "samples": 64,
+      "frames": [
+        {
+          "name": "assignIdle",
+          "module": "__appended_patch_or_hook__",
+          "line": 20190
+        },
+        {
+          "name": "assignIdle",
+          "module": "45-villager-ai.js",
+          "line": 14977
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "urgent",
+          "module": "45-villager-ai.js",
+          "line": 14894
+        },
+        {
+          "name": "offerPickup",
+          "module": "__appended_patch_or_hook__",
+          "line": 20085
+        },
+        {
+          "name": "offerPickup",
+          "module": "42-harvest.js",
+          "line": 13959
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "__appended_patch_or_hook__",
+          "line": 20100
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "42-harvest.js",
+          "line": 13919
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20520
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20076
+        },
+        {
+          "name": "pickupRoute",
+          "module": "42-harvest.js",
+          "line": 13666
+        },
+        {
+          "name": "findPath",
+          "module": "__appended_patch_or_hook__",
+          "line": 20550
+        },
+        {
+          "name": "findPath",
+          "module": "40-pathfinding.js",
+          "line": 12740
+        }
+      ]
+    },
+    {
+      "ms": 61.5,
+      "pct": 3.3,
+      "samples": 54,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        }
+      ]
+    },
+    {
+      "ms": 46,
+      "pct": 2.5,
+      "samples": 39,
+      "frames": [
+        {
+          "name": "productionStockStopped",
+          "module": "49-economy.js",
+          "line": 16381
+        },
+        {
+          "name": "stockReached",
+          "module": "49-economy.js",
+          "line": 16353
+        },
+        {
+          "name": "heatingProductionFacts",
+          "module": "49-economy.js",
+          "line": 16315
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "__appended_patch_or_hook__",
+          "line": 20064
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "49-economy.js",
+          "line": 16261
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 16262
+        },
+        {
+          "name": "heatingHomeReachable",
+          "module": "__appended_patch_or_hook__",
+          "line": 20068
+        },
+        {
+          "name": "heatingHomeReachable",
+          "module": "49-economy.js",
+          "line": 16248
+        },
+        {
+          "name": "getDepotGuard",
+          "module": "49-economy.js",
+          "line": 16266
+        },
+        {
+          "name": "depotGuardState",
+          "module": "__appended_patch_or_hook__",
+          "line": 20056
+        },
+        {
+          "name": "depotGuardState",
+          "module": "40-pathfinding.js",
+          "line": 13225
+        },
+        {
+          "name": "depotComputeSignature",
+          "module": "__appended_patch_or_hook__",
+          "line": 20060
+        },
+        {
+          "name": "depotComputeSignature",
+          "module": "40-pathfinding.js",
+          "line": 13209
+        }
+      ]
+    },
+    {
+      "ms": 42.3,
+      "pct": 2.3,
+      "samples": 1,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "post",
+          "module": "f3-task-funnel.mjs",
+          "line": 183
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 183
+        },
+        {
+          "name": "post",
+          "module": "node:inspector",
+          "line": 118
+        }
+      ]
+    },
+    {
+      "ms": 40.4,
+      "pct": 2.2,
+      "samples": 39,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "moveAlongPath",
+          "module": "45-villager-ai.js",
+          "line": 14649
+        }
+      ]
+    },
+    {
+      "ms": 37.7,
+      "pct": 2,
+      "samples": 33,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "syncVillagerInstance",
+          "module": "20-villagers.js",
+          "line": 7086
+        }
+      ]
+    },
+    {
+      "ms": 37.1,
+      "pct": 2,
+      "samples": 30,
+      "frames": [
+        {
+          "name": "assignIdle",
+          "module": "45-villager-ai.js",
+          "line": 14977
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "idleTaskPublicEmpty",
+          "module": "45-villager-ai.js",
+          "line": 14930
+        },
+        {
+          "name": "idleProductionRegionEmpty",
+          "module": "45-villager-ai.js",
+          "line": 14904
+        },
+        {
+          "name": "productionCandidates",
+          "module": "__appended_patch_or_hook__",
+          "line": 20235
+        },
+        {
+          "name": "productionCandidates",
+          "module": "45-villager-ai.js",
+          "line": 14448
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 14449
+        },
+        {
+          "name": "productionJobOpen",
+          "module": "__appended_patch_or_hook__",
+          "line": 20325
+        },
+        {
+          "name": "productionJobOpen",
+          "module": "47-production-targets.js",
+          "line": 15672
+        },
+        {
+          "name": "productionJobStopped",
+          "module": "__appended_patch_or_hook__",
+          "line": 20340
+        },
+        {
+          "name": "now",
+          "module": "performance",
+          "line": 137
+        },
+        {
+          "name": "now",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        }
+      ]
+    },
+    {
+      "ms": 36.8,
+      "pct": 2,
+      "samples": 31,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(garbage collector)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        }
+      ]
+    },
+    {
+      "ms": 32.3,
+      "pct": 1.7,
+      "samples": 30,
+      "frames": [
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "assignIdle",
+          "module": "__appended_patch_or_hook__",
+          "line": 20190
+        },
+        {
+          "name": "assignIdle",
+          "module": "45-villager-ai.js",
+          "line": 14977
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "idleTaskPublicEmpty",
+          "module": "45-villager-ai.js",
+          "line": 14930
+        },
+        {
+          "name": "idleProductionRegionEmpty",
+          "module": "45-villager-ai.js",
+          "line": 14904
+        },
+        {
+          "name": "productionCandidates",
+          "module": "__appended_patch_or_hook__",
+          "line": 20235
+        },
+        {
+          "name": "productionCandidates",
+          "module": "45-villager-ai.js",
+          "line": 14448
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 14449
+        },
+        {
+          "name": "productionJobOpen",
+          "module": "__appended_patch_or_hook__",
+          "line": 20325
+        },
+        {
+          "name": "now",
+          "module": "performance",
+          "line": 137
+        },
+        {
+          "name": "now",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        }
+      ]
+    },
+    {
+      "ms": 30.1,
+      "pct": 1.6,
+      "samples": 26,
+      "frames": [
+        {
+          "name": "assignIdle",
+          "module": "45-villager-ai.js",
+          "line": 14977
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "urgent",
+          "module": "45-villager-ai.js",
+          "line": 14894
+        },
+        {
+          "name": "offerPickup",
+          "module": "__appended_patch_or_hook__",
+          "line": 20085
+        },
+        {
+          "name": "offerPickup",
+          "module": "42-harvest.js",
+          "line": 13959
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "__appended_patch_or_hook__",
+          "line": 20100
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "42-harvest.js",
+          "line": 13919
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20520
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20076
+        },
+        {
+          "name": "pickupRoute",
+          "module": "42-harvest.js",
+          "line": 13666
+        },
+        {
+          "name": "findPath",
+          "module": "__appended_patch_or_hook__",
+          "line": 20550
+        },
+        {
+          "name": "findPath",
+          "module": "40-pathfinding.js",
+          "line": 12740
+        },
+        {
+          "name": "walkable",
+          "module": "40-pathfinding.js",
+          "line": 12583
+        }
+      ]
+    },
+    {
+      "ms": 24.4,
+      "pct": 1.3,
+      "samples": 23,
+      "frames": [
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "productionStockStopped",
+          "module": "49-economy.js",
+          "line": 16381
+        },
+        {
+          "name": "stockReached",
+          "module": "49-economy.js",
+          "line": 16353
+        },
+        {
+          "name": "heatingProductionFacts",
+          "module": "49-economy.js",
+          "line": 16315
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "__appended_patch_or_hook__",
+          "line": 20064
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "49-economy.js",
+          "line": 16261
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 16262
+        },
+        {
+          "name": "heatingHomeReachable",
+          "module": "__appended_patch_or_hook__",
+          "line": 20068
+        },
+        {
+          "name": "heatingHomeReachable",
+          "module": "49-economy.js",
+          "line": 16248
+        },
+        {
+          "name": "heatingHomeAccessKeys",
+          "module": "49-economy.js",
+          "line": 16241
+        },
+        {
+          "name": "buildingAccessBoundaryCells",
+          "module": "10b-building-access.js",
+          "line": 3142
+        }
+      ]
+    },
+    {
+      "ms": 21.9,
+      "pct": 1.2,
+      "samples": 17,
+      "frames": [
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "urgent",
+          "module": "45-villager-ai.js",
+          "line": 14894
+        },
+        {
+          "name": "offerPickup",
+          "module": "__appended_patch_or_hook__",
+          "line": 20085
+        },
+        {
+          "name": "offerPickup",
+          "module": "42-harvest.js",
+          "line": 13959
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "__appended_patch_or_hook__",
+          "line": 20100
+        },
+        {
+          "name": "offerPickupScan",
+          "module": "42-harvest.js",
+          "line": 13919
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20520
+        },
+        {
+          "name": "pickupRoute",
+          "module": "__appended_patch_or_hook__",
+          "line": 20076
+        },
+        {
+          "name": "pickupRoute",
+          "module": "42-harvest.js",
+          "line": 13666
+        },
+        {
+          "name": "findPath",
+          "module": "__appended_patch_or_hook__",
+          "line": 20550
+        },
+        {
+          "name": "findPath",
+          "module": "40-pathfinding.js",
+          "line": 12740
+        },
+        {
+          "name": "walkable",
+          "module": "40-pathfinding.js",
+          "line": 12583
+        },
+        {
+          "name": "walkBlockReason",
+          "module": "40-pathfinding.js",
+          "line": 12635
+        }
+      ]
+    },
+    {
+      "ms": 18.3,
+      "pct": 1,
+      "samples": 17,
+      "frames": [
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "assignIdle",
+          "module": "__appended_patch_or_hook__",
+          "line": 20190
+        },
+        {
+          "name": "assignIdle",
+          "module": "45-villager-ai.js",
+          "line": 14977
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "__appended_patch_or_hook__",
+          "line": 20175
+        },
+        {
+          "name": "chooseIdleTask",
+          "module": "45-villager-ai.js",
+          "line": 14956
+        },
+        {
+          "name": "production",
+          "module": "45-villager-ai.js",
+          "line": 14898
+        },
+        {
+          "name": "assignProduction",
+          "module": "__appended_patch_or_hook__",
+          "line": 20160
+        },
+        {
+          "name": "assignProduction",
+          "module": "45-villager-ai.js",
+          "line": 14787
+        },
+        {
+          "name": "lumberApproach",
+          "module": "__appended_patch_or_hook__",
+          "line": 20385
+        },
+        {
+          "name": "lumberApproach",
+          "module": "45-villager-ai.js",
+          "line": 14321
+        },
+        {
+          "name": "forestryCandidates",
+          "module": "__appended_patch_or_hook__",
+          "line": 20355
+        },
+        {
+          "name": "forestryCandidates",
+          "module": "45-villager-ai.js",
+          "line": 14101
+        }
+      ]
+    },
+    {
+      "ms": 18.3,
+      "pct": 1,
+      "samples": 17,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "commitVillagerInstances",
+          "module": "20-villagers.js",
+          "line": 7117
+        }
+      ]
+    },
+    {
+      "ms": 18.2,
+      "pct": 1,
+      "samples": 13,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "syncVillagerInstance",
+          "module": "20-villagers.js",
+          "line": 7086
+        },
+        {
+          "name": "get",
+          "module": "game-api.mjs",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "ms": 18.2,
+      "pct": 1,
+      "samples": 18,
+      "frames": [
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "productionStockStopped",
+          "module": "49-economy.js",
+          "line": 16381
+        },
+        {
+          "name": "stockReached",
+          "module": "49-economy.js",
+          "line": 16353
+        },
+        {
+          "name": "heatingProductionFacts",
+          "module": "49-economy.js",
+          "line": 16315
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "__appended_patch_or_hook__",
+          "line": 20064
+        },
+        {
+          "name": "heatingHeatFacts",
+          "module": "49-economy.js",
+          "line": 16261
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 16262
+        }
+      ]
+    },
+    {
+      "ms": 17.9,
+      "pct": 1,
+      "samples": 18,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        }
+      ]
+    },
+    {
+      "ms": 16.2,
+      "pct": 0.9,
+      "samples": 14,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "productionStockStopped",
+          "module": "49-economy.js",
+          "line": 16381
+        },
+        {
+          "name": "stockReached",
+          "module": "49-economy.js",
+          "line": 16353
+        },
+        {
+          "name": "firewoodProcessingReserve",
+          "module": "49-economy.js",
+          "line": 16337
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 16338
+        }
+      ]
+    },
+    {
+      "ms": 15.4,
+      "pct": 0.8,
+      "samples": 12,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "farmWellbeingWithLabor",
+          "module": "16-fields.js",
+          "line": 5571
+        },
+        {
+          "name": "p2.wellbeingStep",
+          "module": "11b-p2-shared.js",
+          "line": 3477
+        },
+        {
+          "name": "p2WellbeingStep",
+          "module": "15-p2-wellbeing.js",
+          "line": 5140
+        },
+        {
+          "name": "familyWellbeingTargets",
+          "module": "22-family.js",
+          "line": 8533
+        },
+        {
+          "name": "p2WellbeingTargets",
+          "module": "15-p2-wellbeing.js",
+          "line": 5114
+        },
+        {
+          "name": "p2MarketNutritionExtra",
+          "module": "15-p2-wellbeing.js",
+          "line": 5109
+        },
+        {
+          "name": "marketNutritionExtra",
+          "module": "21-storage-market.js",
+          "line": 7706
+        },
+        {
+          "name": "marketCoverage",
+          "module": "21-storage-market.js",
+          "line": 7695
+        }
+      ]
+    },
+    {
+      "ms": 15,
+      "pct": 0.8,
+      "samples": 14,
+      "frames": [
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "lessonTick",
+          "module": "48-first-30.js",
+          "line": 15813
+        },
+        {
+          "name": "flourCommitted",
+          "module": "49-economy.js",
+          "line": 15952
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 15952
+        },
+        {
+          "name": "flourPipeline",
+          "module": "49-economy.js",
+          "line": 15951
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 15951
+        },
+        {
+          "name": "buildingInputTotal",
+          "module": "12c-building-buffers.js",
+          "line": 4099
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "12c-building-buffers.js",
+          "line": 4100
+        }
+      ]
+    },
+    {
+      "ms": 13.4,
+      "pct": 0.7,
+      "samples": 13,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "heightAt",
+          "module": "00-scene.js",
+          "line": 486
+        }
+      ]
+    },
+    {
+      "ms": 12.9,
+      "pct": 0.7,
+      "samples": 12,
+      "frames": [
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "productionStockStopped",
+          "module": "49-economy.js",
+          "line": 16381
+        },
+        {
+          "name": "stockReached",
+          "module": "49-economy.js",
+          "line": 16353
+        },
+        {
+          "name": "firewoodProcessingReserve",
+          "module": "49-economy.js",
+          "line": 16337
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        },
+        {
+          "name": "(anonymous)",
+          "module": "49-economy.js",
+          "line": 16338
+        },
+        {
+          "name": "buildingInputEntries",
+          "module": "12c-building-buffers.js",
+          "line": 4041
+        },
+        {
+          "name": "memoDispatchRead",
+          "module": "12c-building-buffers.js",
+          "line": 3986
+        }
+      ]
+    },
+    {
+      "ms": 12.8,
+      "pct": 0.7,
+      "samples": 11,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "syncBeds",
+          "module": "16-fields.js",
+          "line": 5334
+        }
+      ]
+    },
+    {
+      "ms": 12.1,
+      "pct": 0.6,
+      "samples": 12,
+      "frames": [
+        {
+          "name": "(root)",
+          "module": "__appended_patch_or_hook__",
+          "line": 0
+        },
+        {
+          "name": "(anonymous)",
+          "module": "f3-task-funnel.mjs",
+          "line": 0
+        },
+        {
+          "name": "advance",
+          "module": "61-game-api.js",
+          "line": 18644
+        },
+        {
+          "name": "gameApiExecute",
+          "module": "61-game-api.js",
+          "line": 18221
+        },
+        {
+          "name": "stepWorld",
+          "module": "50-world-step.js",
+          "line": 16693
+        },
+        {
+          "name": "stepVillagers",
+          "module": "45-villager-ai.js",
+          "line": 15035
+        },
+        {
+          "name": "withTickDispatchCache",
+          "module": "12c-building-buffers.js",
+          "line": 3923
+        },
+        {
+          "name": "(anonymous)",
+          "module": "45-villager-ai.js",
+          "line": 15037
+        },
+        {
+          "name": "stepVillagersImpl",
+          "module": "45-villager-ai.js",
+          "line": 15039
+        },
+        {
+          "name": "yieldToTraffic",
+          "module": "45-villager-ai.js",
+          "line": 14520
+        }
+      ]
+    }
+  ],
+  "requestedSelf": {
+    "stepWorld": 17.9,
+    "stepVillagers": 0,
+    "stepVillagersImpl": 228.9,
+    "assignIdle": 0,
+    "chooseIdleTask": 3.4,
+    "productionQueue": 0,
+    "productionQueueImpl": 11.6,
+    "productionCandidates": 0,
+    "loadCounts": 0,
+    "productionTargets": 0,
+    "offerBuildingInputSupply": 0,
+    "offerBuildingInputLot": 2.1,
+    "buildingInputTotal": 1.1,
+    "buildingInputIncoming": 8,
+    "firewoodHousingStock": 7.2,
+    "firewoodProcessingReserve": 0,
+    "oreSupplyState": 0,
+    "forestRange": 14.5,
+    "p2ToolPosts": 1.1,
+    "gameSnapshotClone": 2.1,
+    "collectSaveData": 0,
+    "syncVillagerInstance": 37.7,
+    "commitVillagerInstances": 18.3,
+    "reachableApproach": 1.1,
+    "reachableApproachPruned": 33.8,
+    "reachableApproachLegacy": 0,
+    "findPath": 77,
+    "buildingWorkerApproachPruned": 1.1,
+    "buildingApproach": 1.1,
+    "buildingLegacyApproach": 1.1,
+    "buildingAccessChoose": 0,
+    "buildingAccessCells": 0,
+    "buildingAccessRawCells": 0,
+    "workSpots": 12.7,
+    "stationFreeFor": 0,
+    "dispatchStationFree": 0.2,
+    "freeStation": 0,
+    "assignProduction": 0,
+    "sendVillager": 1.1,
+    "markDispatchDirty": 2.1,
+    "memoDispatchRead": 64.3,
+    "withTickDispatchCache": 0,
+    "withDispatchReadCache": 0,
+    "lumberApproach": 1.1,
+    "forestryCandidates": 25.1,
+    "forestryPlan": 0,
+    "forestTreeAllowed": 0,
+    "forestTarget": 2.2,
+    "forestLand": 0,
+    "forestMatureIn": 0,
+    "forestReservedIds": 0,
+    "ensureWorkStationIndex": 1.6,
+    "resetWorkStationIndex": 3.3,
+    "invalidateDispatchRoleCounts": 0,
+    "jobPriority": 1.1,
+    "Array.sort": 0
+  },
+  "keyInclusive": {
+    "stepWorld": 1778.6,
+    "stepVillagers": 1520.1,
+    "withTickDispatchCache": 1520.1,
+    "stepVillagersImpl": 1455.1,
+    "assignIdle": 736.1,
+    "chooseIdleTask": 736.1,
+    "memoDispatchRead": 625.2,
+    "productionCandidates": 186.1,
+    "findPath": 143,
+    "withDispatchReadCache": 128.4,
+    "assignProduction": 109.9,
+    "offerBuildingInputSupply": 96.5,
+    "offerBuildingInputLot": 92,
+    "buildingApproach": 77.7,
+    "p2ToolPosts": 77.4,
+    "buildingLegacyApproach": 75.9,
+    "firewoodProcessingReserve": 69.3,
+    "reachableApproach": 68.5,
+    "reachableApproachPruned": 67.4,
+    "lumberApproach": 61.3,
+    "syncVillagerInstance": 61.2,
+    "forestryCandidates": 51.2,
+    "productionQueue": 31.9,
+    "productionQueueImpl": 31.9,
+    "buildingInputTotal": 29.6,
+    "commitVillagerInstances": 25,
+    "dispatchStationFree": 24.8,
+    "sendVillager": 24.4,
+    "forestRange": 22,
+    "productionTargets": 20.6,
+    "workSpots": 17.1,
+    "forestryPlan": 14.5,
+    "freeStation": 11.8,
+    "buildingInputIncoming": 8,
+    "forestTarget": 7.6,
+    "firewoodHousingStock": 7.2,
+    "oreSupplyState": 5.4,
+    "loadCounts": 3.8,
+    "buildingWorkerApproachPruned": 3.7,
+    "resetWorkStationIndex": 3.3,
+    "gameSnapshotClone": 2.1,
+    "markDispatchDirty": 2.1,
+    "stationFreeFor": 1.6,
+    "ensureWorkStationIndex": 1.6,
+    "jobPriority": 1.1,
+    "buildingAccessChoose": 0.7,
+    "collectSaveData": 0,
+    "reachableApproachLegacy": 0,
+    "buildingAccessCells": 0,
+    "buildingAccessRawCells": 0,
+    "forestTreeAllowed": 0,
+    "forestLand": 0,
+    "forestMatureIn": 0,
+    "forestReservedIds": 0,
+    "invalidateDispatchRoleCounts": 0,
+    "Array.sort": 0
+  },
+  "phaseInclusive": [
+    {
+      "id": "step_villagers",
+      "ms": 1520.1,
+      "pct": 81.3,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "assign_idle",
+      "ms": 736.1,
+      "pct": 39.4,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "idle_task_offer",
+      "ms": 394.8,
+      "pct": 21.1,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "step_world_without_villagers",
+      "ms": 258.5,
+      "pct": 13.8,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "production_candidates",
+      "ms": 186.1,
+      "pct": 10,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "find_path",
+      "ms": 143,
+      "pct": 7.6,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "assign_production",
+      "ms": 109.9,
+      "pct": 5.9,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "building_approach",
+      "ms": 77.7,
+      "pct": 4.2,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "reachable_dijkstra",
+      "ms": 68.5,
+      "pct": 3.7,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "forestry_scan",
+      "ms": 65.7,
+      "pct": 3.5,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "lumber_approach",
+      "ms": 61.3,
+      "pct": 3.3,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "entry_geometry",
+      "ms": 60.9,
+      "pct": 3.3,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "gc",
+      "ms": 36.8,
+      "pct": 2,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "production_queue",
+      "ms": 31.9,
+      "pct": 1.7,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "station_free",
+      "ms": 30.7,
+      "pct": 1.6,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "send_villager",
+      "ms": 24.4,
+      "pct": 1.3,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "work_spots",
+      "ms": 17.1,
+      "pct": 0.9,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "workstation_index",
+      "ms": 4.8,
+      "pct": 0.3,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "production_role_counts",
+      "ms": 3.8,
+      "pct": 0.2,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "building_worker_pruned",
+      "ms": 3.7,
+      "pct": 0.2,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "cache_dirty",
+      "ms": 2.1,
+      "pct": 0.1,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    },
+    {
+      "id": "program_or_native",
+      "ms": 0.1,
+      "pct": 0,
+      "note": "any-stack inclusive coverage; overlaps with other phases"
+    }
+  ],
+  "nearestPhase": [
+    {
+      "id": "step_villagers",
+      "ms": 714.9,
+      "pct": 38.2,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "step_world_without_villagers",
+      "ms": 258.5,
+      "pct": 13.8,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "production_candidates",
+      "ms": 164.8,
+      "pct": 8.8,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "assign_idle",
+      "ms": 151.7,
+      "pct": 8.1,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "find_path",
+      "ms": 143,
+      "pct": 7.6,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "reachable_dijkstra",
+      "ms": 68.5,
+      "pct": 3.7,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "idle_task_offer",
+      "ms": 67.1,
+      "pct": 3.6,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "forestry_scan",
+      "ms": 65.7,
+      "pct": 3.5,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "entry_geometry",
+      "ms": 60.9,
+      "pct": 3.3,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "unmatched",
+      "ms": 55.1,
+      "pct": 2.9,
+      "note": "leaf samples without a requested boundary"
+    },
+    {
+      "id": "gc",
+      "ms": 36.8,
+      "pct": 2,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "production_queue",
+      "ms": 21.7,
+      "pct": 1.2,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "work_spots",
+      "ms": 17.1,
+      "pct": 0.9,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "station_free",
+      "ms": 12,
+      "pct": 0.6,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "building_approach",
+      "ms": 11.1,
+      "pct": 0.6,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "send_villager",
+      "ms": 6.5,
+      "pct": 0.3,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "workstation_index",
+      "ms": 4.8,
+      "pct": 0.3,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "production_role_counts",
+      "ms": 3.8,
+      "pct": 0.2,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "building_worker_pruned",
+      "ms": 2.2,
+      "pct": 0.1,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "lumber_approach",
+      "ms": 2.1,
+      "pct": 0.1,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "cache_dirty",
+      "ms": 2.1,
+      "pct": 0.1,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    },
+    {
+      "id": "program_or_native",
+      "ms": 0.1,
+      "pct": 0,
+      "note": "nearest recognized boundary; nested phases take precedence"
+    }
+  ],
+  "gcMs": 36.8,
+  "programMs": 0.1,
+  "idleMs": 0
+}

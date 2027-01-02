@@ -256,11 +256,14 @@ function gameSnapshotCompare(a,b){
  if(!va.ok||!vb.ok)return {ok:false,equal:false,error:va.error||vb.error};
  // 旧快照可能没有 terrainVersion；恢复路径按 savedTerrainVersion 默认 version 1。
  // 比较时采用同一规范化视图，避免把“旧格式缺省字段”误报为模拟状态差异；显式版本不同仍在 gameSnapshotState 拒绝。
+ // 旧快照也可能没有 watchTierVersion：读档会按旧哨塔时代迁移并把当前版本写为 2，
+ // 比较时把缺省字段规范到同一写档视图；若建筑 variant 真因迁移变了，仍会如实报差异。
  const comparable=state=>{
+  let out=state;
   const w=state?.world;
-  return w&&typeof w==='object'&&!Object.hasOwn(w,'terrainVersion')
-   ? {...state,world:{...w,terrainVersion:savedTerrainVersion(state)}}
-   : state;
+  if(w&&typeof w==='object'&&!Object.hasOwn(w,'terrainVersion'))out={...out,world:{...w,terrainVersion:savedTerrainVersion(state)}};
+  if(out&&typeof out==='object'&&!Object.hasOwn(out,'watchTierVersion'))out={...out,watchTierVersion:2};
+  return out;
  };
  const diffs=[];
  const walk=(x,y,path)=>{

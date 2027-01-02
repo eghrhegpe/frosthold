@@ -117,6 +117,22 @@ fs.writeFileSync(ackDir+'/done.'+id+'.'+round,'1');}`;
   const violations=fs.readdirSync(ackDir).filter(x=>x.startsWith('violation.')).map(x=>JSON.parse(fs.readFileSync(path.join(ackDir,x),'utf8')));
   assert.equal(violations.length,0,'live holder locks must not be reclaimed: '+JSON.stringify(violations.slice(0,3)));
  });
+ await test('foreign-host stale lease is reclaimed; fresh foreign lease reports holder and timeout',async()=>{
+  process.env.FROSTHOLD_CPU_BUDGET='1';
+  const slotDir=path.join(tmp,'cpu','slots');fs.mkdirSync(slotDir,{recursive:true});
+  for(const name of fs.readdirSync(slotDir))fs.unlinkSync(path.join(slotDir,name));
+  const slotFile=path.join(slotDir,'slot-0.lock');
+  const old=new Date(Date.now()-2*60*60*1000);
+  atomicWriteJson(slotFile,{kind:'cpu-slot',weight:1,pid:424242,token:'foreign-stale',host:'dead-sandbox-host',startedAt:old.toISOString()});
+  fs.utimesSync(slotFile,old,old);
+  const held=acquireCpuBudgetSync(1,{cwd:tmp,pollMs:10,timeoutMs:500});held.release();
+  atomicWriteJson(slotFile,{kind:'cpu-slot',weight:1,pid:424242,token:'foreign-live',host:'live-other-sandbox',startedAt:new Date().toISOString()});
+  let err=null;try{acquireCpuBudgetSync(1,{cwd:tmp,pollMs:10,timeoutMs:120});}catch(e){err=e;}
+  assert.ok(err&&/timed out/.test(err.message));
+  assert.equal(err.code,'CPU_BUDGET_TIMEOUT');assert.ok(err.waitMs>=100);
+  assert.equal(err.holders.length,1);assert.equal(err.holders[0].lock.hostMatches,false);assert.equal(err.holders[0].lock.alive,null);assert.equal(err.holders[0].lock.stale,false);
+  fs.unlinkSync(slotFile);
+ });
  console.log('CPU BUDGET CONTRACTS '+passed+'/'+passed+' passed');
 }finally{
  if(oldCache===undefined)delete process.env.FROSTHOLD_SHARED_CACHE;else process.env.FROSTHOLD_SHARED_CACHE=oldCache;
