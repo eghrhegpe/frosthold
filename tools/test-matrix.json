@@ -1903,7 +1903,7 @@
       "reason": "production building access faces, weighted candidate cost and declared-only legality; experiment/warehouse prototypes delegate the same geometry"
     },
     {
-      "match": "^tests/production-facts\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
+      "match": "^tests/(production-facts|workshop-batch-fixture)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
       "groups": [
         "production-facts"
       ],
@@ -2098,6 +2098,7 @@
     {
       "match": "^tests/balance-contracts\\.mjs$",
       "groups": [
+        "production-facts",
         "economy-quick",
         "industry-graph",
         "production-readiness",
@@ -2336,7 +2337,7 @@
       "reason": "worker pool tests"
     },
     {
-      "match": "^tests/(verify_|(granary|house)-upgrade\\.mjs$|(dense-building-upgrades|workshop-batch-fixture)\\.mjs$)",
+      "match": "^tests/(verify_|(granary|house)-upgrade\\.mjs$|(dense-building-upgrades|workshop-batch-fixture|bakery-upgrade|smithy-upgrade)\\.mjs$)",
       "groups": [
         "rules"
       ],

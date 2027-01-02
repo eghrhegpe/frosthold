@@ -121,7 +121,7 @@ test('shared test oracle changes select real short consumers and report pending 
  const rules=matrix.groups.find(g=>g.id==='rules');
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
- assert.deepEqual(allGroups([balance]),['production-readiness','economy-quick','industry-graph','rules']);
+ assert.deepEqual(allGroups([balance]),['production-readiness','production-facts','economy-quick','industry-graph','rules']);
  assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
  assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
  assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
@@ -724,7 +724,7 @@ test('Arena selects its short native protocol and requires all ten exact receipt
 });
 test('information facts select precise native groups and reject incomplete receipts',()=>{
  const groups=[
-  ['production-facts','PF',7,'PRODUCTION FACTS CONTRACTS 7/7 passed'],
+  ['production-facts','PF',8,'PRODUCTION FACTS CONTRACTS 8/8 passed'],
   ['site-spatial-facts','S',3,'SITE-SPATIAL-FACTS 3/3'],
   ['road-facts','RFI',3,'ROAD-FACTS 3/3'],
   ['food-forecast','FF',4,'FOOD-FORECAST 4/4'],
@@ -739,6 +739,8 @@ test('information facts select precise native groups and reject incomplete recei
   assert.ok(!resultOK(cmd,0,full.replace('PASS '+prefix+n+' fixture','PASS '+prefix+1+' duplicate')));
  }
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
+ assert.deepEqual(ids(['tests/workshop-batch-fixture.mjs']).sort(),['production-facts','rules']);
+ for(const f of ['tests/dense-building-upgrades.mjs','tests/bakery-upgrade.mjs','tests/smithy-upgrade.mjs'])assert.deepEqual(ids([f]),['rules']);
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
 test('wide depot guard selects native oracle and requires complete receipts',()=>{
