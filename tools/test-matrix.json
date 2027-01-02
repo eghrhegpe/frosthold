@@ -23,6 +23,9 @@
         "package.json",
         "tools/shared-cache.mjs",
         "tools/cpu-budget-exec.mjs",
+        "experiments/staged-growth.mjs",
+        "experiments/stage-1-5-to-8.mjs",
+        "experiments/fixtures/staged-growth-seed11.json",
         "experiments/game-information-audit.mjs",
         "experiments/fixtures/game-information-audit.json",
         "experiments/industry-economics-model.mjs",
@@ -77,6 +80,23 @@
         ]
       },
       "noReuse": true
+    },
+    {
+      "id": "terrain-parity",
+      "seconds": 5,
+      "commands": [
+        [
+          "node",
+          "experiments/f3-production-parity.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "F3 generator parity",
+          "legacy cold save",
+          "explicit 22x22"
+        ]
+      }
     },
     {
       "id": "depot-wide-guard",
@@ -1520,6 +1540,20 @@
   ],
   "rules": [
     {
+      "match": "^experiments/((staged-growth|stage-1-5-to-8)\\.mjs|fixtures/staged-growth-seed11\\.json)$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "growth study syntax and receipt provenance only; run the staged simulation explicitly"
+    },
+    {
+      "match": "^experiments/(f3-production-parity|wilderness-variants)\\.mjs$",
+      "groups": [
+        "terrain-parity"
+      ],
+      "reason": "short F3 and legacy terrain parity"
+    },
+    {
       "match": "^(docs/|README\\.md$|REPORT\\.md$|AGENTS\\.md$)",
       "groups": [],
       "reason": "docs only; no simulation"
@@ -2687,6 +2721,7 @@
     "src/14c-p2-fisher.js",
     "src/15-p2-wellbeing.js",
     "src/16-fields.js",
+    "src/16-irrigation.js",
     "src/16-resource-policy.js",
     "src/17-causal-ledger.js",
     "src/17b-feedback-yearbook.js",

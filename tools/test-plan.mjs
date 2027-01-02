@@ -37,7 +37,16 @@ export function select(files,mode='changed',m=matrix){
  if(mode==='quick'||mode==='full'||mode==='release'){put(m[mode==='quick'?'quick':'full'],'explicit '+mode);if(mode==='release')put(m.release,'release-only actual long/browser gates');}
  else if(mode==='changed'){
   for(const p of files){if(!validPath(p)||(/^src\/[^/]+\.js$/.test(p)&&!m.knownTopLevelSource.includes(p))){unknown.push(String(p));continue;}
-   const matches=m.rules.filter(r=>new RegExp(r.match).test(p));if(!matches.length){unknown.push(p);continue;}
+   const matches=m.rules.filter(r=>new RegExp(r.match).test(p));
+   if(!matches.length){
+    // Explicit impact rules take precedence. A direct registered suite entry
+    // owns its script without requiring a second regex for that path.
+    const owners=/^tests\/.+\.(?:mjs|js|py)$/.test(p)?m.groups.filter(g=>(m.quick.includes(g.id)||m.full.includes(g.id))&&
+     g.commands?.some(([exe,entry])=>entry===p&&['node','python3'].includes(exe))):[];
+    if(owners.length)put(owners.map(g=>g.id),p+': registered test entry point');
+    else unknown.push(p);
+    continue;
+   }
    for(const r of matches){put(r.groups,p+': '+r.reason);if(r.scope==='full')put(m.full,p+': '+r.reason);if(r.conservative)conservative=true;}
   }
   if(unknown.length) {put(m.full,'unmapped/invalid paths: '+unknown.join(', '));put(['browser'],'unmapped path may impact browser');}
@@ -135,6 +144,9 @@ export function resultOK(argv,status,output){
   try{return JSON.stringify(JSON.parse(rows[0][1]))===JSON.stringify(names);}catch{return false;}
  }
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
+ if(argv.includes('experiments/f3-production-parity.mjs')){
+  try{const r=JSON.parse(output);return r.schema==='frosthold-f3-production-parity-v1'&&r.pass===true&&r.results.exactParityWithCalibratedF3===true&&r.results.deterministic===true&&r.results.legacy36.reloadedOriginalGridAndTrees===true&&r.results.default22.legacy22===true;}catch{return false;}
+ }
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
  if(argv.includes('tests/economy-conservation.mjs')){
   const short=!argv.includes('--long-only'),long=!argv.includes('--quick');

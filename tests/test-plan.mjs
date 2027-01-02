@@ -24,6 +24,35 @@ const cases=[
  ['7b4021c',['docs/game-api-and-autonomous.md','tests/snapshot.mjs'],['snapshot']]
 ];
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
+test('registered test entry points and staged research avoid the unknown-path penalty',()=>{
+ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+ for(const g of matrix.groups.filter(g=>matrix.full.includes(g.id)||matrix.quick.includes(g.id)))for(const [exe,p] of g.commands){
+  if(!['node','python3'].includes(exe)||!/^tests\/.+\.(?:mjs|js|py)$/.test(p))continue;
+  assert.deepEqual(select([p]).unknown,[],p+' is already registered as an executable test');
+ }
+ assert.deepEqual(ids(['tests/agriculture-irrigation.mjs']),['fields']);
+ assert.deepEqual(ids(['tests/fixed-farm-option.mjs']),['api']);
+ assert.deepEqual(ids(['tests/workshop-production-utilization.mjs']),['production-facts']);
+ must(['src/16-irrigation.js'],['fields','economy-quick','browser-farm']);
+ assert.deepEqual(select(['src/16-irrigation.js']).unknown,[]);
+ assert.deepEqual(ids(['experiments/f3-production-parity.mjs']),['terrain-parity']);
+ const f3=matrix.groups.find(g=>g.id==='terrain-parity').commands[0];
+ const receipt={schema:'frosthold-f3-production-parity-v1',pass:true,results:{exactParityWithCalibratedF3:true,deterministic:true,legacy36:{reloadedOriginalGridAndTrees:true},default22:{legacy22:true}}};
+ assert.ok(resultOK(f3,0,JSON.stringify(receipt)));
+ assert.ok(!resultOK(f3,0,JSON.stringify({...receipt,pass:false})));
+ for(const script of ['experiments/staged-growth.mjs','experiments/stage-1-5-to-8.mjs']){
+  assert.deepEqual(ids([script]),['selector']);execFileSync(process.execPath,['--check',path.join(root,script)]);
+ }
+ const fixture='experiments/fixtures/staged-growth-seed11.json';
+ assert.deepEqual(ids([fixture]),['selector']);
+ const historical=JSON.parse(fs.readFileSync(path.join(root,fixture),'utf8'));
+ assert.equal(historical.kind,'staged-growth-candidate');
+ assert.match(historical.source,/^[0-9a-f]{40}$/);
+ assert.ok(historical.stages.length&&Array.isArray(historical.actions));
+ for(const p of ['tests/agriculture-irrigation-new.mjs','src/16-irrigation-new.js','experiments/f3-production-parity.mjs.bak']){
+  const s=select([p]);assert.deepEqual(s.unknown,[p]);assert.ok(s.selected.some(g=>g.id==='browser'));assert.ok(s.selected.some(g=>g.id==='core'));
+ }
+});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
  const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
