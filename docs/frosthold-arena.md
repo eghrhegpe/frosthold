@@ -13,7 +13,8 @@ Send one JSON object per stdin line; receive one JSON object per stdout line. Th
 | observe | default compact v2; mode:"legacy" for old Arena projection, mode:"full" for original GameAPI.observe, mode:"detail" for raw plus full explanation |
 | legal | options:{types:["build","clearCells"],sites:false,siteLimit:3} (action types, not building names) |
 | sites | building:"gather",limit:8; world build coordinates and rotation |
-| clearingSites | tool:"fell" / "quarry" / "clearLand",limit:8; grid coordinates and true current mature-wood/stone quote |
+| clearingSites | tool:"fell" / "quarry" / "clearLand",limit:8; grid coordinates and true current mature-wood/stone quote; optional forageImpact:true |
+| clearingQuote | tool:"fell" / "quarry" / "clearLand", cells:[{x,z},…]; exact current batch quote, duplicate or blocked cells not counted |
 | roadPath | from:{x,z},to:{x,z}; real route quote |
 | explain | optional target:{building:"gather"} or {buildingId:2} |
 | execute | action: one documented GameAPI action; use separate advance for time |
@@ -118,3 +119,37 @@ Evidence in experiments/fixtures/arena-observation-v2.json contains measurements
 The short test suite checks gzip/JSON content hashes, exact wire integrity and archived A/B parity without rerunning the year. The original historical fixture is not a balance golden and has not been rewritten.
 
 If a sibling subsequently changes production source, the newest main will (correctly) reject exact execution replay of these historical ledgers. Archive integrity can still be checked by tests/arena.mjs. To reproduce execution at the recorded content, use a separate local checkout of historical main 548f188213d42c739780e2313b61d5fa8dd9cad6 and take ONLY src/62-game-snapshot.js from the published Arena snapshot fix plus the Arena runner/projection/replay files and these fixtures from the published Arena v2 commit. Commit that temporary local source tree (do not push); git rev-parse HEAD:src must equal f32cdf73b71973a09f5e06f07c71c4cd24369d87. Build the HTML, then run the archive verifier against that tree. It additionally checks actual built-HTML and runner/dependency SHA values; expected hashes are in the evidence JSON. No new gameplay behavior is inferred for sibling commits not run in the recorded experiment.
+
+### Clearing quote ecology
+
+Opt-in `clearingSites` ecology and `clearingQuote` use mature-wood yields and
+the current season's actual shared forest quota rules. `wood` is the current
+yield estimate if the order clears, not delivered stock; `treeCount` includes
+saplings, which yield no wood. `forageImpact` measures the union of completed,
+active gatherers' forest ranges (not a sum across huts), so overlapping huts
+and duplicate coordinates are not counted twice. `seasonCapacityLoss` is the
+change to the theoretical current-season quota; `seasonRemainingLoss` also
+honors the shared ledger's existing debits, including for felled trees. Zero
+does not include potential future buildings or project future fruit deliveries.
+
+Batch `clearingQuote` also returns `laborImpact`: remaining units and pure
+work person-seconds for already queued orders versus the quoted addition.
+One unit represents one tree (including a sapling) or one unit of remaining
+surface stone; progress reduces only the current unit. The lower bound uses
+normal happiness and full tools. The current-speed estimate holds current
+happiness/tool coverage fixed, even if the order may later change it. Neither
+number includes walking, unloading, dispatch, waiting or parallelism.
+
+`workers` partitions ready residents into immediate idle, already clearing
+(includes approach), active food production/approach, food hauling, and other.
+`queueExceedsIdleNow` compares unclaimed queued and quoted cells to that idle
+snapshot, not to the future schedule. The stock-only context covers at most 30
+seconds of current-season consumption and assumes no deliveries. Both actual
+food workers displaced and foregone deliveries remain unknown.
+
+In the second Sol seed 11 opening at t19.75, the actual chosen five cells
+had zero current forest-quota loss, yet nine trees meant at least 54 pure
+person-seconds (90 at current speed), one idle worker, and three residents
+making or moving food. With no deliveries, stocks were 1 versus 2.67 needed
+over the next 30 seconds. This explains the contract's separate resource and
+labor fields; it does not infer that a particular harvest or delivery will fail.

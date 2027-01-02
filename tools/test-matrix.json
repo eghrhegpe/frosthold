@@ -148,7 +148,9 @@
         [
           "node",
           "tests/food-forecast.mjs"
-        ]
+        ],
+        ["node","tests/natural-food-outlook.mjs"],
+        ["node","tests/growth-gate-quote.mjs"]
       ],
       "coverage": {"seed":[37],"mode":["real sowing and harvest timing","cross-season starvation","read-only forecast","admission"]}
     },
@@ -449,8 +451,9 @@
     },
     {
       "id": "api",
-      "seconds": 60,
+      "seconds": 63,
       "commands": [
+        ["node","tests/fixed-farm-option.mjs"],
         [
           "node",
           "tests/game-api.mjs"
@@ -466,7 +469,13 @@
         [
           "node",
           "tests/game-api-ai-contracts.mjs"
-        ]
+        ],
+        [
+          "node",
+          "tests/farm-calendar-quote.mjs"
+        ],
+        ["node","tests/clearing-forage-quote.mjs"],
+        ["node","tests/watch-candidate-forecast.mjs"]
       ],
       "coverage": {
         "seed": [
@@ -655,8 +664,9 @@
     },
     {
       "id": "fields",
-      "seconds": 15,
+      "seconds": 27,
       "commands": [
+        ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
           "tests/r10-farm-impl.test.mjs"
@@ -1949,7 +1959,7 @@
       "reason": "actual production slots, committed inventory and shared read-only blockage facts"
     },
     {
-      "match": "^tests/food-forecast\\.mjs$|^src/(12-p2-tools|16-fields|18-food-diagnostic|24-frost|35-hud|45-villager-ai|46-scenario-engine|49-economy|50-world-step|52-lesson-diagnostics|61-game-api)\\.js$",
+      "match": "^tests/(food-forecast|natural-food-outlook|growth-gate-quote)\\.mjs$|^src/(12-p2-tools|16-fields|18-food-diagnostic|24-frost|35-hud|42-harvest|45-villager-ai|46-scenario-engine|49-economy|50-world-step|52-lesson-diagnostics|61-game-api|62-game-snapshot)\\.js$",
       "groups": [
         "food-forecast"
       ],
@@ -2006,7 +2016,7 @@
       "reason": "CLI/search/snapshot experiments"
     },
     {
-      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel)\\.mjs$",
+      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel|farm-calendar-quote|clearing-forage-quote|watch-candidate-forecast)\\.mjs$",
       "groups": [
         "api"
       ],

@@ -4,7 +4,7 @@
 const GAME_API_VERSION=2;
 const GAME_API_DT=0.05;
 const GAME_API_MAX_ADVANCE=3600;
-const GAME_API_WORK_KEYS=['posts','haul','crops','move'];
+const GAME_API_WORK_KEYS=['posts','haul','crops','move','farmReserve'];
 
 function gameApiRound(v,digits=2){
  const p=Math.pow(10,digits);
@@ -314,6 +314,7 @@ function gameApiStateRevision(){
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
+ if(resources.autoFarm)s+='|fixedFarm';
  let h=2166136261>>>0;
  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
  return h.toString(16).padStart(8,'0');
@@ -335,6 +336,31 @@ function gameApiAdvice(){
  }
  return out;
 }
+// Current raid is visible in the HUD. Forecast the remaining route only, using towers that can fire now.
+function gameApiActiveRaid(){
+ if(!raid)return null;
+ const spawn=raidSpawnPoint(),length=Math.hypot(RAID_TARGET_X-spawn.x,RAID_TARGET_Z-spawn.z);
+ const distance=Math.hypot(RAID_TARGET_X-raid.x,RAID_TARGET_Z-raid.z);
+ const traveled=Math.max(0,length-distance);
+ const intervals=[],towerIds=[],currentlyInRange=[];
+ for(const b of buildings){
+  if(!b||b.removed||b.type!=='watch'||b.active===false||b.progress<1)continue;
+  const stats=watchStatsFor(b),coverage=watchPathCoverage(b.x,b.z,stats.range);
+  if(Math.hypot(b.x-raid.x,b.z-raid.z)<=stats.range)currentlyInRange.push(b.id);
+  if(!coverage||coverage.end<=traveled)continue;
+  intervals.push({start:Math.max(0,coverage.start-traveled),end:coverage.end-traveled,dps:stats.dps});
+  towerIds.push(b.id);
+ }
+ const forecast=watchCombinedDamage(intervals,raid.hp);
+ const breachSeconds=Math.max(0,distance-RAID_BREACH_RADIUS)/RAID_WOLF_SPEED;
+ return {basis:'remainingRouteWithOperationalTowers',time:gameApiRound(gameTime,2),
+  x:gameApiRound(raid.x,2),z:gameApiRound(raid.z,2),hp:gameApiRound(Math.max(0,raid.hp),2),maxHp:raid.maxHp,
+  breachSeconds:gameApiRound(breachSeconds,2),projectedDamage:gameApiRound(forecast.totalDamage,2),
+  projectedRemainingHp:gameApiRound(Math.max(0,raid.hp-forecast.totalDamage),2),
+  intercept:forecast.killSec!==null,killSeconds:forecast.killSec===null?null:gameApiRound(forecast.killSec,2),
+  towerIds,currentlyInRange,estimate:'continuous_noFutureConstruction'};
+}
+
 function gameApiObserve(){
  const clearingIndex=indexSiteClearing();
  const pop=villagers.length;
@@ -355,9 +381,10 @@ function gameApiObserve(){
   resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(industrialStockTotal('wood'),2),stone:gameApiRound(industrialStockTotal('stone'),2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(industrialStockTotal('ore'),2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
   wood:{central:gameApiRound(resources.wood,2),constructionReserved:gameApiRound(reservedWood(),2),playerReserved:gameApiRound(woodPolicy.playerReserve(),2),available:gameApiRound(woodPolicy.available(),2)},
   needs:{annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(pop),2),foodCoverageSeconds:Number.isFinite(horizon.seconds)?gameApiRound(horizon.seconds,1):null,
-   foodOutlook:{safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null,nextMaturity:Number.isFinite(outlook.field.eta)?gameApiRound(outlook.field.eta,1):null,nextHarvest:outlook.arrivals.length?gameApiRound(outlook.arrivals[0].harvestEta,1):null,forecastKind:outlook.forecastKind,projectedEndStock:gameApiRound(outlook.projectedEndStock,2),stockOnly:{need:gameApiRound(outlook.stockOnly.need,2),minStock:gameApiRound(outlook.stockOnly.minStock,2),safe:outlook.stockOnly.safe}}},
+   foodOutlook:{safeScope:'stockAndSownHarvestOnly',reserveMin:FOOD_FORECAST.reserveMin,shortStockThreshold:12,safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),naturalTrend:naturalFoodTrend(outlook),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null,nextMaturity:Number.isFinite(outlook.field.eta)?gameApiRound(outlook.field.eta,1):null,nextHarvest:outlook.arrivals.length?gameApiRound(outlook.arrivals[0].harvestEta,1):null,forecastKind:outlook.forecastKind,projectedEndStock:gameApiRound(outlook.projectedEndStock,2),stockOnly:{need:gameApiRound(outlook.stockOnly.need,2),minStock:gameApiRound(outlook.stockOnly.minStock,2),safe:outlook.stockOnly.safe}}},
   firewood:{global:gameApiRound(resources.firewood||0,2),housingStock:gameApiRound(fuelStock,2),winterTarget:gameApiRound(fuelTarget,2),coverage:fuelTarget>0?gameApiRound(fuelStock/fuelTarget,3):1,shortfall:gameApiRound(Math.max(0,fuelTarget-fuelStock),2)},
   tools,
+  activeRaid:gameApiActiveRaid(),
   wildlife:wildlifeSummary(),
   frost:{...p2.frost.quote(),hitAt:p2.frost.config.hitAt,loss:p2.frost.config.loss},
   storage,
@@ -498,7 +525,7 @@ function gameApiLegalActions(options={}){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
  }
  if(want('setWorkOption'))for(const key of GAME_API_WORK_KEYS){
-  if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key],allowed:true,reasons:[]});
+  actions.push({type:'setWorkOption',key,current:gameApiWorkOption(key),allowed:true,reasons:[]});
  }
  if(want('coverFrost')){
   const frost=p2.frost.quote();
@@ -507,8 +534,12 @@ function gameApiLegalActions(options={}){
  if(want('advance'))actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,revision:gameApiStateRevision(),time:gameApiRound(gameTime,2),actions};
 }
+function gameApiWorkOption(key){return key==='farmReserve'?!!resources.autoFarm:!!workOptions[key]}
 function gameApiSetWorkOption(key,enabled){
- if(!workOptions||!['posts','haul','crops','move'].includes(key))return {ok:false,error:'不支持的工作开关'};
+ if(key==='farmReserve'){
+  setFarmReserve(enabled);
+  return {ok:true,result:{key,enabled:gameApiWorkOption(key)}};
+ }
  workOptions[key]=!!enabled;
  if(key==='posts')for(const v of villagers)v.post=workOptions.posts&&onProduction(v)&&v.job.type==='lumber'&&!v.farmPost?v.job:null;
  if(key==='crops')for(const b of buildings)if(isField(b))syncBeds(b);
@@ -769,7 +800,7 @@ function gameApiExecute(action){
  }
  if(type==='setWorkOption'){
   const key=action.key;
-  if(typeof key!=='string'||!GAME_API_WORK_KEYS.includes(key)||!workOptions||!(key in workOptions))return gameApiFail('不支持的工作开关','badArguments');
+  if(typeof key!=='string'||!GAME_API_WORK_KEYS.includes(key))return gameApiFail('不支持的工作开关','badArguments');
   if(typeof action.enabled!=='boolean')return gameApiFail('setWorkOption 需要布尔值 enabled','badArguments');
   const r=gameApiSetWorkOption(key,action.enabled);
   if(r.ok)refreshHUD();
@@ -811,25 +842,123 @@ function gameApiExecute(action){
   return {ok:true,result:{x:action.x,z:action.z,refund,...(refundStone?{stone:true,refundStone}:{}),...(job.upgrade?{upgrade:true}:{})}};
  }
  if(type==='clearCells'){
-  const tool=action.tool;
-  if(!['quarry','fell','clearLand'].includes(tool))return gameApiFail('clearCells 的 tool 须为 quarry、fell 或 clearLand','badArguments');
-  if(!Array.isArray(action.cells)||action.cells.length===0)return gameApiFail('clearCells 需要非空的 cells 数组','badArguments');
-  if(action.cells.length>GAME_API_MAX_BUILD_AREA_CELLS)return gameApiFail(`clearCells 单次最多 ${GAME_API_MAX_BUILD_AREA_CELLS} 格`,'badArguments');
-  const tiles=[];
-  for(const c of action.cells){
-   if(!c||typeof c!=='object'||!Number.isInteger(c.x)||!Number.isInteger(c.z)||c.x<0||c.x>=GRID_W||c.z<0||c.z>=GRID_H)
-    return gameApiFail('clearCells 的 cells 需要地图内整数坐标 x z','badArguments');
-   const t=grid[c.z*GRID_W+c.x];
-   if(!t)return gameApiFail('clearCells 坐标没有对应地块','badArguments');
-   tiles.push(t);
-  }
-  const {jobs}=clearingQuote(tiles,tool);
+  const request=gameApiClearRequest(action.tool,action.cells);
+  if(!request.ok)return request;
+  const {tool,jobs}=request;
   if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
   for(const job of jobs.values())queueClearJob(job);
   refreshHUD();
   return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
+}
+function gameApiClearRequest(tool,cells){
+  if(!['quarry','fell','clearLand'].includes(tool))return gameApiFail('clearCells 的 tool 须为 quarry、fell 或 clearLand','badArguments');
+  if(!Array.isArray(cells)||cells.length===0)return gameApiFail('clearCells 需要非空的 cells 数组','badArguments');
+  if(cells.length>GAME_API_MAX_BUILD_AREA_CELLS)return gameApiFail(`clearCells 单次最多 ${GAME_API_MAX_BUILD_AREA_CELLS} 格`,'badArguments');
+  const tiles=[];
+  for(const c of cells){
+   if(!c||typeof c!=='object'||!Number.isInteger(c.x)||!Number.isInteger(c.z)||c.x<0||c.x>=GRID_W||c.z<0||c.z>=GRID_H)
+    return gameApiFail('clearCells 的 cells 需要地图内整数坐标 x z','badArguments');
+   const t=grid[c.z*GRID_W+c.x];
+   if(!t)return gameApiFail('clearCells 坐标没有对应地块','badArguments');
+   tiles.push(t);
+  }
+ return {ok:true,tool,...clearingQuote(tiles,tool)};
+}
+// A single shared pool: union the operative gathering ranges by cell and
+// tree ID, then measure only touched cells. Quota parts keep all previous
+// seasonal debits, including debit records from trees this quote removes.
+function gameApiClearingForageIndex(){
+ const cells=new Map(),used=forageCurrentUsed();
+ for(const b of buildings){
+  if(b.removed||b.type!=='gather'||b.progress<1||b.active===false)continue;
+  for(const id of forageRangeIds(b)){
+   const cell=treePositions[id].cell;
+   if(!cells.has(cell))cells.set(cell,{ids:new Set(),huts:new Set()});
+   cells.get(cell).ids.add(id);cells.get(cell).huts.add(b.id);
+  }
+ }
+ return {cells,used};
+}
+function gameApiClearingForageImpact(jobs,index){
+ const policy=foragePolicy(),ids=[],after=[],huts=new Set();
+ let capacity=0,afterCapacity=0,affectedCells=0;
+ for(const job of jobs){
+  if(!job.trees?.length)continue;
+  const cell=index.cells.get(job.key);if(!cell)continue;
+  const cut=new Set(job.trees),keep=[...cell.ids].filter(id=>!cut.has(id));
+  if(keep.length===cell.ids.size)continue;
+  affectedCells++;
+  for(const id of cell.huts)huts.add(id);
+  for(const id of cell.ids)ids.push(id);
+  after.push(...keep);
+  capacity+=Math.min(cell.ids.size*policy.perTreeSeasonYield,policy.perCellSeasonYield);
+  afterCapacity+=Math.min(keep.length*policy.perTreeSeasonYield,policy.perCellSeasonYield);
+ }
+ const remaining=x=>forageQuotaParts(x,index.used).reduce((sum,p)=>sum+p.amount,0);
+ const remainingNow=ids.length?remaining(ids):0,remainingAfter=after.length?remaining(after):0;
+ return {scope:'activeCompletedGatherers',basis:'currentSeasonQuotaNotDelivery',affectedCells,
+  buildingIds:[...huts].sort((a,b)=>a-b),seasonCapacityLoss:gameApiRound(Math.max(0,capacity-afterCapacity),4),
+  seasonRemainingLoss:gameApiRound(Math.max(0,remainingNow-remainingAfter),4)};
+}
+function gameApiClearingJobInfo(j){
+ return {x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)};
+}
+// Independent excavation uses one normalized operation per tree (including
+// saplings) or surface stone. q.progress belongs only to the current unit.
+function gameApiClearingWork(jobs){
+ let cells=0,units=0,remaining=0,claimedCells=0;
+ for(const q of jobs){
+  if(!q?.t)continue;
+  const n=q.trees?.length??(q.t.type==='rock'?surfaceRockRemaining(q.t):0);
+  if(n<=0)continue;
+  cells++;units+=n;remaining+=n-Math.max(0,Math.min(1,q.progress||0));
+  if(q.worker)claimedCells++;
+ }
+ return {cells,units,remainingWorkUnits:gameApiRound(remaining,4),claimedCells,
+  // Full-tools normal-happiness lower bound, and conditional current-state
+  // direct work only. Neither is wall time or a labor reservation.
+  minimumWorkPersonSeconds:gameApiRound(remaining*P2_NORMAL_WORK_INTERVAL,4),
+  atCurrentSpeedPersonSeconds:gameApiRound(remaining*toolSpeedWorkInterval(null),4)};
+}
+function gameApiClearingLaborImpact(jobs){
+ const queued=gameApiClearingWork(excavations),additional=gameApiClearingWork(jobs);
+ const workers={ready:0,idleNow:0,clearing:0,foodProductionOrTravel:0,foodLogistics:0,other:0};
+ const foodBuildings=new Set(),foods=new Set(['food','hunter','rawGrain','flour']);
+ for(const v of villagers){
+  if(!readyWorker(v))continue;
+  workers.ready++;
+  if(v.state==='toRock'||v.state==='workingRock'){workers.clearing++;continue}
+  const job=v.job;
+  if(job&&(v.state==='toWork'||v.state==='working')&&(isField(job)||['gather','fisher','hunter','mill','bakery'].includes(job.type))){
+   workers.foodProductionOrTravel++;foodBuildings.add(job.id);continue;
+  }
+  const lot=carryingLot(v);
+  if(foods.has(lot?.kind)||foods.has(v.state==='return'?v.carry:null)){workers.foodLogistics++;continue}
+  if(v.state==='idle'){workers.idleNow++;continue}
+  workers.other++;
+ }
+ // Short stock-only context: no income, weather or raid predictions, and no
+ // estimate of the change to consumption or delivery caused by an order.
+ const rate=villagers.length*(seasonIndex===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+ const seconds=Math.min(30,Math.max(0,FARM_SEASON_SECONDS-seasonTime));
+ const stock=Math.max(0,resources.food||0),need=rate*seconds;
+ const queuePressure=queued.cells-queued.claimedCells+additional.cells>workers.idleNow;
+ return {basis:'currentSnapshotNotDispatchForecast',queued,additional,workers,
+  foodProductionBuildingIds:[...foodBuildings].sort((a,b)=>a-b),
+  queueExceedsIdleNow:queuePressure,
+  displacedFoodWorkers:null,
+  stockOnly:{horizonSeconds:gameApiRound(seconds,2),food:gameApiRound(stock),consumption:gameApiRound(need),balance:gameApiRound(stock-need),
+   status:rate<=0||seconds<=0?'notApplicable':stock<need-1e-8?'shortIfNoDeliveries':'sufficientIfNoDeliveries'},
+  projectedFoodLoss:null};
+}
+function gameApiClearingQuote(tool,cells){
+ const q=gameApiClearRequest(tool,cells);if(!q.ok)return q;
+ const jobs=[...q.jobs.values()],index=gameApiClearingForageIndex();
+ return {ok:true,tool,requestedCells:cells.length,quotedCells:jobs.length,wood:q.wood,stone:q.stone,
+  forageImpact:gameApiClearingForageImpact(jobs,index),laborImpact:gameApiClearingLaborImpact(jobs),cells:jobs.map(j=>({...gameApiClearingJobInfo(j),
+   treeCount:j.trees?.length||0,forageImpact:gameApiClearingForageImpact([j],index)}))};
 }
 function gameApiClearingCount(tool='quarry'){
  if(!['quarry','fell','clearLand'].includes(tool))return 0;
@@ -845,23 +974,54 @@ function gameApiRoadPath(from,to,opts={}){
  return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
   upgrades:q.upgrades.map(t=>[t.x,t.z]),upgradeCount:q.upgrades.length,wood:q.wood,...(q.stone?{stone:q.stone}:{}),bridges:q.bridges,waiting:q.waiting.size};
 }
-function gameApiClearingSites(tool='quarry',limit=5){
+function gameApiClearingSites(tool='quarry',limit=5,options=null){
  if(!['quarry','fell','clearLand'].includes(tool))return [];
  const n=Math.max(0,Math.min(64,Math.floor(Number(limit)||5)));
  if(!n)return [];
- const tiles=grid.filter(t=>t&&!t.build&&!t.road&&!t.roadSite&&t.type!=='water'&&(t.type==='rock'||forestLand(t)))
-  .sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)||a.z-b.z||a.x-b.x);
- const out=[];
- for(const t of tiles){
-  const {jobs}=clearingQuote([t],tool);
-  const job=jobs.values().next().value;
-  if(!job)continue;
-  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:clearingJobWood(job)});
-  if(out.length>=n)break;
- }
- return out;
+ const {jobs}=clearingQuote(grid,tool);
+ const ranked=[...jobs.values()].sort((a,b)=>Math.hypot(a.t.wx,a.t.wz)-Math.hypot(b.t.wx,b.t.wz)||a.t.z-b.t.z||a.t.x-b.t.x).slice(0,n);
+ const index=options?.forageImpact===true?gameApiClearingForageIndex():null;
+ return ranked.map(j=>({...gameApiClearingJobInfo(j),...(index?{treeCount:j.trees?.length||0,forageImpact:gameApiClearingForageImpact([j],index)}:{})}));
+}
+function gameApiWatchForecast(x,z,existingWatches){
+ const f=watchInterceptForecast(x,z,'wooden',existingWatches);
+ return {...f,raidEnabled:!!SCENARIO.environment.events.raids,
+  existingWatchCount:existingWatches.length,
+  route:{spawn:raidSpawnPoint(),target:{x:RAID_TARGET_X,z:RAID_TARGET_Z},
+   breachRadius:RAID_BREACH_RADIUS,wolfHp:RAID_WOLF_HP,wolfSpeed:RAID_WOLF_SPEED},
+  basis:'freshRaidAfterCompletion'};
+}
+// On-demand; no extra harvest scan in the simulation tick or default observe.
+// Natural growth first advances a timer, then attempts a separate admission.
+// A quotation is not a prediction of when a new resident will actually arrive.
+function gameApiGrowthQuote(){
+ if(p2.peopleEnabled?.())return {mode:'family',status:growthBlockReason(),natural:null,note:'此世界按家庭规则增长，不使用普通自然增长计时器。'};
+ if(SCENARIO.policies.immigration.mode!=='growth')return {mode:'nonNatural',status:{code:'modeDisabled',text:'此场景不运行普通自然增长计时器。'},natural:null};
+ const current=growthBlockReason(),pop=villagers.length,food=resources.food??0;
+ const rnd=x=>gameApiRound(x,4),room=popCap()-pop;
+ const n=pop+1,cost=GROWTH_FOOD_RESERVE,after=food-cost,floor=admissionCashFloor(n);
+ const out=foodOutlook(Math.max(0,after),n,true),need=cost+out.requiredOpening;
+ const natural=naturalFoodTrend(foodOutlook());
+ const stage=naturalGrowthStatus(),plan=admissionPlan(1),next=stage==='ready'?(plan.count?'ready':'admission'):stage;
+ return {mode:'natural',status:current,request:1,firstGate:next,timerEligible:stage==='ready',
+  admissionPossibleNow:plan.count===1,guaranteedGrowth:false,
+  housing:{population:pop,capacity:popCap(),spare:Math.max(0,room),passes:room>0},
+  health:{current:rnd(resources.health??P2_WELLBEING_INIT),minimum:P2_HEALTH_GROWTH_MIN,passes:p2.wellbeing.allowsGrowth()},
+  timerStock:{current:rnd(food),minimum:NATURAL_GROWTH_MIN_FOOD,shortfall:rnd(Math.max(0,NATURAL_GROWTH_MIN_FOOD-food)),passes:food>=NATURAL_GROWTH_MIN_FOOD},
+  settlement:{cost,afterPayment:rnd(after),minimumAfterPayment:rnd(floor),minimumBeforePayment:rnd(cost+floor),
+   shortfall:rnd(Math.max(0,cost+floor-food)),passes:after>=floor-1e-7},
+  forecast:{populationAfter:n,horizonSeconds:rnd(out.horizon),consumption:rnd(out.stockOnly.need),
+   expectedHarvest:rnd(out.expectedEdible),criticalInSeconds:rnd(out.criticalIn),minimumStock:rnd(out.minStock),
+   requiredBeforePaymentExclusive:rnd(need),reserveEpsilon:FOOD_FORECAST.reserveMin,
+   shortfallToBoundary:rnd(Math.max(0,need-food)),passes:out.safe,
+   counts:'stockAndDatedSownHarvest',countsNaturalTrend:false},
+  currentSettlementTrend:{population:pop,status:natural.status,horizonSeconds:natural.horizonSeconds,
+   estimatedNaturalDelivery:natural.estimatedNewDelivery,conditionalEndBalance:natural.conditionalEndBalance,
+   changesAdmission:false,extrapolateBeyondWindow:false},
+  note:'各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。'};
 }
 function gameApiExplain(target){
+ if(target?.topic==='growth')return {ok:true,time:gameApiRound(gameTime,2),growth:gameApiGrowthQuote()};
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
   const b=gameApiBuilding(target.buildingId);
   if(!b)return {ok:false,error:'建筑不存在'};
@@ -875,6 +1035,7 @@ function gameApiExplain(target){
    }
   }
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
+  if(isField(b)&&b.progress<1)building.farmCalendar=plotCalendarQuote({type:b.type,work:building.work,locationKnown:true,progress:b.progress,cropId:fieldCropId(b)});
   const detail=siteFacts(b,building.production,building.exteriorAccess);
   building.diagnosis=detail[4];
   return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:detail[3]||''};
@@ -887,12 +1048,23 @@ function gameApiExplain(target){
   const at=positioned?{type,x:target.x,z:target.z,rot:target.rot??0}:null;
   const footprint=at?footprintCells(type,at.x,at.z,at.rot):null;
   const spatial=footprint?.length&&footprint.every(Boolean)?{placementBlockReason:placeBlockReason(type,at.x,at.z,at.rot),constructionExteriorAccess:siteExteriorAccess(at,true),gatheringImpact:siteForageImpact(new Set(footprint)),accessFacts:typeof buildingAccessFacts==='function'?buildingAccessFacts(at,'*'):null}:{};
+  if(isField({type}))spatial.farmCalendar=plotCalendarQuote({type,
+   locationKnown:!!at,placementBlocked:!st.hasLegalSite||!!at&&(!footprint?.length||!footprint.every(Boolean)||!!spatial.placementBlockReason)
+  });
+  const sites=!st.disabled?gameApiSites(type,3):[];
+  if(type==='watch'){
+   spatial.activeRaid=gameApiActiveRaid();
+   const existingWatches=buildings.filter(b=>b&&!b.removed&&b.type==='watch'&&b.progress>=1&&b.active!==false);
+   if(at)spatial.watchForecast=footprint?.length&&footprint.every(Boolean)&&!spatial.placementBlockReason?
+    gameApiWatchForecast(at.x,at.z,existingWatches):null;
+   else spatial.watchCandidates=sites.map(([x,z,rot])=>({x,z,rot,watchForecast:gameApiWatchForecast(x,z,existingWatches)}));
+  }
   if(at&&type==='lumber'&&footprint.every(Boolean)){
    const foot=new Set(footprint),c=forestryCandidates(at,{footprint:foot,cut:true,plant:true});
    spatial.forestry={matureTrees:treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(at,id)&&!foot.has(grid[p.cell])?1:0),0),cutCandidates:c.cut.length,plantCandidates:c.plant.length,eligibleCuts:null};
   }
   return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,hasAccessDef:typeof buildingAccessHasDef==='function'?buildingAccessHasDef(type):false,cost:{...def.cost},funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
-   siteCount:st.siteCount,siteCountExact:true,sites:!st.disabled?gameApiSites(type,3):[],...spatial,
+   siteCount:st.siteCount,siteCountExact:true,sites,...spatial,
    ...(type==='gather'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    ...(type==='hunter'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
@@ -911,7 +1083,11 @@ function gameApiExplainFromObservation(o){
  if(typeof depotSealedNow==='function'&&depotSealedNow())issues.push({code:'depot_sealed',severity:'high',text:'中央堆场被围死：没有任何可走的交付格，搬运工走不到堆场、全村的货都送不进去（拆掉堵住堆场周围通道的建筑，至少留一格可走）'});
  if(o.population.growthBlock.code!=='ready')issues.push({code:'growth_'+o.population.growthBlock.code,severity:'info',text:o.population.growthBlock.text});
  if(o.resources.food<20)issues.push({code:'food_low',severity:'warning',text:`口粮 ${o.resources.food}，低于 20 警戒线`});
- if(!o.needs.foodOutlook.safe)issues.push({code:'food_outlook_unsafe',severity:'high',text:`按预计收获与搬运，预测期内可能断粮（预测最低 ${o.needs.foodOutlook.minStock}）`});
+ if(!o.needs.foodOutlook.safe){
+  const f=o.needs.foodOutlook,n=f.naturalTrend;
+  const msg=n?.known?`；按近期实际入库和本季剩余额度，未来 ${n.horizonSeconds} 秒约再到 ${n.estimatedNewDelivery} 粮（非保证，不含狼袭）`:'；尚无足够采渔入库样本';
+  issues.push({code:'food_outlook_unsafe',severity:n?.known&&n.stockOnlyBalance>0?'warning':'high',text:`仅按现有库存与已播作物，${f.horizon} 秒保守展望可能断粮${msg}`});
+ }
  if(o.firewood.shortfall>1e-6)issues.push({code:'firewood_shortfall',severity:(o.seasonIndex===3?'high':'warning'),text:`木柴 ${o.firewood.housingStock}，冬季覆盖目标 ${o.firewood.winterTarget}，差 ${o.firewood.shortfall}`});
  if(o.tools.posts>0&&o.tools.stock<o.tools.posts)issues.push({code:'tool_shortage',severity:'warning',text:`工具库存 ${o.tools.stock} 低于计划岗位 ${o.tools.posts}，备货覆盖 ${Math.round(o.tools.planCoverage*100)}%`});
  if(o.tools.actualUsers>0&&o.tools.actualCoverage<1)issues.push({code:'tool_execution_shortage',severity:'warning',text:`当前使用工具的已派工居民 ${o.tools.actualUsers} 人，执行覆盖 ${Math.round(o.tools.actualCoverage*100)}%，工具倍率 ${o.tools.actualMult}`});
@@ -965,7 +1141,8 @@ const GameAPI={
  revision(){return gameApiStateRevision()},
  roadPath(from,to,opts){return gameApiRoadPath(from,to,opts)},
  traffic(){return gameApiTraffic()},
- clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},
+ clearingSites(tool='quarry',limit=5,options=null){return gameApiClearingSites(tool,limit,options)},
+ clearingQuote(tool,cells){return gameApiClearingQuote(tool,cells)},
  tutorial:{
   get enabled(){return typeof tutorialEnabled==='function'?tutorialEnabled():true;},
   setEnabled(on){return typeof tutorialSetEnabled==='function'?tutorialSetEnabled(on):false;},

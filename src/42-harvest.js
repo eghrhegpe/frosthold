@@ -132,6 +132,10 @@ function finishLot(v){
  if(key==='food'){
   gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
   deliveries.food=(deliveries.food||0)+gain;
+  // Attribute only the edible amount actually deposited, never a drop, reservation or transfer.
+  if(gain>0&&(l.source==='gather'||l.source==='fisher')){
+   const bucket=ledger.at(-1)?.naturalReceipts;if(bucket)bucket[l.source]+=gain;
+  }
  }
  else if(key==='flour'){
   gain=p2.flour.add(Math.min(gain,l.reserved??gain),l.store,l);

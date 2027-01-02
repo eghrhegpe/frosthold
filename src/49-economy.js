@@ -121,7 +121,7 @@ function sampleEconomy(){
  const last=ledger.at(-1);
  if(last&&gameTime-last.time<.99999)return;
  // Samples are historical values, not references to live nested resources (foodTypes, eventLog, etc.).
- ledger.push({time:gameTime,stock:gameSnapshotClone(resources),received:gameSnapshotClone(deliveries)});
+ ledger.push({time:gameTime,stock:gameSnapshotClone(resources),received:gameSnapshotClone(deliveries),naturalReceipts:{gather:0,fisher:0}});
  if(ledger.length>61)ledger.shift();
 }
 function readyWorker(v){return !(v.readyAt>gameTime)&&p2.peopleCanWork(v)}
@@ -211,13 +211,17 @@ p2.jobs.mill={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN
 p2.jobs.hall={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN_PROCESS.handCycle),batch:GRAIN_PROCESS.handBatch};
 p2.pages.productionTypes.push('mill');
 p2.pages.productionDesc.mill=`每批最多加工 ${GRAIN_PROCESS.waterBatch} 原粮，产出等量面粉（不可直接食用，供面包房烘焙）；基础周期 ${GRAIN_PROCESS.waterCycle} 秒，工具只缩短工时（满工具 ${GRAIN_PROCESS.waterCycle} 秒、零工具约 ${(GRAIN_PROCESS.waterCycle/P2_NO_TOOL_MULT).toFixed(2)} 秒），每批计 1 点磨损。`;
-function toggleReserve(){
- resources.autoFarm=!resources.autoFarm;
+function setFarmReserve(enabled){
+ if(resources.autoFarm===enabled)return;
+ resources.autoFarm=enabled;
  if(resources.autoFarm){
   for(const v of villagers)if(isField(v.job)&&['toWork','working'].includes(v.state))v.farmPost=v.job;
  }
  reconcileFarmCrews();
- save();renderPage();
+}
+// Compatibility for existing UI fixtures: the real player action is shared with the CLI.
+function toggleReserve(){
+ return toggleWorkOption('farmReserve')&&renderPage();
 }
 function roleOf(b){return isField(b)?'farm':b.type}
 function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')}

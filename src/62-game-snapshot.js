@@ -64,7 +64,7 @@ function gameSnapshotCaptureRuntime(){
   timers:{
    handmillPlan:{nextAt:handmillPlan.nextAt,target:handmillPlan.target,last:handmillPlan.last?gameSnapshotClone(handmillPlan.last):null},
    groundLotSeq:Number.isFinite(groundLotSeq)?groundLotSeq:0,
-   economyLedger:ledger.map(s=>({time:s.time,stock:{...s.stock},received:{...s.received}})),
+   economyLedger:ledger.map(s=>({time:s.time,stock:{...s.stock},received:{...s.received},...(s.naturalReceipts?{naturalReceipts:{...s.naturalReceipts}}:{})})),
    peopleStats:{enrolled:peopleStats.enrolled||0,graduated:peopleStats.graduated||0,dropout:peopleStats.dropout||0},
    ybFbWasActive:Object.keys(ybFbWasActive||{}).filter(k=>ybFbWasActive[k]),
    ybFbFired:[...ybFbFired].sort(),

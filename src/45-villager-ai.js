@@ -465,6 +465,17 @@ function productionCandidates(region){
   return out;
  });
 }
+function productionRoleCounts(){
+ return memoDispatchRead('productionRoleCounts',()=>{
+  const roles=new Map(),counts=new Map();
+  for(const w of villagers)if(onProduction(w)){
+   const key=roleOf(w.job),group=w.job.region;
+   if(group)counts.set(group,(counts.get(group)||0)+1);
+   roles.set(key,(roles.get(key)||0)+1);
+  }
+  return {roles,counts};
+ });
+}
 function productionQueue(v,skip=null,region=null){
  return withDispatchReadCache(()=>productionQueueImpl(v,skip,region));
 }
@@ -476,15 +487,7 @@ function productionQueueImpl(v,skip,region){
  let roleSnapshot=null;
  const loadCounts=()=>{
   if(roleSnapshot)return;
-  roleSnapshot=memoDispatchRead('productionRoleCounts',()=>{
-   const roles=new Map(),counts=new Map();
-   for(const w of villagers)if(onProduction(w)){
-    const key=roleOf(w.job),group=w.job.region;
-    if(group)counts.set(group,(counts.get(group)||0)+1);
-    roles.set(key,(roles.get(key)||0)+1);
-   }
-   return {roles,counts};
-  });
+  roleSnapshot=productionRoleCounts();
  };
  for(const c of candidates){
   const b=c.b,key=c.key;
@@ -963,8 +966,14 @@ function chooseIdleTask(v,board){
  const factsEnabled=!(p2.idleTaskFacts?.isDisabled?.());
  recruit(v,board);
  if(v.post&&(!factsEnabled||!idleProductionRegionEmpty([v.post]))&&assignProduction(v,[v.post],false,tried))return 'production';
- // Keep a burst of construction orders from consuming the entire autumn harvest window.
- if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&(!factsEnabled||!idleProductionRegionEmpty(board.fields))&&assignProduction(v,board.fields,false,tried))return 'field';
+ // At an idle handoff, start one seasonal field job before repeatable public work can starve
+ // every plot. This is not a reserved post: caps, fallow, paths, and bed claims still apply.
+ // Keep the existing broader autumn recall ahead of an active building queue.
+ if(!v.post&&!resources.autoFarm&&board.fields.length&&(seasonIndex===0||seasonIndex===2)
+    &&(roleCaps.farm??Infinity)>0
+    &&(!factsEnabled||!idleProductionRegionEmpty(board.fields))
+    &&((seasonIndex===2&&board.sites.length)||!productionRoleCounts().roles.get('farm'))
+    &&assignProduction(v,board.fields,false,tried))return 'field';
  const queue=resources.autoFarm&&v.farmPost?farmerTasks:workerTasks;
  for(const key of queue){
   if(v.post&&key==='production')continue;
@@ -1162,7 +1171,7 @@ function stepVillagersImpl(dt){
    }
    else if(work.canConstruct){
     const phase=Math.floor(b.progress*3);
-    b.stage='building';b.progress=Math.min(1,b.progress+dt*((b.type==='plot'||b.frontierCamp) ? .3 : .035));updateBuildingConstructionVisual(b);
+    b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? PLOT_CONSTRUCTION_RATE : b.frontierCamp ? .3 : BUILDING_CONSTRUCTION_RATE));updateBuildingConstructionVisual(b);
     if(workOptions.move&&b.progress<1&&Math.floor(b.progress*3)>phase)shiftStation(v);
     if(b.progress>=1){invalidateWalkConnectivity('buildingComplete');if(b.type==='plot')rebuildPlots();if(b.type==='hall')reassignDisplacedHomes(villagers.filter(v=>!v.homeHouseKey));b.stage='complete';b.mesh.scale.y=1;if(b.site){world.remove(b.site);b.site=null}b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';invalidateDispatchRoleCounts();markDispatchDirty('buildingComplete');message(isField(b)?'农田建造完成，可在春季播种。':b.type==='house'?(lesson?'民居已完工，夏末可接纳居民。':'民居建造完成，新居民即将入住！'):'建筑施工完成！');refreshHUD()}
    }

@@ -12,6 +12,7 @@ Locks:
   S26.5 legacy save without yearbookShownYear aligns to current year and does not backfill a modal.
   S26.6 tools blocker clears -> one 「目标达成…工具」 status message; firewood never toasts.
   S26.7 no page errors.
+  S26.8 attached challenge archives the year without a free-mode overlay.
 """
 from audit import check, open_game, launch
 
@@ -156,3 +157,24 @@ def scenario(pw, url):
     check("S26.7 no page errors across reloads",
           len(errs) == 0 and len(errs2) == 0 and len(errs3) == 0 and len(errs4) == 0,
           (errs + errs2 + errs3 + errs4)[:4])
+
+    # ---- S26.8 challenge uses its own archive, not the free-mode overlay -----------------------
+    page5 = ctx.new_page()
+    page5.add_init_script("localStorage.clear()")
+    page5.goto(url + '?first30', wait_until='load', timeout=60000)
+    page5.wait_for_function("window.__frost && window.__frost.challengeActive", timeout=20000)
+    crossed = page5.evaluate(r"""() => {
+      const F = window.__frost;
+      F.gameSpeed = 0;
+      F.seasonIndex = 3; F.seasonTime = 89.5;
+      F.fast(2, 0.05);
+      return {active: F.challengeActive, marker: F.resources.yearbookShownYear,
+              archived: F.lesson.years.map(a => a.year)};
+    }""")
+    check("S26.8 attached challenge archives year 1 without a free-mode overlay",
+          crossed["active"] and crossed["marker"] == 2 and crossed["archived"] == [1]
+          and not _modal(page5)["shown"], crossed)
+    page5.locator('[data-lesson="tab:book"]').first.click()
+    check("S26.8b challenge yearbook is still available on demand",
+          "第 1 年" in page5.locator('#pageContent').inner_text(), {})
+    page5.close()

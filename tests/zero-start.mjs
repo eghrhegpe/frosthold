@@ -16,6 +16,15 @@ for(const seed of [719,11,37])check('fresh '+seed+' true zero stocks, five resid
  assert.deepEqual(stock.grid.map(t=>t.rockInitial),modern.grid.map(t=>t.rockInitial));assert.ok(modern.grid.frontierLayoutPlan.conservativeAnnual>=60);
  assert.ok(sim.save());const cold=bootGame(seed,{nativeRaw:sim.savedRaw});assert.equal(cold.sim.frontierVersion,1);assert.equal(cold.sim.buildings[0].progress,0);assert.equal(cold.sim.villagers.length,5);assert.ok(Object.values(cold.api.observe().resources).every(n=>n===0));
 });
+check('challenge public metadata matches a strict fresh world without supplying stock',()=>{
+ const {api}=bootGame(11,{challenge:true,tutorial:false});
+ assert.equal(api.challenge.active,true);
+ assert.deepEqual(Object.keys(api.challenge.spec.initial).sort(),['firewood','food','ore','stone','tools','wood']);
+ for(const [kind,value] of Object.entries(api.challenge.spec.initial)){
+  assert.equal(value,0);
+  assert.equal(api.observe().resources[kind],value);
+ }
+});
 const fresh=bootGame(719);assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
 function loadWith(patch){let d=JSON.parse(JSON.stringify(raw));patch(d.resources);return bootGame(719,{nativeRaw:JSON.stringify(d)});}
 check('old save explicit positive inventory preserved',()=>{

@@ -171,7 +171,7 @@ p2.onStep(function(){
         ybFbShownYear=year;
         try{if(typeof save==='function')save();}catch(_){}
         // 五年挑战/教学关卡有自己的年账与暂停节奏，不叠加自由模式的年度回顾遮罩。
-        if(SCENARIO.features.yearbook)ybFbShowYearbook(completedYear);
+        if(SCENARIO.features.yearbook&&!lesson)ybFbShowYearbook(completedYear);
       }
     }
     if(gameTime-ybFbLastCheck>=0.5){

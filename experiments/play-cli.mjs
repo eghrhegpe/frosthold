@@ -29,7 +29,8 @@ function usage(exitCode = 1) {
   observe                          完整 GameAPI.observe()（库存/产能/风险/建筑）
   legal [--sites=N]                列出当前合法动作（含锁定、材料缺口、选址）
   explain                          解释当前经营风险与各建筑阻塞
-  explain build <type>             解释某建筑类型的解锁/成本/选址/效果
+  explain build <type> [x z rot]   解释建筑报价；可指定格位和朝向
+  explain growth                   解释自然增长下一位居民的门槛与缺口
   explain building <id>            解释某座建筑的状态与阻塞原因
 
 真实玩家动作（与浏览器同规则、同扣料）:
@@ -46,7 +47,7 @@ function usage(exitCode = 1) {
   fieldauto <id>                   农田岗位恢复按面积自动分配
   forest <id> <cut|plant> <on|off> 开关护林小屋采伐/种植
   species <id> <oak|pine>          设置护林小屋补种树种
-  work <posts|haul|crops|move> <on|off> 切换作业开关
+  work <posts|haul|crops|move|farmReserve> <on|off> 切换作业开关
   step <秒> / advance <秒>         推进模拟时间（0.05s 的整数倍，单次最多 3600 秒）
 
 状态管理:
@@ -127,7 +128,16 @@ if (cmd === 'fork') {
   console.log(JSON.stringify({ ok: true, legal: api.legalActions({ sites: limit > 0, siteLimit: limit }) }, null, 2));
 } else if (cmd === 'explain') {
   let target = undefined;
-  if (cmdArgs[0] === 'build') target = { building: cmdArgs[1] };
+  if (cmdArgs[0] === 'build') {
+    target = { building: cmdArgs[1] };
+    if (cmdArgs.length > 2) {
+      const [x, z, rot = 0] = cmdArgs.slice(2).map(Number);
+      if (![x, z, rot].every(Number.isInteger) || rot < 0 || rot > 3 || cmdArgs.length > 5)
+        throw new Error('explain build 请输入有效格位 x z [rot]');
+      Object.assign(target, {x, z, rot});
+    }
+  }
+  else if (cmdArgs[0] === 'growth') target = { topic:'growth' };
   else if (cmdArgs[0] === 'building') target = { buildingId: Number(cmdArgs[1]) };
   else if (cmdArgs[0]) target = { building: cmdArgs[0] };
   const r = api.explain(target);

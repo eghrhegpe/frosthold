@@ -44,6 +44,12 @@
 
 单栋 `blockers[].code` 中，`clearing`、`waitingDelivery`、`waitingWorker` 表示正常等待，`paused` 表示玩家控制。全村 `explain().issues` 省略这些工地状态。出现 `building_materials` 时，单栋 `materials` 阻塞项的 `shortfall` 给出当前缺口，已扣除其他工地的预留与玩家保留量。可检查供木与预留设置。工地许可只表示当前阶段允许发起工作，实际执行还取决于库存、工人、路径和站位。优先级影响调度顺序。取料时重新检查许可和可出库量，抵达工地及施工时复验许可。
 
+#### 新田农时预报价
+
+`GameAPI.explain({building:'plot',x,z,rot}).building.farmCalendar`（坐标可省略）（农田用 building: farm）及未完工耕地/农田的建筑详情返回春播倒计时、下个春季、整栋施工、每畦播种最佳工时下界及全田播收最低人秒（3×3 农田目前真实机制为两畦）、按现有可工作居民及工具计算的播种工时。普通 CLI 可用 `explain build plot [x z rot]`，Arena 可用相同目标的 `explain` 请求。实际完工 ETA 为未知；工时下界不包括清障、材料交付、通勤和派工，现有工地状态与材料单列。
+
+`tooLateEvenInBestCase` 表示施工加播种工时下界已耗尽春播窗口；`springClosed` 表示不在春季；`possibleNotGuaranteed` 不保证派工、完工、出粮或入库。预计首收时间只是基于作物日历和最佳收割工时的最早下界；秋季窗口不保证抗霜冻或入库。
+
 #### 世界事实与恢复
 
 - 保存建筑身份与占地、启停和优先级、施工进度、障碍顺序与进度、独立任务地格与进度、木材需求及送达量、在途量和库存。撤销未完工建筑退回已送达和在途木材，独立清障保留。下单已消耗的石料适用原有规则。
@@ -103,6 +109,8 @@ node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 每模拟秒采样一次建筑状态，另按真实 dt 累计派到该楼的生产、赴岗和绑定来料运输人秒。前者是**状态样本数**，后者是**人秒**；多人同时上工时工时可以大于窗口长度。只有窗口内真实产出事件所关联的批次 ID 才可将成品外运归到生产楼；窗口开始前的批次和未派工居民仍为未知。赴岗生产、绑定来料、可追溯成品外运三组人秒互斥。产出键和全村交付账本鍵可能不同（面包/口粮、tool/tools），不可相减宣称物料守恒。未观测理论产能和全量外运工时为 null。未知原因保留原始编码，没有观察证据返回 `known:false` 而非 0% 利用率。每次诊断在恢复的副本上观察，并对拍无观察器的原生快照；不在 HUD、正常游戏或 Arena 默认回合中采集数据。
 
 例：`node tests/production-utilization.mjs` 从 seed 11 开局，玩家合法建造、清树和派工。对比采集小屋正常工作/达到停产量及劈柴场缺料/再获木材，不把“生产能力提升”当作实测增产。
+
+固定农职与职业人数上限不同：`work farmReserve on|off` 对应 `setWorkOption` 的布尔开关；通过 `legalActions({types:['setWorkOption']})` 查询实际状态。设置不改变全局农职上限、农田人数或休耕安排。
 
 支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / buildarea <type> <x1> <z1> <x2> <z2> [rot] / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / fieldauto / forest / species / work / step / advance / spots / fork / history / reset`。`buildarea` 对应 `buildArea`（矩形范围按 z 外层、x 内层生成 cells）；`fieldauto` 与 `species` 分别对应 `setFieldAuto` 和 `setForestSpecies`，与浏览器检查面板共用同一 GameAPI 动作。错误命令返回非零退出码且不写入动作账本。
 
@@ -213,3 +221,11 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 但无结算记录的旧档）不会追溯减产，下个秋季自动执行正式机制；
 既有早霜记录、覆盖状态、损失与库存保持。新档使用 `resources.frost.rulesVersion`，
 不再有实验开关。这不是长期平衡验证。
+
+### 狼群在途观察
+
+`observe().activeRaid` 对齐游戏界面当前可见的狼群；无袭击时为 null，Arena 紧凑观察省略该字段。它给出当前位置、剩余生命、约多少模拟秒后破门、当前射界中的防御塔，以及从当前位置沿剩余路线估算的伤害与是否足够拦截。时长与伤害是连续模型近似，实际破门和射击以原生 tick 为准。不预测尚未完成的建筑、未来升级或塔的未来启停。
+
+查询哨塔建造报价时，`building.activeRaid` 与当前观察相同；原有 `watchForecast.basis=freshRaidAfterCompletion` 回答的是建成之后从地图西边发起的**另一轮**袭击。两者不可替代，也不能将一座在建塔算进在途防御。
+
+严格零库存 seed 11 真实 Arena 第二局的动作账本按原模拟重放：第三波狼 530.05 秒生效，#7 塔于 552.35 秒完成并开火，555.20 秒突破，致损 4.3 粮。原版逐 tick 只读采样显示，总计 58 次、每次 0.075 伤害（4.35/16），因此并非“建成塔未伤到狼”或“新一轮站位预测必错”。本轮只读公开查询在 553 秒返回狼 14.95 HP、约 2.14 秒到达破门圈、预计剩 11.74 HP，并且查询前后原生快照一致。

@@ -1,0 +1,167 @@
+{
+  "auditedOn": {
+    "head": "ce620b5d99925d2a4665717dd21f5b0827e99414",
+    "srcTree": "6c63e2ab869cbde1e09c906673d22c25ba4bbda2",
+    "builtHtmlSha256": "d872a8afd70ee79768e43f4954a34b6c999dbc67c9f93ee2d2f9c8dc77eb6ca8",
+    "runnerSha256": "e631be5a125e348a754ba3b7dfbfede5dbbe8afb4a796eb709b63ae0bcc391f3",
+    "dependencies": {
+      "arena-observation.mjs": "695832ee6ec8b45a8bec11724eb72006e229c30d588412426e4264e0a6f774ac",
+      "game-api.mjs": "c72e938d9d9bce8666d79b6461a19d814c6450d2e019530f4d4aba4dc6aa68a5",
+      "play-session.mjs": "a72c41ad97e22085c7761e9e59f5f4f504a6d6ad6456edc595c5f57c07c1137e",
+      "labor-ledger.mjs": "206744316b594f6e3c75f62082af996ad91565130f17ee6d8e15f305e2e049dc"
+    },
+    "node": "24.24.0"
+  },
+  "results": [
+    {
+      "playedOn": "eccf998dd931e1d771fc3b151e5a56c50b1e6d7e",
+      "seed": 11,
+      "simTime": 720,
+      "requests": 34,
+      "inputCheckpoint": "69829a1e359d523f0a84a4e65fd6e85c58d362c1af7e9b0b094cd76ab6eb36ed",
+      "population": 5,
+      "cap": 5,
+      "health": 84.7,
+      "food": 39.02,
+      "readOnly": true,
+      "restoredObservedEconomyMatches": true,
+      "quote": {
+        "mode": "natural",
+        "status": {
+          "code": "housing",
+          "gate": "beds",
+          "text": "住房已满：5/5，完工新民居后才能继续增长。"
+        },
+        "request": 1,
+        "firstGate": "housing",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 5,
+          "spare": 0,
+          "passes": false
+        },
+        "health": {
+          "current": 84.7165,
+          "minimum": 50,
+          "passes": true
+        },
+        "timerStock": {
+          "current": 39.0178,
+          "minimum": 20,
+          "shortfall": 0,
+          "passes": true
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": 29.0178,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 0,
+          "passes": true
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 18.9822,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "insufficientWindow",
+          "horizonSeconds": 0,
+          "estimatedNaturalDelivery": null,
+          "conditionalEndBalance": null,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      }
+    },
+    {
+      "playedOn": "067fd87379d20545f81729613646392bdc28027e",
+      "seed": 11,
+      "simTime": 720,
+      "requests": 39,
+      "inputCheckpoint": "b0174a856b18d7a625bcea0c4b6159d23b96487bacd795316b64cc8b5dfd7dd8",
+      "population": 5,
+      "cap": 8,
+      "health": 84.7,
+      "food": 11.52,
+      "readOnly": true,
+      "restoredObservedEconomyMatches": true,
+      "quote": {
+        "mode": "natural",
+        "status": {
+          "code": "food",
+          "gate": "currentStock",
+          "text": "存粮不足：当前 11，自然增长至少需要 20 食物。"
+        },
+        "request": 1,
+        "firstGate": "food",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 8,
+          "spare": 3,
+          "passes": true
+        },
+        "health": {
+          "current": 84.6612,
+          "minimum": 50,
+          "passes": true
+        },
+        "timerStock": {
+          "current": 11.5156,
+          "minimum": 20,
+          "shortfall": 8.4844,
+          "passes": false
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": 1.5156,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 10.4844,
+          "passes": false
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 46.4844,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "conditionalIncome",
+          "horizonSeconds": 60,
+          "estimatedNaturalDelivery": 13,
+          "conditionalEndBalance": 19.18,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      }
+    }
+  ]
+}
