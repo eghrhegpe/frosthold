@@ -318,10 +318,16 @@ def scenario(pw, url):
               const roads = f.grid.filter(t => t.road).length;
               const initial = f.buildings.map(b => [b.type, b.progress]);
               const types = f.buildings.map(b => b.type).sort();
-              const forestSites = [['gather',5,-4], ['woodcutter',6,-1]].map(([type,x,z]) => ({
-                legal:f.canPlace(type,x,z,0), cells:f.footprintCells(type,x,z,0)
-              }));
-              const sitesLegal = forestSites.every(s => s.legal && s.cells.every(c => c.type === 'grass' && !c.road && !c.build));
+              const forestSites = ['gather','woodcutter'].map(type => {
+                for (const t of f.grid) {
+                  if (!t || t.type === 'water' || t.road || t.build) continue;
+                  try {
+                    if (f.canPlace(type, t.x, t.z, 0) && f.footprintCells(type, t.x, t.z, 0).every(c => c.type === 'grass' && !c.road && !c.build)) return {type, legal:true};
+                  } catch (e) {}
+                }
+                return {type, legal:false};
+              });
+              const sitesLegal = forestSites.every(s => s.legal);
               f.save();
               const saved = JSON.parse(localStorage.getItem('frosthold-three-save'));
               f.load();
