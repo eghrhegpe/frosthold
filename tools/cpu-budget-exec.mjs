@@ -38,9 +38,18 @@ try{
 const waitMs=hold.waitMs;
 writeMeta({requested,weight:hold.weight,slots:hold.slots,waitMs,execMs:null,status:null});
 const heartbeatMs=Math.max(1000,Number(process.env.FROSTHOLD_CPU_HEARTBEAT_MS)||15000);
-const heartbeat=setInterval(()=>{try{hold.heartbeat();}catch{}},heartbeatMs);
-if(heartbeat.unref)heartbeat.unref();
+let child=null,leaseLost=false;
 const execStarted=performance.now();
+const heartbeat=setInterval(()=>{
+  try{
+    if(hold.heartbeat()===false&&!leaseLost){
+      leaseLost=true;
+      console.error('CPU LEASE LOST: slot lock token changed; stopping child');
+      if(child)try{child.kill('SIGTERM');}catch{}
+    }
+  }catch{}
+},heartbeatMs);
+if(heartbeat.unref)heartbeat.unref();
 let settled=false;
 function finish(status,spawnError=null){
   if(settled)return;settled=true;
@@ -48,11 +57,11 @@ function finish(status,spawnError=null){
   const execMs=Math.round(performance.now()-execStarted);
   try{hold.release();}catch{}
   if(spawnError)console.error(String(spawnError));
-  writeMeta({requested,weight:hold.weight,slots:hold.slots,waitMs,execMs,status,...(spawnError?{error:String(spawnError?.message||spawnError)}:{})});
+  writeMeta({requested,weight:hold.weight,slots:hold.slots,waitMs,execMs,status,...(leaseLost?{leaseLost:true}:{}),...(spawnError?{error:String(spawnError?.message||spawnError)}:{})});
   process.exit(status);
 }
 try{
-  const child=spawn(argv[0],argv.slice(1),{stdio:'inherit',env:process.env});
+  child=spawn(argv[0],argv.slice(1),{stdio:'inherit',env:process.env});
   child.on('error',err=>finish(1,err));
   child.on('close',(code,signal)=>finish(code??(signal?1:1)));
 }catch(e){

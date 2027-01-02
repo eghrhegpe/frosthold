@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {acquireCpuBudget,acquireCpuBudgetSync,cpuBudgetInfo} from '../tools/shared-cache.mjs';
+import {acquireCpuBudget,acquireCpuBudgetSync,cpuBudgetInfo,tryAcquireLock,lockInfo} from '../tools/shared-cache.mjs';
 import {atomicWriteJson} from '../tools/shared-cache.mjs';
 import {executeGroupWithCache} from '../tools/test-plan.mjs';
 
@@ -132,6 +132,47 @@ fs.writeFileSync(ackDir+'/done.'+id+'.'+round,'1');}`;
   assert.equal(err.code,'CPU_BUDGET_TIMEOUT');assert.ok(err.waitMs>=100);
   assert.equal(err.holders.length,1);assert.equal(err.holders[0].lock.hostMatches,false);assert.equal(err.holders[0].lock.alive,null);assert.equal(err.holders[0].lock.stale,false);
   fs.unlinkSync(slotFile);
+ });
+ await test('old holder stale token read cannot unlink a replacement lock (release serializes with reaper)',async()=>{
+  const dir=path.join(tmp,'toctou-release');fs.mkdirSync(dir,{recursive:true});
+  const lockFile=path.join(dir,'x.lock');
+  const old=tryAcquireLock(lockFile);assert.ok(old);
+  const replacement={...old.payload,token:'new-holder-token',startedAt:new Date().toISOString()};
+  fs.writeFileSync(lockFile,JSON.stringify(replacement));
+  const realRead=fs.readFileSync;
+  let injected=false;
+  fs.readFileSync=function(file,...args){
+   if(String(file)===lockFile&&!injected){injected=true;return JSON.stringify(old.payload);}
+   return realRead.call(this,file,...args);
+  };
+  try{old.release();}finally{fs.readFileSync=realRead;}
+  assert.equal(injected,true,'must simulate the stale token read before replacement');
+  const cur=lockInfo(lockFile);
+  assert.ok(cur&&cur.token==='new-holder-token','old holder must not unlink a replacement lock');
+  fs.unlinkSync(lockFile);
+ });
+ await test('paused old holder heartbeat/release leave the new foreign-host lease untouched and report ownership loss',async()=>{
+  process.env.FROSTHOLD_CPU_BUDGET='1';
+  const slotDir=path.join(tmp,'cpu','slots');fs.mkdirSync(slotDir,{recursive:true});
+  for(const name of fs.readdirSync(slotDir))fs.unlinkSync(path.join(slotDir,name));
+  const slotFile=path.join(slotDir,'slot-0.lock');
+  const old=acquireCpuBudgetSync(1,{cwd:tmp,pollMs:10,timeoutMs:300});
+  const oldLock=lockInfo(slotFile);assert.ok(oldLock&&oldLock.token);
+  // Simulate the old holder having paused long enough to look like a dead foreign host.
+  const stale=new Date(Date.now()-2*60*60*1000);
+  const stalePayload={...oldLock,host:'paused-old-sandbox',startedAt:stale.toISOString()};
+  fs.writeFileSync(slotFile,JSON.stringify(stalePayload));fs.utimesSync(slotFile,stale,stale);
+  const fresh=acquireCpuBudgetSync(1,{cwd:tmp,pollMs:10,timeoutMs:500});
+  const before=lockInfo(slotFile);assert.ok(before&&before.token!==oldLock.token);
+  const pinned=new Date(Date.now()-5000);fs.utimesSync(slotFile,pinned,pinned);
+  const mtimeBefore=fs.statSync(slotFile).mtimeMs;
+  assert.equal(old.heartbeat(),false,'old holder must detect lost token ownership');
+  assert.equal(lockInfo(slotFile)?.token,before.token);
+  assert.equal(fs.statSync(slotFile).mtimeMs,mtimeBefore,'old heartbeat must not refresh the new lease');
+  old.release();
+  assert.equal(lockInfo(slotFile)?.token,before.token,'old release must not delete the new lease');
+  fresh.release();
+  assert.equal(lockInfo(slotFile),null,'new holder still releases its own lock');
  });
  console.log('CPU BUDGET CONTRACTS '+passed+'/'+passed+' passed');
 }finally{

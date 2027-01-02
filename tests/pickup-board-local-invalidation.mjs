@@ -10,8 +10,8 @@ function check(name, fn) {
   catch (e) { console.error('FAIL', name, '-', e?.stack || e); failures.push(name); process.exitCode = 1; }
 }
 
-function fresh(seed = 20270102, workers = 3) {
-  const h = bootGame(seed, { tutorial: false });
+function fresh(seed = 20270102, workers = 3, options = {}) {
+  const h = bootGame(seed, { tutorial: false, ...options });
   const sim = h.sim;
   sim.buildings.length = 0;
   sim.groundLots.length = 0;
@@ -299,6 +299,45 @@ check('拓扑开放：道路/连通性失效不写批次也必须使旧失败缓
   assert.equal(first, false, '批次被水格封住时不可达');
   assert.equal(second, true, '打通一格后同一作用域内必须重新可行');
   return { first, second };
+});
+
+check('工位占用释放：同一 dispatch 作用域推进工位纪元并重建交付可行性缓存键', () => {
+  const probe = `globalThis.__experimentProbe={epoch:()=>workStationStateEpoch,foodPickupApproachAvailable,depotGeometry,walkable};`;
+  const { sim } = fresh(20270102, 2, { experimentPatch: probe });
+  const p = sim.experimentProbe;
+  addGranary(sim, 5, 5);
+  const lot = { id: 9230, kind: 'food', foodKind: 'protein', amount: 1, x: 1.5, z: 0.5, since: 90 };
+  sim.groundLots.push(lot);
+  sim.markDispatchDirty('station-occupancy-test-lot');
+  const tile = p.depotGeometry().ring.map(k => sim.grid[k]).find(t => t && p.walkable(t.x, t.z));
+  assert.ok(tile, '需要可走的堆场环位');
+  const v = sim.villagers[0];
+  assert.ok(sim.sendVillager(v, tile.wx, tile.wz, 'toWork', null, [{ x: tile.wx, z: tile.wz }]), '居民停靠到堆场工位');
+  const epochBefore = p.epoch();
+  let first, second, third, epochAfter, missesBefore, missesAfter;
+  sim.p2.dispatchCache.resetStats();
+  sim.withTickDispatchCache(() => {
+    first = p.foodPickupApproachAvailable(lot);
+    second = p.foodPickupApproachAvailable(lot);
+    missesBefore = JSON.parse(JSON.stringify(sim.p2.dispatchCache.stats().memoMissByKey));
+    assert.ok(sim.sendVillager(v, 0.5, 0.5, 'idle', null, [{ x: 0.5, z: 0.5 }]), '居民离开工位');
+    epochAfter = p.epoch();
+    third = p.foodPickupApproachAvailable(lot);
+    missesAfter = JSON.parse(JSON.stringify(sim.p2.dispatchCache.stats().memoMissByKey));
+  });
+  assert.equal(first, true, '当前共享兜底站位仍允许交付');
+  assert.equal(second, true);
+  assert.equal(third, true);
+  assert.equal(epochAfter, epochBefore + 1, '离开工位必须推进 workStationStateEpoch');
+  const prefix = 'foodPickupApproach:' + lot.id + ':';
+  const beforeKeys = Object.keys(missesBefore).filter(k => k.startsWith(prefix));
+  const afterKeys = Object.keys(missesAfter).filter(k => k.startsWith(prefix));
+  assert.equal(beforeKeys.length, 1, '同一工位纪元只计算一次');
+  assert.equal(missesBefore[prefix + epochBefore], 1);
+  assert.equal(afterKeys.length, 2, '工位纪元变化后必须使用新缓存键重新计算');
+  assert.equal(missesAfter[prefix + epochAfter], 1);
+  // 说明：stockpileApproach 的共享回退站位不检查 freeStation，因此单靠工位占用
+  // 不会把可行性变成 false；本测试锁定工位变化确实使缓存键失效这一真实契约。
 });
 
 if (failures.length) {

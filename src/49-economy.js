@@ -448,11 +448,13 @@ function stockReached(b,facts=null,query=null){
  const key=siteStockKey(b.type);
  if(key==null)return false;
  const stored=resources[key]??0;
- let stock=stored,target=b.stopAt??null,basis='stored',reached=false;
+ let stock=stored,target=b.stopAt??null,basis='stored',reached=false,physical=null;
  if(b.type==='woodcutter'&&b.stopAt==null){
   const hp=heatingProductionFacts(firewoodProcessingReserve());
   stock=hp.supply;target=hp.target;basis='heatingSupply';
   reached=stock+1e-9>=target;
+  // 物理取暖木柴（中央+在住住宅本地/在途）仅作显示/解释；停产比较仍用逐屋封顶后的有效保障。
+  physical=typeof firewoodHousingStock==='function'?firewoodHousingStock():stored;
  }else if(b.type==='stonePit'){
   // No automatic cap: a zero-stock start must be able to mine.
   if(target==null&&!facts)return false;
@@ -469,7 +471,7 @@ function stockReached(b,facts=null,query=null){
   }
  }else reached=b.stopAt!=null&&resources[key]>=target;
  if(facts)Object.assign(facts,{key,stored,stock,target,basis,reached,automatic:b.stopAt==null,
-  cutOnly:b.type==='lumber'&&forestOptions(b).plant});
+  ...(physical!=null?{physical}:{}),cutOnly:b.type==='lumber'&&forestOptions(b).plant});
  return reached;
 }
 function productionStockStopped(b,facts=null,query=null){
@@ -512,12 +514,14 @@ function jobLimit(b,facts=null,query=null){
  }
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
-const productionStopBasis={stored:'已入库存量',heatingSupply:'取暖池及待入库木柴',committedStone:'中央、堆场及待入库石料',committedOre:'可用及承诺矿石',committedTools:'库存及待入库工具'};
+const productionStopBasis={stored:'已入库存量',heatingSupply:'有效供热保障',committedStone:'中央、堆场及待入库石料',committedOre:'可用及承诺矿石',committedTools:'库存及待入库工具'};
 const productionNumber=n=>Number((Number(n)||0).toFixed(2));
 function productionStopText(stop){
  if(stop?.target==null)return '';
  const basis=productionStopBasis[stop.basis]||'停产计量';
- return basis+' '+productionNumber(stop.stock)+' / '+productionNumber(stop.target)+(stop.basis!=='stored'?' · 中央 '+productionNumber(stop.stored):'')+
+ return basis+' '+productionNumber(stop.stock)+' / '+productionNumber(stop.target)+
+  (stop.basis==='stored'?'':' · 中央 '+productionNumber(stop.stored))+
+  (stop.basis==='heatingSupply'&&stop.physical!=null?' · 物理木柴 '+productionNumber(stop.physical):'')+
   (stop.reached?(stop.cutOnly?' · 已达采伐线，仍可补种':' · 已达停产线'):'');
 }
 function productionInputFacts(b){

@@ -30,12 +30,28 @@ function world(seed,options={}){
   assert.equal(p.buildingInfo(wc).state,x.reason.label);
  });
  fell([[11,5],[12,5],[13,5]]);h.act({type:'setPriority',buildingId:id,priority:3});h.adv(60);
- check('PF3 stock reached supersedes empty buffer and uses actual coverage pool',()=>{
-  const e=api.explain({buildingId:id}),x=e.building.production;
-  assert.equal(api.observe().firewood.global,2);assert.equal(x.stop.stock,8);assert.ok(Math.abs(x.stop.target-5.4)<1e-8);
-  assert.equal(x.reason.code,'stockReached');assert.ok(!e.blockers.some(r=>r.code==='missingInput'||r.code==='inputDelivery'));
+ check('PF3 stock reached separates physical stock, effective heat supply and stop basis',()=>{
+  const e=api.explain({buildingId:id}),x=e.building.production,o=api.observe();
+  assert.equal(o.firewood.global,2);
+  assert.equal(o.firewood.housingStock,8); // physical: central 2 + occupied home local 6
+  assert.equal(x.stop.basis,'heatingSupply');
+  assert.equal(x.stop.physical,8); // physical heating stock (display/explanation only)
+  assert.equal(x.stop.stored,2); // central depot
+  assert.ok(Math.abs(x.stop.stock-5.4)<1e-8,'stop metric is per-home capped effective supply');
+  assert.ok(Math.abs(x.stop.target-5.4)<1e-8,'stop target is effective heat demand (+ processing reserve)');
+  assert.equal(x.reason.code,'stockReached');
+  assert.match(x.reason.text,/有效供热保障 5\.4 \/ 5\.4/);
+  assert.match(x.reason.text,/物理木柴 8/);
+  assert.ok(!e.blockers.some(r=>r.code==='missingInput'||r.code==='inputDelivery'));
   assert.equal(p.buildingInfo(wc).state,x.reason.label);
-  const tile=p.siteStatTiles(wc)[0];assert.equal(tile.value,'8');assert.match(tile.sub,/中央 2/);
+  const tiles=p.siteStatTiles(wc);
+  assert.equal(tiles[0].label,'木柴库存');
+  assert.equal(tiles[0].value,'8');
+  assert.match(tiles[0].sub,/中央 2/);
+  assert.match(tiles[0].sub,/有效供热保障 5\.4/);
+  assert.equal(tiles[1].label,'停产线');
+  assert.match(tiles[1].value,/自动 5\.4/);
+  assert.equal(tiles[1].sub,'有效供热保障');
  });
 }
 {

@@ -33,7 +33,8 @@ function siteBaseFacts(b,facts){
   const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b);
   return ['🏭',n(total)+'/'+cap,'工业堆场',(buildingDefs.warehouse.desc||'')+` 占用：木 ${n(industrialWarehouseStored(b,'wood'))}(途 ${n(byRes.wood)}) · 石 ${n(industrialWarehouseStored(b,'stone'))}(途 ${n(byRes.stone)}) · 矿 ${n(industrialWarehouseStored(b,'ore'))}(途 ${n(byRes.ore)})。在途预留 ${n(reserved)} · 剩余 ${n(room)}${room<=1e-9?'（已满）':''}。`];
  }
- const key=siteStockKey(t),stock=facts?.stop?productionNumber(facts.stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
+ const key=siteStockKey(t),stop=facts?.stop;
+ const stock=stop?productionNumber(stop.basis==='heatingSupply'&&stop.physical!=null?stop.physical:stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
  if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}
  let info='';
  if(t==='lumber'){
@@ -149,14 +150,19 @@ function siteStatTiles(b){
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},
    {label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];
  }
- const key=siteStockKey(t),facts=productionFacts(b),stop=facts?.stop,stock=stop?productionNumber(stop.stock):n(resources[key]||0);
+ const key=siteStockKey(t),facts=productionFacts(b),stop=facts?.stop;
+ const heatingStop=stop?.basis==='heatingSupply';
+ const stock=stop?productionNumber(heatingStop&&stop.physical!=null?stop.physical:stop.stock):n(resources[key]||0);
  if(key&&def){
   const label={food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key]||'库存';
   const productive=p2.isProductive(t),crew=productive?primaryCrew(b).length:null,limit=b.staffLimit??maxJobs(b);
   const stopSub=stop?.target==null?'不限':(productionStopBasis[stop.basis]||'达到后暂停');
   const s=stop?.stoneSupply;
-  const stockSub=s?'已入库可用 '+productionNumber(s.publicAvailable)+' · 待入库 '+productionNumber(s.pending):stop?.basis&&stop.basis!=='stored'?'中央 '+productionNumber(stop.stored)+(stop.reached?' · 已达停产线':''):stop?.reached?'已达停产线':'全村';
-  const tiles=[{label:label+(stop?.basis&&stop.basis!=='stored'?'停产计量':'库存'),value:String(stock),sub:stockSub},
+  const stockSub=s?'已入库可用 '+productionNumber(s.publicAvailable)+' · 待入库 '+productionNumber(s.pending):
+   heatingStop?'中央 '+productionNumber(stop.stored)+' · 有效供热保障 '+productionNumber(stop.stock)+(stop.reached?' · 已达停产线':''):
+   stop?.basis&&stop.basis!=='stored'?'中央 '+productionNumber(stop.stored)+(stop.reached?' · 已达停产线':''):stop?.reached?'已达停产线':'全村';
+  const stockLabel=heatingStop?'木柴库存':label+(stop?.basis&&stop.basis!=='stored'?'停产计量':'库存');
+  const tiles=[{label:stockLabel,value:String(stock),sub:stockSub},
    {label:'停产线',value:stop?.target==null?'不限':(stop.automatic?'自动 ':'')+productionNumber(stop.target),sub:stopSub}];
   if(productive)tiles.push({label:'在岗 / 设定',value:crew+'/'+limit,sub:(facts?.reason?.label||facts?.activity||'')+' · 当前需求 '+(facts?.limit??0)});
   else tiles.push({label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z});

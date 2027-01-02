@@ -106,6 +106,39 @@ function lockAgeMs(lockPath){
   try{return Math.max(0,Date.now()-fs.statSync(lockPath).mtimeMs);}catch{return 0;}
 }
 
+// Holder-side release/refresh must serialize with stale-lock reaping. Otherwise
+// an old holder that pauses after its token check can unlink a new holder's
+// replacement lock, or refresh a new holder's lease without owning it.
+function removeOwnedLock(lockPath, token){
+  for(let attempt=0;attempt<100;attempt++){
+    const cur=lockInfo(lockPath);
+    if(!cur||cur.token!==token)return true;
+    let resolved=false;
+    const ok=withReapLock(lockPath,()=>{
+      const again=lockInfo(lockPath);
+      if(!again||again.token!==token){resolved=true;return true;}
+      try{fs.unlinkSync(lockPath);resolved=true;return true;}catch{return false;}
+    });
+    if(ok&&resolved)return true;
+    const after=lockInfo(lockPath);
+    if(!after||after.token!==token)return true;
+    sleepSync(5);
+  }
+  return false;
+}
+function refreshOwnedLock(lockPath, token){
+  const cur=lockInfo(lockPath);
+  if(!cur||cur.token!==token)return false;
+  let owned=true;
+  withReapLock(lockPath,()=>{
+    const again=lockInfo(lockPath);
+    if(!again||again.token!==token){owned=false;return false;}
+    try{const now=new Date();fs.utimesSync(lockPath,now,now);}catch{}
+    return true;
+  });
+  return owned;
+}
+
 // Try once to take an exclusive advisory filesystem lock. A lock whose holder
 // PID is gone is reclaimed (the holder process may have crashed mid-run); a
 // lock from another (possibly dead sandbox) host is reclaimed once its
@@ -121,10 +154,7 @@ export function tryAcquireLock(lockPath,{meta={}}={}){
       let released=false;
       const release=()=>{
         if(released)return;released=true;
-        try{
-          const cur=lockInfo(lockPath);
-          if(cur&&cur.token===token)fs.unlinkSync(lockPath);
-        }catch{}
+        try{removeOwnedLock(lockPath,token);}catch{}
       };
       return {token,payload,lockPath,release};
     }catch(e){
@@ -233,7 +263,13 @@ export async function acquireCpuBudget(weight=1,{cwd=process.cwd(),timeoutMs=30*
   };
   const decorate=held=>{
     const lockPaths=held.map(l=>l.lockPath);
-    const heartbeat=()=>{for(const p of lockPaths){try{const now=new Date();fs.utimesSync(p,now,now);}catch{}}};
+    const heartbeat=()=>{
+      let allOwned=true;
+      for(const l of held){
+        try{if(!refreshOwnedLock(l.lockPath,l.token))allOwned=false;}catch{allOwned=false;}
+      }
+      return allOwned;
+    };
     let released=false;
     const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
     return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release,lockPaths,heartbeat};
@@ -269,7 +305,13 @@ export function acquireCpuBudgetSync(weight=1,{cwd=process.cwd(),timeoutMs=30*60
   };
   const decorate=held=>{
     const lockPaths=held.map(l=>l.lockPath);
-    const heartbeat=()=>{for(const p of lockPaths){try{const now=new Date();fs.utimesSync(p,now,now);}catch{}}};
+    const heartbeat=()=>{
+      let allOwned=true;
+      for(const l of held){
+        try{if(!refreshOwnedLock(l.lockPath,l.token))allOwned=false;}catch{allOwned=false;}
+      }
+      return allOwned;
+    };
     let released=false;
     const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
     return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release,lockPaths,heartbeat};
