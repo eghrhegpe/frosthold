@@ -310,7 +310,7 @@ def scenario(pw, url):
             assert p.inner_text('[data-quick="crops"] small') == '关'
             p.click('#navPages [data-page="build"]')
             assert not p.locator('[data-quick="rotate"]').count()
-            row = p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-inspect]')
+            row = p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-production-detail]')
             if not row.is_visible():
                 p.locator('#toolMore').evaluate('e=>e.click()')
             row.wait_for(state='visible', timeout=5000)
