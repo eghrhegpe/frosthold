@@ -42,7 +42,7 @@ function drawRangeMarkers(cloud,points){
 }
 function showWorkRange(x,z){
  const mine=mode==='mine',lumber=mode==='lumber',watch=mode==='watch';
- const radius=watch?watchStatsFor('wooden').range:mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
+ const radius=watch?watchStatsFor('wooden').range:mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:mode==='gather'?FOREST_FOOD_RADIUS:mode==='hunter'?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
