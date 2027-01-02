@@ -664,12 +664,16 @@
     },
     {
       "id": "fields",
-      "seconds": 27,
+      "seconds": 32,
       "commands": [
         ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
           "tests/r10-farm-impl.test.mjs"
+        ],
+        [
+          "node",
+          "tests/agriculture-irrigation.mjs"
         ],
         [
           "node",
@@ -680,6 +684,7 @@
       "coverage": {
         "mode": [
           "crop/window/job limits",
+          "well coverage / summer irrigation / batch binding",
           "core field scenarios"
         ]
       }

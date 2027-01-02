@@ -47,7 +47,7 @@ Object.assign(p2.jobs,{
  gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
  lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
-const FORESTRY_RADIUS=4.8;
+const FORESTRY_RADIUS=15;
 // 默认采伐与补种都开：先砍完成熟树，再补种树桩与空地，树苗 6 季后重新可砍。存档里的
 // forestCut/forestPlant=false 仍按玩家选择关闭（旧档 forestMode 由 60-persistence-loop 迁移）。
 function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant!==false}}
@@ -287,19 +287,19 @@ function forestTreeAllowedInPlan(treeId,exclude,reserved,cache){
  }
  return covered;
 }
-// The quota plan only uses cut candidates. An approach can pass its own
-// freshly scanned candidates; the quota plan updates only token/clock fields.
+// The plan only uses cut candidates. An approach can pass its own freshly
+// scanned candidates. Real trees, reserve trees, claims, tasks and labor are
+// the limits; no automatic cut-token gate.
 function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
  const options=forestOptions(b),raw=candidates??forestryCandidates(b,{cut:true,plant:false});
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
- const tokens=raw.cut.length?(readOnly?forestCutTokensPreview(b):forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature))):0;
  const reserved=forestReservedIds(exclude),allowedCuts=new Set();
  if(p2.forestry?.stats)p2.forestry.stats.plans++;
  // All candidates in one plan share the same reservation and forest state.
  // The count map is deliberately ephemeral: a later plan may see new claims,
  // felled trees, planted trees, or changed hut options, even in the same tick.
- if(tokens>=1){
+ if(raw.cut.length){
   if(p2.forestry.spatialCoverage!==false){
    if(p2.forestry?.stats)p2.forestry.stats.spatialPlans++;
    const coverage=new Map();
@@ -312,15 +312,13 @@ function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
    for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
   }
  }
- return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
+ return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0,tokens:allowedCuts.size>0?1:0};
 }
-// 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/采伐额度/是否可砍）。
+// 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/是否可砍/可种植）。
 function forestryWorkSummary(b){
  const raw=forestryCandidates(b,{cut:true,plant:true}),plan=forestryPlan(b,null,true,raw);
- const burst=Math.max(1,p2.forestry?.burst||1);
- const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
  const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
- return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
+ return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵 · 可种植 ${raw.plant.length} 处`;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
@@ -349,7 +347,6 @@ function lumberApproach(b,v){
     const already=v.job===b&&v.treeId===tree.id&&v.planting===false&&!tree.plant;
     v.planting=tree.plant;
     v.treeId=tree.id;
-    if(!tree.plant&&!already&&!plan.legacy)forestCutSpend(b);
     return true;
    }
   });
@@ -765,7 +762,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);delete v.woodSourceStore;if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;woodPolicy.cancelDelivery(v);delete v.woodSourceStore;if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -815,6 +812,8 @@ function assignProduction(v,region=null,recall=false,tried=null){
    if(job.type==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts)v.post=job;
    if(isField(job)){
     v.bed=bed;
+    v.farmAction=fieldAction(job,bed);
+    v.cropBatchId=job.sown?.[bed]?.batchId??null;
     if(v.farmPost)v.farmPost=job;
    }
    return true;
@@ -969,7 +968,9 @@ function chooseIdleTask(v,board){
  // At an idle handoff, start one seasonal field job before repeatable public work can starve
  // every plot. This is not a reserved post: caps, fallow, paths, and bed claims still apply.
  // Keep the existing broader autumn recall ahead of an active building queue.
- if(!v.post&&!resources.autoFarm&&board.fields.length&&(seasonIndex===0||seasonIndex===2)
+ const seasonalFieldWork=seasonIndex===0||seasonIndex===2
+  ||(seasonIndex===1&&board.fields.some(b=>b.active!==false&&(b.type==='plot'?[0]:[0,1]).some(bed=>fieldAction(b,bed)==='irrigate')));
+ if(!v.post&&!resources.autoFarm&&board.fields.length&&seasonalFieldWork
     &&(roleCaps.farm??Infinity)>0
     &&(!factsEnabled||!idleProductionRegionEmpty(board.fields))
     &&((seasonIndex===2&&board.sites.length)||!productionRoleCounts().roles.get('farm'))
@@ -1013,18 +1014,29 @@ function captureProductionCycle(v){
  const wait=v.state==='working'?v.wait:resume?.resumeWork;
  const basis=v.state==='working'?v.workCycleBasis:resume?.resumeBasis;
  if(!Number.isFinite(wait)||!Number.isFinite(basis)||basis<=0)return null;
+ const field=isField(v.job);
+ const farmAction=field&&v.bed!=null?fieldAction(v.job,v.bed):null;
+ if(field&&!farmAction)return null;
  return {jobId:v.job.id,state:v.state,bed:v.bed??null,treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,
-  cropBatch:v.job.sown?.[v.bed]?.batchId??null,wait,basis};
+  cropBatch:v.job.sown?.[v.bed]?.batchId??null,farmAction,wait,basis};
 }
 // Native files have never stored actor paths. Restore only a still-bound matching live task;
 // on a cold reopen, normal redispatch remains unchanged. Never inherit a newer timer from an old save.
 function restoreProductionCycle(v,record){
  const target=v.job;
+ const field=!!(target&&isField(target));
+ const farmAction=field&&v.bed!=null?fieldAction(target,v.bed):null;
+ const cropBatch=field?(target.sown?.[v.bed]?.batchId??null):null;
+ const actionMatch=field
+  ?farmAction!==null&&record&&record.farmAction===farmAction
+  :(!record||record.farmAction==null);
  const matching=record&&target&&record.jobId===target.id&&record.state===v.state
   &&record.bed===(v.bed??null)&&record.treeId===(Number.isInteger(v.treeId)?v.treeId:-1)&&record.planting===!!v.planting
-  &&record.cropBatch===(target.sown?.[v.bed]?.batchId??null)
+  &&record.cropBatch===cropBatch&&actionMatch
   &&Number.isFinite(record.wait)&&Number.isFinite(record.basis)&&record.basis>0;
  delete v.workCycleBasis;
+ if(matching&&field){v.farmAction=farmAction;v.cropBatchId=cropBatch;}
+ else if(!matching){delete v.farmAction;delete v.cropBatchId;}
  if(v.state==='working'){
   v.wait=matching?record.wait:0;
   if(matching)v.workCycleBasis=record.basis;
@@ -1057,7 +1069,11 @@ function stepVillagersImpl(dt){
   // Return from interruptible work only after finding a reachable ripe bed.
   if(harvestRecallAllowed(v)&&gameTime>=(v.checkHarvestAt||0)){
    v.checkHarvestAt=gameTime+1;
-   const ripe=fieldGroup(v.farmPost).filter(b=>b.active!==false&&cropStage(b.sown?.[availableFieldBed(b,v)])===4);
+   const ripe=fieldGroup(v.farmPost).filter(b=>{
+   if(b.active===false)return false;
+   const bed=availableFieldBed(b,v);
+   return bed!=null&&fieldAction(b,bed)==='harvest';
+  });
    if(ripe.length)assignProduction(v,ripe,true);
   }
   if(v.job?.removed)interruptTask(v,'removed');
@@ -1126,7 +1142,10 @@ function stepVillagersImpl(dt){
      if(isField(v.job)){
       v.hoePose=fieldPose(v);
       v.bed??=availableFieldBed(v.job,v);
-      if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
+      if(v.bed==null){releaseVillager(v);continue}
+      const action=fieldAction(v.job,v.bed),batchId=v.job.sown?.[v.bed]?.batchId??null;
+      if(!action||(v.farmAction&&(v.farmAction!==action||(v.cropBatchId??null)!==batchId))){releaseVillager(v);continue}
+      v.farmAction=action;v.cropBatchId=batchId;
      }
     }
     else if(v.state==='return'){
@@ -1253,11 +1272,28 @@ function stepVillagersImpl(dt){
    advanceProductionClock(v,interval,increment);
    p2.toolWearTick?.(v,dt);
    if(isField(v.job)){
-    if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
-    if(!v.job.sown?.[v.bed]&&v.wait>=interval){
-      delete v.workCycleBasis;
-     sowBed(v.job,v.bed);
-     if(!continueFieldWork(v,v.job))releaseVillager(v);
+    if(v.bed==null){releaseVillager(v);continue}
+    const action=fieldAction(v.job,v.bed),batchId=v.job.sown?.[v.bed]?.batchId??null;
+    // 绑定动作与作物批次：作物成熟/井失效时动作已变，必须释放岗位，不能把灌溉已投入的 wait 继承给收割。
+    // 兼容旧档/测试夹具的“已站在田里但尚无动作绑定”：首次只按当前动作补绑，之后改动作就必须释放。
+    if(!action){releaseVillager(v);continue}
+    if(v.farmAction==null){v.farmAction=action;v.cropBatchId=batchId;}
+    else if(action!==v.farmAction||(v.cropBatchId??null)!==batchId){releaseVillager(v);continue}
+    if(action==='sow'){
+     if(v.wait>=interval){
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
+      sowBed(v.job,v.bed);
+      if(!continueFieldWork(v,v.job))releaseVillager(v);
+      continue;
+     }
+    }else if(action==='irrigate'){
+     if(v.wait>=interval){
+      const crop=v.job.sown?.[v.bed];
+      if(!crop||crop.irrigated){releaseVillager(v);continue}
+      crop.irrigated=true;
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
+      if(!continueFieldWork(v,v.job))releaseVillager(v);
+     }
      continue;
     }
    }
@@ -1267,11 +1303,12 @@ function stepVillagersImpl(dt){
     const fieldCrop=isField(v.job)?cropDefinition(v.job.sown[v.bed]):null;
     if(fieldCrop){
      const b=v.job;
+     const crop=b.sown[v.bed];
+     const amount=+(fieldCrop.yield*irrigationYieldMult(crop)*p2.fieldYieldMult(v,b)).toFixed(2);
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
-     const amount=+(fieldCrop.yield*p2.fieldYieldMult(v,b)).toFixed(2);
-      delete v.workCycleBasis;
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
      completeToolAction(v,b,'harvest');
      const continuing=continueFieldWork(v,b);
      dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);

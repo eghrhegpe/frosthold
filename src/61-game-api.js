@@ -20,7 +20,7 @@ function gameApiBuildingType(){
  return [...new Set(rows.map(r=>r[0]).filter(t=>buildingDefs[t]))];
 }
 function gameApiCatalog(){
- const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
+ const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm','well'];
  const types=gameApiBuildingType();
  return [...new Set([...order.filter(t=>types.includes(t)),...types])];
 }
@@ -333,6 +333,13 @@ function gameApiAdvice(){
   out.shortage=b.shortage||'';
   out.prerequisite=b.prerequisite||'';
   out.hint=b.hint||'';
+  out.phase=b.phase||'build';
+  out.phaseLabel=b.phaseLabel||'';
+  out.waitFor=b.waitFor||null;
+  out.nextCheck=b.nextCheck??0;
+  out.targetCost=b.targetCost||null;
+  out.woodGap=b.woodGap||0;
+  out.stoneGap=b.stoneGap||0;
  }
  return out;
 }

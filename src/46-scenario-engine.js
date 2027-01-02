@@ -17,7 +17,7 @@ function fieldHarvestForecast(){
    if(!Number.isFinite(maturityEta)){late++;continue;}
    const source=maturityEta===0?'ready':'growing';
    // Read known frost damage without consuming the actual harvest's mark.
-   const loss=Number(b.frostLoss?.[bed]??c.frostLoss??0),raw=def.yield*(1-Math.max(0,Math.min(1,Number.isFinite(loss)?loss:0)));
+   const loss=Number(b.frostLoss?.[bed]??c.frostLoss??0),raw=def.yield*irrigationYieldMult(c)*(1-Math.max(0,Math.min(1,Number.isFinite(loss)?loss:0)));
    eta=Math.min(eta,maturityEta);if(source==='ready')ready+=raw;else growing+=raw;
    items.push({eta:maturityEta,raw,goods:def.goods,foodKind:def.foodKind??null,source,x:b.x,z:b.z,bed,buildingId:b.id,modern:c.heat!=null});
   }

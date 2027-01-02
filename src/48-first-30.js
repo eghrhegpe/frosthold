@@ -150,7 +150,7 @@ function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
 // Forest food is shared per trunk and season. Tickets reserve the same trees
 // while walking, release on cancellation and debit only the trees still alive.
 const nearTrees=new WeakMap();
-const FOREST_FOOD_RADIUS=4.5;
+const FOREST_FOOD_RADIUS=15, LEGACY_HUNT_RADIUS=4.5; // 采集半径 15；历史林食狩猎保持原 4.5，避免改采集半径时连带改变狩猎
 // Index geometry, not maturity, occupancy or the seasonal quota. The same
 // version already invalidates per-hut range caches after a new/reused slot or
 // either native tree-record restore. Fell/grow/build only affect the live
@@ -170,7 +170,7 @@ function forestFoodBuckets(){
  return forestFoodIndex={version:forestPositionsVersion,rows};
 }
 function forestFoodRange(b){
- const radius=FOREST_FOOD_RADIUS;
+ const radius=b?.type==='hunter'?LEGACY_HUNT_RADIUS:FOREST_FOOD_RADIUS;
  // A one-cell conservative margin covers fractional/legacy coordinates and
  // floating boundary rounding. Very large/non-numeric queries use the exact
  // original scan rather than iterating unsafe integer coordinates.
@@ -199,7 +199,7 @@ function forestTrees(b){
   nearTrees.set(b,cached={version:forestPositionsVersion,ids:forestFoodRange(b)});
  return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
-function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
+function forestHabitatCount(x,z,type){return new Set(forestTrees({x,z,type}).map(i=>treePositions[i].cell)).size}
 function pendingGoods(kind){
  return groundLots.reduce((n,l)=>n+(l.kind===kind?l.amount:0),0);
 }

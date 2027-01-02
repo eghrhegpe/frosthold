@@ -5,10 +5,10 @@ import {bootGame} from '../experiments/game-api.mjs';
 const oracle=`
 function scanForestReference(b){
  return treePositions.map((p,i)=>({i,d:Math.hypot(p.x-b.x,p.z-b.z)}))
-  .filter(p=>p.d<=4.5).sort((a,b)=>a.d-b.d).map(p=>p.i)
+   .filter(p=>p.d<=FOREST_FOOD_RADIUS).sort((a,b)=>a.d-b.d).map(p=>p.i)
   .filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
-globalThis.__experimentProbe={reference:scanForestReference,index:forestFoodBuckets,growForest,repackTreeRenderSlots,forestLand};
+globalThis.__experimentProbe={reference:scanForestReference,index:forestFoodBuckets,growForest,repackTreeRenderSlots,forestLand,radius:FOREST_FOOD_RADIUS};
 `;
 const boot=(seed,options={})=>bootGame(seed,{tutorial:false,...options,experimentPatch:oracle});
 const eq=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
@@ -32,8 +32,9 @@ const check=(sim,b)=>eq(sim.forestTrees(b),sim.experimentProbe.reference(b));
  assert.equal(trees.length,4);
  // Explicit old-save mechanism fixture: coordinates may disagree with the
  // recorded physical cell, and exact-distance ties must preserve dense IDs.
+ const R=boot(37).sim.experimentProbe.radius;
  for(const [i,p] of trees.entries()){
-  p.x=i===0?-4.5:i===1?4.5:i===2?4.500000000000001:31;
+  p.x=i===0?-R:i===1?R:i===2?R+1e-12:31;
   p.z=i===3?32:0;
  }
  raw.trees.reverse(); // loader has always normalized historical record order
