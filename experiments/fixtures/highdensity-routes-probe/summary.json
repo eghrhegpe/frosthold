@@ -1,0 +1,836 @@
+{
+  "kind": "frosthold-highdensity-routes-probe",
+  "methodology": {
+    "save77": {
+      "file": "final-save.json",
+      "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198"
+    },
+    "save89": {
+      "file": "final-save.json",
+      "sha256": "565a53cdf72167bf97c8d5b0e5210b7f5af5b79752e4f3472165f96a917a34aa"
+    },
+    "note": "两存档均只读加载，未逐帧推进；无资源注入、无建筑放置。理论床位只按升级规则累加，不表示粮食/供热/施工可达性足够。"
+  },
+  "saves": {
+    "start77": {
+      "label": "77-start",
+      "fixture": {
+        "file": "final-save.json",
+        "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198"
+      },
+      "map": "22x22",
+      "time": 15480,
+      "year": 44,
+      "season": 0,
+      "seasonTime": 0,
+      "pop": 77,
+      "cap": 77,
+      "resources": {
+        "food": 492.45,
+        "wood": 949,
+        "stone": 49,
+        "tools": 36,
+        "ore": 0
+      },
+      "houses": {
+        "total": 24,
+        "variants": {
+          "ordinary": 24
+        },
+        "totalBeds": 72,
+        "exteriorAccessible": 23,
+        "detail": [
+          {
+            "id": 14,
+            "x": 4,
+            "z": 0,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 3,
+            "villageReachable": 3,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 21,
+            "x": 4,
+            "z": 4,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 0,
+            "villageReachable": 0,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 23,
+            "x": 2,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 1,
+            "villageReachable": 1,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 35,
+            "x": 4,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 1,
+            "villageReachable": 1,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 36,
+            "x": 7,
+            "z": 2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 3,
+            "villageReachable": 3,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 37,
+            "x": -2,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 41,
+            "x": 2,
+            "z": -4,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 42,
+            "x": 6,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 75,
+            "x": 3,
+            "z": 8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 76,
+            "x": 8,
+            "z": -1,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 82,
+            "x": 9,
+            "z": 2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 83,
+            "x": -1,
+            "z": 9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 86,
+            "x": 4,
+            "z": -6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 87,
+            "x": -4,
+            "z": -4,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 88,
+            "x": 7,
+            "z": -5,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 89,
+            "x": -3,
+            "z": 9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 101,
+            "x": -1,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 103,
+            "x": -8,
+            "z": -2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 110,
+            "x": 3,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 116,
+            "x": -9,
+            "z": 2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 123,
+            "x": -8,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 127,
+            "x": 7,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 132,
+            "x": 10,
+            "z": -6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 137,
+            "x": 9,
+            "z": -9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 7,
+            "villageReachable": 7,
+            "upgradeHouseAllowed": true,
+            "upgradeApartmentAllowed": false
+          }
+        ]
+      },
+      "upgradeHouse": {
+        "totalActions": 24,
+        "allowed": 24,
+        "sample": {
+          "cost": {
+            "stone": 8
+          },
+          "effect": "床位 3 → 5 人",
+          "reasons": []
+        }
+      },
+      "upgradeApartment": {
+        "totalActions": 0,
+        "allowed": 0,
+        "reasons": [],
+        "sample": null
+      },
+      "sites": {
+        "house": 0,
+        "stonePit": 0,
+        "tradingPost": 0,
+        "plot": 48
+      },
+      "trade": {
+        "stationCount": 0,
+        "stationDef": {
+          "label": "贸易站",
+          "w": 3,
+          "d": 3,
+          "cost": {
+            "wood": 9,
+            "stone": 8
+          }
+        },
+        "stoneQuotes": [
+          {
+            "id": "wood_to_stone",
+            "label": "3 木材 → 1 石料",
+            "fromKey": "wood",
+            "fromCost": 3,
+            "toKey": "stone",
+            "toAmount": 1,
+            "maxBatches": 8
+          },
+          {
+            "id": "stone_to_wood",
+            "label": "4 石料 → 1 木材",
+            "fromKey": "stone",
+            "fromCost": 4,
+            "toKey": "wood",
+            "toAmount": 1,
+            "maxBatches": 8
+          },
+          {
+            "id": "food_to_stone",
+            "label": "6 口粮 → 1 石料",
+            "fromKey": "food",
+            "fromCost": 6,
+            "toKey": "stone",
+            "toAmount": 1,
+            "maxBatches": 6
+          }
+        ],
+        "gameApiTradeActions": 0,
+        "notes": [
+          "旧旅商（无贸易站）只在 year>=2 秋初 seasonTime>=12 每年一次，仅提供 leather→food 或 tools→food，不能用石料交易。",
+          "贸易站需 3×3 合法落点与 9 木 8 石建造成本；建成且未暂停后开启周期商队（首批20秒、驻留75秒、离开后约150秒下一批）。",
+          "当前 GameAPI legalActions 未暴露 trade 成交动作；p2.trade.execute 仅内部/UI 入口，未计入公开 GameAPI 合法经营路径。"
+        ]
+      }
+    },
+    "highdensity89": {
+      "label": "89-highdensity",
+      "fixture": {
+        "file": "final-save.json",
+        "sha256": "565a53cdf72167bf97c8d5b0e5210b7f5af5b79752e4f3472165f96a917a34aa"
+      },
+      "map": "22x22",
+      "time": 16820,
+      "year": 47,
+      "season": 2,
+      "seasonTime": 80,
+      "pop": 89,
+      "cap": 89,
+      "resources": {
+        "food": 370.96,
+        "wood": 1035,
+        "stone": 1,
+        "tools": 35,
+        "ore": 0
+      },
+      "houses": {
+        "total": 24,
+        "variants": {
+          "stone": 6,
+          "ordinary": 18
+        },
+        "totalBeds": 84,
+        "exteriorAccessible": 23,
+        "detail": [
+          {
+            "id": 14,
+            "x": 4,
+            "z": 0,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 3,
+            "villageReachable": 3,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 21,
+            "x": 4,
+            "z": 4,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 0,
+            "villageReachable": 0,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 23,
+            "x": 2,
+            "z": 6,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 1,
+            "villageReachable": 1,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 35,
+            "x": 4,
+            "z": 6,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 1,
+            "villageReachable": 1,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 36,
+            "x": 7,
+            "z": 2,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 3,
+            "villageReachable": 3,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 37,
+            "x": -2,
+            "z": 6,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 41,
+            "x": 2,
+            "z": -4,
+            "variant": "stone",
+            "beds": 5,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 42,
+            "x": 6,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 75,
+            "x": 3,
+            "z": 8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 76,
+            "x": 8,
+            "z": -1,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 82,
+            "x": 9,
+            "z": 2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 83,
+            "x": -1,
+            "z": 9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 86,
+            "x": 4,
+            "z": -6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 87,
+            "x": -4,
+            "z": -4,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 2,
+            "villageReachable": 2,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 88,
+            "x": 7,
+            "z": -5,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 89,
+            "x": -3,
+            "z": 9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 101,
+            "x": -1,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 103,
+            "x": -8,
+            "z": -2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 110,
+            "x": 3,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 116,
+            "x": -9,
+            "z": 2,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 123,
+            "x": -8,
+            "z": 6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 6,
+            "villageReachable": 6,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 127,
+            "x": 7,
+            "z": -8,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 5,
+            "villageReachable": 5,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 132,
+            "x": 10,
+            "z": -6,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 4,
+            "villageReachable": 4,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          },
+          {
+            "id": 137,
+            "x": 9,
+            "z": -9,
+            "variant": "ordinary",
+            "beds": 3,
+            "exteriorWalkable": 7,
+            "villageReachable": 7,
+            "upgradeHouseAllowed": false,
+            "upgradeApartmentAllowed": false
+          }
+        ]
+      },
+      "upgradeHouse": {
+        "totalActions": 18,
+        "allowed": 0,
+        "sample": {
+          "cost": {
+            "stone": 8
+          },
+          "effect": "床位 3 → 5 人",
+          "reasons": [
+            "shortage"
+          ]
+        }
+      },
+      "upgradeApartment": {
+        "totalActions": 6,
+        "allowed": 0,
+        "reasons": [
+          "shortage"
+        ],
+        "sample": {
+          "cost": {
+            "stone": 10
+          },
+          "effect": "床位 5 → 9 人，占地仍为 2×2",
+          "allowed": false,
+          "reasons": [
+            "shortage"
+          ]
+        }
+      },
+      "sites": {
+        "house": 0,
+        "stonePit": 0,
+        "tradingPost": 0,
+        "plot": 40
+      },
+      "trade": {
+        "stationCount": 0,
+        "stationDef": {
+          "label": "贸易站",
+          "w": 3,
+          "d": 3,
+          "cost": {
+            "wood": 9,
+            "stone": 8
+          }
+        },
+        "stoneQuotes": [
+          {
+            "id": "wood_to_stone",
+            "label": "3 木材 → 1 石料",
+            "fromKey": "wood",
+            "fromCost": 3,
+            "toKey": "stone",
+            "toAmount": 1,
+            "maxBatches": 8
+          },
+          {
+            "id": "stone_to_wood",
+            "label": "4 石料 → 1 木材",
+            "fromKey": "stone",
+            "fromCost": 4,
+            "toKey": "wood",
+            "toAmount": 1,
+            "maxBatches": 8
+          },
+          {
+            "id": "food_to_stone",
+            "label": "6 口粮 → 1 石料",
+            "fromKey": "food",
+            "fromCost": 6,
+            "toKey": "stone",
+            "toAmount": 1,
+            "maxBatches": 6
+          }
+        ],
+        "gameApiTradeActions": 0,
+        "notes": [
+          "旧旅商（无贸易站）只在 year>=2 秋初 seasonTime>=12 每年一次，仅提供 leather→food 或 tools→food，不能用石料交易。",
+          "贸易站需 3×3 合法落点与 9 木 8 石建造成本；建成且未暂停后开启周期商队（首批20秒、驻留75秒、离开后约150秒下一批）。",
+          "当前 GameAPI legalActions 未暴露 trade 成交动作；p2.trade.execute 仅内部/UI 入口，未计入公开 GameAPI 合法经营路径。"
+        ]
+      }
+    }
+  },
+  "theory": {
+    "from77": {
+      "stone": 49,
+      "baseBeds": 77,
+      "plans": [
+        {
+          "name": "4座公寓（普通→石基→公寓逐级升级）",
+          "apartments": 4,
+          "stoneHouses": 0,
+          "stoneCost": 72,
+          "addedBeds": 24,
+          "finalBeds": 101,
+          "stoneGapFrom77": 23
+        },
+        {
+          "name": "6座石基 + 3座其中升级公寓",
+          "apartments": 3,
+          "stoneHouses": 6,
+          "stoneCost": 78,
+          "addedBeds": 24,
+          "finalBeds": 101,
+          "stoneGapFrom77": 29
+        },
+        {
+          "name": "2座公寓 + 1座石基",
+          "apartments": 2,
+          "stoneHouses": 1,
+          "stoneCost": 44,
+          "addedBeds": 14,
+          "finalBeds": 91,
+          "stoneGapFrom77": -5
+        },
+        {
+          "name": "12座石基（旧方案）",
+          "apartments": 0,
+          "stoneHouses": 12,
+          "stoneCost": 96,
+          "addedBeds": 24,
+          "finalBeds": 101,
+          "stoneGapFrom77": 47
+        }
+      ],
+      "minimumStoneFor101": 72,
+      "minimumGapFor101": 23,
+      "maxBedsWithin49Stone": 91
+    },
+    "from89": {
+      "stone": 1,
+      "baseBeds": 89,
+      "plans": [
+        {
+          "name": "3座现有石基→公寓（+12床到101）",
+          "stoneCost": 30,
+          "addedBeds": 12,
+          "finalBeds": 101,
+          "stoneGapFrom89": 29
+        },
+        {
+          "name": "4座现有石基→公寓（+16床到105）",
+          "stoneCost": 40,
+          "addedBeds": 16,
+          "finalBeds": 105,
+          "stoneGapFrom89": 39
+        }
+      ],
+      "minimumStoneFor101": 30,
+      "minimumGapFor101": 29
+    }
+  },
+  "conclusions": [
+    "三层公寓机制在当前主线存在且 GameAPI 可查询 upgradeApartment；只使用 upgradeHouse 的 89 人上限不能外推到公寓方案。",
+    "77 人存档石料 49，达到 101 床的理论最低总成本为 72 石（4 座公寓逐级升级），理论缺口 23 石；在 49 石内理论最高可到 91 床（2 公寓+1 石基，耗 44 石）。",
+    "89 人存档已有 6 座石基但石料仅 1；从 89 到 101 床还需 3 座石基升级公寓共 30 石，理论缺口 29 石。",
+    "两个存档的 stonePit 与 tradingPost 合法落点均为 0，采石场已耗尽；旧旅商不换石料；贸易站即使规则允许石料贸易，也因缺少 3×3 落点与 8 石建造成本而不可在当前布局落地。",
+    "GameAPI 当前没有 trade 成交动作；纯公开 GameAPI 合法经营实验不能执行贸易站成交，需作为能力缺口记录。"
+  ]
+}

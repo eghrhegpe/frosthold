@@ -361,6 +361,7 @@ function buildingCanTakeGlobalInput(b, key, amount) {
   if (key !== 'firewood') return buildingGlobalInputAvailable(key, amount);
   if ((Number(resources.firewood) || 0) + 1e-9 < amount) return false;
   if (typeof isResidentialHeatBuilding === 'function' && isResidentialHeatBuilding(b)) return true;
+  if (typeof heatingFuelSpare === 'function') return heatingFuelSpare() + 1e-9 >= amount;
   const pool = typeof heatingFuelSupply === 'function' ? heatingFuelSupply() : firewoodHousingStock();
   return pool - amount + 1e-9 >= firewoodHousingReserve();
 }
@@ -368,6 +369,7 @@ function buildingGlobalInputAvailable(key, amount) {
   if (key === 'flour') return p2.flour.total() + 1e-9 >= amount;
   if (key === 'wood') return woodPolicy.available() + 1e-9 >= amount;
   if (key === 'firewood') {
+    if (typeof heatingFuelSpare === 'function') return heatingFuelSpare() + 1e-9 >= amount;
     const pool = typeof heatingFuelSupply === 'function' ? heatingFuelSupply() : firewoodHousingStock();
     return pool - amount + 1e-9 >= firewoodHousingReserve();
   }
@@ -396,7 +398,14 @@ function buildingConsumeInput(b, key, amount) {
 // input across automatic fuel producers before reserving another wood.
 function woodcutterOrderNeed(b){
  if(b.type!=='woodcutter')return Infinity;
- const r=buildingDefs.woodcutter.recipe,goal=b.stopAt??woodcutterAutoStopTarget(),stock=b.stopAt==null?heatingFuelSupply():resources.firewood;
+ const r=buildingDefs.woodcutter.recipe;
+ let goal,stock;
+ if(b.stopAt==null&&typeof heatingProductionFacts==='function'){
+  const hp=heatingProductionFacts(typeof firewoodProcessingReserve==='function'?firewoodProcessingReserve():0);
+  goal=hp.target;stock=hp.supply;
+ }else{
+  goal=b.stopAt??woodcutterAutoStopTarget();stock=b.stopAt==null?heatingFuelSupply():resources.firewood;
+ }
  const wants=Math.max(0,Math.ceil((goal-stock-1e-9)/r.outputs.firewood))*r.inputs.wood;
  const peers=b.stopAt==null?buildings.filter(x=>x.type==='woodcutter'&&!x.removed&&x.progress>=1&&x.active!==false&&(x.staffLimit??1)>0&&x.stopAt==null&&!stockReached(x)):[b];
  const committed=peers.reduce((n,x)=>n+(buildingInputStock(x,'wood')||0)+buildingInputIncoming(x,'wood'),0);

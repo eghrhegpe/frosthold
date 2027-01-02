@@ -10,7 +10,23 @@ const arg = k => process.argv.find(x => x.startsWith('--' + k + '='))?.split('='
 const savePath = arg('save') || 'experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json';
 const raw = fs.readFileSync(savePath, 'utf8');
 const seed = JSON.parse(raw).world.seed;
-const { sim, api } = bootGame(seed, { nativeRaw: raw, tutorial: false, ledger: false });
+const DIAG_PATCH = `
+globalThis.__experimentProbe=globalThis.__experimentProbe||{};
+globalThis.__experimentProbe.diag={woodcutterMade:0,residentialOffers:0,residentialFilled:0,residentialFillAmount:0};
+globalThis.__experimentProbe.diagnose=()=>diagnoseWorldSpatialConflicts();
+globalThis.__experimentProbe.serviceAccess=b=>buildingServiceAccessDiagnostic(b);
+(function(){
+ const D=globalThis.__experimentProbe.diag;
+ const od=dropGoods;
+ dropGoods=function(v,b,kind,amount,...rest){const r=od.call(this,v,b,kind,amount,...rest);if(kind==='firewood'&&b&&b.type==='woodcutter')D.woodcutterMade+=Number(amount)||0;return r;};
+ const of=offerResidentialFuelSupply;
+ offerResidentialFuelSupply=function(v,homes,tried){const r=of.call(this,v,homes,tried);if(r)D.residentialOffers++;return r;};
+ const ofl=finishLot;
+ finishLot=function(v){const l=v.lot;const isHome=!!(l&&l.kind==='firewood'&&l.dest&&isResidentialHeatBuilding(l.dest));const amt=l?Number(l.amount)||0:0;const r=ofl.call(this,v);if(isHome){D.residentialFilled++;D.residentialFillAmount+=amt;}return r;};
+})();
+`;
+const { sim, api } = bootGame(seed, { nativeRaw: raw, tutorial: false, ledger: false, experimentPatch: DIAG_PATCH });
+const diag = sim.experimentProbe.diag;
 
 const isHome = b => !!sim.p2.housingHeat.spec(b) && b.progress >= 1 && (b.occupants || 0) > 0;
 const homes = sim.buildings.filter(isHome);
@@ -70,14 +86,23 @@ const start = {
   heatingSupply: round(sim.p2.fuelCover.supply()),
   heatingTarget: round(sim.productionTargets().firewood.target),
   candidates: sim.residentialFuelCandidates ? sim.residentialFuelCandidates(homes).length : null,
+  deliveriesFirewood: round(sim.deliveries.firewood || 0),
   woodcutters: sim.buildings.filter(b => b.type === 'woodcutter').map(b => {
     const facts = {};
     return { id: b.id, jobLimit: sim.jobLimit(b, facts), stopped: sim.productionJobStopped(b), reason: facts.code || null };
   }),
   groundFirewoodLots: startGround,
   sealedHomes: rows.filter(r => r.reachableFromCenter === false).map(r => r.id),
+  accessBlockedDiagnostics: (() => {
+   try {
+    const d = sim.experimentProbe.diagnose();
+    return d.items.filter(i => i.kind === 'building-access-blocked').map(i => ({kind:i.kind,buildingIds:i.buildingIds,message:i.message}));
+   } catch (e) { return {error: String(e?.message || e)}; }
+  })(),
 };
 
+// reset winter-only production/delivery counters after reaching winter start
+Object.assign(diag, {woodcutterMade:0, residentialOffers:0, residentialFilled:0, residentialFillAmount:0});
 let steps = 0;
 while (sim.seasonIndex === 3 && steps < 900) {
   const dt = 0.1;
@@ -102,6 +127,18 @@ const end = {
   localFirewood: round(homes.reduce((n, b) => n + (Number(b.inputs?.firewood) || 0), 0)),
   physicalFirewood: round(physicalFirewood()),
   groundFirewoodLots: sim.groundLots.filter(l => l.kind === 'firewood').length,
+  deliveriesFirewood: round(sim.deliveries.firewood || 0),
+  winterWoodcutterMade: round(diag.woodcutterMade),
+  winterDeliveriesFirewood: round((sim.deliveries.firewood || 0) - (start.deliveriesFirewood || 0)),
+  residentialOffers: diag.residentialOffers,
+  residentialFilled: diag.residentialFilled,
+  residentialFillAmount: round(diag.residentialFillAmount),
+  refillCandidatesEnd: sim.residentialFuelCandidates ? sim.residentialFuelCandidates(homes).length : null,
+  woodcuttersEnd: sim.buildings.filter(b => b.type === 'woodcutter').map(b => {
+    const facts = {};
+    const running = sim.jobLimit(b, facts) > 0 && !sim.productionJobStopped(b);
+    return { id: b.id, jobLimit: sim.jobLimit(b, facts), stopped: sim.productionJobStopped(b), reason: facts.code || null, running };
+  }),
 };
 for (const r of rows) {
   r.endLocal = round(sim.buildings.find(b => b.id === r.id)?.inputs?.firewood || 0);

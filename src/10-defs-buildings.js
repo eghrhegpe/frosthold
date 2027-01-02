@@ -326,6 +326,13 @@ function diagnoseWorldSpatialConflicts(){
   if(t.road&&t.type==='water'&&!t.bridge)push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
  }
  if(typeof depotSealedNow==='function'&&depotSealedNow())push('depot-sealed','中央堆场被围死：没有任何可走的交付格，搬运工走不到堆场、全村的货都送不进去（拆掉堵住堆场周围通道的建筑）',null,[]);
+ if(typeof buildingServiceAccessDiagnostic==='function'){
+  for(const b of buildings){
+   if(!b||b.removed||!buildingDefs[b.type])continue;
+   const diag=buildingServiceAccessDiagnostic(b);
+   if(diag)push('building-access-blocked',diag.message,null,[b],{blockedGroups:diag.groups});
+  }
+ }
  worldSpatialDiagnostics={count:items.length,items:items.slice(0,20),truncated:items.length>20,checkedAt:Date.now()};
  return worldSpatialDiagnostics;
 }
