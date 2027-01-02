@@ -15,17 +15,18 @@
   node experiments/food-growth-50/make-g2-save.mjs --out=/tmp/pop29-g2-legal-save-4320.json
   ```
   本次用于诊断和增长实验的起点是 `experiments/fixtures/food-growth-50/pop29-g2-legacy-save-4320.json`（在 `0a63acc` 上重放旧 G2 策略导出，t=4320、pop29、food 229.992、groundRaw 39.107、foodCap 270）。最新主干从 25 人存档重放同样动作会因 `bcc93ea` 调度/来源选择变化得到略不同的年度末值（见 `pop29-g2-legal-save-4320.replay.json` 与报告第二节）。
-- 该存档在最新主干（`4fd5c2a`，及合并 `origin/main=3a8fe46` 后）可原生载入，即时仓储分解与旧 G2 一致；后续所有扩建均由公开 GameAPI 执行，动作记录在 `food-growth-50-raw.json` 的 `actions`/`expansions`。
+- 该存档在最新主干（`4fd5c2a`，及合并 `origin/main=3a8fe46` 后）可原生载入，即时仓储分解与旧 G2 一致；后续所有扩建均由公开 GameAPI 执行，动作记录在 `food-growth-50-raw.json.gz` 的 `actions`/`expansions`。
 
 ## 运行
 
 ```bash
 node build.mjs
 node experiments/food-growth-50/food-growth-50-experiment.mjs --max-years=15 \
-  --out=experiments/fixtures/food-growth-50/food-growth-50-raw.json
+  --out=experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz
 ```
 
 - 默认保存目录：`experiments/fixtures/food-growth-50/saves/`（达到 50 存档 `pop50-reached-save-t5280.json`、稳定期末存档 `pop50-stable-3y-save-t6480.json`）。
+- `--out` 以 `.gz` 结尾时自动 gzip（level 9）；摘要始终写明文 `-summary.json` 便于读取。解压查看：`python3 -c "import gzip; print(gzip.open('experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz','rt').read())"`。
 - 单次约 2.5–3 分钟；在 `origin/main=3a8fe46` 上重跑与基线运行（除计时/存档文件元信息外）实验指标逐字段一致。
 - 两个诊断脚本需在旧代码 `0a63acc` 下运行以复现历史 G2/G3 数值（在最新主干运行只能得到近似/不同轨迹）：
   ```bash
@@ -49,7 +50,7 @@ node experiments/food-growth-50/food-growth-50-experiment.mjs --max-years=15 \
 
 ## 输出文件
 
-- `experiments/fixtures/food-growth-50/food-growth-50-raw.json`：完整原始结果（initial/startAfterActions/actions/expansions/rejectedBuildActions/managerDecisions/toolPolicyLog/reached50/stability/stop/final/yearRows/stableFullYears/yearBoundarySnapshots/seasonSnapshots/cpu/ledgerSummary）。
+- `experiments/fixtures/food-growth-50/food-growth-50-raw.json.gz`：完整原始结果（initial/startAfterActions/actions/expansions/rejectedBuildActions/managerDecisions/toolPolicyLog/reached50/stability/stop/final/yearRows/stableFullYears/yearBoundarySnapshots/seasonSnapshots/cpu/ledgerSummary）。
 - `experiments/fixtures/food-growth-50/food-growth-50-raw-summary.json`：精简摘要（含 37 条扩建与 6 年年度指标）。
 - `experiments/fixtures/food-growth-50/saves/`：两个原生存档（最新主干的 `sim.save()` 产物，非实验钩子格式）。
 - `experiments/fixtures/food-growth-50/gather-capacity-legacy-g3.json`、`g2-storage-diagnose.json`：两个诊断原始数据。

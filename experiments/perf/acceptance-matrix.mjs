@@ -20,7 +20,7 @@ import { R6_SEED, R6_LOT_COUNT, writeJson } from './r6-fixture-lib.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const LOCK_FILE = '/tmp/frosthold-perf-bench.lock';
-const DEFAULT_OUT = path.join(REPO_ROOT, 'experiments/fixtures/perf-r6-2027-01-02/matrix.json');
+const DEFAULT_OUT = path.join(REPO_ROOT, 'experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz');
 const DEFAULT_MD = path.join(REPO_ROOT, 'experiments/fixtures/perf-r6-2027-01-02/matrix.md');
 
 function parseArgs(argv) {

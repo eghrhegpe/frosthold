@@ -21,9 +21,9 @@
 | R6 夹具（第一阶段） | `93b74ac` | `experiments/perf/acceptance-matrix.mjs`、`r6-fixture-lib.mjs`、`r6-scenario-runner.mjs`、`docs/perf-r6-acceptance-matrix-2027-01-02.md` | S1–S8 场景矩阵（9 行，S5 拆 completed/未完成两口径） |
 | R4 岗位候选剪枝 | `48e0215` | `src/40-pathfinding.js`（工位状态点抽取、批次内 3×3 工位索引、`siteApproach`/farm/plot 空候选早退、声明式 `accessPoints` 保序入口剪枝）、`src/10b-building-access.js`（入口几何缓存）、`src/45-villager-ai.js`（assignProduction 批次包裹）、`src/12c-building-buffers.js`（`p2.jobPrune` 开关/统计）、`tests/job-candidate-prune.mjs` | 仅复用/加速候选与入口判定，不重排岗位；`tried.add`、`retryAt`/`lastBlockReason` 与原语义一致 |
 | R2 共享仓储事实 | `469f0bf` 实现+测试，`02f56ca` 文档+夹具，`b84e7e2` 回退语义修复（主代理补） | `src/35-hud.js`（`storageFacts()` 共享粮仓清单/各仓容量库存预留基数/全局占用；保留 `*Scan` oracle）、`src/42-harvest.js`（`storageCanStoreLot`/`hasRoom` 按批次 id 缓存、`pickupQueue`/`foodLotBacklog`/`millGrainTotal` memo；`offerPickupScan` oracle）、`src/30-bootstrap-input.js`、`src/61-game-api.js`、`tests/storage-facts-shared.mjs`（11 checks，含争抢最后仓容与未完工 store 回退） | 最终认领仍在 `reserveLot→reserveFoodStore` 重新计算 `storageRoom(store,l)` 并立即 dirty；保留全局/本地容量区别、rawGrain slack、自身预留排除语义 |
-| R6 阶段矩阵（R1–R4） | `071e26d` | `experiments/fixtures/perf-r6-2027-01-02/matrix.json|md`、`runs/`、`before-ff971e2/`、文档 | 9 行全量结果；S1/S7/S8 补跑 ff971e2 同夹具基线 |
+| R6 阶段矩阵（R1–R4） | `071e26d` | `experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz|md`、`runs/`、`before-ff971e2/`、文档 | 9 行全量结果；S1/S7/S8 补跑 ff971e2 同夹具基线 |
 | R5 空闲任务公共事实 | `d46d898` | `src/45-villager-ai.js`（`idleTaskPublicEmpty`/`constructionPublicEmpty`/`idleProductionRegionEmpty`，`chooseIdleTask` 按原队列顺序短路）、`src/12c-building-buffers.js`（`buildingInputSupplyCandidates`/`residentialFuelCandidates` 共享板）、`src/42-harvest.js`（`pickupEligibleLots`）、`src/49-economy.js`（`millSupplyGlobalReady`）、`tests/idle-task-availability.mjs`（15 checks） | 仅对“公共无候选且原实现无副作用”的类别跳过；普通 haul 仍走旧函数写 `pickupRetry`；开关 `p2.idleTaskFacts.setDisabled(true)` |
-| R6 最终矩阵（R1–R5 + 3d6f48b） | `91cdfef` | `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json|md`、`runs-final/`、文档更新 | 最终基线 `d46d898`（含主线另行合入的经济修复 `3d6f48b`，摘要与阶段轮不同属预期） |
+| R6 最终矩阵（R1–R5 + 3d6f48b） | `91cdfef` | `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json.gz|md`、`runs-final/`、文档更新 | 最终基线 `d46d898`（含主线另行合入的经济修复 `3d6f48b`，摘要与阶段轮不同属预期） |
 
 注：主分支在专项期间还有其它代理合入的研究/经济提交（`c087d58`、`9c46e29`、`3d6f48b` 等），与性能改动无文件冲突；`3d6f48b` 改了冬季燃料门控与建筑入口保护，会影响经济行为，因此最终矩阵摘要不与 R1–R4 阶段轮逐位比较（实测 9 场景摘要恰好一致，但不能据此宣称经济行为无变化）。
 
@@ -189,7 +189,7 @@ flock /tmp/frosthold-perf-bench.lock -c \
 
 # 完整验收矩阵（内部自带 flock；S1–S8，9 行，约 4–6 分钟模拟耗时）
 node experiments/perf/acceptance-matrix.mjs \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json \
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz \
   --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix.md
 ```
 

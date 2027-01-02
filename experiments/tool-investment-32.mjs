@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
@@ -164,6 +165,7 @@ const base=results.find(r=>r.arm==='no_tool');
 const summary={kind:'tool-investment-32-legal-midgame',fixture:{path:path.basename(fixturePath),sha256:crypto.createHash('sha256').update(raw).digest('hex'),seed:77,time:fixture.gameTime,pop:results[0]?.start.pop??null},warm,seconds,arms:results.map(r=>({arm:r.arm,toolEconomy:r.toolEconomy,outputs:r.outputs,safety:r.safety,sectors:r.labor.sectors,startBuildings:r.start.buildings,endBuildings:r.end.buildings,actions:r.actions||[]}))};
 if(base)summary.deltaVsNoTool=results.filter(r=>r.arm!=='no_tool').map(r=>({arm:r.arm,outputs:Object.fromEntries(OUT_KEYS.map(k=>[k,round((Number(r.outputs[k])||0)-(Number(base.outputs[k])||0),3)])),workSecondsBySector:Object.fromEntries(Object.keys({...r.labor.sectors,...base.labor.sectors}).map(k=>[k,round(((r.labor.sectors[k]?.work||0)+(r.labor.sectors[k]?.haul||0))-((base.labor.sectors[k]?.work||0)+(base.labor.sectors[k]?.haul||0)),1)])),toolsDeliveredDelta:round(r.toolEconomy.toolsDelivered-base.toolEconomy.toolsDelivered,3)}));
 fs.mkdirSync(path.dirname(outPath),{recursive:true});
-fs.writeFileSync(outPath,JSON.stringify({summary,results},null,2)+'\n');
+const outText=JSON.stringify({summary,results},null,2)+'\n';
+fs.writeFileSync(outPath,outPath.endsWith('.gz')?zlib.gzipSync(outText,{level:9}):outText);
 console.log(JSON.stringify(summary,null,2));
 console.log('wrote',outPath);

@@ -4,7 +4,7 @@
 - 工作树：`/home/user/frosthold/_worktrees/perf-p2`
 - 隔离工作树（detached，仅实验）：`/home/user/frosthold/_worktrees/perf-p2-stage`（`071e26d`）、`/home/user/frosthold/_worktrees/perf-p2-final`（`d46d898`）
 - 范围：**只诊断 + 实验插桩，未改 `src/` 任何生产逻辑**。插桩仅存在于 `experiments/perf/*.mjs` 运行时注入的内存产物，以及 `experiments/` 下的脚本/JSON；原型补丁未合入。
-- 关联：`docs/perf-r1-r6-summary-2027-01-02.md` §4/§5.4、`experiments/fixtures/perf-r6-2027-01-02/matrix.json`、`matrix-final.json`。
+- 关联：`docs/perf-r1-r6-summary-2027-01-02.md` §4/§5.4、`experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz`、`matrix-final.json`。
 
 ---
 

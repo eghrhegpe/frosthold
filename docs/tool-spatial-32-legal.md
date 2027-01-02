@@ -84,5 +84,5 @@
 cd /home/user/frontier-tool-model
 node build.mjs
 node experiments/tool-spatial-32.mjs --warm=900 --seconds=720 --arms=T0,T1,T3 \
-  --out=experiments/fixtures/tool-investment-32/results-spatial-720s.json
+  --out=experiments/fixtures/tool-investment-32/results-spatial-720s.json.gz
 ```

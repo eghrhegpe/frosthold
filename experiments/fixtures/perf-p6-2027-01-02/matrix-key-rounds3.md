@@ -70,7 +70,7 @@ node experiments/perf/acceptance-matrix.mjs --smoke \
 
 # 重新执行全量矩阵
 node experiments/perf/acceptance-matrix.mjs \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz
 ```
 
 ## 每个场景的实际命令

@@ -6,7 +6,7 @@
 - 固定 seed：`77`
 - 模拟步长：`0.05s`（20 ticks/s）
 - 矩阵产物：
-  - `experiments/fixtures/perf-r6-2027-01-02/matrix.json`
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz`
   - `experiments/fixtures/perf-r6-2027-01-02/matrix.md`
   - `experiments/fixtures/perf-r6-2027-01-02/runs/S*.json`
   - `experiments/fixtures/perf-r6-2027-01-02/before-ff971e2/S1.json|S7.json|S8.json`
@@ -21,7 +21,7 @@ node build.mjs
 
 # 全量：编排器为每个场景加 flock，不要再在外层套同一把锁
 node experiments/perf/acceptance-matrix.mjs \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json \
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json.gz \
   --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix.md
 
 # 子集
@@ -283,7 +283,7 @@ experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.md
 - 包含：R1–R5 性能优化、R6 夹具、`3d6f48b` 冬季燃料门控/建筑入口保护。
 - 构建：`node build.mjs` 成功，HTML SHA-256 前缀 `f17f37c3c76d`。
 - 输出：
-  - `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json`
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json.gz`
   - `experiments/fixtures/perf-r6-2027-01-02/matrix-final.md`
   - `experiments/fixtures/perf-r6-2027-01-02/runs-final/S1.json` … `S8.json`
 - 上一轮 R1–R4 阶段的 `matrix.json/matrix.md/runs/` 保持不变。
@@ -431,7 +431,7 @@ node build.mjs
 
 # 保留 R1–R4 阶段的 runs/，最终轮子进程写入 runs-final/
 node experiments/perf/acceptance-matrix.mjs \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix-final.json \
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix-final.json.gz \
   --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix-final.md \
   --run-dir=experiments/fixtures/perf-r6-2027-01-02/runs-final
 ```
