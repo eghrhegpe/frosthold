@@ -2180,5 +2180,29 @@
         "food": 250
       }
     }
-  }
+  },
+  "status": "frozen",
+  "frozenAt": "2027-01-02",
+  "decision": {
+    "A": "keep production default",
+    "B": "keep experimental implementation only; do not merge into default dispatch",
+    "C": "closed; no expansion",
+    "globalMinCostMatching": "not introduced",
+    "dynamicPopulationABSwitch": "not implemented",
+    "transportReverseMatching": "study independently after industrial warehouse formalization",
+    "legal50100Growth": "higher priority"
+  },
+  "evidenceTiers": {
+    "E1": "legal 32-person save; farm role cap changed only",
+    "E2": "legal 32-person save with preplaced extra buildings",
+    "E3": "legal 32-person save with more preplaced jobs",
+    "E4": "semi-synthetic 50-person fixture: seedBuild houses + spawnVillager + resource scaling x1.5625",
+    "E5": "fully synthetic 100-person stress fixture (36x36, resources x3.125)"
+  },
+  "measurementCaveats": [
+    "movement is sampled once per game second as endpoint position difference, classified by state at sample end, not tick-exact trajectory",
+    "job start distance is straight-line from building center to sampled position, not actual path length",
+    "B uses productionQueue priority and straight-line row.d, then validates actual path only for winning candidate",
+    "resolver worst-case repeated productionQueue calls ~ J*I*(I+1)/2, theoretical and not separately timed; exclusive breakdown not measured"
+  ]
 }
