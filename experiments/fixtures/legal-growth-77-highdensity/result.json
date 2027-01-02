@@ -1,0 +1,4369 @@
+{
+  "kind": "frosthold-legal-highdensity-77-100",
+  "legal": true,
+  "fixture": {
+    "path": "final-save.json",
+    "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198"
+  },
+  "runtime": {
+    "build": "node experiments/legal-growth-77-highdensity.mjs",
+    "ledger": false,
+    "bootMs": 133,
+    "simLoopMs": 138677,
+    "wallMs": 139062,
+    "observeMs": 19257,
+    "advanceMs": 118006,
+    "decideMs": 1345,
+    "snapshotMs": 87,
+    "ledgerMs": 0
+  },
+  "rule": "Public GameAPI only: legalActions/sites/execute/advance/observe; existing upgradeHouse action only; no resource injection, no spawnVillager, no seedBuild, no rule mutation, no map expansion, no new housing mechanics.",
+  "target": 100,
+  "seconds": 3600,
+  "decisionEvery": 5,
+  "start": {
+    "time": 15480,
+    "year": 44,
+    "season": 0,
+    "seasonTime": 0,
+    "seed": 2027,
+    "map": "22x22",
+    "pop": 77,
+    "cap": 77,
+    "health": 85,
+    "food": 492.45,
+    "wood": 949,
+    "stone": 49,
+    "storageUsed": 498.45,
+    "storageCap": 750,
+    "firewoodHousing": 16.03,
+    "firewoodTarget": 83.16,
+    "firewoodCoverage": 0.193,
+    "counts": {
+      "hall": 1,
+      "gather": 4,
+      "plot": 89,
+      "woodcutter": 6,
+      "lumber": 4,
+      "watch": 1,
+      "house": 24,
+      "mill": 1,
+      "mine": 2,
+      "blacksmith": 3,
+      "bakery": 1,
+      "granary": 4,
+      "stonePit": 1,
+      "warehouse": 1
+    },
+    "houses": 24,
+    "upgradableHouses": 24,
+    "accessibleHouses": 23,
+    "inaccessibleHouses": [
+      {
+        "id": 21,
+        "x": 4,
+        "z": 4,
+        "exteriorWalkable": 0,
+        "villageReachable": 0
+      }
+    ],
+    "upgradeCostStone": 8,
+    "houseSites": 0,
+    "plotSites": 48,
+    "stonePits": [
+      {
+        "id": 99,
+        "status": "石料已采尽 · 在岗 0/1",
+        "production": "石料已采尽",
+        "reason": {
+          "code": "stoneExhausted",
+          "label": "石料已采尽",
+          "text": "石料已采尽"
+        }
+      }
+    ],
+    "stonePitSites": 0
+  },
+  "stopReason": "structural_bottleneck_stable_3_years",
+  "milestones": {
+    "pop80": {
+      "tag": "milestone-80",
+      "t": 15575,
+      "year": 44,
+      "season": 1,
+      "seasonTime": 5,
+      "pop": 80,
+      "cap": 85,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 380.61,
+      "wood": 943,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.868,
+      "toolPosts": 38,
+      "storageUsed": 388.61,
+      "storageCap": 750,
+      "storageUtil": 0.518,
+      "firewoodHousing": 72.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.866,
+      "firewoodShortfall": 11.13,
+      "annualFoodDemand": 640,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 217.1,
+      "labor": {
+        "total": 80,
+        "ready": 78,
+        "working": 6,
+        "traveling": 48,
+        "idle": 24,
+        "settling": 2,
+        "assigned": 11,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 2
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 4,
+        "upgrading": 2,
+        "woodenFull": 18,
+        "totalBeds": 80
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    "pop85": {
+      "tag": "milestone-85",
+      "t": 15675,
+      "year": 44,
+      "season": 2,
+      "seasonTime": 15,
+      "pop": 85,
+      "cap": 89,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 198.71,
+      "wood": 962,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.623,
+      "toolPosts": 53,
+      "storageUsed": 206.71,
+      "storageCap": 750,
+      "storageUtil": 0.276,
+      "firewoodHousing": 78.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.938,
+      "firewoodShortfall": 5.13,
+      "annualFoodDemand": 680,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 153.4,
+      "labor": {
+        "total": 85,
+        "ready": 83,
+        "working": 10,
+        "traveling": 73,
+        "idle": 0,
+        "settling": 2,
+        "assigned": 34,
+        "planned": 34,
+        "buildingsWithOpenJobs": [
+          118
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 90,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    }
+  },
+  "upgradeLog": [
+    {
+      "t": 15480,
+      "buildingId": 14,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 77
+    },
+    {
+      "t": 15480,
+      "buildingId": 23,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 79
+    },
+    {
+      "t": 15480,
+      "buildingId": 35,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 81
+    },
+    {
+      "t": 15480,
+      "buildingId": 36,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 83
+    },
+    {
+      "t": 15480,
+      "buildingId": 37,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 85
+    },
+    {
+      "t": 15480,
+      "buildingId": 41,
+      "stone": 8,
+      "stoneBeforeCentral": 49,
+      "capBefore": 77,
+      "projectedCap": 87
+    }
+  ],
+  "plotLog": [
+    {
+      "t": 15530,
+      "x": 0,
+      "z": -10,
+      "id": 143
+    },
+    {
+      "t": 15570,
+      "x": 6,
+      "z": 8,
+      "id": 144
+    },
+    {
+      "t": 15575,
+      "x": 10,
+      "z": 0,
+      "id": 145
+    },
+    {
+      "t": 15655,
+      "x": -10,
+      "z": -1,
+      "id": 146
+    },
+    {
+      "t": 15840,
+      "x": 1,
+      "z": -10,
+      "id": 147
+    },
+    {
+      "t": 15845,
+      "x": 10,
+      "z": -1,
+      "id": 148
+    },
+    {
+      "t": 15850,
+      "x": -10,
+      "z": -2,
+      "id": 149
+    },
+    {
+      "t": 15910,
+      "x": 2,
+      "z": -10,
+      "id": 150
+    }
+  ],
+  "successfulActions": 14,
+  "failedActions": 0,
+  "buildingCounts": {
+    "hall": 1,
+    "gather": 4,
+    "plot": 97,
+    "woodcutter": 6,
+    "lumber": 4,
+    "watch": 1,
+    "house": 24,
+    "mill": 1,
+    "mine": 2,
+    "blacksmith": 3,
+    "bakery": 1,
+    "granary": 4,
+    "stonePit": 1,
+    "warehouse": 1
+  },
+  "actionLog": [
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 14,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 23,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 35,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 36,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 37,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15480,
+      "why": "高密度住宅：原地升级为床位 3 → 5 人（耗8石）",
+      "type": "upgradeHouse",
+      "building": null,
+      "buildingId": 41,
+      "x": null,
+      "z": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15530,
+      "why": "高密度扩张：补 1×1 耕地（现有89+在建0/90）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 0,
+      "z": -10,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15570,
+      "why": "高密度扩张：补 1×1 耕地（现有89+在建1/92）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 6,
+      "z": 8,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15575,
+      "why": "高密度扩张：补 1×1 耕地（现有89+在建2/92）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 10,
+      "z": 0,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15655,
+      "why": "高密度扩张：补 1×1 耕地（现有90+在建2/97）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": -10,
+      "z": -1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15840,
+      "why": "高密度扩张：补 1×1 耕地（现有93+在建0/97）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 1,
+      "z": -10,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15845,
+      "why": "高密度扩张：补 1×1 耕地（现有93+在建1/97）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 10,
+      "z": -1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15850,
+      "why": "高密度扩张：补 1×1 耕地（现有93+在建2/97）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": -10,
+      "z": -2,
+      "ok": true,
+      "error": null
+    },
+    {
+      "t": 15910,
+      "why": "高密度扩张：补 1×1 耕地（现有94+在建2/97）",
+      "type": "build",
+      "building": "plot",
+      "buildingId": null,
+      "x": 2,
+      "z": -10,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "failures": [],
+  "actionsOutcome": {
+    "upgradesStarted": 6,
+    "upgradesCompleted": 6,
+    "stoneSpentOnUpgrades": 48,
+    "plotsStarted": 8
+  },
+  "structure": {
+    "accessibleHouses": 23,
+    "inaccessibleHouses": [
+      {
+        "id": 21,
+        "x": 4,
+        "z": 4,
+        "exteriorWalkable": 0,
+        "villageReachable": 0
+      }
+    ],
+    "structuralDetail": {
+      "t": 15740,
+      "pop": 87,
+      "cap": 89,
+      "totalStone": 1,
+      "accessibleWoodenHouses": 17,
+      "inaccessibleHouses": 1,
+      "houseSites": 0,
+      "stonePitSites": 0,
+      "productivePits": 0,
+      "reason": "stone_exhausted_no_new_pit_site_and_no_house_site"
+    },
+    "structuralDetectedTime": 15740
+  },
+  "sampleCount": 46,
+  "samples": [
+    {
+      "tag": "sample",
+      "t": 15485,
+      "year": 44,
+      "season": 0,
+      "seasonTime": 5,
+      "pop": 77,
+      "cap": 77,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 485.6,
+      "wood": 939,
+      "stone": 1,
+      "ore": 0,
+      "tools": 36,
+      "toolCoverage": 0.692,
+      "toolPosts": 52,
+      "storageUsed": 491.6,
+      "storageCap": 750,
+      "storageUtil": 0.655,
+      "firewoodHousing": 16.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.193,
+      "firewoodShortfall": 67.13,
+      "annualFoodDemand": 616,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 77,
+        "ready": 77,
+        "working": 9,
+        "traveling": 68,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 34,
+        "planned": 37,
+        "buildingsWithOpenJobs": [
+          16,
+          106,
+          126
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 0,
+        "upgrading": 6,
+        "woodenFull": 18,
+        "totalBeds": 72
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15515,
+      "year": 44,
+      "season": 0,
+      "seasonTime": 35,
+      "pop": 77,
+      "cap": 79,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 445.64,
+      "wood": 939,
+      "stone": 1,
+      "ore": 0,
+      "tools": 35,
+      "toolCoverage": 0.648,
+      "toolPosts": 54,
+      "storageUsed": 451.64,
+      "storageCap": 750,
+      "storageUtil": 0.602,
+      "firewoodHousing": 32.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.385,
+      "firewoodShortfall": 51.13,
+      "annualFoodDemand": 616,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 206.1,
+      "labor": {
+        "total": 77,
+        "ready": 77,
+        "working": 19,
+        "traveling": 57,
+        "idle": 1,
+        "settling": 0,
+        "assigned": 37,
+        "planned": 37,
+        "buildingsWithOpenJobs": [
+          16,
+          106
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 1,
+        "upgrading": 5,
+        "woodenFull": 18,
+        "totalBeds": 74
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15545,
+      "year": 44,
+      "season": 0,
+      "seasonTime": 65,
+      "pop": 78,
+      "cap": 83,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 411.8,
+      "wood": 940,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.635,
+      "toolPosts": 52,
+      "storageUsed": 417.8,
+      "storageCap": 750,
+      "storageUtil": 0.557,
+      "firewoodHousing": 56.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.674,
+      "firewoodShortfall": 27.13,
+      "annualFoodDemand": 624,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 210.7,
+      "labor": {
+        "total": 78,
+        "ready": 77,
+        "working": 23,
+        "traveling": 46,
+        "idle": 8,
+        "settling": 1,
+        "assigned": 31,
+        "planned": 31,
+        "buildingsWithOpenJobs": [
+          16,
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 3,
+        "upgrading": 3,
+        "woodenFull": 18,
+        "totalBeds": 78
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15575,
+      "year": 44,
+      "season": 1,
+      "seasonTime": 5,
+      "pop": 80,
+      "cap": 85,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 380.61,
+      "wood": 943,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.868,
+      "toolPosts": 38,
+      "storageUsed": 388.61,
+      "storageCap": 750,
+      "storageUtil": 0.518,
+      "firewoodHousing": 72.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.866,
+      "firewoodShortfall": 11.13,
+      "annualFoodDemand": 640,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 217.1,
+      "labor": {
+        "total": 80,
+        "ready": 78,
+        "working": 6,
+        "traveling": 48,
+        "idle": 24,
+        "settling": 2,
+        "assigned": 11,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 2
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 4,
+        "upgrading": 2,
+        "woodenFull": 18,
+        "totalBeds": 80
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15605,
+      "year": 44,
+      "season": 1,
+      "seasonTime": 35,
+      "pop": 81,
+      "cap": 89,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 335.37,
+      "wood": 951,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.842,
+      "toolPosts": 38,
+      "storageUsed": 343.37,
+      "storageCap": 750,
+      "storageUtil": 0.458,
+      "firewoodHousing": 72.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.866,
+      "firewoodShortfall": 11.13,
+      "annualFoodDemand": 648,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 213,
+      "labor": {
+        "total": 81,
+        "ready": 80,
+        "working": 4,
+        "traveling": 39,
+        "idle": 37,
+        "settling": 1,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": [
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15635,
+      "year": 44,
+      "season": 1,
+      "seasonTime": 65,
+      "pop": 83,
+      "cap": 89,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 273.2,
+      "wood": 959,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.842,
+      "toolPosts": 38,
+      "storageUsed": 285.2,
+      "storageCap": 750,
+      "storageUtil": 0.38,
+      "firewoodHousing": 80.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.962,
+      "firewoodShortfall": 3.13,
+      "annualFoodDemand": 664,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 192.1,
+      "labor": {
+        "total": 83,
+        "ready": 81,
+        "working": 1,
+        "traveling": 34,
+        "idle": 46,
+        "settling": 2,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 89,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15665,
+      "year": 44,
+      "season": 2,
+      "seasonTime": 5,
+      "pop": 84,
+      "cap": 89,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 220.7,
+      "wood": 963,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.66,
+      "toolPosts": 50,
+      "storageUsed": 230.7,
+      "storageCap": 750,
+      "storageUtil": 0.308,
+      "firewoodHousing": 78.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.938,
+      "firewoodShortfall": 5.13,
+      "annualFoodDemand": 672,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 175.9,
+      "labor": {
+        "total": 84,
+        "ready": 83,
+        "working": 8,
+        "traveling": 75,
+        "idle": 0,
+        "settling": 1,
+        "assigned": 33,
+        "planned": 34,
+        "buildingsWithOpenJobs": [
+          3
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 90,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15695,
+      "year": 44,
+      "season": 2,
+      "seasonTime": 35,
+      "pop": 86,
+      "cap": 89,
+      "health": 84.5,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 159.43,
+      "wood": 964,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.579,
+      "toolPosts": 57,
+      "storageUsed": 163.43,
+      "storageCap": 750,
+      "storageUtil": 0.218,
+      "firewoodHousing": 78.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.938,
+      "firewoodShortfall": 5.13,
+      "annualFoodDemand": 688,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 113.6,
+      "labor": {
+        "total": 86,
+        "ready": 84,
+        "working": 14,
+        "traveling": 70,
+        "idle": 0,
+        "settling": 2,
+        "assigned": 32,
+        "planned": 35,
+        "buildingsWithOpenJobs": [
+          3,
+          115,
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 91,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 2
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15725,
+      "year": 44,
+      "season": 2,
+      "seasonTime": 65,
+      "pop": 87,
+      "cap": 89,
+      "health": 80.7,
+      "happiness": 85,
+      "growthBlock": "food",
+      "food": 167.97,
+      "wood": 973,
+      "stone": 1,
+      "ore": 1,
+      "tools": 32,
+      "toolCoverage": 0.571,
+      "toolPosts": 56,
+      "storageUsed": 173.97,
+      "storageCap": 750,
+      "storageUtil": 0.232,
+      "firewoodHousing": 86.03,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 1.035,
+      "firewoodShortfall": 0,
+      "annualFoodDemand": 696,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 87,
+        "ready": 86,
+        "working": 18,
+        "traveling": 68,
+        "idle": 0,
+        "settling": 1,
+        "assigned": 26,
+        "planned": 33,
+        "buildingsWithOpenJobs": [
+          6,
+          22,
+          85,
+          115,
+          117,
+          118
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 92,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 2,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 1
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15755,
+      "year": 44,
+      "season": 3,
+      "seasonTime": 5,
+      "pop": 87,
+      "cap": 89,
+      "health": 79.5,
+      "happiness": 85,
+      "growthBlock": "food",
+      "food": 297.49,
+      "wood": 976,
+      "stone": 1,
+      "ore": 1,
+      "tools": 32,
+      "toolCoverage": 0.8,
+      "toolPosts": 40,
+      "storageUsed": 301.49,
+      "storageCap": 750,
+      "storageUtil": 0.402,
+      "firewoodHousing": 79.41,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.955,
+      "firewoodShortfall": 3.75,
+      "annualFoodDemand": 696,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 87,
+        "ready": 87,
+        "working": 4,
+        "traveling": 80,
+        "idle": 3,
+        "settling": 0,
+        "assigned": 12,
+        "planned": 12,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 93,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 2,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 1
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15785,
+      "year": 44,
+      "season": 3,
+      "seasonTime": 35,
+      "pop": 87,
+      "cap": 89,
+      "health": 79.3,
+      "happiness": 85,
+      "growthBlock": "food",
+      "food": 463.56,
+      "wood": 973,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.8,
+      "toolPosts": 40,
+      "storageUsed": 475.56,
+      "storageCap": 750,
+      "storageUtil": 0.634,
+      "firewoodHousing": 54.02,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.65,
+      "firewoodShortfall": 29.14,
+      "annualFoodDemand": 696,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 87,
+        "ready": 87,
+        "working": 2,
+        "traveling": 59,
+        "idle": 26,
+        "settling": 0,
+        "assigned": 9,
+        "planned": 8,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 93,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15815,
+      "year": 44,
+      "season": 3,
+      "seasonTime": 65,
+      "pop": 87,
+      "cap": 89,
+      "health": 79.6,
+      "happiness": 85,
+      "growthBlock": "food",
+      "food": 466.4,
+      "wood": 976,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.8,
+      "toolPosts": 40,
+      "storageUsed": 478.4,
+      "storageCap": 750,
+      "storageUtil": 0.638,
+      "firewoodHousing": 28.56,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.343,
+      "firewoodShortfall": 54.6,
+      "annualFoodDemand": 696,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 87,
+        "ready": 87,
+        "working": 2,
+        "traveling": 41,
+        "idle": 44,
+        "settling": 0,
+        "assigned": 8,
+        "planned": 6,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 93,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15845,
+      "year": 45,
+      "season": 0,
+      "seasonTime": 5,
+      "pop": 87,
+      "cap": 89,
+      "health": 80.7,
+      "happiness": 85,
+      "growthBlock": "food",
+      "food": 411.07,
+      "wood": 970,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.6,
+      "toolPosts": 55,
+      "storageUsed": 423.07,
+      "storageCap": 750,
+      "storageUtil": 0.564,
+      "firewoodHousing": 11.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.144,
+      "firewoodShortfall": 71.21,
+      "annualFoodDemand": 696,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 87,
+        "ready": 87,
+        "working": 10,
+        "traveling": 58,
+        "idle": 19,
+        "settling": 0,
+        "assigned": 37,
+        "planned": 36,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 93,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15875,
+      "year": 45,
+      "season": 0,
+      "seasonTime": 35,
+      "pop": 88,
+      "cap": 89,
+      "health": 81.7,
+      "happiness": 85,
+      "growthBlock": "ready",
+      "food": 363.28,
+      "wood": 971,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.552,
+      "toolPosts": 58,
+      "storageUsed": 373.95,
+      "storageCap": 750,
+      "storageUtil": 0.499,
+      "firewoodHousing": 11.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.144,
+      "firewoodShortfall": 71.21,
+      "annualFoodDemand": 704,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 88,
+      "labor": {
+        "total": 88,
+        "ready": 87,
+        "working": 21,
+        "traveling": 57,
+        "idle": 9,
+        "settling": 1,
+        "assigned": 38,
+        "planned": 38,
+        "buildingsWithOpenJobs": [
+          3
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 93,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15905,
+      "year": 45,
+      "season": 0,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 81.9,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 311.34,
+      "wood": 972,
+      "stone": 1,
+      "ore": 0,
+      "tools": 31,
+      "toolCoverage": 0.5,
+      "toolPosts": 62,
+      "storageUsed": 314.68,
+      "storageCap": 750,
+      "storageUtil": 0.42,
+      "firewoodHousing": 19.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.24,
+      "firewoodShortfall": 63.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 80.4,
+      "labor": {
+        "total": 89,
+        "ready": 88,
+        "working": 25,
+        "traveling": 58,
+        "idle": 5,
+        "settling": 1,
+        "assigned": 41,
+        "planned": 42,
+        "buildingsWithOpenJobs": [
+          106
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 94,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 2
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15935,
+      "year": 45,
+      "season": 1,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 82.1,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 267.01,
+      "wood": 980,
+      "stone": 1,
+      "ore": 0,
+      "tools": 30,
+      "toolCoverage": 0.75,
+      "toolPosts": 40,
+      "storageUsed": 270.35,
+      "storageCap": 750,
+      "storageUtil": 0.36,
+      "firewoodHousing": 27.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.336,
+      "firewoodShortfall": 55.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 85.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 6,
+        "traveling": 50,
+        "idle": 33,
+        "settling": 0,
+        "assigned": 19,
+        "planned": 13,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 94,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15965,
+      "year": 45,
+      "season": 1,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 82.2,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 224.55,
+      "wood": 982,
+      "stone": 1,
+      "ore": 0,
+      "tools": 30,
+      "toolCoverage": 0.75,
+      "toolPosts": 40,
+      "storageUsed": 230.55,
+      "storageCap": 750,
+      "storageUtil": 0.307,
+      "firewoodHousing": 51.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.625,
+      "firewoodShortfall": 31.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 90.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 4,
+        "traveling": 40,
+        "idle": 45,
+        "settling": 0,
+        "assigned": 9,
+        "planned": 9,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 94,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 3
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 15995,
+      "year": 45,
+      "season": 1,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 82.2,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 183.58,
+      "wood": 985,
+      "stone": 1,
+      "ore": 0,
+      "tools": 31,
+      "toolCoverage": 0.775,
+      "toolPosts": 40,
+      "storageUsed": 185.58,
+      "storageCap": 750,
+      "storageUtil": 0.247,
+      "firewoodHousing": 59.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.721,
+      "firewoodShortfall": 23.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 96.6,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 4,
+        "traveling": 32,
+        "idle": 53,
+        "settling": 0,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 95,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 2
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16025,
+      "year": 45,
+      "season": 2,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 81,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 141.11,
+      "wood": 987,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.623,
+      "toolPosts": 53,
+      "storageUsed": 147.11,
+      "storageCap": 750,
+      "storageUtil": 0.196,
+      "firewoodHousing": 79.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.961,
+      "firewoodShortfall": 3.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 93.7,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 13,
+        "traveling": 75,
+        "idle": 1,
+        "settling": 0,
+        "assigned": 35,
+        "planned": 35,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 96,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1,
+        "plot_pending": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16055,
+      "year": 45,
+      "season": 2,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 75.4,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 117.65,
+      "wood": 990,
+      "stone": 1,
+      "ore": 0,
+      "tools": 34,
+      "toolCoverage": 0.618,
+      "toolPosts": 55,
+      "storageUsed": 119.65,
+      "storageCap": 750,
+      "storageUtil": 0.16,
+      "firewoodHousing": 79.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.961,
+      "firewoodShortfall": 3.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 70.2,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 19,
+        "traveling": 69,
+        "idle": 1,
+        "settling": 0,
+        "assigned": 34,
+        "planned": 34,
+        "buildingsWithOpenJobs": [
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16085,
+      "year": 45,
+      "season": 2,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 72.5,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 216.51,
+      "wood": 992,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.593,
+      "toolPosts": 54,
+      "storageUsed": 220.51,
+      "storageCap": 750,
+      "storageUtil": 0.294,
+      "firewoodHousing": 79.95,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.961,
+      "firewoodShortfall": 3.21,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 18,
+        "traveling": 71,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 25,
+        "planned": 31,
+        "buildingsWithOpenJobs": [
+          3,
+          6,
+          22,
+          93,
+          117,
+          118
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16115,
+      "year": 45,
+      "season": 3,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 72.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 453.03,
+      "wood": 998,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.825,
+      "toolPosts": 40,
+      "storageUsed": 465.03,
+      "storageCap": 750,
+      "storageUtil": 0.62,
+      "firewoodHousing": 75.69,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.91,
+      "firewoodShortfall": 7.47,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 2,
+        "traveling": 63,
+        "idle": 24,
+        "settling": 0,
+        "assigned": 12,
+        "planned": 10,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16145,
+      "year": 45,
+      "season": 3,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 72.6,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 444.71,
+      "wood": 999,
+      "stone": 1,
+      "ore": 0,
+      "tools": 34,
+      "toolCoverage": 0.85,
+      "toolPosts": 40,
+      "storageUsed": 456.71,
+      "storageCap": 750,
+      "storageUtil": 0.609,
+      "firewoodHousing": 55,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.661,
+      "firewoodShortfall": 28.16,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 2,
+        "traveling": 50,
+        "idle": 37,
+        "settling": 0,
+        "assigned": 8,
+        "planned": 6,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16175,
+      "year": 45,
+      "season": 3,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 73.1,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 402,
+      "wood": 1001,
+      "stone": 1,
+      "ore": 0,
+      "tools": 34,
+      "toolCoverage": 0.85,
+      "toolPosts": 40,
+      "storageUsed": 414,
+      "storageCap": 750,
+      "storageUtil": 0.552,
+      "firewoodHousing": 29.33,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.353,
+      "firewoodShortfall": 53.83,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 1,
+        "traveling": 35,
+        "idle": 53,
+        "settling": 0,
+        "assigned": 8,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16205,
+      "year": 46,
+      "season": 0,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 74.2,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 365.91,
+      "wood": 995,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.6,
+      "toolPosts": 55,
+      "storageUsed": 377.91,
+      "storageCap": 750,
+      "storageUtil": 0.504,
+      "firewoodHousing": 12.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.154,
+      "firewoodShortfall": 70.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 10,
+        "traveling": 50,
+        "idle": 29,
+        "settling": 0,
+        "assigned": 39,
+        "planned": 39,
+        "buildingsWithOpenJobs": [
+          106
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16235,
+      "year": 46,
+      "season": 0,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 75.2,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 322.41,
+      "wood": 997,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.533,
+      "toolPosts": 60,
+      "storageUsed": 326.41,
+      "storageCap": 750,
+      "storageUtil": 0.435,
+      "firewoodHousing": 12.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.154,
+      "firewoodShortfall": 70.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 43.5,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 22,
+        "traveling": 47,
+        "idle": 20,
+        "settling": 0,
+        "assigned": 44,
+        "planned": 44,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16265,
+      "year": 46,
+      "season": 0,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 76,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 279.94,
+      "wood": 997,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.525,
+      "toolPosts": 61,
+      "storageUsed": 283.94,
+      "storageCap": 750,
+      "storageUtil": 0.379,
+      "firewoodHousing": 36.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.443,
+      "firewoodShortfall": 46.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 49,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 22,
+        "traveling": 50,
+        "idle": 17,
+        "settling": 0,
+        "assigned": 41,
+        "planned": 40,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16295,
+      "year": 46,
+      "season": 1,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 77.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 239.01,
+      "wood": 999,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.825,
+      "toolPosts": 40,
+      "storageUsed": 247.01,
+      "storageCap": 750,
+      "storageUtil": 0.329,
+      "firewoodHousing": 44.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.539,
+      "firewoodShortfall": 38.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 57.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 33,
+        "idle": 53,
+        "settling": 0,
+        "assigned": 13,
+        "planned": 9,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16325,
+      "year": 46,
+      "season": 1,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 77.8,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 191.55,
+      "wood": 1000,
+      "stone": 1,
+      "ore": 0,
+      "tools": 34,
+      "toolCoverage": 0.85,
+      "toolPosts": 40,
+      "storageUsed": 199.55,
+      "storageCap": 750,
+      "storageUtil": 0.266,
+      "firewoodHousing": 60.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.731,
+      "firewoodShortfall": 22.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 57.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 2,
+        "traveling": 28,
+        "idle": 59,
+        "settling": 0,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16355,
+      "year": 46,
+      "season": 1,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 78.2,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 146.08,
+      "wood": 1007,
+      "stone": 1,
+      "ore": 1,
+      "tools": 34,
+      "toolCoverage": 0.85,
+      "toolPosts": 40,
+      "storageUsed": 158.08,
+      "storageCap": 750,
+      "storageUtil": 0.211,
+      "firewoodHousing": 60.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.731,
+      "firewoodShortfall": 22.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 59.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 16,
+        "idle": 70,
+        "settling": 0,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16385,
+      "year": 46,
+      "season": 2,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 75.5,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 100.61,
+      "wood": 1008,
+      "stone": 1,
+      "ore": 1,
+      "tools": 34,
+      "toolCoverage": 0.642,
+      "toolPosts": 53,
+      "storageUsed": 108.61,
+      "storageCap": 750,
+      "storageUtil": 0.145,
+      "firewoodHousing": 68.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.827,
+      "firewoodShortfall": 14.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 53.1,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 14,
+        "traveling": 61,
+        "idle": 14,
+        "settling": 0,
+        "assigned": 35,
+        "planned": 36,
+        "buildingsWithOpenJobs": [
+          3
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16415,
+      "year": 46,
+      "season": 2,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 68.6,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 76.15,
+      "wood": 1010,
+      "stone": 1,
+      "ore": 1,
+      "tools": 32,
+      "toolCoverage": 0.593,
+      "toolPosts": 54,
+      "storageUsed": 84.15,
+      "storageCap": 750,
+      "storageUtil": 0.112,
+      "firewoodHousing": 68.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.827,
+      "firewoodShortfall": 14.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 28.4,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 21,
+        "traveling": 66,
+        "idle": 2,
+        "settling": 0,
+        "assigned": 34,
+        "planned": 34,
+        "buildingsWithOpenJobs": [
+          93,
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16445,
+      "year": 46,
+      "season": 2,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 67.4,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 165.87,
+      "wood": 1009,
+      "stone": 1,
+      "ore": 1,
+      "tools": 31,
+      "toolCoverage": 0.585,
+      "toolPosts": 53,
+      "storageUsed": 171.87,
+      "storageCap": 750,
+      "storageUtil": 0.229,
+      "firewoodHousing": 68.81,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.827,
+      "firewoodShortfall": 14.35,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 14,
+        "traveling": 75,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 20,
+        "planned": 27,
+        "buildingsWithOpenJobs": [
+          3,
+          93,
+          115,
+          117,
+          118
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16475,
+      "year": 46,
+      "season": 3,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 67.5,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 385.79,
+      "wood": 1011,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.825,
+      "toolPosts": 40,
+      "storageUsed": 391.79,
+      "storageCap": 750,
+      "storageUtil": 0.522,
+      "firewoodHousing": 72.73,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.875,
+      "firewoodShortfall": 10.43,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 69,
+        "idle": 17,
+        "settling": 0,
+        "assigned": 10,
+        "planned": 10,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16505,
+      "year": 46,
+      "season": 3,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 67.8,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 436.85,
+      "wood": 1014,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.8,
+      "toolPosts": 40,
+      "storageUsed": 448.85,
+      "storageCap": 750,
+      "storageUtil": 0.598,
+      "firewoodHousing": 52.08,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.626,
+      "firewoodShortfall": 31.08,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 48,
+        "idle": 38,
+        "settling": 0,
+        "assigned": 12,
+        "planned": 11,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16535,
+      "year": 46,
+      "season": 3,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 68.4,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 427.22,
+      "wood": 1016,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.825,
+      "toolPosts": 40,
+      "storageUsed": 437.22,
+      "storageCap": 750,
+      "storageUtil": 0.583,
+      "firewoodHousing": 25.78,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.31,
+      "firewoodShortfall": 57.38,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 4,
+        "traveling": 32,
+        "idle": 53,
+        "settling": 0,
+        "assigned": 7,
+        "planned": 7,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16565,
+      "year": 47,
+      "season": 0,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 69.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 363.48,
+      "wood": 1010,
+      "stone": 1,
+      "ore": 0,
+      "tools": 34,
+      "toolCoverage": 0.618,
+      "toolPosts": 55,
+      "storageUsed": 375.48,
+      "storageCap": 750,
+      "storageUtil": 0.501,
+      "firewoodHousing": 11.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.143,
+      "firewoodShortfall": 71.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 13,
+        "traveling": 54,
+        "idle": 22,
+        "settling": 0,
+        "assigned": 37,
+        "planned": 37,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16595,
+      "year": 47,
+      "season": 0,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 70.1,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 329.95,
+      "wood": 1010,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.559,
+      "toolPosts": 59,
+      "storageUsed": 335.95,
+      "storageCap": 750,
+      "storageUtil": 0.448,
+      "firewoodHousing": 11.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.143,
+      "firewoodShortfall": 71.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 52.6,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 16,
+        "traveling": 59,
+        "idle": 14,
+        "settling": 0,
+        "assigned": 37,
+        "planned": 36,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16625,
+      "year": 47,
+      "season": 0,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 71.9,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 286.98,
+      "wood": 1011,
+      "stone": 1,
+      "ore": 0,
+      "tools": 32,
+      "toolCoverage": 0.561,
+      "toolPosts": 57,
+      "storageUsed": 292.98,
+      "storageCap": 750,
+      "storageUtil": 0.391,
+      "firewoodHousing": 27.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.336,
+      "firewoodShortfall": 55.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 56.7,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 20,
+        "traveling": 53,
+        "idle": 16,
+        "settling": 0,
+        "assigned": 36,
+        "planned": 35,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16655,
+      "year": 47,
+      "season": 1,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 73.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 244.51,
+      "wood": 1017,
+      "stone": 1,
+      "ore": 0,
+      "tools": 31,
+      "toolCoverage": 0.775,
+      "toolPosts": 40,
+      "storageUsed": 252.51,
+      "storageCap": 750,
+      "storageUtil": 0.337,
+      "firewoodHousing": 43.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.528,
+      "firewoodShortfall": 39.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 62.6,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 34,
+        "idle": 52,
+        "settling": 0,
+        "assigned": 14,
+        "planned": 10,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16685,
+      "year": 47,
+      "season": 1,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 74.4,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 198.05,
+      "wood": 1018,
+      "stone": 1,
+      "ore": 0,
+      "tools": 31,
+      "toolCoverage": 0.775,
+      "toolPosts": 40,
+      "storageUsed": 208.05,
+      "storageCap": 750,
+      "storageUtil": 0.277,
+      "firewoodHousing": 51.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.624,
+      "firewoodShortfall": 31.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 63.6,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 30,
+        "idle": 56,
+        "settling": 0,
+        "assigned": 11,
+        "planned": 10,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16715,
+      "year": 47,
+      "season": 1,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 75.4,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 153.58,
+      "wood": 1018,
+      "stone": 1,
+      "ore": 0,
+      "tools": 31,
+      "toolCoverage": 0.775,
+      "toolPosts": 40,
+      "storageUsed": 163.58,
+      "storageCap": 750,
+      "storageUtil": 0.218,
+      "firewoodHousing": 51.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.624,
+      "firewoodShortfall": 31.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 66.6,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 3,
+        "traveling": 24,
+        "idle": 62,
+        "settling": 0,
+        "assigned": 8,
+        "planned": 8,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16745,
+      "year": 47,
+      "season": 2,
+      "seasonTime": 5,
+      "pop": 89,
+      "cap": 89,
+      "health": 74.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 106.11,
+      "wood": 1023,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.611,
+      "toolPosts": 54,
+      "storageUsed": 118.11,
+      "storageCap": 750,
+      "storageUtil": 0.157,
+      "firewoodHousing": 67.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.817,
+      "firewoodShortfall": 15.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 58,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 11,
+        "traveling": 71,
+        "idle": 7,
+        "settling": 0,
+        "assigned": 39,
+        "planned": 39,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16775,
+      "year": 47,
+      "season": 2,
+      "seasonTime": 35,
+      "pop": 89,
+      "cap": 89,
+      "health": 70.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 92.15,
+      "wood": 1021,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.579,
+      "toolPosts": 57,
+      "storageUsed": 104.15,
+      "storageCap": 750,
+      "storageUtil": 0.139,
+      "firewoodHousing": 75.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.913,
+      "firewoodShortfall": 7.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": true,
+      "foodOutlookMin": 44.5,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 21,
+        "traveling": 68,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 37,
+        "planned": 38,
+        "buildingsWithOpenJobs": [
+          3,
+          106,
+          117
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "sample",
+      "t": 16805,
+      "year": 47,
+      "season": 2,
+      "seasonTime": 65,
+      "pop": 89,
+      "cap": 89,
+      "health": 69.3,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 185.18,
+      "wood": 1023,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.589,
+      "toolPosts": 56,
+      "storageUsed": 197.18,
+      "storageCap": 750,
+      "storageUtil": 0.263,
+      "firewoodHousing": 73.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.889,
+      "firewoodShortfall": 9.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 18,
+        "traveling": 71,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 23,
+        "planned": 32,
+        "buildingsWithOpenJobs": [
+          3,
+          6,
+          93,
+          117,
+          118,
+          145
+        ]
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    },
+    {
+      "tag": "final",
+      "t": 16820,
+      "year": 47,
+      "season": 2,
+      "seasonTime": 80,
+      "pop": 89,
+      "cap": 89,
+      "health": 69.6,
+      "happiness": 85,
+      "growthBlock": "housing",
+      "food": 274.37,
+      "wood": 1027,
+      "stone": 1,
+      "ore": 0,
+      "tools": 33,
+      "toolCoverage": 0.717,
+      "toolPosts": 46,
+      "storageUsed": 286.37,
+      "storageCap": 750,
+      "storageUtil": 0.382,
+      "firewoodHousing": 71.9,
+      "firewoodTarget": 83.16,
+      "firewoodCoverage": 0.865,
+      "firewoodShortfall": 11.26,
+      "annualFoodDemand": 712,
+      "foodOutlookSafe": false,
+      "foodOutlookMin": 0,
+      "labor": {
+        "total": 89,
+        "ready": 89,
+        "working": 10,
+        "traveling": 79,
+        "idle": 0,
+        "settling": 0,
+        "assigned": 19,
+        "planned": 18,
+        "buildingsWithOpenJobs": []
+      },
+      "counts": {
+        "hall": 1,
+        "gather": 4,
+        "plot": 97,
+        "woodcutter": 6,
+        "lumber": 4,
+        "watch": 1,
+        "house": 24,
+        "mill": 1,
+        "mine": 2,
+        "blacksmith": 3,
+        "bakery": 1,
+        "granary": 4,
+        "stonePit": 1,
+        "warehouse": 1
+      },
+      "houseStats": {
+        "houses": 24,
+        "stoneHouses": 6,
+        "upgrading": 0,
+        "woodenFull": 18,
+        "totalBeds": 84
+      },
+      "warehouses": [
+        {
+          "id": 102,
+          "stored": 1,
+          "items": {
+            "wood": 0,
+            "stone": 1,
+            "ore": 0
+          },
+          "accept": {
+            "wood": false,
+            "stone": true,
+            "ore": true
+          }
+        }
+      ]
+    }
+  ],
+  "laborLedger": null,
+  "final": {
+    "tag": "final",
+    "t": 16820,
+    "year": 47,
+    "season": 2,
+    "seasonTime": 80,
+    "pop": 89,
+    "cap": 89,
+    "health": 69.6,
+    "happiness": 85,
+    "growthBlock": "housing",
+    "food": 274.37,
+    "wood": 1027,
+    "stone": 1,
+    "ore": 0,
+    "tools": 33,
+    "toolCoverage": 0.717,
+    "toolPosts": 46,
+    "storageUsed": 286.37,
+    "storageCap": 750,
+    "storageUtil": 0.382,
+    "firewoodHousing": 71.9,
+    "firewoodTarget": 83.16,
+    "firewoodCoverage": 0.865,
+    "firewoodShortfall": 11.26,
+    "annualFoodDemand": 712,
+    "foodOutlookSafe": false,
+    "foodOutlookMin": 0,
+    "labor": {
+      "total": 89,
+      "ready": 89,
+      "working": 10,
+      "traveling": 79,
+      "idle": 0,
+      "settling": 0,
+      "assigned": 19,
+      "planned": 18,
+      "buildingsWithOpenJobs": []
+    },
+    "counts": {
+      "hall": 1,
+      "gather": 4,
+      "plot": 97,
+      "woodcutter": 6,
+      "lumber": 4,
+      "watch": 1,
+      "house": 24,
+      "mill": 1,
+      "mine": 2,
+      "blacksmith": 3,
+      "bakery": 1,
+      "granary": 4,
+      "stonePit": 1,
+      "warehouse": 1
+    },
+    "houseStats": {
+      "houses": 24,
+      "stoneHouses": 6,
+      "upgrading": 0,
+      "woodenFull": 18,
+      "totalBeds": 84
+    },
+    "warehouses": [
+      {
+        "id": 102,
+        "stored": 1,
+        "items": {
+          "wood": 0,
+          "stone": 1,
+          "ore": 0
+        },
+        "accept": {
+          "wood": false,
+          "stone": true,
+          "ore": true
+        }
+      }
+    ]
+  },
+  "snapshot": {
+    "rawSHA": "07ecbb6026dc48b55663337ce1450247a2d30d90f3e5a144645be0d57c64869b",
+    "bytes": 220608
+  },
+  "finalSavePath": "/home/user/frontier-tool-model/experiments/fixtures/legal-growth-77-highdensity/final-save.json",
+  "outcome": {
+    "goalReached": false,
+    "reached100": false,
+    "finalPop": 89,
+    "finalCap": 89,
+    "finalStoneHouses": 6,
+    "upgradesStarted": 6,
+    "upgradesCompleted": 6,
+    "stoneSpentOnUpgrades": 48,
+    "remainingHouseSites": 0,
+    "remainingPlotSites": 40,
+    "stopReason": "structural_bottleneck_stable_3_years"
+  }
+}

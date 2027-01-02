@@ -1,0 +1,60 @@
+{
+  "kind": "frosthold-f3-path-window",
+  "variant": "candidate",
+  "seconds": 20,
+  "seed": 719,
+  "fixture": {
+    "path": "f3-mid719-32.json",
+    "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb"
+  },
+  "map": "36x36",
+  "runtime": {
+    "bootMs": 133,
+    "advanceMs": 18373,
+    "totalMs": 18582
+  },
+  "probe": {
+    "findPathCalls": 57811,
+    "findPathOk": 57811,
+    "findPathEmpty": 0,
+    "findPathMs": 13454.5,
+    "pathCells": 1498071,
+    "heapPushes": 11013198,
+    "heapPops": 8635107,
+    "walkBlockReasonCalls": 1229484,
+    "reachableCalls": 115356,
+    "heapPopsPerCall": 149.4,
+    "heapPushesPerCall": 190.5
+  },
+  "start": {
+    "time": 9150,
+    "pop": 32,
+    "cap": 32,
+    "day": 26,
+    "season": 1
+  },
+  "end": {
+    "time": 9170,
+    "pop": 32,
+    "cap": 32,
+    "health": 70,
+    "food": 258.65,
+    "wood": 658,
+    "stone": 6,
+    "tools": 13,
+    "counts": {
+      "hall": 1,
+      "gather": 2,
+      "woodcutter": 2,
+      "plot": 44,
+      "lumber": 2,
+      "house": 9,
+      "granary": 1,
+      "mine": 1,
+      "blacksmith": 1
+    }
+  },
+  "snapshotSHA": "06ac7084d07bf4f52667ff017dae6a0970e2d3886d7113cc4bfea82ea8ec27c7",
+  "snapshotHashBasis": "snapshot raw with savedAt removed",
+  "stateDigest": "e8cb0e2e1bd2ca3607c26b0c503b4de193c0395a887c178e2faed35fa0967c6c"
+}
