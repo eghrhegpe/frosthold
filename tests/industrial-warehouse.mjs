@@ -486,4 +486,140 @@ function walkableNear(sim, b, min = 2, max = 6) {
   console.log('ok 9 unreachable central ring cells vs reachable far warehouse');
 }
 
+
+// 10. Food shared-depot fallback must compete with a reachable granary when central ring
+// candidates are occupied (freeStation=false) or unwalkable (freeStation=true).
+{
+  const raw = fs.readFileSync('experiments/fixtures/wilderness/f3-mid719-32.json', 'utf8');
+  const {sim} = bootGame(719, {nativeRaw: raw, tutorial: false, ledger: false});
+  sim.villagers.length = 0;
+  const geom = sim.depotGeometry();
+  const fakes = [];
+  for (const k of geom.ring) {
+    const t = sim.grid[k];
+    if (t.build && t.build.type === 'plot') {
+      fakes.push({x: t.wx, z: t.wz, state: 'working', path: [], job: null, lot: null, carry: null, carryAmount: 0});
+    }
+  }
+  assert.ok(fakes.length > 0, 'fixture has walkable plot ring tiles to occupy');
+  sim.villagers.push(...fakes);
+  sim.seedBuild('granary', 5, 7);
+  const granary = sim.buildings.filter(b => b.type === 'granary').at(-1);
+  assert.ok(granary && granary.progress >= 1);
+  let pos = null;
+  for (const t of sim.grid) {
+    if (t.build || t.type === 'water' || t.type === 'rock') continue;
+    const d = Math.hypot(t.wx - sim.depotCenter.x, t.wz - sim.depotCenter.z);
+    if (d > 5 && d < 10) { pos = {x: t.wx, z: t.wz}; break; }
+  }
+  assert.ok(pos, 'walkable lot position outside the ring');
+  const lot = {id: 999991, kind: 'rawGrain', foodKind: 'grain', amount: 2, since: sim.gameTime - 2};
+  const v = {x: pos.x, z: pos.z, state: 'idle', path: [], lot};
+  const ap = sim.stockpileApproach(v);
+  assert.ok(ap, 'food delivery approach exists');
+  assert.ok(!ap.store, 'far granary must not beat the reachable shared central depot fallback');
+  console.log('ok 10 food shared central fallback vs far granary');
+}
+
+// 11. Two adjacent warehouses sharing a boundary cell keep an eligible warehouse identity
+// when reachableApproach keys goals by grid cell.
+{
+  const {sim, api} = boot(11);
+  for (const v of sim.villagers) clearVillager(sim, v);
+  sim.seedBuild('warehouse', -6, 0);
+  sim.seedBuild('warehouse', -2, 0);
+  const wss = sim.buildings.filter(b => b.type === 'warehouse');
+  assert.equal(wss.length, 2, 'two warehouses seeded');
+  const [a, b] = wss;
+  // The shared gap column between the two 3x3 footprints is a boundary cell for both.
+  const aCells = sim.footprintCells('warehouse', a.x, a.z, a.rot || 0);
+  const bCells = sim.footprintCells('warehouse', b.x, b.z, b.rot || 0);
+  assert.ok(aCells.length && bCells.length);
+  const v = sim.villagers[0]; clearVillager(sim, v);
+  const lot = addLot(sim, {kind: 'ore', amount: 2, x: -4.5, z: 0, source: 'mine'});
+  v.x = -4.5; v.z = 0;
+  const ap = sim.stockpileApproach({x: -4.5, z: 0, lot});
+  assert.ok(ap && (ap.store === a || ap.store === b), 'shared boundary selects one eligible warehouse');
+  assert.equal(sim.reserveLot(v, lot, null), true);
+  assert.equal(lot.store, ap.store, 'lot binds to the selected warehouse identity');
+  approx(sim.industrialWarehouseReservedTotal(lot.store, lot), 0);
+  assert.equal(sim.industrialWarehouseReservedTotal(ap.store, null), 2, 'reservation charged to chosen store only');
+  // Reverse building order: still a valid eligible binding on the same shared cell.
+  sim.buildings.reverse();
+  const lot2 = addLot(sim, {kind: 'ore', amount: 2, x: -4.5, z: 0, source: 'mine'});
+  const ap2 = sim.stockpileApproach({x: -4.5, z: 0, lot: lot2});
+  assert.ok(ap2 && (ap2.store === a || ap2.store === b), 'reversed order still binds an eligible warehouse');
+  console.log('ok 11 adjacent warehouse shared boundary identity');
+}
+
+// 12. In-transit warehouse lifecycle: pausing does not strand reserved delivery;
+// demolition/destination removal and cancellation conserve material and release reservations.
+{
+  const {sim, api} = boot(11);
+  const wh = seedWarehouse(sim, api);
+  const v = sim.villagers[0]; clearVillager(sim, v);
+  const pos = walkableNear(sim, wh);
+  v.x = pos.x; v.z = pos.z;
+  const lot = addLot(sim, {kind: 'ore', amount: 2, x: pos.x, z: pos.z, source: 'mine'});
+  const before = groundTotal(sim, 'ore');
+  assert.equal(sim.reserveLot(v, lot, null), true);
+  assert.equal(lot.store, wh);
+  const paused = api.execute({type: 'setActive', buildingId: wh.id, active: false});
+  assert.equal(paused.ok, true, 'warehouse paused during transit');
+  for (let i = 0; i < 100 && sim.groundLots.includes(lot); i++) api.advance(0.5);
+  assert.equal(sim.groundLots.includes(lot), false, 'reserved in-transit lot still arrives at paused warehouse');
+  approx(wh.storage.ore, 2, 'paused warehouse holds arrived stock');
+  approx(groundTotal(sim, 'ore'), before, 'ore conserved through paused arrival');
+
+  // Cancellation of a bound warehouse haul clears binding/reservation and keeps ground stock.
+  assert.equal(api.execute({type: 'setActive', buildingId: wh.id, active: true}).ok, true, 'reactivate warehouse before new binding');
+  const v2 = sim.villagers[1]; clearVillager(sim, v2);
+  v2.x = pos.x; v2.z = pos.z;
+  const lot2 = addLot(sim, {kind: 'wood', amount: 2, x: pos.x, z: pos.z, source: 'lumber'});
+  const beforeWood = groundTotal(sim, 'wood');
+  assert.equal(sim.reserveLot(v2, lot2, null), true);
+  assert.equal(lot2.store, wh);
+  assert.equal(sim.industrialWarehouseReservedTotal(wh, null), 2);
+  sim.releaseVillager(v2);
+  assert.equal(lot2.store, undefined, 'cancelled lot loses warehouse binding');
+  assert.equal(lot2.reserved, undefined, 'cancelled lot releases reservation');
+  assert.equal(sim.groundLots.includes(lot2), true, 'cancelled lot remains on ground');
+  approx(groundTotal(sim, 'wood'), beforeWood, 'cancelled wood conserved');
+
+  // Destination building demolished while input batch is in transit: refund to central without loss.
+  sim.resources.stone = 300;
+  const bsSite = api.sites('blacksmith', 12)[0];
+  sim.seedBuild('blacksmith', bsSite[0], bsSite[1]);
+  const smith = sim.buildings.find(b => b.type === 'blacksmith');
+  wh.storage.ore = 2;
+  const v3 = sim.villagers[2]; clearVillager(sim, v3);
+  const oreBefore = groundTotal(sim, 'ore');
+  const inputLot = sim.offerBuildingInputLot(v3, smith, 'ore');
+  assert.ok(inputLot && inputLot.dest === smith && v3.lot === inputLot, 'in-transit input batch bound to smith');
+  assert.equal(api.execute({type: 'demolish', buildingId: smith.id}).ok, true, 'destination demolished in transit');
+  sim.finishLot(v3);
+  assert.equal(sim.groundLots.includes(inputLot), false, 'failed-destination batch settled');
+  assert.equal(v3.lot, null, 'carrier released after destination loss');
+  approx(groundTotal(sim, 'ore'), oreBefore, 'ore returns to central without loss');
+  console.log('ok 12 in-transit pause / cancel / destination-demolished lifecycle');
+}
+
+// 13. Warehouse demolished while a bound lot is in transit: finish settles to central without loss.
+{
+  const {sim, api} = boot(11);
+  const wh = seedWarehouse(sim, api);
+  const v = sim.villagers[0]; clearVillager(sim, v);
+  const pos = walkableNear(sim, wh);
+  v.x = pos.x; v.z = pos.z;
+  const lot = addLot(sim, {kind: 'ore', amount: 2, x: pos.x, z: pos.z, source: 'mine'});
+  const before = groundTotal(sim, 'ore');
+  assert.equal(sim.reserveLot(v, lot, null), true);
+  assert.equal(api.execute({type: 'demolish', buildingId: wh.id}).ok, true);
+  assert.equal(lot.store, undefined, 'bound lot unbound on demolition');
+  sim.finishLot(v);
+  assert.equal(sim.groundLots.includes(lot), false);
+  approx(groundTotal(sim, 'ore'), before, 'ore conserved after in-transit warehouse demolition');
+  console.log('ok 13 in-transit warehouse demolition settlement');
+}
+
 console.log('industrial warehouse V1 tests passed');
