@@ -1933,6 +1933,87 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "watch-progression-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "12bf47c 基线；狼群/哨塔源码审计 + 22×22 解析覆盖模型 + 最小防御夹具单次狼袭 11 组配对 + 两级哨塔升级链沙箱原型（仅实验 sourcePatch）；未改正式防御规则；采石场卡片价格改为读取建筑定义并加回归测试",
+      "codeCommit": "5474f2cc7d587c28f44752975b859806f7bbfed1",
+      "inputCommit": "12bf47c624817ed447067f09c199dca5707080cf",
+      "resultCommit": "5474f2cc7d587c28f44752975b859806f7bbfed1",
+      "report": "docs/watch-progression-2027-01-02.md",
+      "scripts": [
+        "experiments/watch-progression-2027-01-02.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/watch-progression-2027-01-02.json",
+          "sha256": "c7c6dede3df7b754d75d68e5bf23a5d3fdc135c118f14f34e0cb1ac06d202e3b",
+          "bytes": 11245
+        }
+      ],
+      "runParams": {
+        "map": "22x22 seed 11",
+        "fixtureRaidStartTimer": 0.1,
+        "wolfHp": 16,
+        "wolfSpeed": 0.35,
+        "tiers": {
+          "wood": {
+            "range": 6,
+            "dps": 1.5
+          },
+          "stone": {
+            "range": 9,
+            "dps": 3
+          },
+          "high": {
+            "range": 12,
+            "dps": 3
+          }
+        }
+      },
+      "keyFindings": {
+        "pathSeconds": 25.14,
+        "wolfTargetsOnlyHall": true,
+        "wolfFleesWhenHurt": false,
+        "multiTowerStacksLinearly": true,
+        "woodOnPathKillSeconds": 10.67,
+        "woodMaxOffAxis": 5.7,
+        "stoneMaxOffAxis": 8.95,
+        "highMaxOffAxis": 11.96,
+        "woodHall4Outcome": "breached",
+        "stoneHall4Outcome": "killed",
+        "woodHall6Outcome": "breached",
+        "stoneHall6KillSeconds": 14.75,
+        "highHall6KillSeconds": 5.3,
+        "twoWoodHall4Outcome": "killed",
+        "upgradePrototype": {
+          "woodCostWood": 9,
+          "stoneUpgradeStone": 5,
+          "highUpgradeStone": 6,
+          "stoneUpgradeSeconds": 28.65,
+          "highUpgradeSeconds": 29.45,
+          "persistedVariant": "high",
+          "maxedBlocked": true
+        },
+        "stonePitCopy": "7 木材"
+      },
+      "notes": [
+        "最小防御夹具直接清理在建议事厅并设置口粮 100 仅用于测狼袭结果，不代表经济可负担性；木塔/高层参数只在沙箱 sourcePatch 中替换常量。",
+        "结论：现行狼规则下防御只有击杀/无效两态，分级价值在射程带来的站位容错/覆盖而非磨血；无需增加狼群强度。",
+        "生产化待确认：buildingUpgrade 两级链特判、buildingUpgradeEffect/Rows、按变体解析射程/伤害的函数（战斗+HUD/检查器/建议）、watch.js 变体外观。",
+        "采石场文案修复：src/12b-stone.js 读取 buildingDefs.stonePit.label / buildCostText('stonePit')；tests/balance-contracts.mjs B11。"
+      ],
+      "unresolved": [
+        "watch-two-tier-chain-productionization",
+        "watch-model-variant-visuals",
+        "high-tower-coverage-value-on-single-corridor"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }
