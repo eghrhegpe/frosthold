@@ -61,7 +61,9 @@ node experiments/wilderness-f4-regional-consumption.mjs \
   --out=/tmp/f4-regional.json
 ```
 
-## 生产正式 V1 复跑（rebase `bcc93ea` 后，`--impl=prod`）
+## 生产正式 V1 复跑（修复中央兜底前，已作废）
+
+> 2027-01-02 更新：本节数据来自 `stockpileApproach` 修复前的构建，矿石被错误送进远仓（A1/A2/A3 入库 ore 14/10/11），不能作为正式 V1 目的地选择结论。保留为缺陷证据；修复后的正式复跑见文末“P0 中央堆场兜底修复后复跑”。
 
 并行提交 `bcc93ea` 已把工业堆场 V1 正式化到 `src/26-industrial-warehouse.js`（3×3、共享容量 60、8 木+5 石、wood/stone/ore 三开关、持久化/拆除/UI）。本脚本增加 `--impl=prod`：不注入原型补丁、不覆盖源码，直接走正式 `build` / `sim` 规则；结果 JSON `survey/f4-regional-prod-A0..A3.json`、汇总 `survey/f4-regional-prod-summary.csv`。
 
@@ -86,3 +88,52 @@ node experiments/wilderness-f4-regional-consumption.mjs \
 2. A2 本地劈柴场 145s 完工，停用两座旧劈柴场后火木交付仍 +64、人口 32、健康 70；A3 两座住宅 132s/119s 完工，人口 32→38。
 3. **仍发现一个目的地选择疑点：** 生产 V1 在 A1/A2/A3 仍把 10–14 矿石送入远在外围 (-13,-10) 的仓库，再由铁匠铺从该仓取走。当前 `stockpileApproach` 先收集中央环位空闲站 + 仓库边界站；若中央 8 个环位被返程/补给村民占满，只要远仓可达就会返回远仓，而不会尝试中央共享堆场兜底。该现象与原型一致，建议在 V1 补一条“中央环位占满时不应绕远路进外仓”的定向测试（本轮未改生产逻辑）。
 4. 生产仓库仍快速堆满木材（60/60），说明容量 60 对持续外围入库仍会变成静态库存；A1/A2/A3 物理木净增仅 88–90，而总木增量 148–150，差额来自仓库库存。
+
+
+## P0 中央堆场兜底修复后复跑
+
+### 根因与修复
+
+正式 V1 的矿石绕路不是“容量不足”，也不是“仓库接收开关”问题，而是中央共享兜底站位没有和仓库候选参加同一轮最短路比较：
+
+- `stockpileApproach` 最初只收集中央专属环位里 `freeStation` 的空闲站位；但 `freeStation` 只检查村民占用，不检查格子是否可通行。F3 存档里中央环位常被建筑/水体占据，于是会出现 **环位 `centralFree > 0` 但所有环位候选都不可达** 的情况。
+- 此时 `reachableApproach(candidates)` 在同一轮里只有可达的仓库候选，直接返回远仓；原来的中央 `geom.depot` 共享兜底只在 `free` 返回空后才尝试，因此永远不会被拿来和远仓比距离。
+- 修复（`src/40-pathfinding.js`）：当存在可用仓库候选时，把 `geom.depot` 共享兜底站位也放进同一轮候选比较，且排在仓库候选之前；无仓库候选时保持原候选集合与无仓库对拍路径不变。先前尝试只在 `centralFree===0` 时加兜底是无效条件，因为不可达环位仍被计为“空闲”。
+
+### 修复后正式 V1 复跑（`--impl=prod --seconds=900`）
+
+数据：`survey/f4-regional-prod-fixed-A0-A3.json`、`survey/f4-regional-prod-fixed-summary.csv`。
+
+| 指标 | A0 外围 | A1 +仓库 | A2 +仓库+本地劈柴 | A3 +仓库+2住宅 |
+|---|---:|---:|---:|---:|
+| 外围交付木/批次 | 55/55 | 61/61 | 55/55 | 53/53 |
+| 外围运输人秒 | 1579.2 | 976.2 | 1005.85 | 972.3 |
+| 单位外围木材运输人秒（越低越好） | 28.71 | **16.00** | 18.29 | 18.35 |
+| 仓库入库 wood / ore（函数计数） | — | 55 / 0 | 61 / 0 | 66 / 0 |
+| 仓库出库 wood / ore（函数计数） | — | 3 / 0 | 5 / 0 | 6 / 0 |
+| 仓库期末 wood/stone/ore | — | 52/0/0 | 56/0/0 | 60/0/0 |
+| 期末人口（上限） | 32（32） | 32（32） | 32（32） | 38（38） |
+| 健康 / 食物 | 70 / 252.38 | 70 / 254.06 | 70 / 255.14 | 70 / 248.85 |
+| 木材交付增量 | 171 | 193 | 194 | 199 |
+| 物理木净增 / 含仓总木增量 | 145 / 145 | 107 / 159 | 101 / 157 | 91 / 151 |
+
+要点：
+
+1. **矿石绕路消失**：A1/A2/A3 仓库 ore 入库与出库均为 0（修复前 10–14）；A0 与修复前完全一致，说明无仓库路径未受影响。
+2. **单位运输成本改善**：A1 从修复前 19.36 降到 16.00 人秒/木（相对 A0 的 28.71 低 44.3%）；A2/A3 约 18.3。
+3. **仓库仍偏静态库存**：A1/A2/A3 期末仓内 52/56/60 木，900 秒内出库仅 3/5/6 木。本地项目完成后，容量 60 的大部分仍是静态库存，仓库周转率仍低；需要后续“持续本地消费”场景（更长周期或多个持续加工点）继续验证，不在本轮扩大。
+4. **矿石接收开关对照（P1 的便宜实验）**：修复后 A1 保持原存档/布局，仅通过正式 `setWarehouseAccept(buildingId=65, kind='ore', enabled=false)` 关闭外围仓矿石接收，结果 `survey/f4-regional-prod-fixed-oreW.json` 与 `f4-regional-prod-fixed-oreOff.json` 的交付/运输/库存/物流角色/样本全部相同（ore 入库本来就为 0），仅仓库 accept 标志和 oreLog 中央站位成本略有差异。说明修复后 switch 已是非必要保险；修复前它也只能治标不能消除向远仓送矿的候选选择缺陷。
+5. **测试**：`tests/industrial-warehouse.mjs` 新增第 8 组（环位被村民占满 vs 远仓）与第 9 组（真实 F3 中存档：环位被建筑覆盖、`freeStation` 仍为 true 但不可达，远仓可达时仍应选中央）；9/9 通过。`tests/warehouse-prototype.mjs` 无仓库完整存档摘要对拍 4 个时间点全部 match；`tests/core.mjs` 524/524 通过。
+
+### 复现
+
+```bash
+cd /home/user/frosthold/_worktrees/f4-convergence
+node build.mjs
+node tests/industrial-warehouse.mjs
+node tests/warehouse-prototype.mjs
+node tests/core.mjs
+node experiments/wilderness-f4-regional-consumption.mjs --impl=prod --arms=A0,A1,A2,A3 --seconds=900 --out=survey/f4-regional-prod-fixed-A0-A3.json
+node experiments/wilderness-f4-regional-consumption.mjs --impl=prod --arms=A1 --seconds=900 --oreOff=0 --out=survey/f4-regional-prod-fixed-oreW.json
+node experiments/wilderness-f4-regional-consumption.mjs --impl=prod --arms=A1 --seconds=900 --oreOff=1 --out=survey/f4-regional-prod-fixed-oreOff.json
+```
