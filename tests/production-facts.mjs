@@ -134,6 +134,21 @@ function world(seed,options={}){
   ss.releaseVillager(carrier);assert.ok(ss.groundLots.includes(input));inputFacts(0,0);
   assert.ok(q.reserveLot(carrier,input,[{x:input.x,z:input.z}]));inputFacts(input.amount,0);
   input.since-=1;q.collectLot(carrier);inputFacts(input.amount,input.amount);
+  // The production list title must come from the same completed variant as
+  // the real GameAPI and inspector, not a hardcoded base-building label.
+  const u=world(37,{historicalFrontierFixture:true}),us=u.sim,uq=u.p;
+  const [ux,uz,ur]=u.api.sites('woodcutter',1)[0];us.seedBuild('woodcutter',ux,uz,ur);
+  const wc=us.buildings.at(-1);
+  const readTitle=(label,cycle)=>{
+   const info=u.api.observe().buildings.find(x=>x.id===wc.id);
+   assert.equal(info.label,label);assert.equal(info.cycleMultiplier,cycle);
+   assert.equal(uq.productionObjectModel(wc).label,label);
+  };
+  us.resources.stone=3;readTitle('劈柴场',1);
+  assert.ok(u.api.execute({type:'upgradeWoodcutter',buildingId:wc.id}).ok);
+  readTitle('劈柴场',1);
+  for(let i=0;i<3200&&wc.variant!=='dryingRack';i++)us.stepWorld(.05);
+  assert.equal(wc.variant,'dryingRack');readTitle('架空柴棚',.8);
  });
 }
 {

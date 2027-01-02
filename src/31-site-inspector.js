@@ -112,7 +112,7 @@ function productionObjectModel(b){
   }
  }
  const diagnosisCell={label:'生产诊断',value:diagValue,sub:diagSub};
- return {b:head,index:idx,label:def.label||type,state:info.state,site,paused,tone,alert,
+ return {b:head,index:idx,label:resolveBuilding(type,houseVariant(head)).variantMeta?.label||def.label||type,state:info.state,site,paused,tone,alert,
   goal,current,transit,diagnosis:diagnosisCell,chain:[goal,current,transit,diagnosisCell],detail:info.detail};
 }
 function siteOverviewEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
