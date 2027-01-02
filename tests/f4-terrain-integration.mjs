@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {bootGame} from '../experiments/game-api.mjs';
+import {compactStatus} from '../experiments/play-session.mjs';
+import {compactView,compactLegalActions} from '../experiments/ai-view.mjs';
+import {projectArenaObservation} from '../experiments/arena-observation.mjs';
 
 let passed=0,failed=0;
 const results=[];
@@ -111,11 +114,24 @@ check('F4.T8 territory expansion: four-neighbour unlock opens placement and reso
  assert.equal(t0.ownedCount,4);assert.equal(t0.totalTerritories,16);assert.equal(t0.ownedCells,484);assert.equal(t0.totalCells,1936);
  assert.equal(t0.unlockable.length,8);
  const a0=api.openingAudit({workers:2,workShare:.6});
+ // Warm the actual public scan and action catalog before touching territory.
+ const houses=a=>a.legalActions({types:['build'],sites:false}).actions.find(x=>x.building==='house').siteCount;
+ const options={types:['unlockTerritory']};
+ const actions=a=>a.legalActions(options).actions;
+ const coords=rows=>rows.map(({tx,tz})=>[tx,tz]);
+ const v0=api.revision(),sites0=api.sites('house',sim.grid.length);
+ assert.equal(api.siteCount('house'),a0.sites.housing.candidateAnchors);
+ assert.equal(houses(api),sites0.length);
+ const choices=actions(api);assert.ok(choices.every(a=>a.allowed&&a.type==='unlockTerritory'));
+ same(coords(choices),t0.unlockable);
+ const chosen=choices.find(a=>a.tx===1&&a.tz===0);assert.ok(chosen);
  const woodBefore=sim.resources.wood,stoneBefore=sim.resources.stone,popBefore=api.observe().population.count;
  assert.match(sim.placeBlockReason('house',13,2,0),/不在当前领土范围内/);
  const far=api.execute({type:'unlockTerritory',tx:1,tz:1});assert.equal(far.ok,false);assert.equal(far.code,'notAdjacent');
  const bad=api.execute({type:'unlockTerritory',tx:2,tz:0});assert.equal(bad.ok,false);assert.equal(bad.code,'outOfBounds');
- const r=api.execute({type:'unlockTerritory',tx:1,tz:0});assert.equal(r.ok,true);assert.equal(r.result.ownedCount,5);assert.equal(r.result.ownedCells,605);
+ assert.equal(api.revision(),v0);same(api.sites('house',sim.grid.length),sites0);
+ same(coords(actions(api)),t0.unlockable);
+ const r=api.execute(chosen);assert.equal(r.ok,true);assert.equal(r.result.ownedCount,5);assert.equal(r.result.ownedCells,605);
  assert.equal(sim.resources.wood,woodBefore);assert.equal(sim.resources.stone,stoneBefore);assert.equal(api.observe().population.count,popBefore);
  const t1=api.observe().territory;
  same(t1.owned,t0.owned.concat([[1,0]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]));assert.equal(t1.unlockable.length,8);
@@ -124,6 +140,30 @@ check('F4.T8 territory expansion: four-neighbour unlock opens placement and reso
  assert.equal(a1.geography.ownedCells,605);assert.ok(a1.geography.forestTrees>a0.geography.forestTrees);
  assert.ok(a1.sites.housing.candidateAnchors>a0.sites.housing.candidateAnchors);
  assert.ok(a1.sites.gather.best.seasonCapacity>=a0.sites.gather.best.seasonCapacity);
+ const sites1=api.sites('house',sim.grid.length),v1=api.revision();
+ assert.notEqual(v1,v0);assert.equal(api.observe().time,0);
+ assert.equal(sites1.length,a1.sites.housing.candidateAnchors);
+ assert.ok(sites1.some(([x,z])=>x===13&&z===2));
+ assert.equal(api.siteCount('house'),sites1.length);assert.equal(houses(api),sites1.length);
+ assert.equal(api.legalActions(options).revision,v1);
+ same(coords(actions(api)),t1.unlockable);
+ same(coords(compactLegalActions(api,options).management.unlockTerritory.targets),t1.unlockable);
+ const pair=api.observeAndExplain();
+ for(const view of [compactStatus(api,pair),compactView(api),projectArenaObservation(api,pair,'compact')]){
+  assert.equal(view.terrainVersion,3);assert.equal(view.territory.ownedCount,5);
+  assert.equal(view.territory.totalTerritories,16);same(view.territory.unlockable,t1.unlockable);
+ }
+ assert.equal('territory' in projectArenaObservation(api,pair,'legacy'),false);
+ const saved=api.snapshot();assert.ok(saved.saved);
+ const cold=bootGame(2027,{nativeRaw:saved.raw}).api;
+ assert.equal(cold.revision(),v1);same(cold.sites('house',sim.grid.length),sites1);
+ // Different regions of the same size are not the same state; the same owned
+ // set reached in opposite order must nevertheless have identical revisions.
+ const alt=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=44&tutorial=0'}).api;
+ const north={type:'unlockTerritory',tx:0,tz:1};
+ assert.ok(alt.execute(north).ok);assert.notEqual(alt.revision(),v1);
+ assert.ok(alt.execute(chosen).ok);assert.ok(cold.execute(north).ok);
+ assert.equal(alt.revision(),cold.revision());
  // Building inside the newly unlocked territory is now permitted (normal build material cost only).
  sim.resources.wood=50;
  const built=api.execute({type:'build',building:'house',x:13,z:2,rot:0});
@@ -132,6 +172,7 @@ check('F4.T8 territory expansion: four-neighbour unlock opens placement and reso
  assert.equal(api.execute({type:'unlockTerritory',tx:1,tz:0}).code,'owned');
  const s22=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=22&tutorial=0'});
  assert.equal(s22.api.observe().territory.unlockable.length,0);
+ same(actions(s22.api),[]);
  assert.equal(s22.api.execute({type:'unlockTerritory',tx:1,tz:0}).code,'outOfBounds');
  return {owned:t1.owned,ownedCells:t1.ownedCells,forestBefore:a0.geography.forestTrees,forestAfter:a1.geography.forestTrees,housingBefore:a0.sites.housing.candidateAnchors,housingAfter:a1.sites.housing.candidateAnchors,woodBefore};
 });
@@ -161,6 +202,12 @@ check('F4.T9 territory save/reload, old-save default and tampered-territory reje
  ];
  for(const [name,mut,re] of cases){const d=JSON.parse(snap.raw);mut(d);const r=bootGame(2027,{nativeRaw:JSON.stringify(d)});assert.match(r.sim.worldBoot.error,re,name);}
  const legacy=bootGame(2027,{search:'?new=1&seed=2027&size=22&tutorial=0'});
+ const lp=legacy.api.observeAndExplain();
+ same(legacy.api.legalActions({types:['unlockTerritory']}).actions,[]);
+ assert.equal('unlockTerritory' in compactLegalActions(legacy.api,{types:['unlockTerritory']}).management,false);
+ for(const view of [compactStatus(legacy.api,lp),compactView(legacy.api),projectArenaObservation(legacy.api,lp,'compact')]){
+  assert.equal('territory' in view,false);assert.equal('terrainVersion' in view,false);
+ }
  const lr=legacy.api.execute({type:'unlockTerritory',tx:1,tz:0});
  assert.equal(lr.ok,false);assert.equal(lr.code,'unsupported');
  return {ownedOnReload:5,oldDefault:4,rejected:cases.map(c=>c[0])};

@@ -1,6 +1,6 @@
 // Deterministic, public-only observation projections for Arena. Never inspect sim,
 // issue an action, or call a model. Input is one real public observeAndExplain pair.
-import {compactStatus} from './play-session.mjs';
+import {compactStatus,compactTerritory} from './play-session.mjs';
 
 export const ARENA_OBSERVATION_VERSION=2;
 export const OBSERVATION_MODES=['compact','legacy','full','detail'];
@@ -10,7 +10,7 @@ const rounded=(n,d=2)=>Number.isFinite(n)?Number(n.toFixed(d)):null;
 export function legacyArenaObservation(api,pair){
   const raw=pair.observation;
   // Precisely the old Arena projection, not the older play-cli's narrower status.
-  return {...compactStatus(api,pair),materialVersion:raw.materialVersion,frontierVersion:raw.frontierVersion,frontierCampAvailable:raw.frontierCampAvailable,
+  return {...compactStatus(api,pair,{includeTerritory:false}),materialVersion:raw.materialVersion,frontierVersion:raw.frontierVersion,frontierCampAvailable:raw.frontierCampAvailable,
     frontierLayout:raw.frontierLayout,clearing:raw.clearing,fields:raw.fields,roads:raw.roads,
     buildings:raw.buildings.map(b=>({id:b.id,type:b.type,label:b.label,x:b.x,z:b.z,rot:b.rot,progress:b.progress,complete:b.complete,active:b.active,priority:b.priority,staffLimit:b.staffLimit,jobLimit:b.jobLimit,crew:b.crew,status:b.status,stopAt:b.stopAt,crop:b.crop,sown:b.sown,materials:b.materials,forage:b.forage,fishery:b.fishery,hunting:b.hunting,forestCut:b.forestCut,forestPlant:b.forestPlant,plantSpecies:b.plantSpecies}))};
 }
@@ -61,6 +61,7 @@ export function arenaObservationV2(pair){
   const o=pair.observation;
   return {
     schemaVersion:ARENA_OBSERVATION_VERSION,revision:o.revision,time:o.time,year:o.year,season:o.season,seasonIndex:o.seasonIndex,seasonTime:o.seasonTime,seasonRemainingSeconds:rounded(Math.max(0,90-o.seasonTime)),
+    ...compactTerritory(o),
     materialVersion:o.materialVersion,frontierVersion:o.frontierVersion,frontierCampAvailable:o.frontierCampAvailable,
     // Site still comes from the published frontier layout. Other layout/map data
     // is directly queryable in full mode, never fabricated from hidden grid state.

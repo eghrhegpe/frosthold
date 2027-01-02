@@ -28,6 +28,13 @@ function gameApiCatalog(){
 // 缓存指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、林木移除集合（gather/hunter）
 // 与地下石料账本（stonePit）；不依赖 gameTime 或资源库存，避免每次 advance 都重扫全图。
 const GAME_API_SITE_CACHE=new Map();
+// The initial four F4 regions are mandatory. Hash only additions, in native
+// canonical coordinate order, so original/legacy revisions stay byte-identical.
+// A UI invalidation counter or the number of regions cannot identify ownership.
+function gameApiTerritorySignature(){
+ const extra=ownedTerritories().filter(([tx,tz])=>!F4_INITIAL_TERRITORY_KEYS.has(tx+','+tz));
+ return extra.length?'|OWN'+JSON.stringify(extra):'';
+}
 function gameApiSiteBaseSignature(){
  let s=(typeof WORLD!=='undefined'&&WORLD?String(WORLD.id||'')+':'+String(WORLD.seed??''):'')+'|G';
  for(let i=0;i<grid.length;i++){
@@ -39,7 +46,7 @@ function gameApiSiteBaseSignature(){
  for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
  s+='|C';for(const id of clearedRock)s+=id+',';
  s+='|E';for(const q of excavations)s+=q.key+',';
- return s;
+ return s+gameApiTerritorySignature();
 }
 function gameApiSiteDependencySignature(type,base){
  let s=base;
@@ -315,6 +322,7 @@ function gameApiStateRevision(){
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
  if(resources.autoFarm)s+='|fixedFarm';
+ s+=gameApiTerritorySignature();
  let h=2166136261>>>0;
  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
  return h.toString(16).padStart(8,'0');
@@ -539,6 +547,7 @@ function gameApiLegalActions(options={}){
   const frost=p2.frost.quote();
   actions.push({type:'coverFrost',allowed:frost.allowed,reasons:frost.code?[frost.code]:[],reason:frost.reason,beds:frost.beds,cost:{wood:frost.wood}});
  }
+ if(want('unlockTerritory'))for(const [tx,tz] of f4UnlockableTerritories())actions.push({type:'unlockTerritory',tx,tz,allowed:true,reasons:[]});
  if(want('advance'))actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,revision:gameApiStateRevision(),time:gameApiRound(gameTime,2),actions};
 }
