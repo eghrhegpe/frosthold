@@ -185,6 +185,11 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='blacksmith'){
   o.variant=b.variant||null;o.label=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:o.label;
  }
+ if(b.type==='market'){
+  o.variant=b.variant||null;
+  if(o.variant===marketUpgrade.variant)o.label=marketUpgrade.label;
+  o.market={radius:marketRadius(b),yieldBonus:MARKET_YIELD_BONUS,staffed:marketStaffed(b)};
+ }
  if(b.type==='warehouse'&&b.progress>=1){
   industrialWarehouseNormalize(b);
   const capacity=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);
