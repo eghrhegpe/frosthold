@@ -238,7 +238,7 @@
     },
     {
       "id": "production-facts",
-      "seconds": 9,
+      "seconds": 10,
       "commands": [
         [
           "node",
@@ -247,9 +247,13 @@
         [
           "node",
           "tests/workshop-production-utilization.mjs"
+        ],
+        [
+          "node",
+          "tests/lot-lifecycle-contract.mjs"
         ]
       ],
-      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative"]}
+      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative","lot lifecycle contract"]}
     },
     {
       "id": "zero-start",
@@ -711,17 +715,13 @@
     },
     {
       "id": "fields",
-      "seconds": 34,
+      "seconds": 29,
       "commands": [
         ["node", "tests/farm-task-binding.mjs"],
         ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
           "tests/r10-farm-impl.test.mjs"
-        ],
-        [
-          "node",
-          "tests/agriculture-irrigation.mjs"
         ],
         [
           "node",
@@ -736,10 +736,17 @@
       "coverage": {
         "mode": [
           "crop/window/job limits",
-          "well coverage / summer irrigation / batch binding",
           "cistern in-place upgrade / radius 3→5 / save-load",
           "core field scenarios"
         ]
+      }
+    },
+    {
+      "id": "irrigation-contract",
+      "seconds": 5,
+      "commands": [["node", "tests/agriculture-irrigation.mjs"]],
+      "coverage": {
+        "mode": ["well/waterwheel/channel coverage, summer irrigation, locked-source restore, and tree-aware channel siting"]
       }
     },
     {
@@ -1565,6 +1572,7 @@
     "depot-ring",
     "stone-road",
     "fields",
+    "irrigation-contract",
     "worker",
     "rules",
     "core",
@@ -1578,6 +1586,7 @@
     "browser"
   ],
   "rules": [
+    {"match": "^src/(45-villager-ai|60-persistence-loop|61-game-api|62-game-snapshot)\\.js$", "groups": ["irrigation-contract"], "reason": "irrigation source locking, native and hot restore, and channel legal-site cache contracts"},
     {
       "match": "^tests/economy-receipt-contract\\.mjs$",
       "groups": ["selector", "economy-quick", "economy-full"],
@@ -1670,6 +1679,7 @@
         "zero-start",
         "economy-quick",
         "fields",
+        "irrigation-contract",
         "persistence",
         "challenge-contract",
         "browser-production"
@@ -1683,6 +1693,7 @@
         "economy-quick",
         "labor-ledger",
         "fields",
+        "irrigation-contract",
         "rules",
         "browser-production"
       ],
@@ -1695,6 +1706,7 @@
         "economy-quick",
         "labor-ledger",
         "fields",
+        "irrigation-contract",
         "rules",
         "browser-farm",
         "browser-inspector"
@@ -1722,6 +1734,7 @@
         "economy-quick",
         "labor-ledger",
         "fields",
+        "irrigation-contract",
         "rules",
         "browser-food"
       ],
@@ -1734,6 +1747,7 @@
         "economy-quick",
         "labor-ledger",
         "fields",
+        "irrigation-contract",
         "rules",
         "browser-market"
       ],
@@ -1847,6 +1861,7 @@
         "api",
         "site",
         "fields",
+        "irrigation-contract",
         "snapshot",
         "browser-roads",
         "browser-build",
@@ -2062,7 +2077,7 @@
       "reason": "shared transfer and persistence dependencies need warehouse full-mode gate (no new pass claim)"
     },
     {
-      "match": "^tests/(production-facts|workshop-batch-fixture)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
+      "match": "^tests/(production-facts|workshop-batch-fixture|lot-lifecycle-contract)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|42-harvest|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
       "groups": [
         "production-facts"
       ],
@@ -2482,6 +2497,7 @@
       "match": "^tests/r10-farm-impl\\.test\\.mjs$|^tests/labor-ledger\\.mjs$",
       "groups": [
         "fields",
+        "irrigation-contract",
         "labor-ledger",
         "economy-quick",
         "browser-farm"
@@ -2866,6 +2882,7 @@
     "site",
     "demolition-contract",
     "fields",
+    "irrigation-contract",
     "worker",
     "rules",
     "core",

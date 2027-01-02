@@ -121,14 +121,19 @@ function buildSpringInfo(){
    for(let i=0;i<beds;i++)if(typeof canSow==='function'&&canSow(b,i))sowable++;
   }
  }
- let hint='';
+ let hint='',missed=false;
  if(spring&&left>0){
   if(sowable>0)hint=`春播剩 ${Math.ceil(left)} 秒：${sowable} 格耕地待播种（豆类 72 秒成熟）`;
   else if(pendingPlots>0)hint=`春播剩 ${Math.ceil(left)} 秒：${pendingPlots} 格耕地施工中`;
+  // 窗口已无法赶上（剩余不足施工+播种时间且没有任何耕地）：明确宣告错过，不再暗示还能抢种。
+  else if(readyPlots===0&&left<BUILD_ADVICE_SPRING_LEAD){missed=true;hint=`今年春播窗口已错过（剩 ${Math.ceil(left)} 秒，不足 ${BUILD_ADVICE_SPRING_LEAD} 秒施工+播种）：明年春季再建耕地播种。`;}
   else if(readyPlots===0)hint=`春播剩 ${Math.ceil(left)} 秒：尚无耕地，春季结束前播下才赶得上今年收成`;
  }
- return {spring,left,sowable,readyPlots,pendingPlots,hint};
+ return {spring,left,sowable,readyPlots,pendingPlots,hint,missed};
 }
+// 统一建议事实源（audit 2027-01-02）：goal/deadline 与 title/action/等级出自同一对象，
+// 消费方（52 诊断、61 GameAPI）不再各自判断局势。
+const BUILD_ADVICE_GOALS={'free-camp':'first_food','spring-plot':'spring_sowing','spring-plot-more':'spring_sowing','food-plot':'food_security','house':'housing','house-soon':'housing','watch-defense':'defense',firewood:'fuel','firewood-add':'fuel','wait-construction':'wait','wait-sowing':'spring_sowing'};
 function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  const out=[],seen=new Set();
  const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)&&!buildSeqFeatureBlocked(a.type)){seen.add(a.type);out.push(a)}};
@@ -214,7 +219,9 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
   const wait=buildSeqWaitAdvice();
   if(!wait)return null;
   const spring=buildSpringInfo();
-  return {...wait,shortage:'',affordable:false,prerequisite:'',prereqTool:'',hint:spring.hint,springLeft:spring.left,action:null};
+  return {...wait,goal:BUILD_ADVICE_GOALS[wait.id]||'wait',deadline:wait.id==='wait-sowing'?spring.left:null,
+   feasible:true,blockedReason:wait.id==='wait-construction'?'construction_in_progress':'sowing_in_progress',
+   shortage:'',affordable:false,prerequisite:'',prereqTool:'',hint:spring.hint,springLeft:spring.left,action:null};
  }
  // 关键目标储蓄：总是以当前第一目标为准；付不起就明确进入「筹备」，不再跳到后面付得起的 1 木建筑截胡。
  const pick=options[0];
@@ -225,6 +232,8 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
  const stone=Math.max(0,Number(resources.stone)||0);
  const stoneGap=Math.max(0,Math.ceil((Number(cost.stone)||0)-stone));
  const phase=!shortage?'build':(woodGap>0||stoneGap>0)?'prepare':'wait';
+ const goal=BUILD_ADVICE_GOALS[pick.id]||(pick.type==='woodcutter'?'fuel':pick.type==='lumber'?'wood':'expansion');
+ const deadline=(goal==='spring_sowing'||goal==='food_security')&&spring.spring&&spring.left>0?spring.left:null;
  const prereqTool=phase==='prepare'?(woodGap>0?'fell':stoneGap>0?'quarry':''):'';
  const phaseLabel=phase==='build'?'建造':phase==='prepare'?'筹备':'等待';
  const phaseReason=phase==='build'?pick.reason
@@ -232,6 +241,7 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
   :`${pick.reason} 当前材料暂未到位，等待配送/预留释放后再建。`;
  return {...pick,title:phase==='build'?pick.title:phase==='prepare'?`筹备：${buildingDefs[pick.type].label}`:pick.title,
   reason:phaseReason,phase,phaseLabel,waitFor:phase==='wait'?'delivery':null,nextCheck:phase==='build'?0:5,
+  goal,deadline,feasible:phase==='build',blockedReason:phase==='build'?null:phase==='prepare'?'resources_shortage':'delivery_pending',
   targetCost:{...cost},woodGap,stoneGap,shortage,affordable:phase==='build',prerequisite:buildSeqPrereqText(shortage),prereqTool,
   hint:spring.hint,springLeft:spring.left,
   action:phase==='build'?{kind:'build',type:pick.type,cost:{...cost},funded:true}:null};
@@ -269,8 +279,8 @@ function buildingFact(key){
  if(key==='watch'){const st=watchStatsFor('wooden');return `射程 ${st.range} 格 · 每秒伤害 ${st.dps}`}
  if(key==='market')return `最多 3 名小贩 · 推车速度 ×${MARKET_CART_SPEED_MULT}`;
  if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
- if(key==='well')return `半径 ${IRRIGATION_RADIUS} 格 · 可升级 ${wellUpgrade.radius} 格 · 灌溉产量 ×${IRRIGATION_YIELD_MULT}`;
- if(key==='waterwheel')return `需临河 · 半径 ${WATERWHEEL_RADIUS} 格 · 基础 ${WATERWHEEL_WORK_SECONDS} 秒 · 灌溉产量 ×${IRRIGATION_YIELD_MULT}`;
+ if(key==='well')return `半径 ${IRRIGATION_RADIUS} 格 · 可升级 ${wellUpgrade.radius} 格 · 灌溉：${irrigationYieldLabel()}`;
+ if(key==='waterwheel')return `需临河 · 半径 ${WATERWHEEL_RADIUS} 格 · 基础 ${WATERWHEEL_WORK_SECONDS} 秒 · 灌溉：${irrigationYieldLabel()}`;
  if(key==='channel')return `四邻成网 · 接有效水源 · 农田距有效水渠 ≤${CHANNEL_ACCESS_MANHATTAN} 格`;
  const def=buildingDefs[key];if(!def)return '';
  const recipe=typeof industryRecipeOf==='function'?industryRecipeOf(key):null;

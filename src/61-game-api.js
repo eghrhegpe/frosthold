@@ -50,6 +50,9 @@ function gameApiSiteBaseSignature(){
 }
 function gameApiSiteDependencySignature(type,base){
  let s=base;
+ // Water channels forbid any standing tree, including a seedling restored
+ // into a formerly cut record. Hash occupied tiles, not just removed tree IDs.
+ if(type==='channel')s+='|ST'+[...standingTrees().keys()].filter(Boolean).map(t=>t.z*GRID_W+t.x).sort((a,b)=>a-b).join(',');
  if(type==='gather'||type==='hunter'){
   s+='|FV'+forestPositionsVersion+'|F';const ids=[];for(const id of removedForest)ids.push(id);ids.sort((a,b)=>a-b);s+=ids.join(',');
  }
@@ -320,6 +323,11 @@ function gameApiStateRevision(){
   const forest=b.type==='lumber'?forestOptions(b):null;
   s+='M'+JSON.stringify([b.stopAt??null,isField(b)?[fieldCropId(b),!!b.fallow]:null,forest?[!!forest.cut,!!forest.plant,b.plantSpecies||'oak']:null])+';';
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
+  if(b.type==='warehouse'){
+   // Read configured exceptions without normalizing/mutating the building.
+   const closed=INDUSTRIAL_WAREHOUSE_KINDS.filter(k=>b.accept?.[k]===false);
+   if(closed.length)s+='|WA'+b.id+':'+closed.join(',')+';';
+  }
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
  if(resources.autoFarm)s+='|fixedFarm';
@@ -346,6 +354,11 @@ function gameApiAdvice(){
   out.phaseLabel=b.phaseLabel||'';
   out.waitFor=b.waitFor||null;
   out.nextCheck=b.nextCheck??0;
+  // 统一建议事实源（audit 2027-01-02）：goal/deadline/feasible/blockedReason 与标题、动作同源。
+  out.goal=b.goal||null;
+  out.deadline=b.deadline??null;
+  out.feasible=b.feasible??null;
+  out.blockedReason=b.blockedReason??null;
   out.targetCost=b.targetCost||null;
   out.woodGap=b.woodGap||0;
   out.stoneGap=b.stoneGap||0;
@@ -995,8 +1008,9 @@ function gameApiRoadPath(from,to,opts={}){
  const stone=opts&&opts.stone===true;
  const okPt=p=>p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<GRID_W&&p.z<GRID_H;
  if(!okPt(from)||!okPt(to))return {ok:false,why:'起点和终点需要地图内整数坐标 x z',path:[],fresh:[],wood:0,bridges:0};
- const path=roadPathTiles(grid[from.z*GRID_W+from.x],grid[to.z*GRID_W+to.x],{stone});
- if(!path.length)return {ok:false,why:stone?'道路不通：石路需在陆地或已有道路上铺设，不能穿过建筑或水域，且不能新建石桥':'道路不通：起点和终点需在陆地或已有道路上，并避开建筑',path:[],fresh:[],wood:0,bridges:0};
+ const start=grid[from.z*GRID_W+from.x],end=grid[to.z*GRID_W+to.x];
+ const path=roadPathTiles(start,end,{stone});
+ if(!path.length)return {ok:false,why:roadBlockedReason([start,end],stone),path:[],fresh:[],wood:0,bridges:0};
  const q=roadQuote(path,{stone});
  return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
   upgrades:q.upgrades.map(t=>[t.x,t.z]),upgradeCount:q.upgrades.length,wood:q.wood,...(q.stone?{stone:q.stone}:{}),bridges:q.bridges,waiting:q.waiting.size};

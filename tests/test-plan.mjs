@@ -47,13 +47,14 @@ test('F4 terrain and mineral suites preserve focused, formal and unknown coverag
  assert.deepEqual(ids([manifest]),['selector','economy-quick','economy-full']);
  assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(manifest));
  for(const [command,labels,summary] of [
-  [entry,Array.from({length:9},(_,i)=>'F4.T'+(i+1)),'F4 INTEGRATION SUMMARY: 9/9 passed'],
+  [entry,Array.from({length:10},(_,i)=>'F4.T'+(i+1)),'F4 INTEGRATION SUMMARY: 10/10 passed'],
   [entry2,['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2'],'F4 MINERAL ORACLE SUMMARY: 4/4 passed']
  ]){
   const rows=labels.map(k=>'PASS '+k+' case'),cmd=['node',command];
   const ok=lines=>resultOK(cmd,0,lines.join('\n'));
   assert.ok(ok([...rows,summary]));
   assert.ok(!ok([...rows.slice(1),summary]));
+  if(command===entry)assert.ok(!ok([...rows.slice(0,-1),'F4 INTEGRATION SUMMARY: 9/9 passed']),'obsolete F4 receipt without T10 must fail');
   assert.ok(!ok([rows[0],...rows,summary]));
   assert.ok(!ok([summary,...rows]));
  }
@@ -72,10 +73,19 @@ test('registered test entry points and staged research avoid the unknown-path pe
  }
  must(['src/00-scenario.js'],['persistence','terrain-parity']);must(['src/62-game-snapshot.js'],['snapshot','persistence']);
  must(['experiments/economy-accounting.mjs'],['economy-quick','industrial-warehouse']);
- assert.deepEqual(ids(['tests/agriculture-irrigation.mjs']),['fields']);
+ assert.deepEqual(ids(['tests/agriculture-irrigation.mjs']),['irrigation-contract']);
  assert.deepEqual(ids(['tests/fixed-farm-option.mjs']),['api']);
  assert.deepEqual(ids(['tests/workshop-production-utilization.mjs']),['production-facts']);
- must(['src/16-irrigation.js'],['fields','economy-quick','browser-farm']);
+ must(['src/16-irrigation.js'],['fields','irrigation-contract','economy-quick','browser-farm']);
+ const irrigationEntry='tests/agriculture-irrigation.mjs';
+ const irrigationRuns=plan=>plan.selected.flatMap(g=>g.commands).filter(([exe,entry])=>exe==='node'&&entry===irrigationEntry).length;
+ for(const name of ['45-villager-ai','60-persistence-loop','61-game-api','62-game-snapshot']){
+  const plan=select(['src/'+name+'.js']);assert.deepEqual(plan.unknown,[]);
+  assert.ok(plan.selected.some(g=>g.id==='irrigation-contract'));assert.equal(irrigationRuns(plan),1);
+ }
+ for(const mode of ['full','release'])assert.equal(irrigationRuns(select([],mode)),1,mode);
+ assert.equal(irrigationRuns(select([],'quick')),0);
+ assert.equal(matrix.groups.filter(g=>matrix.reference.includes(g.id)).flatMap(g=>g.commands).filter(([exe,entry])=>exe==='node'&&entry===irrigationEntry).length,1);
  assert.deepEqual(select(['src/16-irrigation.js']).unknown,[]);
  assert.deepEqual(ids(['experiments/f3-production-parity.mjs']),['terrain-parity']);
  const f3=matrix.groups.find(g=>g.id==='terrain-parity').commands[0];
@@ -292,22 +302,24 @@ test('granular browser groups compress hot UI changes without core or full brows
   // additive budget; do not hide them inside the old estimated seconds.
   const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast','housing-info']);
   let secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
-  if(got.includes('fields')){
-   // Retain the original 140-second UI/core ceiling. Separate the four added,
-   // independently necessary field checks from it: 192f1ef increased fields
-   // from 15 to 27 seconds for seasonal handoff, d30bad8 from 27 to 32
-   // for irrigation, the farm binding contract adds 1 second (measured 0.729s),
-   // and 5317719 adds an estimated second for the cistern upgrade contract.
-   // These named command budgets are not a blanket increase.
-   const fields=s.selected.find(g=>g.id==='fields');
-   const extensions=[['tests/seasonal-field-handoff.mjs',12],['tests/agriculture-irrigation.mjs',5],['tests/farm-task-binding.mjs',1],['tests/agriculture-cistern.mjs',1]];
-   for(const [entry] of extensions)assert.equal(fields.commands.filter(c=>c.length===2&&c[0]==='node'&&c[1]===entry).length,1,entry+' must execute exactly once');
-   const extensionSeconds=extensions.reduce((n,[,seconds])=>n+seconds,0);
-   assert.ok(fields.seconds>=extensionSeconds&&fields.seconds-extensionSeconds<=15,'legacy field group exceeds 15 estimate seconds after named extensions: '+fields.seconds);
-   assert.equal(extensionSeconds,19);
-   assert.ok(secs<=max+extensionSeconds,file+' total legacy and field-extension budget exceeds ' +(max+extensionSeconds));
-   secs-=extensionSeconds;
+  // Named additive field checks retain the original budget and execute once,
+  // even when a source/restore-only diff needs the small irrigation group.
+  const extensions=[
+   ['tests/seasonal-field-handoff.mjs',12,'fields'],
+   ['tests/farm-task-binding.mjs',1,'fields'],
+   ['tests/agriculture-cistern.mjs',1,'fields'],
+   ['tests/agriculture-irrigation.mjs',5,'irrigation-contract']
+  ];
+  let extensionSeconds=0;
+  for(const [entry,seconds,owner] of extensions){
+   const group=s.selected.find(g=>g.id===owner);if(!group)continue;
+   assert.equal(group.commands.filter(c=>c.length===2&&c[0]==='node'&&c[1]===entry).length,1,entry+' must execute exactly once');
+   extensionSeconds+=seconds;
   }
+  if(got.includes('fields'))assert.ok(s.selected.find(g=>g.id==='fields').seconds-14<=15,'legacy field budget');
+  if(got.includes('irrigation-contract'))assert.equal(s.selected.find(g=>g.id==='irrigation-contract').seconds,5);
+  assert.ok(extensionSeconds<=19);assert.ok(secs<=max+extensionSeconds,file+' total with named field extensions exceeds budget');
+  secs-=extensionSeconds;
   const added=s.selected.filter(g=>nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
   assert.ok(added<=19,file+' added information checks exceed 19 estimate seconds: '+added);
   for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));

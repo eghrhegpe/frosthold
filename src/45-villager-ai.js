@@ -1037,7 +1037,10 @@ function restoreProductionCycle(v,record){
   :record?.farmAction==null&&record?.cropBatch===null;
  let irrigationMatch=true,irrigationService=null;
  if(field&&farmTask?.action==='irrigate'){
-  irrigationService=typeof irrigationServiceFor==='function'?irrigationServiceFor(target,{v}):null;
+  // A stored cycle belongs to its locked source, not whichever source ranks first now.
+  irrigationService=record?.irrigationSourceId!=null
+   ?irrigationSourceService(irrigationSourceById(record.irrigationSourceId),target,{v})
+   :irrigationServiceFor(target,{v});
   if(!irrigationService)irrigationMatch=false;
   else if(record&&record.irrigationSourceId!=null){
    irrigationMatch=record.irrigationSourceId===irrigationService.sourceId
@@ -1055,7 +1058,11 @@ function restoreProductionCycle(v,record){
   if(farmTask.action==='irrigate'&&typeof lockIrrigationTask==='function'){
    if(record.irrigationSourceId!=null&&Number.isFinite(record.irrigationBaseSeconds)){
     v.irrigationSourceId=record.irrigationSourceId;v.irrigationSourceType=record.irrigationSourceType;
-    v.irrigationBaseSeconds=record.irrigationBaseSeconds;v.irrigationEffectiveSeconds=record.irrigationEffectiveSeconds??irrigationService.effectiveWorkSeconds;
+    v.irrigationBaseSeconds=record.irrigationBaseSeconds;
+    const recordedEffective=Number(record.irrigationEffectiveSeconds);
+    v.irrigationEffectiveSeconds=Number.isFinite(recordedEffective)&&recordedEffective>0
+     ?+recordedEffective.toFixed(4)
+     :+irrigationService.effectiveWorkSeconds.toFixed(4);
    }else lockIrrigationTask(v,target);
   }
  }else if(!matching){
@@ -1309,15 +1316,18 @@ function stepVillagersImpl(dt){
    const field=isField(v.job);
    const farmTask=field?matchOrBindFieldTask(v):null;
    if(field&&!farmTask){releaseVillager(v);continue}
-   if(field&&farmTask.action==='irrigate'&&typeof irrigationActionDuration==='function'&&Number.isFinite(v.irrigationBaseSeconds)){
-    interval=irrigationActionDuration(v,v.irrigationBaseSeconds);
+   // 灌溉执行只消费任务开始时锁定的 effectiveWorkSeconds 契约；工具覆盖率/个人节拍变化不改变已开始的任务。
+   let irrigationContract=false;
+   if(field&&farmTask.action==='irrigate'&&typeof irrigationLockedInterval==='function'){
+    const locked=irrigationLockedInterval(v);
+    if(Number.isFinite(locked)&&locked>0){interval=locked;irrigationContract=true;}
    }
    // No productive time (or tool wear) can accrue while inputs, shared quota,
    // or output space are unavailable. Keep already paid partial work, but
    // do not reserve an actor that has not started a real cycle.
    const toolReady=toolWorkReady(v,v.job);
    if(!toolReady){if(!(v.wait>0)||(v.job.type==='gather'&&!gatherForestOk(v.job)))releaseVillager(v);continue}
-   interval*=buildingCycleMultiplier(v.job);
+   if(!irrigationContract)interval*=buildingCycleMultiplier(v.job);
    advanceProductionClock(v,interval,increment);
    p2.toolWearTick?.(v,dt);
    if(farmTask){

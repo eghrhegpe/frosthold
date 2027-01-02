@@ -427,6 +427,13 @@ function roadPathTiles(start,end,opts={}){
  }
  return [];
 }
+function roadBlockedReason(tiles,stone){
+ if(typeof territoryPlacementReason==='function')for(const t of tiles){
+  const why=t&&territoryPlacementReason(t);
+  if(why)return '道路不通：'+why;
+ }
+ return stone?'道路不通：石路需在陆地或已有道路上铺设，不能穿过建筑或水域，且不能新建石桥':'道路不通：起点和终点需在陆地或已有道路上，并避开建筑';
+}
 function roadQuote(path,opts={}){
  const stone=opts.stone===true;
  const endpointsOk=path.length>=1&&roadEndpointFor(path[0],stone)&&roadEndpointFor(path[path.length-1],stone);
@@ -438,7 +445,7 @@ function roadQuote(path,opts={}){
  const bridgeCount=stone?0:fresh.filter(t=>t.type==='water').length;
  const wood=stone?0:fresh.reduce((n,t)=>n+roadTileCost(t),0);
  const stoneCost=stone?fresh.reduce((n,t)=>n+roadStoneTileCost(t),0)+upgrades.reduce((n,t)=>n+roadStoneTileCost(t),0):0;
- const why=!endpointsOk||!traversable?(stone?'道路不通：石路需在陆地或已有道路上铺设，不能穿过建筑或水域，且不能新建石桥':'道路不通：起点和终点需在陆地或已有道路上，并避开建筑'):
+ const why=!endpointsOk||!traversable?(roadBlockedReason(path.length?path:(opts.endpoints||[]),stone)):
   !contiguous?'道路不通：路径需要连续相邻的格子':
   stone&&busyJobs.length?'路径中有在建道路，请等待完工或先取消':
   !wood&&!stoneCost?(path.some(t=>t.roadSite)&&path.every(t=>t.road||t.roadSite)?'这些格已有道路或在施工中，可向外延伸':'已有道路，可向外延伸'):buildingShortage({wood,stone:stoneCost});
@@ -654,9 +661,9 @@ function describePlan(plan,touch){
   text+=touch?(samePoint(start,end)?' · 点另一角或拖圆环':' · 拖边角调整，拖内部移动'):'。松开确认，Esc 取消。';
  }else if(isRoadMode(mode)){
   const stone=roadSurfaceForMode(mode)==='stone';
-  const path=plan.path=roadPath(start,end,{stone}),{fresh,upgrades,wood,stone:stoneCost,bridges,waiting,why:issue}=roadQuote(path,{stone});
-  why=issue;
   const ends=planCorners(plan).map(planCell);
+  const path=plan.path=roadPath(start,end,{stone}),{fresh,upgrades,wood,stone:stoneCost,bridges,waiting,why:issue}=roadQuote(path,{stone,endpoints:ends});
+  why=issue;
   const {jobs}=clearingQuote(fresh,'clearLand');
   const upSet=new Set(upgrades);
   showCells(path.length?path:ends,t=>upSet.has(t)?0xffc857:(t.road||t.roadSite)?(t.roadStone?0xb7c7ff:0x66caff):why?planBad:(jobs.has(t)||waiting.has(t))?planRock:planGood,ends);
@@ -765,7 +772,7 @@ function refreshPlacement(){
   return;
  }
  if(isRectangleTool())return;
- const why=isRoadMode(mode)?roadQuote(plan.path,{stone:roadSurfaceForMode(mode)==='stone'}).why:siteIssue(plan.end);
+ const why=isRoadMode(mode)?roadQuote(plan.path,{stone:roadSurfaceForMode(mode)==='stone',endpoints:planCorners(plan).map(planCell)}).why:siteIssue(plan.end);
  if(why!==plan.issue)describePlan(plan,true);
 }
 function rotatePreview(){
