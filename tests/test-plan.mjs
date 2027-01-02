@@ -30,6 +30,11 @@ test('registered test entry points and staged research avoid the unknown-path pe
   if(!['node','python3'].includes(exe)||!/^tests\/.+\.(?:mjs|js|py)$/.test(p))continue;
   assert.deepEqual(select([p]).unknown,[],p+' is already registered as an executable test');
  }
+ for(const [test,group] of [['farm-task-binding','fields'],['world-identity','persistence'],['warehouse-economy-accounting','industrial-warehouse'],['logistics-hot-snapshot','snapshot']]){
+  assert.deepEqual(ids(['tests/'+test+'.mjs']),[group]);
+ }
+ must(['src/00-scenario.js'],['persistence','terrain-parity']);must(['src/62-game-snapshot.js'],['snapshot','persistence']);
+ must(['experiments/economy-accounting.mjs'],['economy-quick','industrial-warehouse']);
  assert.deepEqual(ids(['tests/agriculture-irrigation.mjs']),['fields']);
  assert.deepEqual(ids(['tests/fixed-farm-option.mjs']),['api']);
  assert.deepEqual(ids(['tests/workshop-production-utilization.mjs']),['production-facts']);
@@ -151,7 +156,7 @@ test('shared test oracle changes select real short consumers and report pending 
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
  assert.deepEqual(allGroups([balance]),['production-readiness','production-facts','economy-quick','industry-graph','rules']);
- assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
+ assert.deepEqual(allGroups([accounting]),['selector','industrial-warehouse','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
  assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
  assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
  assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(accounting));

@@ -204,6 +204,7 @@
       "id": "industrial-warehouse",
       "seconds": 15,
       "commands": [
+        ["node", "tests/warehouse-economy-accounting.mjs"],
         ["node", "tests/industrial-warehouse.mjs"],
         ["node", "tests/warehouse-reserved-index.mjs"]
       ],
@@ -544,6 +545,7 @@
       "id": "persistence",
       "seconds": 12,
       "commands": [
+        ["node", "tests/world-identity.mjs"],
         [
           "node",
           "tests/persistence-robustness.mjs"
@@ -573,6 +575,7 @@
       "id": "snapshot",
       "seconds": 12,
       "commands": [
+        ["node", "tests/logistics-hot-snapshot.mjs"],
         [
           "node",
           "tests/snapshot.mjs"
@@ -686,6 +689,7 @@
       "id": "fields",
       "seconds": 32,
       "commands": [
+        ["node", "tests/farm-task-binding.mjs"],
         ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
@@ -1540,6 +1544,11 @@
   ],
   "rules": [
     {
+      "match": "^src/(00-scenario|00-scene)\\.js$",
+      "groups": ["terrain-parity", "persistence"],
+      "reason": "world identity, defaults and terrain emitters govern native loading and deterministic regeneration"
+    },
+    {
       "match": "^experiments/((staged-growth|stage-1-5-to-8)\\.mjs|fixtures/staged-growth-seed11\\.json)$",
       "groups": [
         "selector"
@@ -2008,6 +2017,7 @@
       "match": "^experiments/economy-accounting\\.mjs$",
       "groups": [
         "selector",
+        "industrial-warehouse",
         "economy-quick",
         "labor-ledger",
         "api"
