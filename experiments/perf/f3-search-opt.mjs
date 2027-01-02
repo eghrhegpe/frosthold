@@ -74,7 +74,7 @@ function __pathCellAt(k){
 // 避免 vm 经典脚本把顶层 var 变成全局属性查找，同时贴近浏览器 ES module 的模块作用域性能。
 const searchOptTransform = src => {
   const useWs = variant === 'workspace' || variant === 'workspace+heap';
-  const useHeap = variant === 'heap' || variant === 'workspace+heap';
+  const useHeap = variant === 'heap' || variant === 'workspace+heap' || variant === 'precheck+heap';
   if (!useWs && !useHeap) return src;
   if (!src.includes(anchor)) throw new Error('findPath anchor missing');
   const findStart = src.indexOf(anchor);
@@ -228,6 +228,22 @@ const searchOptTransform = src => {
   return src.slice(0, findStart) + replacement + src.slice(findEnd);
 };
 
+// A 专项根因修复候选：在 offerPickupScan 里先确认食物批次存在可交付站位，再算 pickupRoute。
+// 对应 reserveLot 的食物分支（无 dest/mill 时 stockpileApproach 必须非空），不改认领与派工规则。
+const precheckTransform = src => {
+  const re = /^([ \t]*)const ap=pickupRoute\(v,l\);\n([ \t]*)if\(ap&&reserveLot\(v,l,ap\.path\)\)return true;$/gm;
+  let count = 0;
+  const out = src.replace(re, (m, ind) => {
+    count++;
+    return ind + "if(l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}))continue;\n" +
+      ind + "const ap=pickupRoute(v,l);\n" +
+      ind + "if(ap&&reserveLot(v,l,ap.path))return true;";
+  });
+  if (count === 0 && src.includes("Match reserveLot's food destination gate before paying for A*.")) return src;
+  if (count < 2) throw new Error('offerPickupScan pickupRoute anchors missing: ' + count);
+  return out;
+};
+
 const probePatch = `
 (()=>{
  const P={findPathCalls:0,findPathOk:0,findPathEmpty:0,findPathMs:0,pathCells:0,heapPushes:0,heapPops:0,openQueuePushes:0,openQueuePops:0,walkBlockReasonCalls:0,reachableCalls:0};
@@ -261,7 +277,10 @@ const f3Patch = makeF3SourcePatch(36);
 const sourcePatch = (src, sandbox) => {
   let out = f3Patch(src, sandbox);
   if (variant === 'candidate') out = candidateCacheTransform(out);
-  else out = searchOptTransform(out);
+  else {
+    out = searchOptTransform(out);
+    if (variant === 'precheck' || variant === 'precheck+heap') out = precheckTransform(out);
+  }
   return out;
 };
 

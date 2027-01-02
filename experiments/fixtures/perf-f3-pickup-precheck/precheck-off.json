@@ -1,0 +1,49 @@
+{
+  "kind": "frosthold-f3-search-opt",
+  "variant": "precheck",
+  "probe": "off",
+  "seconds": 20,
+  "seed": 719,
+  "fixture": {
+    "path": "f3-mid719-32.json",
+    "sha256": "d97bd1387d5595fd5f04602d29f51dabc6b79f16a2d45e6c135bd0c1d434d2cb"
+  },
+  "map": "36x36",
+  "runtime": {
+    "bootMs": 215,
+    "advanceMs": 2665,
+    "totalMs": 3016
+  },
+  "probeStats": null,
+  "start": {
+    "time": 9150,
+    "pop": 32,
+    "cap": 32,
+    "day": 26,
+    "season": 1
+  },
+  "end": {
+    "time": 9170,
+    "pop": 32,
+    "cap": 32,
+    "health": 70,
+    "food": 258.65,
+    "wood": 658,
+    "stone": 6,
+    "tools": 13,
+    "counts": {
+      "hall": 1,
+      "gather": 2,
+      "woodcutter": 2,
+      "plot": 44,
+      "lumber": 2,
+      "house": 9,
+      "granary": 1,
+      "mine": 1,
+      "blacksmith": 1
+    }
+  },
+  "snapshotSHA": "75e02b7ceb127df8b13bcf5e0dcc6f56ae62d270fb6d2565e866e7dfbfde3791",
+  "snapshotHashBasis": "snapshot raw with savedAt removed",
+  "stateDigest": "e8cb0e2e1bd2ca3607c26b0c503b4de193c0395a887c178e2faed35fa0967c6c"
+}

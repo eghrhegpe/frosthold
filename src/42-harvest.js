@@ -416,6 +416,9 @@ function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
    if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
    tried.add(l);
    if(!hasRoom(l))continue;
+   // Food lots with no deliverable stockpile slot fail in reserveLot after A* already ran.
+   // Check the same destination condition first so dead-end guesses never enter findPath.
+   if(l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}))continue;
    const ap=pickupRoute(v,l);
    if(ap&&reserveLot(v,l,ap.path))return true;
   }
@@ -428,6 +431,8 @@ function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
   // 共享板只反映构建时状态；同一 dispatch tick 内前一个居民可能已经认领。
   if(l.worker||tried.has(l))continue;
   tried.add(l);
+  // Match reserveLot's food destination gate before paying for A*.
+  if(l.foodKind&&!l.dest&&!l.mill&&!stockpileApproach({x:l.x,z:l.z,lot:l}))continue;
   const ap=pickupRoute(v,l);
   if(ap&&reserveLot(v,l,ap.path))return true;
  }
