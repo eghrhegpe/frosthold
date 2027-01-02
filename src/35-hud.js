@@ -309,7 +309,7 @@ function buildingDetails(b,facts=null){
  case 'watch':{const st=watchStatsFor(b);return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=st.range?'射击中':'警戒中',`${watchLabelForVariant(b.variant)} · 射程 ${st.range} 格 · 每秒伤害 ${st.dps}，自动攻击狼群，无需派人。`]}
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
-  return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
+  return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。最多 3 名小贩，手推车搬运速度 ×${MARKET_CART_SPEED_MULT}。`];
  }
  case 'tradingPost':{
   const visit=tradeActiveVisit();
