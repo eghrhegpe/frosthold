@@ -409,6 +409,19 @@ function singleCell(sim, b, point) {
   sim.depotGuardState().sigA = -999;
   const why = sim.placeBlockReason('plot', c1.x, c1.z, 0);
   assert.ok(/入口|通行/.test(why), 'last door placement must be rejected, got: ' + why);
+  // Replace the closed water door with a plot construction site. Only its
+  // completion changes the physical walk lane; no footprint/road/terrain diff.
+  Object.assign(t2,{type:'grass',road:false,roadSite:false,roadStone:false,bridge:false});
+  sim.seedBuild('plot',c2.x,c2.z,0);
+  const lane=sim.buildings.at(-1);lane.progress=.5;
+  sim.invalidateWalkConnectivity('testClosedPlotLane');sim.depotGuardState().sigA=-999;
+  assert.match(sim.placeBlockReason('plot',c1.x,c1.z,0),/入口|通行/);
+  const sites=()=>api.sites('plot',sim.grid.length),has=rows=>rows.some(([x,z])=>x===Math.round(c1.x)&&z===Math.round(c1.z));
+  const before=sites();assert.ok(!has(before));const count=api.siteCount('plot');
+  lane.progress=1;sim.invalidateWalkConnectivity('testOpenPlotLane');sim.depotGuardState().sigA=-999;
+  assert.equal(sim.placeBlockReason('plot',c1.x,c1.z,0),'');
+  assert.ok(has(sites()),'warm site cache follows walkable completed plot');
+  assert.equal(api.siteCount('plot'),count+1);
   pass('placement rejects sealing the last reachable approach of an existing building');
 }
 // BA10: historical sealed building gets explicit diagnostics + GameAPI blocker, layout untouched.

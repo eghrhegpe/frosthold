@@ -40,7 +40,7 @@ function gameApiSiteBaseSignature(){
  for(let i=0;i<grid.length;i++){
   const t=grid[i];
   if(!t){s+='0';continue;}
-  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadUpgrade?'U':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';
+  s+=(t.type||'')+(t.build?(buildingLane(t)?'L':'1'):'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadUpgrade?'U':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';
  }
  s+='|B';
  for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
