@@ -47,7 +47,7 @@ Object.assign(p2.jobs,{
  gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
  lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
-const FORESTRY_RADIUS=7;
+const FORESTRY_RADIUS=4.8;
 // 默认采伐与补种都开：先砍完成熟树，再补种树桩与空地，树苗 6 季后重新可砍。存档里的
 // forestCut/forestPlant=false 仍按玩家选择关闭（旧档 forestMode 由 60-persistence-loop 迁移）。
 function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant!==false}}
