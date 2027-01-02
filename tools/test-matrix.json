@@ -664,7 +664,7 @@
     },
     {
       "id": "fields",
-      "seconds": 32,
+      "seconds": 33,
       "commands": [
         ["node","tests/seasonal-field-handoff.mjs"],
         [
@@ -677,6 +677,10 @@
         ],
         [
           "node",
+          "tests/agriculture-cistern.mjs"
+        ],
+        [
+          "node",
           "tests/core.mjs",
           "--fields"
         ]
@@ -685,6 +689,7 @@
         "mode": [
           "crop/window/job limits",
           "well coverage / summer irrigation / batch binding",
+          "cistern in-place upgrade / radius 3→5 / save-load",
           "core field scenarios"
         ]
       }

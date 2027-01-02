@@ -1,4 +1,5 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
+const WELL_CISTERN_VARIANT='cistern';
 const WATCH_STATS={wooden:{label:'木质哨塔',range:6,dps:1.5},stone:{label:'石基哨塔',range:9,dps:3},high:{label:'高层石塔',range:12,dps:3}};
 const RAID_WOLF_HP=16,RAID_WOLF_SPEED=.35,RAID_BREACH_RADIUS=1.2,RAID_TARGET_X=0,RAID_TARGET_Z=0;
 function watchTier(variant){return variant==='high'?'high':variant==='stone'?'stone':'wooden'}
@@ -160,6 +161,7 @@ function buildingUpgrade(b){
   const tier=watchTier(b.variant);
   return tier==='wooden'?watchUpgrade:tier==='stone'?watchHighUpgrade:null;
  }
+ if(b.type==='well')return b.variant?null:(buildingUpgrades.well??null);
  const variant=houseVariant(b);
  if(b.type==='house'&&variant===houseUpgrade.variant)return apartmentUpgrade;
  if(variant)return null;
@@ -174,6 +176,7 @@ function buildingUpgradeEffect(upgrade){
  if(upgrade.leatherPerBonus)return `每产出 ${upgrade.leatherPerBonus} 份猎获皮革，额外回收 1 份`;
  if(upgrade.saplingSeasonReduction)return `新补种苗木提前 ${upgrade.saplingSeasonReduction} 季成材`;
  if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
+ if(upgrade.action==='upgradeWell')return `灌溉半径 ${upgrade.fromRadius} → ${upgrade.radius} 格（灌溉工时与产量倍率不变）`;
  if(upgrade===apartmentUpgrade)return `床位 ${buildingDefs.stoneHouse.beds} → ${apartmentHouseDef.beds} 人，占地仍为 2×2`;
  if(upgrade===bakeryUpgrade)return `单次面粉补料 ${BUILDING_BUFFERS.bakery.batch} → ${upgrade.refill.flour}`;
  if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
@@ -193,6 +196,7 @@ function buildingUpgradeRows(upgrade){
   return {label:tree.label+'成材',from:String(tree.saplingSeasons),to:String(tree.saplingSeasons-upgrade.saplingSeasonReduction),unit:'季'};
  });
  if(upgrade.cycleMultiplier)return [{label:'每批作业工时',from:'100',to:String(upgrade.cycleMultiplier*100),unit:'%'}];
+ if(upgrade.action==='upgradeWell')return [{label:'灌溉半径',from:String(upgrade.fromRadius),to:String(upgrade.radius),unit:'格'}];
  if(upgrade===apartmentUpgrade)return [
   {label:'床位',from:String(buildingDefs.stoneHouse.beds),to:String(apartmentHouseDef.beds),unit:'人'},
   {label:'整冬基础柴耗',from:(buildingDefs.stoneHouse.heatBase*FARM_SEASON_SECONDS).toFixed(2),to:(apartmentHouseDef.heatBase*FARM_SEASON_SECONDS).toFixed(2),unit:'柴'}

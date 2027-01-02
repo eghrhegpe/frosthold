@@ -1,0 +1,5170 @@
+{
+  "generatedAt": "2027-01-02T08:41:36.429Z",
+  "save": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+  "horizonSeconds": 360,
+  "dt": 0.05,
+  "bestSite": [
+    -2,
+    7,
+    0
+  ],
+  "secondSite": [
+    -2,
+    -3,
+    0
+  ],
+  "results": [
+    {
+      "id": "no_well",
+      "plan": [],
+      "start": {
+        "year": 13,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wells": 0,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85,
+        "coverage": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "farmReserve": false
+      },
+      "actions": [],
+      "actionLog": [],
+      "totalSpent": {
+        "wood": 0,
+        "stone": 0
+      },
+      "nominalCost": {
+        "wood": 0,
+        "stone": 0
+      },
+      "immediateStoneSpent": 0,
+      "woodCostDeliveredAsMaterials": 0,
+      "upgrade": null,
+      "wellCompletionLog": [],
+      "wells": [],
+      "land": {
+        "wellOccupiedCells": 0,
+        "upgradedCells": 0,
+        "upgradeAddedCells": 0
+      },
+      "coverage": {
+        "before": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "afterActions": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        "startSummer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        "startAutumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 0
+          }
+        },
+        "end": {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        }
+      },
+      "seasonSnapshots": {
+        "13-spring": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        "13-summer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        "13-autumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 0
+          }
+        },
+        "13-winter": {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        "14-spring": {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        }
+      },
+      "coverageLog": [
+        {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 0
+          }
+        },
+        {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        },
+        {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": []
+        }
+      ],
+      "summer": {
+        "personSeconds": 2880,
+        "labor": {
+          "mill": 54.85,
+          "haul": 1640.25,
+          "production": 1088.4,
+          "idle": 96.5
+        }
+      },
+      "spring": {
+        "personSeconds": 2880,
+        "labor": {
+          "sow": 453.85,
+          "mill": 7.05,
+          "haul": 1233.6,
+          "construction": 28.65,
+          "production": 1072,
+          "idle": 84.85
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "personSeconds": 2880,
+          "labor": {
+            "sow": 453.85,
+            "mill": 7.05,
+            "haul": 1233.6,
+            "construction": 28.65,
+            "production": 1072,
+            "idle": 84.85
+          }
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "personSeconds": 2880,
+          "labor": {
+            "mill": 54.85,
+            "haul": 1640.25,
+            "production": 1088.4,
+            "idle": 96.5
+          }
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "personSeconds": 2880,
+          "labor": {
+            "harvest": 524.95,
+            "mill": 39.4,
+            "haul": 1364.1,
+            "production": 945.85,
+            "idle": 5.7
+          }
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "personSeconds": 2880,
+          "labor": {
+            "haul": 1819.9,
+            "production": 966,
+            "idle": 94.1
+          }
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 32,
+          "amount": 256,
+          "irrigatedCount": 0,
+          "irrigatedAmount": 0,
+          "regularCount": 32,
+          "regularAmount": 256,
+          "byCrop": {
+            "barley": {
+              "count": 32,
+              "amount": 256,
+              "irrigatedCount": 0,
+              "irrigatedAmount": 0
+            }
+          }
+        }
+      },
+      "autumn": {
+        "count": 32,
+        "amount": 256,
+        "irrigatedCount": 0,
+        "irrigatedAmount": 0,
+        "regularCount": 32,
+        "regularAmount": 256,
+        "byCrop": {
+          "barley": {
+            "count": 32,
+            "amount": 256,
+            "irrigatedCount": 0,
+            "irrigatedAmount": 0
+          }
+        }
+      },
+      "summerIrrigationSamples": [
+        {
+          "t": 4410,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        },
+        {
+          "t": 4425,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        },
+        {
+          "t": 4440,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        },
+        {
+          "t": 4455,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        },
+        {
+          "t": 4470,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        },
+        {
+          "t": 4485,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 0,
+          "coveredBeds": 0
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4513.200000007653,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.200000000000053,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4514.700000007659,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 14.700000000000074,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4516.200000007664,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 16.200000000000095,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4516.200000007664,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 16.200000000000095,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4519.6000000076765,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 19.600000000000144,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4522.000000007685,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 22.000000000000178,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.600000007706,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.600000000000257,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.350000007708,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.350000000000268,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4529.050000007711,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 29.050000000000278,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4529.850000007714,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 29.85000000000029,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4533.200000007726,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 33.20000000000025,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4535.600000007735,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 35.600000000000115,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.450000007752,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.44999999999984,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.200000007755,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.1999999999998,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4542.65000000776,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 42.649999999999714,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4544.250000007766,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 44.24999999999962,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4548.4500000077815,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 48.449999999999385,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4550.450000007789,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 50.44999999999927,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4550.70000000779,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 50.69999999999926,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.000000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.99999999999907,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.050000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.049999999999066,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4554.050000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.049999999999066,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4557.150000007813,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 57.14999999999889,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4562.100000007831,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 62.09999999999861,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4564.9500000078415,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 64.94999999999845,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4567.650000007851,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 67.6499999999983,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4567.750000007852,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 67.7499999999983,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4569.850000007859,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.84999999999818,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4570.850000007863,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 70.84999999999812,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4581.200000007901,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 81.19999999999753,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4582.800000007906,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 82.79999999999744,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4584.100000007911,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 84.09999999999737,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 0,
+        "wells": 0,
+        "wood": 261,
+        "stone": 10,
+        "tools": 18,
+        "toolWear": 7.28,
+        "food": 416.9,
+        "grain": 180.1,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 32,
+        "irrigatedPlantedUnique": 0,
+        "wearTotal": 255.28,
+        "wearBy": {
+          "unknown": 170.01,
+          "field:sow": 42.61,
+          "field:harvest": 42.66
+        }
+      },
+      "autumnDeltaVsNoWell": 0,
+      "endGrainDeltaVsNoWell": 0,
+      "summary": {
+        "id": "no_well",
+        "spent": {
+          "wood": 0,
+          "stone": 0
+        },
+        "nominalCost": {
+          "wood": 0,
+          "stone": 0
+        },
+        "landOccupiedCells": 0,
+        "coveredFieldsAtStartSummer": 0,
+        "coveredBedsAtStartSummer": 0,
+        "irrigatedCropsAtSummerEnd": 0,
+        "autumnHarvestTotal": 256,
+        "autumnIrrigatedCount": 0,
+        "autumnIrrigatedAmount": 0,
+        "autumnDeltaVsNoWell": 0,
+        "summerIrrigationLaborSec": 0,
+        "summerTotalLaborSec": 2880,
+        "springConstructionLaborSec": 28.65,
+        "upgradeCompletedAt": null,
+        "upgradeCompletionRadius": null,
+        "endGrain": 180.1,
+        "endGrainDeltaVsNoWell": 0,
+        "toolWearTotal": 255.28
+      }
+    },
+    {
+      "id": "single_well",
+      "plan": [
+        {
+          "kind": "build",
+          "building": "well",
+          "x": -2,
+          "z": 7,
+          "rot": 0
+        }
+      ],
+      "start": {
+        "year": 13,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wells": 0,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85,
+        "coverage": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "farmReserve": false
+      },
+      "actions": [
+        {
+          "label": "build well @-2,7",
+          "ok": true,
+          "reason": null
+        }
+      ],
+      "actionLog": [
+        {
+          "label": "build well @-2,7",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "action": {
+            "type": "build",
+            "building": "well",
+            "x": -2,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "reason": null,
+          "resourcesBefore": {
+            "wood": 192,
+            "stone": 10,
+            "tools": 20
+          },
+          "resourcesAfter": {
+            "wood": 192,
+            "stone": 6,
+            "tools": 20
+          },
+          "spent": {
+            "wood": 0,
+            "stone": 4
+          }
+        }
+      ],
+      "totalSpent": {
+        "wood": 0,
+        "stone": 4
+      },
+      "nominalCost": {
+        "wood": 2,
+        "stone": 4
+      },
+      "immediateStoneSpent": 4,
+      "woodCostDeliveredAsMaterials": 2,
+      "upgrade": null,
+      "wellCompletionLog": [
+        {
+          "id": 60,
+          "time": 4357.45,
+          "year": 13,
+          "season": "spring",
+          "radiusAtCompletion": 3,
+          "variant": null
+        }
+      ],
+      "wells": [
+        {
+          "id": 60,
+          "type": "well",
+          "variant": null,
+          "radius": 3,
+          "progress": 1,
+          "upgradeProgress": null,
+          "active": true,
+          "removed": false,
+          "x": -2,
+          "z": 7,
+          "occupiedCells": 1,
+          "coveredBedsAlone": 9
+        }
+      ],
+      "land": {
+        "wellOccupiedCells": 1,
+        "upgradedCells": 0,
+        "upgradeAddedCells": 0
+      },
+      "coverage": {
+        "before": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "afterActions": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "startSummer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        "startAutumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 31,
+            "uniqueCrops": 31,
+            "irrigatedCrops": 8
+          }
+        },
+        "end": {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        }
+      },
+      "seasonSnapshots": {
+        "13-spring": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "13-summer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        "13-autumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 31,
+            "uniqueCrops": 31,
+            "irrigatedCrops": 8
+          }
+        },
+        "13-winter": {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        "14-spring": {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        }
+      },
+      "coverageLog": [
+        {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 31,
+            "uniqueCrops": 31,
+            "irrigatedCrops": 8
+          }
+        },
+        {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        },
+        {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 9,
+          "coveredBeds": 9,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            }
+          ]
+        }
+      ],
+      "summer": {
+        "personSeconds": 2880,
+        "labor": {
+          "sow": 0.05,
+          "irrigate": 107.5,
+          "mill": 35.65,
+          "haul": 1463.15,
+          "production": 1090.35,
+          "idle": 183.3
+        }
+      },
+      "spring": {
+        "personSeconds": 2880,
+        "labor": {
+          "sow": 469.8,
+          "mill": 5.05,
+          "haul": 1291.1,
+          "construction": 57.3,
+          "production": 1017.65,
+          "idle": 39.1
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "personSeconds": 2880,
+          "labor": {
+            "sow": 469.8,
+            "mill": 5.05,
+            "haul": 1291.1,
+            "construction": 57.3,
+            "production": 1017.65,
+            "idle": 39.1
+          }
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "personSeconds": 2880,
+          "labor": {
+            "sow": 0.05,
+            "irrigate": 107.5,
+            "mill": 35.65,
+            "haul": 1463.15,
+            "production": 1090.35,
+            "idle": 183.3
+          }
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "personSeconds": 2880,
+          "labor": {
+            "harvest": 461.7,
+            "mill": 43.3,
+            "haul": 1481.55,
+            "production": 887.9,
+            "idle": 5.55
+          }
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "personSeconds": 2880,
+          "labor": {
+            "harvest": 0.05,
+            "mill": 1.05,
+            "haul": 1672.6,
+            "production": 1010.85,
+            "idle": 195.45
+          }
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 30,
+          "amount": 272,
+          "irrigatedCount": 8,
+          "irrigatedAmount": 96,
+          "regularCount": 22,
+          "regularAmount": 176,
+          "byCrop": {
+            "barley": {
+              "count": 30,
+              "amount": 272,
+              "irrigatedCount": 8,
+              "irrigatedAmount": 96
+            }
+          }
+        }
+      },
+      "autumn": {
+        "count": 30,
+        "amount": 272,
+        "irrigatedCount": 8,
+        "irrigatedAmount": 96,
+        "regularCount": 22,
+        "regularAmount": 176,
+        "byCrop": {
+          "barley": {
+            "count": 30,
+            "amount": 272,
+            "irrigatedCount": 8,
+            "irrigatedAmount": 96
+          }
+        }
+      },
+      "summerIrrigationSamples": [
+        {
+          "t": 4410,
+          "planted": 31,
+          "irrigated": 0,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        },
+        {
+          "t": 4425,
+          "planted": 31,
+          "irrigated": 1,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        },
+        {
+          "t": 4440,
+          "planted": 31,
+          "irrigated": 4,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        },
+        {
+          "t": 4455,
+          "planted": 31,
+          "irrigated": 6,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        },
+        {
+          "t": 4470,
+          "planted": 31,
+          "irrigated": 8,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        },
+        {
+          "t": 4485,
+          "planted": 31,
+          "irrigated": 8,
+          "coveredFields": 9,
+          "coveredBeds": 9
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4512.4500000076505,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 12.450000000000042,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.100000007653,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.100000000000051,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.900000007656,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.900000000000063,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.15000000766,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.15000000000008,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.700000007662,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.700000000000088,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4519.150000007675,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 19.150000000000137,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4521.500000007683,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 21.50000000000017,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4525.300000007697,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 25.300000000000225,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4526.700000007702,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 26.700000000000244,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4526.7500000077025,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 26.750000000000245,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.350000007705,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.350000000000254,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.550000007709,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.55000000000027,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4532.000000007722,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 32.00000000000032,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4534.35000000773,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 34.350000000000186,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.550000007749,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.54999999999989,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.600000007749,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.59999999999989,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.70000000775,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.69999999999988,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.950000007754,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.94999999999981,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4546.400000007774,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 46.3999999999995,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4547.95000000778,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 47.94999999999941,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4552.400000007796,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 52.39999999999916,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.050000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.049999999999066,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4556.450000007811,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 56.44999999999893,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4556.800000007812,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 56.79999999999891,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4563.150000007835,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 63.14999999999855,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4565.250000007843,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 65.24999999999844,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4569.300000007857,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.2999999999982,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4570.4500000078615,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 70.44999999999814,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4576.000000007882,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 75.99999999999783,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4578.900000007892,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 78.89999999999766,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 1,
+        "wells": 1,
+        "wood": 260,
+        "stone": 6,
+        "tools": 18,
+        "toolWear": 13.6,
+        "food": 426.4,
+        "grain": 195.6,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 31,
+        "irrigatedPlantedUnique": 8,
+        "wearTotal": 261.6,
+        "wearBy": {
+          "unknown": 168.11,
+          "field:sow": 41.75,
+          "field:irrigate": 10.67,
+          "field:harvest": 41.07
+        }
+      },
+      "autumnDeltaVsNoWell": 16,
+      "endGrainDeltaVsNoWell": 15.5,
+      "summary": {
+        "id": "single_well",
+        "spent": {
+          "wood": 0,
+          "stone": 4
+        },
+        "nominalCost": {
+          "wood": 2,
+          "stone": 4
+        },
+        "landOccupiedCells": 1,
+        "coveredFieldsAtStartSummer": 9,
+        "coveredBedsAtStartSummer": 9,
+        "irrigatedCropsAtSummerEnd": 8,
+        "autumnHarvestTotal": 272,
+        "autumnIrrigatedCount": 8,
+        "autumnIrrigatedAmount": 96,
+        "autumnDeltaVsNoWell": 16,
+        "summerIrrigationLaborSec": 107.5,
+        "summerTotalLaborSec": 2880,
+        "springConstructionLaborSec": 57.3,
+        "upgradeCompletedAt": null,
+        "upgradeCompletionRadius": null,
+        "endGrain": 195.6,
+        "endGrainDeltaVsNoWell": 15.5,
+        "toolWearTotal": 261.6
+      }
+    },
+    {
+      "id": "upgraded_cistern",
+      "plan": [
+        {
+          "kind": "build",
+          "building": "well",
+          "x": -2,
+          "z": 7,
+          "rot": 0,
+          "upgrade": true
+        }
+      ],
+      "start": {
+        "year": 13,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wells": 0,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85,
+        "coverage": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "farmReserve": false
+      },
+      "actions": [
+        {
+          "label": "build well @-2,7",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "label": "upgrade well #60 @-2,7",
+          "ok": true,
+          "reason": null
+        }
+      ],
+      "actionLog": [
+        {
+          "label": "build well @-2,7",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "action": {
+            "type": "build",
+            "building": "well",
+            "x": -2,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "reason": null,
+          "resourcesBefore": {
+            "wood": 192,
+            "stone": 10,
+            "tools": 20
+          },
+          "resourcesAfter": {
+            "wood": 192,
+            "stone": 6,
+            "tools": 20
+          },
+          "spent": {
+            "wood": 0,
+            "stone": 4
+          }
+        },
+        {
+          "label": "upgrade well #60 @-2,7",
+          "time": 4357.45,
+          "year": 13,
+          "season": "spring",
+          "action": {
+            "type": "upgradeWell",
+            "buildingId": 60
+          },
+          "ok": true,
+          "reason": null,
+          "resourcesBefore": {
+            "wood": 194,
+            "stone": 6,
+            "tools": 19
+          },
+          "resourcesAfter": {
+            "wood": 194,
+            "stone": 2,
+            "tools": 19
+          },
+          "spent": {
+            "wood": 0,
+            "stone": 4
+          }
+        }
+      ],
+      "totalSpent": {
+        "wood": 0,
+        "stone": 8
+      },
+      "nominalCost": {
+        "wood": 2,
+        "stone": 8
+      },
+      "immediateStoneSpent": 8,
+      "woodCostDeliveredAsMaterials": 2,
+      "upgrade": {
+        "startedAt": 4357.45,
+        "completedAt": 4386.1,
+        "completedSeason": "spring",
+        "completionRadius": 5,
+        "duringSamples": [
+          {
+            "time": 4357.45,
+            "season": "spring",
+            "upgradeProgress": 0,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          },
+          {
+            "time": 4362.45,
+            "season": "spring",
+            "upgradeProgress": 0.173,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          },
+          {
+            "time": 4367.45,
+            "season": "spring",
+            "upgradeProgress": 0.348,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          },
+          {
+            "time": 4372.45,
+            "season": "spring",
+            "upgradeProgress": 0.523,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          },
+          {
+            "time": 4377.45,
+            "season": "spring",
+            "upgradeProgress": 0.698,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          },
+          {
+            "time": 4382.45,
+            "season": "spring",
+            "upgradeProgress": 0.873,
+            "radius": 3,
+            "coveredFields": 9,
+            "coveredBeds": 9,
+            "variant": null
+          }
+        ]
+      },
+      "wellCompletionLog": [
+        {
+          "id": 60,
+          "time": 4357.45,
+          "year": 13,
+          "season": "spring",
+          "radiusAtCompletion": 3,
+          "variant": null
+        }
+      ],
+      "wells": [
+        {
+          "id": 60,
+          "type": "well",
+          "variant": "cistern",
+          "radius": 5,
+          "progress": 1,
+          "upgradeProgress": null,
+          "active": true,
+          "removed": false,
+          "x": -2,
+          "z": 7,
+          "occupiedCells": 1,
+          "coveredBedsAlone": 19
+        }
+      ],
+      "land": {
+        "wellOccupiedCells": 1,
+        "upgradedCells": 1,
+        "upgradeAddedCells": 0
+      },
+      "coverage": {
+        "before": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "afterActions": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "startSummer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        "startAutumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 19
+          }
+        },
+        "end": {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        }
+      },
+      "seasonSnapshots": {
+        "13-spring": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "13-summer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        "13-autumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 19
+          }
+        },
+        "13-winter": {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        "14-spring": {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        }
+      },
+      "coverageLog": [
+        {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        {
+          "tag": "upgrade-complete",
+          "time": 4386.1,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4386.1,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 19
+          }
+        },
+        {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        },
+        {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 19,
+          "coveredBeds": 19,
+          "coveredFieldIds": [
+            4,
+            6,
+            7,
+            8,
+            12,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25,
+            26,
+            27,
+            29,
+            30,
+            32,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": "cistern",
+              "radius": 5,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 19
+            }
+          ]
+        }
+      ],
+      "summer": {
+        "personSeconds": 2880,
+        "labor": {
+          "irrigate": 271.95,
+          "mill": 20.2,
+          "haul": 1401.9,
+          "production": 1038.65,
+          "idle": 147.3
+        }
+      },
+      "spring": {
+        "personSeconds": 2880,
+        "labor": {
+          "sow": 456.65,
+          "mill": 5.05,
+          "haul": 1295.85,
+          "construction": 85.9,
+          "production": 1005.7,
+          "idle": 30.85
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "personSeconds": 2880,
+          "labor": {
+            "sow": 456.65,
+            "mill": 5.05,
+            "haul": 1295.85,
+            "construction": 85.9,
+            "production": 1005.7,
+            "idle": 30.85
+          }
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "personSeconds": 2880,
+          "labor": {
+            "irrigate": 271.95,
+            "mill": 20.2,
+            "haul": 1401.9,
+            "production": 1038.65,
+            "idle": 147.3
+          }
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "personSeconds": 2880,
+          "labor": {
+            "harvest": 499.65,
+            "mill": 33.3,
+            "haul": 1429.5,
+            "production": 908.35,
+            "idle": 9.2
+          }
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "personSeconds": 2880,
+          "labor": {
+            "haul": 1672.85,
+            "production": 1065.25,
+            "idle": 141.9
+          }
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 32,
+          "amount": 326,
+          "irrigatedCount": 19,
+          "irrigatedAmount": 222,
+          "regularCount": 13,
+          "regularAmount": 104,
+          "byCrop": {
+            "barley": {
+              "count": 32,
+              "amount": 326,
+              "irrigatedCount": 19,
+              "irrigatedAmount": 222
+            }
+          }
+        }
+      },
+      "autumn": {
+        "count": 32,
+        "amount": 326,
+        "irrigatedCount": 19,
+        "irrigatedAmount": 222,
+        "regularCount": 13,
+        "regularAmount": 104,
+        "byCrop": {
+          "barley": {
+            "count": 32,
+            "amount": 326,
+            "irrigatedCount": 19,
+            "irrigatedAmount": 222
+          }
+        }
+      },
+      "summerIrrigationSamples": [
+        {
+          "t": 4410,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        },
+        {
+          "t": 4425,
+          "planted": 32,
+          "irrigated": 2,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        },
+        {
+          "t": 4440,
+          "planted": 32,
+          "irrigated": 7,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        },
+        {
+          "t": 4455,
+          "planted": 32,
+          "irrigated": 11,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        },
+        {
+          "t": 4470,
+          "planted": 32,
+          "irrigated": 15,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        },
+        {
+          "t": 4485,
+          "planted": 32,
+          "irrigated": 18,
+          "coveredFields": 19,
+          "coveredBeds": 19
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4512.850000007652,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 12.850000000000048,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.5500000076545,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.550000000000058,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4514.450000007658,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 14.45000000000007,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.350000007661,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.350000000000083,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4521.150000007682,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 21.150000000000166,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4522.3500000076865,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 22.350000000000183,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.500000007705,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.500000000000256,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4527.600000007706,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.600000000000257,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4527.650000007706,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.650000000000258,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4529.200000007711,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 29.20000000000028,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4532.950000007725,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 32.950000000000266,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4534.800000007732,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 34.80000000000016,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4536.000000007736,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 36.00000000000009,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4540.350000007752,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.349999999999845,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4540.5000000077525,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.49999999999984,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4541.250000007755,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.249999999999794,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4543.350000007763,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 43.349999999999675,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4546.600000007775,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 46.59999999999949,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4549.200000007784,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 49.19999999999934,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4551.2000000077915,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 51.19999999999923,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4553.200000007799,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 53.199999999999115,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.150000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.14999999999906,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4556.20000000781,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 56.199999999998944,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4557.950000007816,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 57.949999999998845,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4561.85000000783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.84999999999862,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4565.200000007842,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 65.19999999999844,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4565.650000007844,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 65.64999999999841,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4568.550000007855,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 68.54999999999825,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4569.050000007856,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 69.04999999999822,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4575.45000000788,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 75.44999999999786,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4579.600000007895,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 79.59999999999762,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4587.350000007923,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 87.34999999999718,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 6
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 1,
+        "wells": 1,
+        "wood": 258,
+        "stone": 2,
+        "tools": 18,
+        "toolWear": 32.38,
+        "food": 488.4,
+        "grain": 252,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 32,
+        "irrigatedPlantedUnique": 19,
+        "wearTotal": 280.38,
+        "wearBy": {
+          "unknown": 169.97,
+          "field:sow": 42.67,
+          "field:irrigate": 25.33,
+          "field:harvest": 42.4
+        }
+      },
+      "autumnDeltaVsNoWell": 70,
+      "endGrainDeltaVsNoWell": 71.9,
+      "summary": {
+        "id": "upgraded_cistern",
+        "spent": {
+          "wood": 0,
+          "stone": 8
+        },
+        "nominalCost": {
+          "wood": 2,
+          "stone": 8
+        },
+        "landOccupiedCells": 1,
+        "coveredFieldsAtStartSummer": 19,
+        "coveredBedsAtStartSummer": 19,
+        "irrigatedCropsAtSummerEnd": 19,
+        "autumnHarvestTotal": 326,
+        "autumnIrrigatedCount": 19,
+        "autumnIrrigatedAmount": 222,
+        "autumnDeltaVsNoWell": 70,
+        "summerIrrigationLaborSec": 271.95,
+        "summerTotalLaborSec": 2880,
+        "springConstructionLaborSec": 85.9,
+        "upgradeCompletedAt": 4386.1,
+        "upgradeCompletionRadius": 5,
+        "endGrain": 252,
+        "endGrainDeltaVsNoWell": 71.9,
+        "toolWearTotal": 280.38
+      }
+    },
+    {
+      "id": "two_wells",
+      "plan": [
+        {
+          "kind": "build",
+          "building": "well",
+          "x": -2,
+          "z": 7,
+          "rot": 0
+        },
+        {
+          "kind": "build",
+          "building": "well",
+          "x": -2,
+          "z": -3,
+          "rot": 0
+        }
+      ],
+      "start": {
+        "year": 13,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4320.00000000695,
+        "population": 32,
+        "workers": 32,
+        "plots": 32,
+        "wells": 0,
+        "wood": 192,
+        "stone": 10,
+        "tools": 20,
+        "toolWear": 32,
+        "food": 285.38888888902625,
+        "grain": 139.9422222223626,
+        "health": 84.999999999999,
+        "happiness": 85,
+        "coverage": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "farmReserve": false
+      },
+      "actions": [
+        {
+          "label": "build well @-2,7",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "label": "build well @-2,-3",
+          "ok": true,
+          "reason": null
+        }
+      ],
+      "actionLog": [
+        {
+          "label": "build well @-2,7",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "action": {
+            "type": "build",
+            "building": "well",
+            "x": -2,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "reason": null,
+          "resourcesBefore": {
+            "wood": 192,
+            "stone": 10,
+            "tools": 20
+          },
+          "resourcesAfter": {
+            "wood": 192,
+            "stone": 6,
+            "tools": 20
+          },
+          "spent": {
+            "wood": 0,
+            "stone": 4
+          }
+        },
+        {
+          "label": "build well @-2,-3",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "action": {
+            "type": "build",
+            "building": "well",
+            "x": -2,
+            "z": -3,
+            "rot": 0
+          },
+          "ok": true,
+          "reason": null,
+          "resourcesBefore": {
+            "wood": 192,
+            "stone": 6,
+            "tools": 20
+          },
+          "resourcesAfter": {
+            "wood": 192,
+            "stone": 2,
+            "tools": 20
+          },
+          "spent": {
+            "wood": 0,
+            "stone": 4
+          }
+        }
+      ],
+      "totalSpent": {
+        "wood": 0,
+        "stone": 8
+      },
+      "nominalCost": {
+        "wood": 4,
+        "stone": 8
+      },
+      "immediateStoneSpent": 8,
+      "woodCostDeliveredAsMaterials": 4,
+      "upgrade": null,
+      "wellCompletionLog": [
+        {
+          "id": 60,
+          "time": 4355.15,
+          "year": 13,
+          "season": "spring",
+          "radiusAtCompletion": 3,
+          "variant": null
+        },
+        {
+          "id": 61,
+          "time": 4381.5,
+          "year": 13,
+          "season": "spring",
+          "radiusAtCompletion": 3,
+          "variant": null
+        }
+      ],
+      "wells": [
+        {
+          "id": 60,
+          "type": "well",
+          "variant": null,
+          "radius": 3,
+          "progress": 1,
+          "upgradeProgress": null,
+          "active": true,
+          "removed": false,
+          "x": -2,
+          "z": 7,
+          "occupiedCells": 1,
+          "coveredBedsAlone": 9
+        },
+        {
+          "id": 61,
+          "type": "well",
+          "variant": null,
+          "radius": 3,
+          "progress": 1,
+          "upgradeProgress": null,
+          "active": true,
+          "removed": false,
+          "x": -2,
+          "z": -3,
+          "occupiedCells": 1,
+          "coveredBedsAlone": 6
+        }
+      ],
+      "land": {
+        "wellOccupiedCells": 2,
+        "upgradedCells": 0,
+        "upgradeAddedCells": 0
+      },
+      "coverage": {
+        "before": {
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": []
+        },
+        "afterActions": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "startSummer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        "startAutumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 15
+          }
+        },
+        "end": {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        }
+      },
+      "seasonSnapshots": {
+        "13-spring": {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        "13-summer": {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        "13-autumn": {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 15
+          }
+        },
+        "13-winter": {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        "14-spring": {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        }
+      },
+      "coverageLog": [
+        {
+          "tag": "start:13-spring",
+          "time": 4320,
+          "year": 13,
+          "season": "spring",
+          "gameTime": 4320,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 0,
+          "coveredBeds": 0,
+          "coveredFieldIds": [],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 0,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 0
+            }
+          ]
+        },
+        {
+          "tag": "start:13-summer",
+          "time": 4410,
+          "year": 13,
+          "season": "summer",
+          "gameTime": 4410,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        {
+          "tag": "start:13-autumn",
+          "time": 4500,
+          "year": 13,
+          "season": "autumn",
+          "gameTime": 4500,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ],
+          "summerEnd": {
+            "sownBeds": 32,
+            "uniqueCrops": 32,
+            "irrigatedCrops": 15
+          }
+        },
+        {
+          "tag": "start:13-winter",
+          "time": 4590,
+          "year": 13,
+          "season": "winter",
+          "gameTime": 4590,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        {
+          "tag": "start:14-spring",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        },
+        {
+          "tag": "end",
+          "time": 4680,
+          "year": 14,
+          "season": "spring",
+          "gameTime": 4680,
+          "totalFields": 32,
+          "totalBeds": 32,
+          "coveredFields": 15,
+          "coveredBeds": 15,
+          "coveredFieldIds": [
+            18,
+            19,
+            26,
+            27,
+            29,
+            30,
+            31,
+            32,
+            33,
+            45,
+            46,
+            50,
+            51,
+            52,
+            53
+          ],
+          "wells": [
+            {
+              "id": 60,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": 7,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 9
+            },
+            {
+              "id": 61,
+              "type": "well",
+              "variant": null,
+              "radius": 3,
+              "progress": 1,
+              "upgradeProgress": null,
+              "active": true,
+              "removed": false,
+              "x": -2,
+              "z": -3,
+              "occupiedCells": 1,
+              "coveredBedsAlone": 6
+            }
+          ]
+        }
+      ],
+      "summer": {
+        "personSeconds": 2880,
+        "labor": {
+          "irrigate": 218.35,
+          "mill": 15.15,
+          "haul": 1566.35,
+          "production": 968.6,
+          "idle": 111.55
+        }
+      },
+      "spring": {
+        "personSeconds": 2880,
+        "labor": {
+          "sow": 456.25,
+          "mill": 5.05,
+          "haul": 1205.95,
+          "construction": 107.5,
+          "production": 1011.35,
+          "idle": 93.9
+        }
+      },
+      "periods": [
+        {
+          "year": 13,
+          "season": "spring",
+          "personSeconds": 2880,
+          "labor": {
+            "sow": 456.25,
+            "mill": 5.05,
+            "haul": 1205.95,
+            "construction": 107.5,
+            "production": 1011.35,
+            "idle": 93.9
+          }
+        },
+        {
+          "year": 13,
+          "season": "summer",
+          "personSeconds": 2880,
+          "labor": {
+            "irrigate": 218.35,
+            "mill": 15.15,
+            "haul": 1566.35,
+            "production": 968.6,
+            "idle": 111.55
+          }
+        },
+        {
+          "year": 13,
+          "season": "autumn",
+          "personSeconds": 2880,
+          "labor": {
+            "harvest": 490.55,
+            "mill": 20.4,
+            "haul": 1479.7,
+            "production": 881.95,
+            "idle": 7.4
+          }
+        },
+        {
+          "year": 13,
+          "season": "winter",
+          "personSeconds": 2880,
+          "labor": {
+            "haul": 1581.5,
+            "production": 1026.7,
+            "idle": 271.8
+          }
+        }
+      ],
+      "harvestBySeason": {
+        "13-autumn": {
+          "count": 32,
+          "amount": 316,
+          "irrigatedCount": 15,
+          "irrigatedAmount": 180,
+          "regularCount": 17,
+          "regularAmount": 136,
+          "byCrop": {
+            "barley": {
+              "count": 32,
+              "amount": 316,
+              "irrigatedCount": 15,
+              "irrigatedAmount": 180
+            }
+          }
+        }
+      },
+      "autumn": {
+        "count": 32,
+        "amount": 316,
+        "irrigatedCount": 15,
+        "irrigatedAmount": 180,
+        "regularCount": 17,
+        "regularAmount": 136,
+        "byCrop": {
+          "barley": {
+            "count": 32,
+            "amount": 316,
+            "irrigatedCount": 15,
+            "irrigatedAmount": 180
+          }
+        }
+      },
+      "summerIrrigationSamples": [
+        {
+          "t": 4410,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        },
+        {
+          "t": 4425,
+          "planted": 32,
+          "irrigated": 0,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        },
+        {
+          "t": 4440,
+          "planted": 32,
+          "irrigated": 5,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        },
+        {
+          "t": 4455,
+          "planted": 32,
+          "irrigated": 10,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        },
+        {
+          "t": 4470,
+          "planted": 32,
+          "irrigated": 13,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        },
+        {
+          "t": 4485,
+          "planted": 32,
+          "irrigated": 14,
+          "coveredFields": 15,
+          "coveredBeds": 15
+        }
+      ],
+      "harvestEvents": [
+        {
+          "time": 4513.050000007653,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.05000000000005,
+          "buildingId": 51,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4513.750000007655,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.75000000000006,
+          "buildingId": 3,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4513.900000007656,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 13.900000000000063,
+          "buildingId": 5,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4515.250000007661,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 15.250000000000082,
+          "buildingId": 6,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4517.000000007667,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 17.000000000000107,
+          "buildingId": 7,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4521.600000007684,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 21.600000000000172,
+          "buildingId": 11,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4526.250000007701,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 26.250000000000238,
+          "buildingId": 45,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4527.8500000077065,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 27.85000000000026,
+          "buildingId": 23,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.4000000077085,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.40000000000027,
+          "buildingId": 8,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.450000007709,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.45000000000027,
+          "buildingId": 12,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4528.550000007709,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 28.55000000000027,
+          "buildingId": 34,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4530.150000007715,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 30.150000000000293,
+          "buildingId": 17,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4535.250000007733,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 35.250000000000135,
+          "buildingId": 24,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4539.100000007747,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 39.099999999999916,
+          "buildingId": 33,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4540.700000007753,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 40.699999999999825,
+          "buildingId": 28,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.250000007755,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.249999999999794,
+          "buildingId": 16,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4541.400000007756,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 41.399999999999785,
+          "buildingId": 43,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4542.050000007758,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 42.04999999999975,
+          "buildingId": 26,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4548.950000007783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 48.949999999999356,
+          "buildingId": 29,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4551.850000007794,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 51.84999999999919,
+          "buildingId": 25,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4552.000000007794,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 51.99999999999918,
+          "buildingId": 31,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.150000007802,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.14999999999906,
+          "buildingId": 19,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4554.350000007803,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 54.34999999999905,
+          "buildingId": 44,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4555.150000007806,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 55.149999999999004,
+          "buildingId": 46,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4561.450000007829,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.449999999998646,
+          "buildingId": 4,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": false,
+          "amount": 8
+        },
+        {
+          "time": 4561.85000000783,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 61.84999999999862,
+          "buildingId": 52,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4564.750000007841,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 64.74999999999847,
+          "buildingId": 27,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4566.450000007847,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 66.44999999999837,
+          "buildingId": 50,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4572.6500000078695,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 72.64999999999802,
+          "buildingId": 18,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4573.100000007871,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 73.09999999999799,
+          "buildingId": 30,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4574.700000007877,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 74.6999999999979,
+          "buildingId": 53,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        },
+        {
+          "time": 4578.25000000789,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 78.2499999999977,
+          "buildingId": 32,
+          "bed": 0,
+          "cropId": "barley",
+          "irrigated": true,
+          "amount": 12
+        }
+      ],
+      "end": {
+        "year": 14,
+        "season": "spring",
+        "seasonTime": 0,
+        "gameTime": 4680,
+        "population": 32,
+        "plots": 32,
+        "wellsCompleted": 2,
+        "wells": 2,
+        "wood": 255,
+        "stone": 2,
+        "tools": 17,
+        "toolWear": 19.46,
+        "food": 469.9,
+        "grain": 240.1,
+        "flour": 0,
+        "health": 85,
+        "happiness": 85,
+        "plantedUnique": 32,
+        "irrigatedPlantedUnique": 15,
+        "wearTotal": 267.46,
+        "wearBy": {
+          "unknown": 162.6,
+          "field:sow": 42.67,
+          "field:irrigate": 20,
+          "field:harvest": 42.19
+        }
+      },
+      "autumnDeltaVsNoWell": 60,
+      "endGrainDeltaVsNoWell": 60,
+      "summary": {
+        "id": "two_wells",
+        "spent": {
+          "wood": 0,
+          "stone": 8
+        },
+        "nominalCost": {
+          "wood": 4,
+          "stone": 8
+        },
+        "landOccupiedCells": 2,
+        "coveredFieldsAtStartSummer": 15,
+        "coveredBedsAtStartSummer": 15,
+        "irrigatedCropsAtSummerEnd": 15,
+        "autumnHarvestTotal": 316,
+        "autumnIrrigatedCount": 15,
+        "autumnIrrigatedAmount": 180,
+        "autumnDeltaVsNoWell": 60,
+        "summerIrrigationLaborSec": 218.35,
+        "summerTotalLaborSec": 2880,
+        "springConstructionLaborSec": 107.5,
+        "upgradeCompletedAt": null,
+        "upgradeCompletionRadius": null,
+        "endGrain": 240.1,
+        "endGrainDeltaVsNoWell": 60,
+        "toolWearTotal": 267.46
+      }
+    }
+  ]
+}
