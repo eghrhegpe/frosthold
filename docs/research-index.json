@@ -3288,9 +3288,9 @@
       "status": "validated",
       "implementation": "research-only",
       "scope": "默认零库存开局 3 seeds(11/37/19)；玩家代理 card-1s / note-wait-meal / optimal-opening × 600s；狼群 2×2 完整再模拟（初始 raidTimer 150→300、单次上限 6）× 720s；Stage C 诊断可信度逐项取证；只审计不改生产规则",
-      "codeCommit": "f100c19ae8da52d08535fde60d4f004befe3b009",
-      "inputCommit": "f100c19ae8da52d08535fde60d4f004befe3b009",
-      "resultCommit": "f100c19ae8da52d08535fde60d4f004befe3b009",
+      "codeCommit": "8bd370064e6b9b8ddc849e32c66587c5db746c41",
+      "inputCommit": "9848ad77632e07ec1b65654152b6b7ea71c9d8c1",
+      "resultCommit": "f385b8ef5e3a40d05adc510f54c9c23dbfdc57aa",
       "report": "docs/new-player-survival-loop-audit-2027-01-02.md",
       "scripts": [
         "experiments/new-player-survival-loop.mjs"
@@ -3299,7 +3299,7 @@
       "outputs": [
         {
           "path": "experiments/fixtures/new-player-survival-loop.json",
-          "sha256": "b4937dc1cd64cf19f757e0bc8af28e41cc271af80f65fb91c8ccf19525073f73",
+          "sha256": "60af25920babae2b1127ceaf17a473a1730b4233f12a04b26e421577a06f2804",
           "bytes": 820858
         }
       ],
@@ -3352,7 +3352,7 @@
         "severitySwings": 13
       },
       "notes": [
-        "本轮只审计不改 src；复现：node build.mjs && node experiments/new-player-survival-loop.mjs（约 3.5 分钟）；--quick 约 30 秒；--check-evidence 校验证据 schema。",
+        "本轮只审计不改 src；复现：node build.mjs && node experiments/new-player-survival-loop.mjs（约 3.5 分钟）；--quick 约 30 秒；--check-evidence 校验证据 schema。证据于 9848ad7 上整轮重跑，与 f100c19 初版逐项一致。",
         "Stage B 源码替换仅为进程内唯一锚点替换（raidTimer=150 与 raid consume(12,'raid')），不改 HTML。"
       ],
       "unresolved": [
