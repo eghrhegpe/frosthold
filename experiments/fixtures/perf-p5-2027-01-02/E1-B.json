@@ -1,0 +1,3831 @@
+{
+  "scenario": "E1",
+  "arm": "B",
+  "label": "32 pop / labor surplus (farm cap 2)",
+  "pop": 32,
+  "horizonSeconds": 360,
+  "fixtureHash": "ded97f5494a7923b",
+  "setup": {
+    "pop": 32,
+    "housed": 32,
+    "farmCap": 2,
+    "populationFixed": true,
+    "map": "seed77:22x22:native",
+    "storageCap": 600,
+    "startResources": {
+      "food": 285.39,
+      "wood": 192,
+      "firewood": 21.7,
+      "tools": 20,
+      "stone": 10,
+      "ore": 1
+    }
+  },
+  "wallMs": 14625.22,
+  "cpuMs": {
+    "user": 18576,
+    "system": 264.62
+  },
+  "saveDigest": "3691a0d8cc62f506",
+  "digestNote": null,
+  "integrity": {
+    "duplicateWorkerMembership": 0,
+    "workerJobDrift": 0,
+    "farmPostRegionMismatch": 0,
+    "workingWithoutJob": 0,
+    "retryPendingAtEnd": 23
+  },
+  "timeline": [
+    {
+      "t": 4321,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4322,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4323,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4324,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4325,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4326,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4327,
+      "food": 0,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4328,
+      "food": 1,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4329,
+      "food": 1,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4330,
+      "food": 2,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4331,
+      "food": 2,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4332,
+      "food": 2,
+      "wood": 0,
+      "firewood": 0,
+      "ore": 0,
+      "starts": 12,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4333,
+      "food": 2,
+      "wood": 0,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 13,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4334,
+      "food": 2,
+      "wood": 0,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 13,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4335,
+      "food": 3,
+      "wood": 0,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4336,
+      "food": 3,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4337,
+      "food": 4,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4338,
+      "food": 4,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4339,
+      "food": 4,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4340,
+      "food": 4,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4341,
+      "food": 5,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4342,
+      "food": 5,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4343,
+      "food": 6,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 4,
+      "openFree": 6
+    },
+    {
+      "t": 4344,
+      "food": 6,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4345,
+      "food": 6,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4346,
+      "food": 6,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 14,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4347,
+      "food": 7,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 15,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4348,
+      "food": 7,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4349,
+      "food": 8,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4350,
+      "food": 8,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4351,
+      "food": 8,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4352,
+      "food": 8,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4353,
+      "food": 9,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4354,
+      "food": 9,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 16,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4355,
+      "food": 10,
+      "wood": 1,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 18,
+      "idle": 7,
+      "openFree": 5
+    },
+    {
+      "t": 4356,
+      "food": 10,
+      "wood": 3,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 18,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4357,
+      "food": 10,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 18,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4358,
+      "food": 10,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 18,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4359,
+      "food": 10.5,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 18,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4360,
+      "food": 13.5,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 0,
+      "starts": 20,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4361,
+      "food": 13.5,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 5,
+      "openFree": 4
+    },
+    {
+      "t": 4362,
+      "food": 13.5,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 4,
+      "openFree": 4
+    },
+    {
+      "t": 4363,
+      "food": 13.5,
+      "wood": 4,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 5,
+      "openFree": 4
+    },
+    {
+      "t": 4364,
+      "food": 13.5,
+      "wood": 5,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 7,
+      "openFree": 4
+    },
+    {
+      "t": 4365,
+      "food": 13.5,
+      "wood": 5,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 6,
+      "openFree": 4
+    },
+    {
+      "t": 4366,
+      "food": 17.5,
+      "wood": 5,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4367,
+      "food": 17.5,
+      "wood": 5,
+      "firewood": 8,
+      "ore": 1,
+      "starts": 21,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4368,
+      "food": 17.5,
+      "wood": 7,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 22,
+      "idle": 4,
+      "openFree": 5
+    },
+    {
+      "t": 4369,
+      "food": 17.5,
+      "wood": 7,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 22,
+      "idle": 2,
+      "openFree": 5
+    },
+    {
+      "t": 4370,
+      "food": 17.5,
+      "wood": 7,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 22,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4371,
+      "food": 17.5,
+      "wood": 8,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 22,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4372,
+      "food": 17.5,
+      "wood": 8,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 24,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4373,
+      "food": 18.5,
+      "wood": 8,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 25,
+      "idle": 0,
+      "openFree": 5
+    },
+    {
+      "t": 4374,
+      "food": 18.5,
+      "wood": 8,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 27,
+      "idle": 0,
+      "openFree": 5
+    },
+    {
+      "t": 4375,
+      "food": 18.5,
+      "wood": 8,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 27,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4376,
+      "food": 18.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 27,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4377,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 27,
+      "idle": 0,
+      "openFree": 5
+    },
+    {
+      "t": 4378,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 27,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4379,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 1,
+      "openFree": 4
+    },
+    {
+      "t": 4380,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 2,
+      "openFree": 4
+    },
+    {
+      "t": 4381,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 3,
+      "openFree": 4
+    },
+    {
+      "t": 4382,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4383,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4384,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 4,
+      "openFree": 5
+    },
+    {
+      "t": 4385,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 28,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4386,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4387,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4388,
+      "food": 21.5,
+      "wood": 9,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4389,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4390,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4391,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4392,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4393,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 29,
+      "idle": 9,
+      "openFree": 7
+    },
+    {
+      "t": 4394,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 30,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4395,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 30,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4396,
+      "food": 21.5,
+      "wood": 10,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 30,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4397,
+      "food": 21.5,
+      "wood": 11,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 30,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4398,
+      "food": 21.5,
+      "wood": 11,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 30,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4399,
+      "food": 21.5,
+      "wood": 11,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 32,
+      "idle": 10,
+      "openFree": 7
+    },
+    {
+      "t": 4400,
+      "food": 21.5,
+      "wood": 11,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 33,
+      "idle": 9,
+      "openFree": 6
+    },
+    {
+      "t": 4401,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 33,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4402,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 33,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4403,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 34,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4404,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 34,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4405,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 34,
+      "idle": 4,
+      "openFree": 6
+    },
+    {
+      "t": 4406,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 2,
+      "starts": 34,
+      "idle": 4,
+      "openFree": 6
+    },
+    {
+      "t": 4407,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 35,
+      "idle": 4,
+      "openFree": 6
+    },
+    {
+      "t": 4408,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 35,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4409,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 35,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4410,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 35,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4411,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 36,
+      "idle": 7,
+      "openFree": 5
+    },
+    {
+      "t": 4412,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 36,
+      "idle": 7,
+      "openFree": 5
+    },
+    {
+      "t": 4413,
+      "food": 21.5,
+      "wood": 12,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 36,
+      "idle": 7,
+      "openFree": 5
+    },
+    {
+      "t": 4414,
+      "food": 23.5,
+      "wood": 13,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4415,
+      "food": 23.5,
+      "wood": 13,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4416,
+      "food": 23.5,
+      "wood": 14,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4417,
+      "food": 24.5,
+      "wood": 14,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4418,
+      "food": 24.5,
+      "wood": 14,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4419,
+      "food": 24.5,
+      "wood": 14,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 37,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4420,
+      "food": 26.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4421,
+      "food": 26.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 4,
+      "openFree": 6
+    },
+    {
+      "t": 4422,
+      "food": 26.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4423,
+      "food": 26.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4424,
+      "food": 26.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4425,
+      "food": 27.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 38,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4426,
+      "food": 29.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 39,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4427,
+      "food": 29.5,
+      "wood": 15,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 39,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4428,
+      "food": 29.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 39,
+      "idle": 9,
+      "openFree": 8
+    },
+    {
+      "t": 4429,
+      "food": 29.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 39,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4430,
+      "food": 29.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 39,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4431,
+      "food": 30.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4432,
+      "food": 31.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4433,
+      "food": 31.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4434,
+      "food": 31.5,
+      "wood": 16,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4435,
+      "food": 34.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 5,
+      "openFree": 6
+    },
+    {
+      "t": 4436,
+      "food": 34.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4437,
+      "food": 35.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4438,
+      "food": 35.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4439,
+      "food": 36.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4440,
+      "food": 36.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 40,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4441,
+      "food": 40.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4442,
+      "food": 40.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4443,
+      "food": 40.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4444,
+      "food": 41.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 2,
+      "openFree": 7
+    },
+    {
+      "t": 4445,
+      "food": 41.5,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4446,
+      "food": 42,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4447,
+      "food": 42,
+      "wood": 18,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 41,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4448,
+      "food": 42,
+      "wood": 20,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 1,
+      "openFree": 8
+    },
+    {
+      "t": 4449,
+      "food": 42,
+      "wood": 20,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 4,
+      "openFree": 9
+    },
+    {
+      "t": 4450,
+      "food": 42,
+      "wood": 21,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 4,
+      "openFree": 9
+    },
+    {
+      "t": 4451,
+      "food": 42,
+      "wood": 22,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 5,
+      "openFree": 9
+    },
+    {
+      "t": 4452,
+      "food": 42,
+      "wood": 22,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 6,
+      "openFree": 9
+    },
+    {
+      "t": 4453,
+      "food": 42,
+      "wood": 22,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 42,
+      "idle": 6,
+      "openFree": 9
+    },
+    {
+      "t": 4454,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 8,
+      "openFree": 8
+    },
+    {
+      "t": 4455,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 8,
+      "openFree": 8
+    },
+    {
+      "t": 4456,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4457,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4458,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4459,
+      "food": 42,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4460,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 43,
+      "idle": 9,
+      "openFree": 11
+    },
+    {
+      "t": 4461,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 44,
+      "idle": 9,
+      "openFree": 10
+    },
+    {
+      "t": 4462,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 44,
+      "idle": 9,
+      "openFree": 10
+    },
+    {
+      "t": 4463,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 44,
+      "idle": 9,
+      "openFree": 10
+    },
+    {
+      "t": 4464,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 45,
+      "idle": 8,
+      "openFree": 9
+    },
+    {
+      "t": 4465,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 45,
+      "idle": 8,
+      "openFree": 9
+    },
+    {
+      "t": 4466,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 45,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4467,
+      "food": 45,
+      "wood": 23,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 45,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4468,
+      "food": 45,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 46,
+      "idle": 8,
+      "openFree": 9
+    },
+    {
+      "t": 4469,
+      "food": 45,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 7,
+      "openFree": 8
+    },
+    {
+      "t": 4470,
+      "food": 45,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 7,
+      "openFree": 8
+    },
+    {
+      "t": 4471,
+      "food": 45,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 8,
+      "openFree": 8
+    },
+    {
+      "t": 4472,
+      "food": 45,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 9,
+      "openFree": 8
+    },
+    {
+      "t": 4473,
+      "food": 48,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 7,
+      "openFree": 8
+    },
+    {
+      "t": 4474,
+      "food": 48,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 8,
+      "openFree": 8
+    },
+    {
+      "t": 4475,
+      "food": 48,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 10,
+      "openFree": 8
+    },
+    {
+      "t": 4476,
+      "food": 48,
+      "wood": 24,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4477,
+      "food": 48,
+      "wood": 25,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 10,
+      "openFree": 8
+    },
+    {
+      "t": 4478,
+      "food": 48,
+      "wood": 25,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 10,
+      "openFree": 8
+    },
+    {
+      "t": 4479,
+      "food": 48,
+      "wood": 25,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 47,
+      "idle": 10,
+      "openFree": 8
+    },
+    {
+      "t": 4480,
+      "food": 48,
+      "wood": 25,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 48,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4481,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 50,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4482,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 50,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4483,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 50,
+      "idle": 12,
+      "openFree": 9
+    },
+    {
+      "t": 4484,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 50,
+      "idle": 12,
+      "openFree": 9
+    },
+    {
+      "t": 4485,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 50,
+      "idle": 12,
+      "openFree": 9
+    },
+    {
+      "t": 4486,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4487,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 11,
+      "openFree": 9
+    },
+    {
+      "t": 4488,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 11,
+      "openFree": 9
+    },
+    {
+      "t": 4489,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4490,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4491,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4492,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4493,
+      "food": 48,
+      "wood": 26,
+      "firewood": 8,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4494,
+      "food": 48,
+      "wood": 26,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 51,
+      "idle": 14,
+      "openFree": 9
+    },
+    {
+      "t": 4495,
+      "food": 48,
+      "wood": 27,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 51,
+      "idle": 13,
+      "openFree": 9
+    },
+    {
+      "t": 4496,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 51,
+      "idle": 12,
+      "openFree": 9
+    },
+    {
+      "t": 4497,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 51,
+      "idle": 14,
+      "openFree": 9
+    },
+    {
+      "t": 4498,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 52,
+      "idle": 14,
+      "openFree": 9
+    },
+    {
+      "t": 4499,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 52,
+      "idle": 14,
+      "openFree": 9
+    },
+    {
+      "t": 4500,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 52,
+      "idle": 14,
+      "openFree": 10
+    },
+    {
+      "t": 4501,
+      "food": 48,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 57,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4502,
+      "food": 49,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 57,
+      "idle": 0,
+      "openFree": 6
+    },
+    {
+      "t": 4503,
+      "food": 49,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 57,
+      "idle": 0,
+      "openFree": 6
+    },
+    {
+      "t": 4504,
+      "food": 53,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 58,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4505,
+      "food": 53,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 58,
+      "idle": 0,
+      "openFree": 5
+    },
+    {
+      "t": 4506,
+      "food": 53,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 58,
+      "idle": 0,
+      "openFree": 5
+    },
+    {
+      "t": 4507,
+      "food": 53,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 59,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4508,
+      "food": 55,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 59,
+      "idle": 0,
+      "openFree": 6
+    },
+    {
+      "t": 4509,
+      "food": 55,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 61,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4510,
+      "food": 55,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 61,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4511,
+      "food": 56,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 62,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4512,
+      "food": 56,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 62,
+      "idle": 0,
+      "openFree": 4
+    },
+    {
+      "t": 4513,
+      "food": 56,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 62,
+      "idle": 1,
+      "openFree": 4
+    },
+    {
+      "t": 4514,
+      "food": 57,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 63,
+      "idle": 2,
+      "openFree": 4
+    },
+    {
+      "t": 4515,
+      "food": 57,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 63,
+      "idle": 1,
+      "openFree": 4
+    },
+    {
+      "t": 4516,
+      "food": 57,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 63,
+      "idle": 1,
+      "openFree": 4
+    },
+    {
+      "t": 4517,
+      "food": 57,
+      "wood": 28,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 64,
+      "idle": 2,
+      "openFree": 5
+    },
+    {
+      "t": 4518,
+      "food": 57,
+      "wood": 31,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 64,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4519,
+      "food": 57,
+      "wood": 32,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 65,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4520,
+      "food": 58,
+      "wood": 32,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 65,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4521,
+      "food": 58,
+      "wood": 32,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 65,
+      "idle": 2,
+      "openFree": 5
+    },
+    {
+      "t": 4522,
+      "food": 58,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 65,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4523,
+      "food": 58,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 66,
+      "idle": 1,
+      "openFree": 5
+    },
+    {
+      "t": 4524,
+      "food": 58,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 66,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4525,
+      "food": 59,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 66,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4526,
+      "food": 60,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 66,
+      "idle": 4,
+      "openFree": 7
+    },
+    {
+      "t": 4527,
+      "food": 60,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 68,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4528,
+      "food": 60,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 68,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4529,
+      "food": 60,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 68,
+      "idle": 2,
+      "openFree": 6
+    },
+    {
+      "t": 4530,
+      "food": 60,
+      "wood": 33,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 1,
+      "openFree": 6
+    },
+    {
+      "t": 4531,
+      "food": 61,
+      "wood": 34,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4532,
+      "food": 61.5,
+      "wood": 34,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 0,
+      "openFree": 7
+    },
+    {
+      "t": 4533,
+      "food": 61.5,
+      "wood": 34,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 0,
+      "openFree": 7
+    },
+    {
+      "t": 4534,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4535,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4536,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4537,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4538,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 3,
+      "openFree": 7
+    },
+    {
+      "t": 4539,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 3,
+      "starts": 69,
+      "idle": 4,
+      "openFree": 7
+    },
+    {
+      "t": 4540,
+      "food": 61.5,
+      "wood": 35,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 72,
+      "idle": 3,
+      "openFree": 6
+    },
+    {
+      "t": 4541,
+      "food": 61.5,
+      "wood": 36,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 72,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4542,
+      "food": 61.5,
+      "wood": 36,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 72,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4543,
+      "food": 61.5,
+      "wood": 36,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 73,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4544,
+      "food": 61.5,
+      "wood": 37,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 73,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4545,
+      "food": 61.5,
+      "wood": 37,
+      "firewood": 16,
+      "ore": 4,
+      "starts": 73,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4546,
+      "food": 61.5,
+      "wood": 37,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 73,
+      "idle": 5,
+      "openFree": 8
+    },
+    {
+      "t": 4547,
+      "food": 61.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 73,
+      "idle": 4,
+      "openFree": 8
+    },
+    {
+      "t": 4548,
+      "food": 61.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 73,
+      "idle": 7,
+      "openFree": 8
+    },
+    {
+      "t": 4549,
+      "food": 61.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 74,
+      "idle": 8,
+      "openFree": 7
+    },
+    {
+      "t": 4550,
+      "food": 64.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 74,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4551,
+      "food": 64.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 5,
+      "starts": 74,
+      "idle": 9,
+      "openFree": 7
+    },
+    {
+      "t": 4552,
+      "food": 64.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 75,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4553,
+      "food": 65.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 77,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4554,
+      "food": 65.5,
+      "wood": 38,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 77,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4555,
+      "food": 65.5,
+      "wood": 39,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 77,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4556,
+      "food": 65.5,
+      "wood": 39,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 78,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4557,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 6,
+      "starts": 78,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4558,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4559,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4560,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4561,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 5,
+      "openFree": 7
+    },
+    {
+      "t": 4562,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4563,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4564,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 7,
+      "starts": 78,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4565,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 78,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4566,
+      "food": 65.5,
+      "wood": 40,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 79,
+      "idle": 6,
+      "openFree": 8
+    },
+    {
+      "t": 4567,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 80,
+      "idle": 5,
+      "openFree": 8
+    },
+    {
+      "t": 4568,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 80,
+      "idle": 6,
+      "openFree": 8
+    },
+    {
+      "t": 4569,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 81,
+      "idle": 8,
+      "openFree": 9
+    },
+    {
+      "t": 4570,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 82,
+      "idle": 5,
+      "openFree": 8
+    },
+    {
+      "t": 4571,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 83,
+      "idle": 4,
+      "openFree": 7
+    },
+    {
+      "t": 4572,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 83,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4573,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 83,
+      "idle": 8,
+      "openFree": 7
+    },
+    {
+      "t": 4574,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 83,
+      "idle": 8,
+      "openFree": 7
+    },
+    {
+      "t": 4575,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 83,
+      "idle": 8,
+      "openFree": 7
+    },
+    {
+      "t": 4576,
+      "food": 65.5,
+      "wood": 41,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4577,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4578,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4579,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4580,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4581,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4582,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 6
+    },
+    {
+      "t": 4583,
+      "food": 65.5,
+      "wood": 42,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4584,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4585,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4586,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 6,
+      "openFree": 7
+    },
+    {
+      "t": 4587,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 7,
+      "openFree": 8
+    },
+    {
+      "t": 4588,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 8,
+      "openFree": 8
+    },
+    {
+      "t": 4589,
+      "food": 65.5,
+      "wood": 43,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 9,
+      "openFree": 8
+    },
+    {
+      "t": 4590,
+      "food": 65.5,
+      "wood": 44,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 84,
+      "idle": 9,
+      "openFree": 9
+    },
+    {
+      "t": 4591,
+      "food": 65.5,
+      "wood": 44,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 86,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4592,
+      "food": 66.5,
+      "wood": 44,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 87,
+      "idle": 7,
+      "openFree": 7
+    },
+    {
+      "t": 4593,
+      "food": 66.5,
+      "wood": 45,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 4,
+      "openFree": 5
+    },
+    {
+      "t": 4594,
+      "food": 66.5,
+      "wood": 45,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 4,
+      "openFree": 5
+    },
+    {
+      "t": 4595,
+      "food": 66.5,
+      "wood": 45,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 4,
+      "openFree": 5
+    },
+    {
+      "t": 4596,
+      "food": 68.5,
+      "wood": 45,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 5,
+      "openFree": 5
+    },
+    {
+      "t": 4597,
+      "food": 68.5,
+      "wood": 45,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4598,
+      "food": 68.5,
+      "wood": 46,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 8,
+      "openFree": 5
+    },
+    {
+      "t": 4599,
+      "food": 68.5,
+      "wood": 46,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 8,
+      "openFree": 5
+    },
+    {
+      "t": 4600,
+      "food": 71.5,
+      "wood": 47,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 7,
+      "openFree": 5
+    },
+    {
+      "t": 4601,
+      "food": 71.5,
+      "wood": 47,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 8,
+      "openFree": 5
+    },
+    {
+      "t": 4602,
+      "food": 73.5,
+      "wood": 48,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 89,
+      "idle": 9,
+      "openFree": 6
+    },
+    {
+      "t": 4603,
+      "food": 73.5,
+      "wood": 48,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 90,
+      "idle": 6,
+      "openFree": 5
+    },
+    {
+      "t": 4604,
+      "food": 73.5,
+      "wood": 48,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 90,
+      "idle": 7,
+      "openFree": 6
+    },
+    {
+      "t": 4605,
+      "food": 73.5,
+      "wood": 48,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 90,
+      "idle": 8,
+      "openFree": 6
+    },
+    {
+      "t": 4606,
+      "food": 77.5,
+      "wood": 48,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 90,
+      "idle": 8,
+      "openFree": 7
+    },
+    {
+      "t": 4607,
+      "food": 77.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 91,
+      "idle": 4,
+      "openFree": 8
+    },
+    {
+      "t": 4608,
+      "food": 78.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 91,
+      "idle": 5,
+      "openFree": 9
+    },
+    {
+      "t": 4609,
+      "food": 78.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 91,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4610,
+      "food": 78.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 91,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4611,
+      "food": 78.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 91,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4612,
+      "food": 82.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 92,
+      "idle": 0,
+      "openFree": 9
+    },
+    {
+      "t": 4613,
+      "food": 82.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 93,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4614,
+      "food": 83.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 93,
+      "idle": 0,
+      "openFree": 9
+    },
+    {
+      "t": 4615,
+      "food": 83.5,
+      "wood": 50,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 93,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4616,
+      "food": 83.5,
+      "wood": 51,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 94,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4617,
+      "food": 83.5,
+      "wood": 51,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 94,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4618,
+      "food": 83.5,
+      "wood": 51,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 94,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4619,
+      "food": 83.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 95,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4620,
+      "food": 83.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 97,
+      "idle": 1,
+      "openFree": 8
+    },
+    {
+      "t": 4621,
+      "food": 83.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 98,
+      "idle": 0,
+      "openFree": 7
+    },
+    {
+      "t": 4622,
+      "food": 83.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 0,
+      "openFree": 6
+    },
+    {
+      "t": 4623,
+      "food": 83.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 0,
+      "openFree": 6
+    },
+    {
+      "t": 4624,
+      "food": 84.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 2,
+      "openFree": 7
+    },
+    {
+      "t": 4625,
+      "food": 84.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 2,
+      "openFree": 7
+    },
+    {
+      "t": 4626,
+      "food": 84.5,
+      "wood": 52,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 1,
+      "openFree": 7
+    },
+    {
+      "t": 4627,
+      "food": 84.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 1,
+      "openFree": 8
+    },
+    {
+      "t": 4628,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 0,
+      "openFree": 8
+    },
+    {
+      "t": 4629,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 1,
+      "openFree": 8
+    },
+    {
+      "t": 4630,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 2,
+      "openFree": 8
+    },
+    {
+      "t": 4631,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 2,
+      "openFree": 8
+    },
+    {
+      "t": 4632,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 99,
+      "idle": 3,
+      "openFree": 8
+    },
+    {
+      "t": 4633,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 100,
+      "idle": 5,
+      "openFree": 9
+    },
+    {
+      "t": 4634,
+      "food": 87.5,
+      "wood": 53,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 100,
+      "idle": 5,
+      "openFree": 9
+    },
+    {
+      "t": 4635,
+      "food": 87.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 100,
+      "idle": 6,
+      "openFree": 9
+    },
+    {
+      "t": 4636,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 100,
+      "idle": 7,
+      "openFree": 9
+    },
+    {
+      "t": 4637,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 101,
+      "idle": 9,
+      "openFree": 8
+    },
+    {
+      "t": 4638,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 101,
+      "idle": 10,
+      "openFree": 8
+    },
+    {
+      "t": 4639,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 102,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4640,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 102,
+      "idle": 11,
+      "openFree": 8
+    },
+    {
+      "t": 4641,
+      "food": 88.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 102,
+      "idle": 12,
+      "openFree": 9
+    },
+    {
+      "t": 4642,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 11,
+      "openFree": 9
+    },
+    {
+      "t": 4643,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 12,
+      "openFree": 10
+    },
+    {
+      "t": 4644,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 15,
+      "openFree": 10
+    },
+    {
+      "t": 4645,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 15,
+      "openFree": 10
+    },
+    {
+      "t": 4646,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 16,
+      "openFree": 10
+    },
+    {
+      "t": 4647,
+      "food": 89.5,
+      "wood": 54,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 103,
+      "idle": 17,
+      "openFree": 10
+    },
+    {
+      "t": 4648,
+      "food": 89.5,
+      "wood": 55,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 16,
+      "openFree": 9
+    },
+    {
+      "t": 4649,
+      "food": 89.5,
+      "wood": 55,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4650,
+      "food": 89.5,
+      "wood": 55,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4651,
+      "food": 89.5,
+      "wood": 55,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4652,
+      "food": 89.5,
+      "wood": 55,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4653,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 16,
+      "openFree": 9
+    },
+    {
+      "t": 4654,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4655,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 17,
+      "openFree": 9
+    },
+    {
+      "t": 4656,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 18,
+      "openFree": 9
+    },
+    {
+      "t": 4657,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 19,
+      "openFree": 9
+    },
+    {
+      "t": 4658,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 105,
+      "idle": 19,
+      "openFree": 9
+    },
+    {
+      "t": 4659,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4660,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4661,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4662,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4663,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 20,
+      "openFree": 8
+    },
+    {
+      "t": 4664,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 20,
+      "openFree": 8
+    },
+    {
+      "t": 4665,
+      "food": 89.5,
+      "wood": 56,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 20,
+      "openFree": 8
+    },
+    {
+      "t": 4666,
+      "food": 89.5,
+      "wood": 57,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4667,
+      "food": 89.5,
+      "wood": 57,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 20,
+      "openFree": 8
+    },
+    {
+      "t": 4668,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 20,
+      "openFree": 8
+    },
+    {
+      "t": 4669,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 19,
+      "openFree": 8
+    },
+    {
+      "t": 4670,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 22,
+      "openFree": 8
+    },
+    {
+      "t": 4671,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 22,
+      "openFree": 8
+    },
+    {
+      "t": 4672,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 9
+    },
+    {
+      "t": 4673,
+      "food": 89.5,
+      "wood": 58,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 9
+    },
+    {
+      "t": 4674,
+      "food": 89.5,
+      "wood": 59,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4675,
+      "food": 89.5,
+      "wood": 59,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4676,
+      "food": 89.5,
+      "wood": 59,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4677,
+      "food": 89.5,
+      "wood": 60,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4678,
+      "food": 89.5,
+      "wood": 60,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4679,
+      "food": 89.5,
+      "wood": 60,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 10
+    },
+    {
+      "t": 4680,
+      "food": 89.5,
+      "wood": 60,
+      "firewood": 16,
+      "ore": 8,
+      "starts": 107,
+      "idle": 23,
+      "openFree": 11
+    }
+  ],
+  "advanceWallMs": {
+    "total": 14166.03,
+    "mean": 39.35,
+    "p95": 71.48,
+    "max": 193.69
+  },
+  "stepVillagersMs": {
+    "total": 12656.78,
+    "calls": 7200,
+    "meanPerTick": 1.758
+  },
+  "dispatchStats": {
+    "queueCalls": 8015,
+    "pathChecks": 3611,
+    "pathFails": 3385,
+    "matched": 226,
+    "swaps": 0,
+    "swapGain": 0,
+    "resolverMs": 1821.79,
+    "emptyDispatch": 1243,
+    "restoreFails": 0,
+    "swapTry": 0,
+    "enqueued": 1624,
+    "retryDelayed": 1398,
+    "counters": {
+      "calls": {
+        "assignIdle": 1677,
+        "productionCandidates": 13078,
+        "productionQueue": 11349,
+        "buildingApproach": 4346,
+        "reachableApproach": 2905,
+        "findPath": 11526,
+        "reserveLot": 1092,
+        "lumberApproach": 2096,
+        "forestCutSpend": 62,
+        "buildingWorkerApproachPruned": 234
+      },
+      "queueLenSum": 22073,
+      "queueLenMax": 32,
+      "queueLenSamples": 11349,
+      "lumberApproach": 0,
+      "reserveAttempts": 0,
+      "reserveSuccess": 216,
+      "assignIdleOk": 1677,
+      "assignIdleFail": 0,
+      "taskOffers": {
+        "field": 55,
+        "construction": 2,
+        "urgent": 1656,
+        "supply": 1387,
+        "haul": 1389,
+        "road": 1256,
+        "heating": 1256,
+        "mill": 217,
+        "refill": 136,
+        "grain": 7
+      },
+      "productionCandidatesLen": 487727,
+      "productionCandidatesSamples": 13078,
+      "reserveFail": null
+    }
+  },
+  "productionOpen": {
+    "meanCapacity": 16.43,
+    "maxCapacity": 18,
+    "meanFree": 6.95,
+    "meanNominal": 19.39,
+    "seasonMeanCapacity": {
+      "0": 17.61,
+      "1": 15.7,
+      "2": 16.78,
+      "3": 15.63
+    }
+  },
+  "labour": {
+    "idleReadyMean": 6.96,
+    "waitingOpenSum": 1928,
+    "emptyDispatch": 1243
+  },
+  "movement": {
+    "total": 7929.5,
+    "loaded": 2963.55,
+    "unloaded": 4965.95,
+    "byGroup": {
+      "commute": 1442.41,
+      "haulLoaded": 2963.14,
+      "haulEmpty": 2763.49,
+      "work": 84.54,
+      "idle": 675.18
+    },
+    "byState": {
+      "toWork": 1442.41,
+      "toSite": 8.68,
+      "toPickup": 2763.49,
+      "working": 83.63,
+      "return": 2954.47,
+      "idle": 675.18,
+      "building": 0.92
+    }
+  },
+  "jobStart": {
+    "starts": 107,
+    "meanDistanceOverall": 3.95,
+    "byRole": {
+      "farm": {
+        "starts": 23,
+        "meanDistance": 0.82
+      },
+      "gather": {
+        "starts": 22,
+        "meanDistance": 5.33
+      },
+      "lumber": {
+        "starts": 48,
+        "meanDistance": 4.79
+      },
+      "mine": {
+        "starts": 4,
+        "meanDistance": 4.92
+      },
+      "bakery": {
+        "starts": 4,
+        "meanDistance": 3.43
+      },
+      "mill": {
+        "starts": 3,
+        "meanDistance": 4.39
+      },
+      "hall": {
+        "starts": 2,
+        "meanDistance": 2.5
+      },
+      "blacksmith": {
+        "starts": 1,
+        "meanDistance": 4.55
+      }
+    }
+  },
+  "agriculture": {
+    "sows": 12,
+    "harvestBeds": 12,
+    "harvestDrops": 12,
+    "harvestAmount": 96,
+    "bedCompletionRate": 1
+  },
+  "outputs": {
+    "dropByKind": {
+      "firewood": 16,
+      "flour": 18,
+      "food": 89.5,
+      "ore": 8,
+      "rawGrain": 96,
+      "tool": 4,
+      "wood": 60
+    }
+  },
+  "endResources": {
+    "food": 178.89,
+    "wood": 250,
+    "firewood": 0,
+    "tools": 20,
+    "ore": 1,
+    "stone": 10
+  },
+  "end": {
+    "pop": {
+      "count": 32,
+      "cap": 32,
+      "housing": {
+        "beds": 32,
+        "occupied": 32,
+        "unhoused": 0,
+        "freeBeds": 0,
+        "hall": {
+          "nominalBeds": 5,
+          "usableBeds": 5,
+          "occupants": 5,
+          "freeBeds": 0,
+          "complete": true
+        }
+      },
+      "ready": 32,
+      "health": 85,
+      "happiness": 85,
+      "growthBlock": {
+        "code": "housing",
+        "text": "住房已满：32/32，完工新民居后才能继续增长。"
+      }
+    },
+    "time": 4680
+  }
+}

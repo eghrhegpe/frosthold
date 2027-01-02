@@ -1,0 +1,9 @@
+{
+  "scenario": "E1",
+  "arm": "A",
+  "repeatOf": "A",
+  "identical": true,
+  "note": "Same E1-A full-year run executed twice with --verify-repeat=A; dispatch digest and all per-second timeline/outputs identical. The second run's result was not overwritten as a primary E1-A.json.",
+  "digest": "81b7eb4762c360dc",
+  "evidence": "economic.stderr.log: repeat A/E1: identical"
+}
