@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2027-01-02T00:50:14.466Z",
+  "mode": "bench",
+  "bench64": {
+    "size": 64,
+    "mapCells": 4096,
+    "rounds": 2,
+    "queries": 960,
+    "directMs": [
+      239.76,
+      85.46
+    ],
+    "cachedMs": [
+      132.66,
+      116.25
+    ],
+    "directPerQueryMs": 0.3388,
+    "cachedPerQueryMs": 0.2593,
+    "firstFieldBuildMsMedian": 3.537,
+    "cachedQueryMsMedian": 0.0073,
+    "reverseBuildMsMedian": 6.687,
+    "reverseQueryMsMedian": 0.1975,
+    "averagePathLength": 7.85,
+    "sourceFieldBytes": 65536,
+    "sourceFieldKiB": 64,
+    "reverseFieldBytes": 69632,
+    "reverseFieldKiB": 68,
+    "lruFields": 16,
+    "maxSourceMemoryKiB": 1024,
+    "p4Stats": {
+      "queries": 960,
+      "fallbacks": 0,
+      "fieldsBuilt": 48,
+      "hits": 912,
+      "misses": 48,
+      "evictions": 16,
+      "buildMs": 182.01244699999995,
+      "queryMs": 8.225010999998403,
+      "lastBuildMs": 3.7848810000000412,
+      "lastQueryMs": 0.01150299999994786,
+      "reverseBuilt": 2,
+      "reverseRawMismatch": 0,
+      "reverseSafeHits": 0,
+      "reverseFallback": 48,
+      "reverseAmbiguous": 0
+    }
+  },
+  "bench128": {
+    "size": 128,
+    "mapCells": 16384,
+    "rounds": 2,
+    "queries": 960,
+    "directMs": [
+      330.03,
+      267.97
+    ],
+    "cachedMs": [
+      428.59,
+      542.99
+    ],
+    "directPerQueryMs": 0.6229,
+    "cachedPerQueryMs": 1.0121,
+    "firstFieldBuildMsMedian": 15.524,
+    "cachedQueryMsMedian": 0.0084,
+    "reverseBuildMsMedian": 24.385,
+    "reverseQueryMsMedian": 0.3959,
+    "averagePathLength": 14.75,
+    "sourceFieldBytes": 262144,
+    "sourceFieldKiB": 256,
+    "reverseFieldBytes": 278528,
+    "reverseFieldKiB": 272,
+    "lruFields": 16,
+    "maxSourceMemoryKiB": 4096,
+    "p4Stats": {
+      "queries": 960,
+      "fallbacks": 0,
+      "fieldsBuilt": 48,
+      "hits": 912,
+      "misses": 48,
+      "evictions": 16,
+      "buildMs": 774.0245980000018,
+      "queryMs": 7.897409999983665,
+      "lastBuildMs": 15.714003000000048,
+      "lastQueryMs": 0.00643099999979313,
+      "reverseBuilt": 2,
+      "reverseRawMismatch": 0,
+      "reverseSafeHits": 0,
+      "reverseFallback": 48,
+      "reverseAmbiguous": 0
+    }
+  }
+}
