@@ -1,0 +1,694 @@
+{
+  "scenario": "W",
+  "point": "W1",
+  "generatedAt": "2027-01-02T01:01:36.290Z",
+  "bootStartedAt": "2027-01-02T01:01:18.896Z",
+  "note": "Synthetic granary-shaped storage facts for query-complexity measurement only. They do not prove industrial warehouse economics or logistics benefits; no src/ storage/logistics algorithm was changed and no query implementation was copied.",
+  "params": {
+    "seed": 77,
+    "size": 64,
+    "population": 500,
+    "batches": 1000,
+    "syntheticIndustrialYards": 1,
+    "seconds": 20,
+    "storageCapacityPerFact": 1000000,
+    "batchAmount": 0.01
+  },
+  "town": {
+    "counts": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "placed": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "requestedBuildings": 279,
+    "baselineGranaries": 9,
+    "syntheticYardsPlaced": 1,
+    "syntheticYards": [
+      {
+        "id": 281,
+        "x": -19,
+        "z": -28,
+        "type": "granary"
+      }
+    ],
+    "totalStorageFacts": 10
+  },
+  "metrics": {
+    "ticks": 400,
+    "totalMs": 16364.043272000008,
+    "firstTickMs": 9489.786766,
+    "avgTickMs": 40.91010818000002,
+    "p50TickMs": 9.309267500000715,
+    "p95TickMs": 19.311135949998597,
+    "maxTickMs": 9489.786766,
+    "lastSecondAvgTickMs": 11.959974399999918,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 12486.213128000001,
+        "ticks": 20
+      },
+      {
+        "second": 2,
+        "ms": 223.94649599999866,
+        "ticks": 20
+      },
+      {
+        "second": 3,
+        "ms": 266.9674350000005,
+        "ticks": 20
+      },
+      {
+        "second": 4,
+        "ms": 193.09618600000067,
+        "ticks": 20
+      },
+      {
+        "second": 5,
+        "ms": 178.76535700000022,
+        "ticks": 20
+      },
+      {
+        "second": 6,
+        "ms": 182.46134699999857,
+        "ticks": 20
+      },
+      {
+        "second": 7,
+        "ms": 178.08760000000075,
+        "ticks": 20
+      },
+      {
+        "second": 8,
+        "ms": 180.9110870000004,
+        "ticks": 20
+      },
+      {
+        "second": 9,
+        "ms": 187.48707399999876,
+        "ticks": 20
+      },
+      {
+        "second": 10,
+        "ms": 166.67667299999994,
+        "ticks": 20
+      },
+      {
+        "second": 11,
+        "ms": 166.18429300000025,
+        "ticks": 20
+      },
+      {
+        "second": 12,
+        "ms": 190.47530800000095,
+        "ticks": 20
+      },
+      {
+        "second": 13,
+        "ms": 173.73536799999965,
+        "ticks": 20
+      },
+      {
+        "second": 14,
+        "ms": 223.1870859999999,
+        "ticks": 20
+      },
+      {
+        "second": 15,
+        "ms": 205.74945099999968,
+        "ticks": 20
+      },
+      {
+        "second": 16,
+        "ms": 194.69836899999973,
+        "ticks": 20
+      },
+      {
+        "second": 17,
+        "ms": 273.0659080000005,
+        "ticks": 20
+      },
+      {
+        "second": 18,
+        "ms": 200.79413900000145,
+        "ticks": 20
+      },
+      {
+        "second": 19,
+        "ms": 263.6371089999993,
+        "ticks": 20
+      },
+      {
+        "second": 20,
+        "ms": 239.19948799999838,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      }
+    ],
+    "bootMs": 504.54743199999996,
+    "setupMs": 16833.569536
+  },
+  "storage": {
+    "factBuilds": 1002,
+    "factBuildMs": 207.10213500000646,
+    "factMaxBuildMs": 1.6296590000001743,
+    "scanCalls": 381642,
+    "scanElements": 3816420,
+    "roomCalls": 754396,
+    "roomZeroCalls": 374723,
+    "factBuildAvgMs": 0.20668875748503637,
+    "scanElementsAvgPerCall": 10,
+    "explicitSweep": {
+      "storeCount": 10,
+      "calls": 10,
+      "roomTrue": 10,
+      "roomZero": 0,
+      "totalMs": 0.661,
+      "avgMsPerStore": 0.06610929999999371
+    }
+  },
+  "cache": {
+    "dirtyCalls": 1942,
+    "dirtyActiveCalls": 1004,
+    "dirtyBySource": {
+      "food.consume": 400,
+      "offerBuildingInputLot": 6,
+      "reserveLot": 500,
+      "reserveLot.worker": 500,
+      "flour.consume": 4,
+      "offerBuildingInputLot.pushed": 6,
+      "collectLot.carry": 32,
+      "reserveFoodStore": 494
+    },
+    "clearsBySource": {
+      "offerBuildingInputLot": 6,
+      "reserveLot": 500,
+      "offerBuildingInputLot.pushed": 4,
+      "reserveFoodStore": 494
+    },
+    "memoHits": 1634021,
+    "memoMisses": 766137,
+    "memoHitTopKeys": [
+      {
+        "key": "storageFacts:v1",
+        "count": 1496330
+      },
+      {
+        "key": "heatingFuelSupply",
+        "count": 24938
+      },
+      {
+        "key": "fuelReserveGate",
+        "count": 24938
+      },
+      {
+        "key": "firewoodProcessingReserve",
+        "count": 24932
+      },
+      {
+        "key": "inputEntries:gather|",
+        "count": 16500
+      },
+      {
+        "key": "inputEntries:lumber|",
+        "count": 12000
+      },
+      {
+        "key": "inputEntries:woodcutter|",
+        "count": 8000
+      },
+      {
+        "key": "inputEntries:mine|",
+        "count": 6000
+      },
+      {
+        "key": "inputEntries:blacksmith|",
+        "count": 5500
+      },
+      {
+        "key": "inputEntries:bakery|",
+        "count": 3001
+      },
+      {
+        "key": "inputEntries:granary|",
+        "count": 2500
+      },
+      {
+        "key": "inputEntries:barn|",
+        "count": 1500
+      }
+    ],
+    "memoMissTopKeys": [
+      {
+        "key": "buildingInputTotal:flour",
+        "count": 1002
+      },
+      {
+        "key": "storageFacts:v1",
+        "count": 1002
+      },
+      {
+        "key": "reservedFoodAggregate:v1",
+        "count": 1002
+      },
+      {
+        "key": "millGrainTotal:v1",
+        "count": 1002
+      },
+      {
+        "key": "inputEntries:bakery|",
+        "count": 506
+      },
+      {
+        "key": "heatingFuelSupply",
+        "count": 502
+      },
+      {
+        "key": "fuelReserveGate",
+        "count": 502
+      },
+      {
+        "key": "fuelCoverTarget",
+        "count": 502
+      },
+      {
+        "key": "millSupplyGlobalReady:v1",
+        "count": 500
+      },
+      {
+        "key": "flourBufferTarget",
+        "count": 500
+      },
+      {
+        "key": "activeBakeryExists",
+        "count": 500
+      },
+      {
+        "key": "flourCommitted",
+        "count": 500
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0
+  },
+  "calls": {
+    "offerPickup": 494,
+    "reserveLot": 500,
+    "finishLot": 0,
+    "assignIdle": 677,
+    "pickupRoute": 1907,
+    "findPath": 1907,
+    "taskOffers": 1171,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 675,
+    "offerRefillTask": 2,
+    "offerUrgentFoodTask": 0,
+    "storageCanStoreLot": 374229,
+    "storageRoom": 754396,
+    "storageGlobalRoomForLot": 375227,
+    "storageLocalRoom": 754396,
+    "hasRoom": 373229
+  },
+  "lots": {
+    "created": 1000,
+    "reserveAttempts": 494,
+    "reserveSuccess": 494,
+    "reserveFail": 0,
+    "claimedEver": 494,
+    "deliveredEver": 0,
+    "deliveredAmount": 0,
+    "stillGround": 1000,
+    "inTransit": 494,
+    "carriedNow": 26,
+    "unclaimed": 506,
+    "claimantCount": 494,
+    "initialRoomTrue": 1000,
+    "initialRoomFalse": 0
+  },
+  "final": {
+    "gameTime": 20.00000000000015,
+    "population": 500,
+    "buildings": 281,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 6,
+      "barn": 4
+    },
+    "groundLots": 1006,
+    "injectedGroundLots": 1000,
+    "food": 999822.2222222015,
+    "rawGrain": 1000000,
+    "flour": 999992,
+    "villagerStates": {
+      "return": 32,
+      "toPickup": 468
+    },
+    "treeRecordCount": 1555,
+    "removedTrees": 0,
+    "activeTreeRecords": 1555,
+    "matureTrees": 1555,
+    "forestCells": 753
+  },
+  "saveDigest": "12862abf06167793"
+}

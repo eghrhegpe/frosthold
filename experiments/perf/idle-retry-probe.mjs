@@ -19,6 +19,13 @@ if (!['default', 'raised'].includes(staffMode)) throw new Error('--staff must be
 const outPath = param('out', '/tmp/idle-retry-probe.json');
 const profileSteady = param('profileSteady', '');
 const completeAll = param('completeAll', '0') === '1';
+// P6: explicit burst of real near-completion construction sites.  Default 0
+// leaves the historical seedBuild/completeAll path byte-for-byte behaviorally
+// unchanged; --unfinished is an alias used by the acceptance wording.
+const nearComplete = Number(param('nearComplete', param('unfinished', '0')));
+const nearProgress = Number(param('nearProgress', '0.72'));
+const materialRatio = Number(param('materialRatio', '0.35'));
+const carrierFraction = Number(param('carrierFraction', '0.55'));
 const cacheOff = param('cacheOff', '0') === '1';
 const worldSize = Number(param('size', '64'));
 if (!Number.isInteger(worldSize) || worldSize < 36) throw new Error('--size must be integer >= 36');
@@ -126,6 +133,55 @@ globalThis.__idleStats = {
 p2.__idleStats = globalThis.__idleStats;
 `;
 
+// This instrumentation is installed only when the P6 construction burst is
+// requested.  It observes the real task-offer/withdraw paths; it does not alter
+// routing, material accounting, staffing, or completion logic.
+const NEAR_PROBE = nearComplete > 0 ? `
+;(function(){
+ const S = globalThis.__idleStats;
+ if (!S || S.__nearWrapped) return;
+ S.__nearWrapped = true;
+ S.calls.offerSiteSupply = 0;
+ S.calls.offerSiteSupplySuccess = 0;
+ S.calls.constructionWoodWithdraw = 0;
+ S.constructionWoodWithdrawAmount = 0;
+ S.calls.constructionTaskOffer = 0;
+
+ if (typeof taskOffers !== 'undefined' && taskOffers.construction && !taskOffers.construction.__p6Wrapped) {
+   const origConstruction = taskOffers.construction;
+   taskOffers.construction = function(...args) {
+     S.calls.constructionTaskOffer++;
+     return origConstruction.apply(this, arguments);
+   };
+   taskOffers.construction.__p6Wrapped = true;
+ }
+
+ if (typeof offerSiteSupply === 'function' && !offerSiteSupply.__p6Wrapped) {
+   const origOfferSiteSupply = offerSiteSupply;
+   offerSiteSupply = function(...args) {
+     const ok = origOfferSiteSupply.apply(this, arguments);
+     S.calls.offerSiteSupply++;
+     if (ok) S.calls.offerSiteSupplySuccess++;
+     return ok;
+   };
+   offerSiteSupply.__p6Wrapped = true;
+ }
+
+ if (typeof woodPolicy !== 'undefined' && woodPolicy.withdrawForBuilding && !woodPolicy.withdrawForBuilding.__p6Wrapped) {
+   const origWithdraw = woodPolicy.withdrawForBuilding;
+   woodPolicy.withdrawForBuilding = function(...args) {
+     const amount = origWithdraw.apply(this, arguments);
+     if (amount > 0) {
+       S.calls.constructionWoodWithdraw++;
+       S.constructionWoodWithdrawAmount += amount;
+     }
+     return amount;
+   };
+   woodPolicy.withdrawForBuilding.__p6Wrapped = true;
+ }
+})();
+` : '';
+
 const patchWorld = src => src.replace('WORLD_MAX_SIZE=36', 'WORLD_MAX_SIZE=' + worldSize);
 
 function buildTown(sim, N, staffMode) {
@@ -177,7 +233,7 @@ function buildTown(sim, N, staffMode) {
 
 async function runOne(N, sec) {
   const tBoot = performance.now();
-  const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=' + worldSize + '&tutorial=0', sourcePatch: patchWorld, experimentPatch: PROBE + '\n' + OPT_PATCH});
+  const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=' + worldSize + '&tutorial=0', sourcePatch: patchWorld, experimentPatch: PROBE + '\n' + NEAR_PROBE + '\n' + OPT_PATCH});
   const bootMs = performance.now() - tBoot;
   if (cacheOff) g.sim.p2.dispatchCache?.setDisabled(true);
   const materialVersion = g.sim.materialVersion;
@@ -188,9 +244,31 @@ async function runOne(N, sec) {
     for (const b of g.sim.buildings) if (b.progress < 1) { b.progress = 1; b.stage = 'complete'; if (b.site) { b.site = null; } }
     town.completedForTest = g.sim.buildings.filter(b => b.progress < 1).length;
   }
+  const initialIncompleteBuildings = g.sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length;
+  let constructionFixture = null;
+  if (nearComplete > 0) {
+    constructionFixture = g.sim.prepareNearCompleteBuildings(nearComplete, {
+      progress: nearProgress,
+      materialRatio,
+      carrierFraction,
+    });
+    constructionFixture.initialIncompleteBuildings = initialIncompleteBuildings;
+  }
   const setupMs = performance.now() - tSetup;
   const {sim} = g;
   const stats = sim.p2.__idleStats;
+  const nearSites = constructionFixture
+    ? sim.buildings.filter(b => b._r6NearComplete)
+    : [];
+  const nearWatch = nearSites.map(b => ({
+    id: b.id,
+    delivered: b.materialsDelivered || 0,
+    progress: b.progress || 0,
+    completed: false,
+  }));
+  let constructionMaterialEvents = 0;
+  let constructionMaterialAmount = 0;
+  let constructionCompletions = 0;
   const cacheStats = sim.p2.dispatchCache?.resetStats?.() || null;
   const ticks = Math.round(sec / DT), ticksPerSec = Math.round(1 / DT);
   const perSecondMs = [];
@@ -226,6 +304,21 @@ async function runOne(N, sec) {
     const a = performance.now();
     sim.stepWorld(DT);
     const ms = performance.now() - a;
+    for (const watch of nearWatch) {
+      const b = sim.buildings.find(x => x.id === watch.id);
+      if (!b) continue;
+      const delivered = b.materialsDelivered || 0;
+      if (delivered > watch.delivered) {
+        constructionMaterialEvents++;
+        constructionMaterialAmount += delivered - watch.delivered;
+      }
+      if (!watch.completed && (b.progress || 0) >= 1) {
+        constructionCompletions++;
+        watch.completed = true;
+      }
+      watch.delivered = delivered;
+      watch.progress = b.progress || 0;
+    }
     const nowSnap = snapTickStats();
     const delta = {};
     for (const k of tickStatKeys) {
@@ -258,6 +351,35 @@ async function runOne(N, sec) {
   if (bucket > 0 || ticks % ticksPerSec !== 0) perSecondMs.push({gameSecond: +(ticks * DT).toFixed(2), ms: +bucket.toFixed(1), ticks: ticks % ticksPerSec || ticksPerSec});
   const states = {};
   for (const v of sim.villagers) states[v.state] = (states[v.state] || 0) + 1;
+  let constructionObservation = null;
+  if (constructionFixture) {
+    const endStages = {};
+    let endDelivered = 0, endRemaining = 0, endInTransit = 0, endIncompleteSelected = 0;
+    const endSites = nearSites.map((b) => {
+      const stage = b.stage || (b.progress >= 1 ? 'complete' : 'unknown');
+      endStages[stage] = (endStages[stage] || 0) + 1;
+      const delivered = b.materialsDelivered || 0;
+      const required = b.materialsRequired || 0;
+      endDelivered += delivered;
+      endInTransit += b.materialsInTransit || 0;
+      endRemaining += Math.max(0, required - delivered - (b.materialsInTransit || 0));
+      if (b.progress < 1 || b.upgradeProgress != null) endIncompleteSelected++;
+      return {id:b.id,type:b.type,progress:+Number(b.progress).toFixed(4),stage,delivered,required,
+        inTransit:b.materialsInTransit||0,workers:b.workers?.length||0,deliveryWorkers:b.deliveryWorkers?.length||0};
+    });
+    constructionObservation = {
+      ...constructionFixture,
+      endIncompleteSelected,
+      endStages,
+      endDelivered,
+      endMaterialsInTransit: endInTransit,
+      endRemainingWood: endRemaining,
+      materialDeliveryEvents: constructionMaterialEvents,
+      materialDeliveredAmount: +constructionMaterialAmount.toFixed(3),
+      constructionCompletions,
+      endSites,
+    };
+  }
   sim.save();
   const rawSave = sim.savedRaw;
   let saveDigest = null, saveNote = null;
@@ -280,6 +402,7 @@ async function runOne(N, sec) {
     firstTickMs: +tickMs[0].toFixed(1), p95TickMs: +q(0.95).toFixed(3), maxTickMs: +sorted.at(-1).toFixed(1),
     perSecondMs, perSecondQueries,
     incompleteBuildings: sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length,
+    construction: constructionObservation,
     town, final: {time: +sim.gameTime.toFixed(2), pop: sim.villagers.length, idle: states.idle || 0, states,
       buildings: sim.buildings.length, groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
     cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, reachabilityStats: sim.p2.reachability?.stats?.() || null, jobPruneStats: sim.p2.jobPrune?.stats?.() || null, idleTaskFactsStats: sim.p2.idleTaskFacts?.stats?.() || null, r4Profile: sim.p2.__r4Profile || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
@@ -299,6 +422,10 @@ fs.mkdirSync(path.dirname(path.resolve(outPath)), {recursive: true});
 fs.writeFileSync(path.resolve(outPath), JSON.stringify({
   note: 'Synthetic 64x64 pressure world. Used only to inspect default-staff idle retry scheduling; NOT legal economic sustainability.',
   completeAll,
+  nearComplete,
+  nearProgress,
+  materialRatio,
+  carrierFraction,
   builtAt: new Date().toISOString(), materialVersion: 2, seconds, dt: DT, staffMode, opt: opt || null, pops, results,
 }, null, 2) + '\n');
 console.log('wrote', outPath);

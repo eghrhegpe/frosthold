@@ -37,7 +37,7 @@ globalThis.__sim = {
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
   get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
   reservedFood, reservedFoodScan, reserveFoodStore, withTickDispatchCache, markDispatchDirty,
-  storageFacts, storageLocalRoom, storageLocalRoomScan, storageGlobalUsed, storageGlobalUsedScan,
+  storageFacts, buildStorageFacts, storageLocalRoom, storageLocalRoomScan, storageGlobalUsed, storageGlobalUsedScan,
   storageGlobalLeft, storageGlobalRoomForLot, storageGlobalRoomForLotScan, storageRoom, storageRoomScan,
   storageCanStoreLot, storageCanStoreLotScan, hasRoom, hasRoomScan, granaries, granariesScan,
   storedFood, storedFoodScan, storedFlour, storedFlourScan, foodCap, foodCapScan,
@@ -80,6 +80,8 @@ globalThis.__sim = {
   forestTrees, forageLeft, forageTicket, forageDebit, regularForageTake, forageSeasonState, removeTreeInstance,
   forageRangeStats, foragePolicy, siteFacts, showWorkRange, setMode,
   reachableApproach, invalidateWalkConnectivity, ensureWalkConnectivity, walkBlockReason, finishRoadTile,
+  makeConstructionSite, updateBuildingConstructionVisual, syncSiteStage,
+  prepareNearCompleteBuildings,
   get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
   get lesson(){return typeof lesson!=='undefined'?lesson:null}, get paused(){return typeof lessonPaused!=='undefined'?lessonPaused:false},
   get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta, lessonGrainView,
@@ -118,6 +120,90 @@ globalThis.__sim = {
   setSavedRawForWorkTest(value){localStorage.setItem(saveSlot,value)},
   plotRectangle, plantRectangle, pave, roadLand, roadQuote, roadPath, travelCost, removeRoadTile, roadPriceWood, roadPriceStone, cancelRoadJobAt, moveAlongPath, depotGeometry, depotSealReason, depotCriticalDeliveryCells, depotSealedNow, depotGuardState, get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_Z(){return HALF_H}, get depotCenter(){return depotCenter}, get hasStoneRoad(){return hasStoneRoad}, get roadJobs(){return roadJobs},
 };
+// Test-only construction-state fixture.  It only rewrites already-placed seed
+// buildings into the same material/build phases used by a real placement; it
+// does not change costs, recipes, staffing, priorities, or the production loop.
+function prepareNearCompleteBuildings(count, options={}) {
+  const requested=Number(count)||0;
+  if (!Number.isInteger(requested) || requested <= 0) return {requested:0, selected:[], skipped:0};
+  const requiredWoodOf=(b)=>Number(buildingDefs?.[b.type]?.cost?.wood)||0;
+  const eligible=buildings.filter((b)=>!b.removed && b.progress>=1 && b.upgradeProgress==null && requiredWoodOf(b)>0);
+  if (requested > eligible.length) {
+    throw new Error('nearComplete=' + requested + ' exceeds ' + eligible.length + ' completed buildings with wood cost');
+  }
+  const byType=new Map();
+  for (const b of eligible) {
+    if (!byType.has(b.type)) byType.set(b.type, []);
+    byType.get(b.type).push(b);
+  }
+  // Interleave types so a burst is not just one building category.  The order
+  // is still deterministic and independent of runtime randomness.
+  const ordered=[];
+  for (let row=0; ; row++) {
+    let added=false;
+    for (const list of byType.values()) {
+      if (row < list.length) {
+        ordered.push(list[row]);
+        added=true;
+        if (ordered.length >= requested) break;
+      }
+    }
+    if (!added || ordered.length >= requested) break;
+  }
+  if (ordered.length !== requested) throw new Error('could not interleave ' + requested + ' construction sites');
+
+  const carrierFraction=Number.isFinite(Number(options.carrierFraction)) ? Number(options.carrierFraction) : 0.55;
+  const materialRatio=Number.isFinite(Number(options.materialRatio)) ? Number(options.materialRatio) : 0.35;
+  const nearProgress=Number.isFinite(Number(options.progress)) ? Number(options.progress) : 0.72;
+  const carrierCount=Math.round(requested*Math.min(1,Math.max(0,carrierFraction)));
+  const selected=[];
+  const typeCounts={};
+  let requiredTotal=0, deliveredTotal=0, remainingTotal=0;
+  for (let i=0;i<ordered.length;i++) {
+    const b=ordered[i];
+    const required=requiredWoodOf(b);
+    const carrier=i<carrierCount;
+    const delivered=carrier
+      ? Math.max(0, Math.min(required-1, Math.floor(required*Math.min(0.99,Math.max(0,materialRatio)))))
+      : required;
+    if (b.site) world.remove(b.site);
+    b.progress=nearProgress;
+    b.materialsRequired=required;
+    b.materialsDelivered=delivered;
+    b.materialsInTransit=0;
+    b.obstacles=[];
+    b.obstacleIndex=0;
+    b.clearProgress=0;
+    b.workers=[];
+    b.deliveryWorkers=[];
+    b.active=true;
+    b._r6NearComplete=true;
+    b._r6FixtureMode=carrier?'awaiting-final-materials':'materials-ready-building';
+    b.site=makeConstructionSite(b.type,b.x,b.z,b.rot);
+    world.add(b.site);
+    updateBuildingConstructionVisual(b);
+    syncSiteStage(b);
+    selected.push({id:b.id,type:b.type,required,delivered,remaining:required-delivered,progress:b.progress,stage:b.stage,mode:b._r6FixtureMode});
+    typeCounts[b.type]=(typeCounts[b.type]||0)+1;
+    requiredTotal+=required;
+    deliveredTotal+=delivered;
+    remainingTotal+=required-delivered;
+  }
+  return {
+    requested,
+    selectedCount:selected.length,
+    carrierCount,
+    builderCount:requested-carrierCount,
+    typeCounts,
+    requiredTotal,
+    deliveredTotal,
+    remainingTotal,
+    progress:nearProgress,
+    materialRatio,
+    carrierFraction,
+    selected,
+  };
+}
 const __r2OriginalPickupRoute=pickupRoute;
 const __r2OriginalReserveLot=reserveLot;
 globalThis.__r2PickupHooks={
