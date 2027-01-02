@@ -1,6 +1,6 @@
 # New Player Survival Loop：开局生存闭环专项审计（2027-01-02）
 
-> 基线：`f100c19ae8da52d08535fde60d4f004befe3b009`（`src` tree `ab8002f56ecd08787fe12dfa3a8cfd678b1d0197`，构建产物 SHA256 `763fff71a855ed08c15c7dcaf48fc702c66589b06909ffb0f539243861f84669`，`srcDirty=false`）。
+> 基线：`8bd370064e6b9b8ddc849e32c66587c5db746c41`（父提交为上游 `9848ad7`；`src` tree `995079818f10720a3765038ff6884716b1bc1b25`，构建产物 SHA256 `b0e20e13e7fad8bca1349c5300d69a3f3418c4b9ddfcf3ff7a01afd555990a20`，`srcDirty=false`）。初版证据记录于 `f100c19`；rebase 到 `9848ad7`（仅 UI 摘要卡片/预览测试改动）后已整轮重跑，逐项数值与初版一致。
 > 性质：**只审计，不改生产规则、不改数值、不改文案**。所有数据由公开 `GameAPI` 行动产生，可用文末命令复现。
 > 证据：`experiments/fixtures/new-player-survival-loop.json`（820,858 bytes）；脚本：`experiments/new-player-survival-loop.mjs`。
 > 前序工作：`docs/opening-experience-followup-2027-01-02.md`（opening-advice-check 卡面切换 10/10、狼群事件回放）、`docs/zero-start-bootstrap.md`、`docs/zero-frontier-research.md`。本次没有重写这些工具，而是在它们之上补齐「普通玩家按建议文本执行 → 第一年播种 → 首收 → 过冬 → 建住宅 → 第一批新居民」的完整行为基线，以及狼群 2×2 **完整再模拟**和诊断可信度逐项取证。
@@ -43,13 +43,13 @@
 ```bash
 cd D:/GameDev/projects/frosthold
 node build.mjs                         # build --check OK: 97 modules
-node experiments/new-player-survival-loop.mjs            # 全套 A+B+C，3 seeds，约 3.5 分钟（本次 207 s）
+node experiments/new-player-survival-loop.mjs            # 全套 A+B+C，3 seeds，约 3.5 分钟（本次 205 s）
 node experiments/new-player-survival-loop.mjs --quick    # 仅 seed 11 的 A+C，约 30 秒，不写文件
 node experiments/new-player-survival-loop.mjs --stage=a --seeds=11,37,19 --out=/tmp/a.json
 node experiments/new-player-survival-loop.mjs --check-evidence
 ```
 
-本次运行耗时：Stage A 9 局 × 600 s + Stage B 12 局 × 720 s = 207 s，输出 `experiments/fixtures/new-player-survival-loop.json`（保存 21 局逐局里程碑/建议轨迹/诊断快照）。
+本次运行耗时：Stage A 9 局 × 600 s + Stage B 12 局 × 720 s = 205 s，输出 `experiments/fixtures/new-player-survival-loop.json`（保存 21 局逐局里程碑/建议轨迹/诊断快照）。
 
 ## 2. Stage A：开局教学闭环
 
@@ -166,7 +166,7 @@ seed 11、`card-1s` 同一次 600 s 运行中逐项取证（fixture `stageC`）�
 
 - 玩家代理是“1 s 轮询的机械跟随者”，不是真人：不模拟阅读时间、误点、切换目标页面、多任务；Stage A 的余量结论因此是**乐观上界**，真实体验不会更好。
 - 只跑了 3 个种子（11/19/37）；Stage B 的延迟只测了一个水平（150→300 s），不能推断其他延迟或“首年不袭击”的效果。
-- Stage B 的源码替换仅在内存中按唯一锚点生效，结果绑定 `f100c19` 的 `src` tree 与构建产物；若源码变动需重跑，不能把旧数字套到新版本。
+- Stage B 的源码替换仅在内存中按唯一锚点生效，结果绑定 `9848ad7` 的 `src` tree（`9950798…`）与构建产物（`b0e20e13…`）；若源码变动需重跑，不能把旧数字套到新版本。
 - 增长门槛读数来自 `explain growth` 的 360 s 展望文本（约 58–66 粮）；本轮没有拆解 `admissionPlan/foodOutlook` 内部常量，只是外显证据。
 - Stage C 的“减少入住”计数是采样秒（1 s 粒度），不是引擎内真实持续秒；判定“无合法动作”基于当前 `legalActions` 的 11 类顶层动作，不代表 UI 没有隐藏入口（审计只覆盖公开 GameAPI）。
 - 本轮未修改任何 `src/`、测试预期或生产数值；现有 `opening-advice-check` 的 10/10 仍成立（它验证的是卡面切换链路，不等价于本审计的“按文本执行 + 全链增长”）。

@@ -1,10 +1,10 @@
 {
  "format": "frosthold-new-player-survival-loop-v1",
  "source": {
-  "head": "f100c19ae8da52d08535fde60d4f004befe3b009",
-  "srcTree": "ab8002f56ecd08787fe12dfa3a8cfd678b1d0197",
+  "head": "8bd370064e6b9b8ddc849e32c66587c5db746c41",
+  "srcTree": "995079818f10720a3765038ff6884716b1bc1b25",
   "srcDirty": false,
-  "htmlSHA256": "763fff71a855ed08c15c7dcaf48fc702c66589b06909ffb0f539243861f84669"
+  "htmlSHA256": "b0e20e13e7fad8bca1349c5300d69a3f3418c4b9ddfcf3ff7a01afd555990a20"
  },
  "assumptions": {
   "seeds": [
