@@ -66,7 +66,11 @@ test('SN4 施工中的在途木材与运料工批次原样恢复，未来建造�
     const r = buildFirst(api, type);
     assert.ok(r && r.ok !== false, `应能真实建造 ${type}`);
   }
-  api.advance(25);
+  // 推进到首个“既有施工进度、又有在途木材”的真实时刻（夹具不再假定固定 25 秒仍处于该窗口）。
+  let waited = 0;
+  while (waited < 25 && !sim.buildings.some(b => b.progress < 1 && b.materialsInTransit > 0)) {
+    api.advance(1); waited += 1;
+  }
   assert.ok(sim.buildings.some(b => b.progress < 1 && b.materialsInTransit > 0), '场景应存在施工中且在途木材');
   const s = snapshot.capture();
   const obs = api.observe();
@@ -139,12 +143,15 @@ test('SN6 从高人口分支回档到早期快照：裁剪多余村民，分支�
 
 test('SN9 分支清障后恢复早期快照：岩石消除与挖掘任务不泄漏，后续建造轨迹一致', () => {
   const { sim, api, snapshot } = bootGame(37);
-  assert.ok(api.execute({ type: 'build', building: 'house', x: 2, z: 4, rot: 0 }).ok);
+  // 测试资源夹具：保证 house/gather/woodcutter 施工流程可执行；不用于经济结论。
+  Object.assign(sim.resources, { wood: 200, stone: 100, food: 150 });
+  // 从当前地图合法站点选 house，避免依赖历史地图的固定坐标。
+  assert.ok(buildFirst(api, 'house')?.ok);
   api.advance(60);
   const early = snapshot.capture();
   const earlyObs = api.observe();
   const rocksAtEarly = sim.grid.filter(t => t.type === 'rock').length;
-  // 另一分支：在 (4,2) 建采集小屋并推进，seed 37 会清掉该处岩石/改变石料库存。
+  // 另一分支：在 (4,2) 建采集小屋并推进，当前 seed 37 会清掉岩石并改变石料库存。
   assert.ok(api.execute({ type: 'build', building: 'gather', x: 4, z: 2, rot: 0 }).ok);
   api.advance(60);
   assert.ok(sim.grid.filter(t => t.type === 'rock').length < rocksAtEarly || sim.resources.stone !== early.state.resources.stone,
@@ -158,7 +165,8 @@ test('SN9 分支清障后恢复早期快照：岩石消除与挖掘任务不泄�
   api.advance(60);
   const branch = api.observe();
   const fresh = bootGame(37);
-  assert.ok(fresh.api.execute({ type: 'build', building: 'house', x: 2, z: 4, rot: 0 }).ok);
+  Object.assign(fresh.sim.resources, { wood: 200, stone: 100, food: 150 });
+  assert.ok(buildFirst(fresh.api, 'house')?.ok);
   fresh.api.advance(60);
   assert.ok(fresh.api.execute({ type: 'build', building: 'woodcutter', x: 4, z: 2, rot: 0 }).ok);
   fresh.api.advance(60);

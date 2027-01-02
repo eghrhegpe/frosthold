@@ -77,7 +77,7 @@
 
 - `node tools/research-index-check.mjs`：`RESEARCH-INDEX CHECK OK entries=39 commits=39 inputs=17 outputs=43 warnings=0`；负控验证了缺失 `codeCommit`、绝对路径、`..` 越界路径与 `supersedes` 循环均会被拒绝。
 - `node tests/test-plan.mjs quick`：`TEST PLAN CONTRACTS 67/67 passed`（测试计划契约，不是完整套件）。
-- `node tools/test-plan.mjs quick`：收尾修复后 **23/23 组全部通过**（exit 0）；`node tests/test-plan.mjs quick`：`67/67 passed`。收尾前合并上游 `25bb3ec` 时 quick 仅 `target-projection` 失败：其差异只有 `state.world.terrainVersion`（旧 P30 快照缺字段，恢复逻辑按 version 1 处理；夹具摘要 `09a0e7dc` 不变）；在快照比较中按 `savedTerrainVersion` 规范化旧格式缺省值后，`tests/production-target-projection.mjs` TP1–TP3 全部恢复（`TARGET-PROJECTION 3/3`），显式 `terrainVersion=2` 仍被 `worldMismatch` 拒绝。`tests/snapshot.mjs` 的 SN4/SN9 在干净 `58ad376` 基线同样失败，属既有基线问题。
+- `node tools/test-plan.mjs quick`：收尾修复后 **23/23 组全部通过**（exit 0）；`node tests/test-plan.mjs quick`：`67/67 passed`。收尾前合并上游 `25bb3ec` 时 quick 仅 `target-projection` 失败：其差异只有 `state.world.terrainVersion`（旧 P30 快照缺字段，恢复逻辑按 version 1 处理；夹具摘要 `09a0e7dc` 不变）；在快照比较中按 `savedTerrainVersion` 规范化旧格式缺省值后，`tests/production-target-projection.mjs` TP1–TP3 全部恢复（`TARGET-PROJECTION 3/3`），显式 `terrainVersion=2` 仍被 `worldMismatch` 拒绝。`tests/snapshot.mjs` 的 SN4/SN9 后续定向定位为夹具前提失效（25 秒后在途木材已送完；旧固定坐标与零库存前提不再可建），已保留原断言语义，改为动态捕捉在途施工时刻并从当前合法站点选 house、补齐测试资源夹具；`tests/snapshot.mjs` 11/11 通过。
 - 7 个改动/新增实验写出脚本 `node --check` 通过；`r6-fixture-lib.writeJson` gzip 写出/解压往返测试通过；全部 23 个跟踪 `.json.gz`可解压并解析为合法 JSON；`git diff --check` 无空白错误。
 
 - **动态模拟重复启动审计**：
