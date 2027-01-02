@@ -333,6 +333,13 @@ function gameApiAdvice(){
   out.shortage=b.shortage||'';
   out.prerequisite=b.prerequisite||'';
   out.hint=b.hint||'';
+  out.phase=b.phase||'build';
+  out.phaseLabel=b.phaseLabel||'';
+  out.waitFor=b.waitFor||null;
+  out.nextCheck=b.nextCheck??0;
+  out.targetCost=b.targetCost||null;
+  out.woodGap=b.woodGap||0;
+  out.stoneGap=b.stoneGap||0;
  }
  return out;
 }
