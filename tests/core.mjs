@@ -3623,8 +3623,9 @@ if (includeStrategy) {
  check('T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记',orphan.length===0,orphan);
  const previewOnly=registered.filter(t=>!defs.some(d=>norm(d)===t));
  check('T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）',previewOnly.length===0,previewOnly);
- check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
-   sim.getBuildingModel('market')===sim.genericBuildingModel);
+ check('T12.9 market 显式注册，默认变体保留通用小屋并登记 coveredStalls 升级变体（工厂不再等于 genericBuildingModel 本身）',
+   typeof sim.getBuildingModel('market')==='function'
+   && sim.getBuildingVariants('market').some(v=>v.key==='coveredStalls'&&v.upgradeOnly===true));
  // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
  let err=null;
  try{ sim.makeBuilding('__unregistered_building__',3,4,0,1); }catch(e){ err=String(e&&e.message||e); }

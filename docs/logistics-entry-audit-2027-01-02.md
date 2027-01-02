@@ -1,6 +1,6 @@
 # 物流与建筑入口同类缺陷拓展审查（2027-01-02）
 
-基线：`bf6e0be`（工业堆场矿石绕路修复）；后续合并 `origin/main` 到 `3888c98` 后复跑门禁。
+基线：`bf6e0be`（工业堆场矿石绕路修复）；已合并 `origin/main` 到 `3888c98` 后复跑门禁。
 范围：只做源码审计、最小反例和现有合法存档诊断；不扩 64×64、不新增仓库/区域/订单机制、不改采集与生产规则。
 
 ## 问题与修复
@@ -79,6 +79,17 @@
 - 生产地→仓库→消费地的完整链路人秒（入库/出库/空载/等待/实际消费）尚未在 32 人合法存档上重跑；本轮只完成源码与入口修复、生命周期测试与 50 人供热诊断。
 - 当前 `src/` 没有“专职运输者”岗位定义；运输是普通居民按任务认领的搬运行为。因此“专职 vs 普通运输效率”需先定义可用角色，或改用任务类型/载荷/空载/等待指标做替代对照，不能直接比较不存在的岗位。
 
+## 合并后测试结果
+
+- `node build.mjs`：通过。
+- `tests/industrial-warehouse.mjs`：13/13 通过（新增 test 10/11/12/13）。
+- `tests/warehouse-prototype.mjs`：通过，无仓库完整存档摘要 4/4 与基线 match。
+- `tests/warehouse-reserved-index.mjs`：上游持久预留索引 4/4 通过。
+- `tests/building-access.mjs`：9/9；`tests/heating-fuel.mjs`：8/8；`tests/storage-facts-shared.mjs`：11/11；`tests/dispatch-cache-parity.mjs`：通过。
+- `tests/core.mjs`：524/524 通过。合并上游 `8b0f1e4` 后，原 T12.9 仍断言 `getBuildingModel('market') === genericBuildingModel`，与新增的 `coveredStalls` 升级变体工厂冲突；已更新为检查 market 显式注册且登记 upgradeOnly 的 `coveredStalls` 变体，未改生产逻辑。
+- `tests/material-conservation.mjs`：26/27；仅 MC5.3 既有基线失败（五年夹具 `clearedEvents=0`，守恒/存读档/批次引用检查均通过，与本轮改动无关）。
+- 注：`tests/core.mjs` 与上述业务测试在合并后的 `5f0b639`+测试修订基线上运行。
+
 ## 复现
 
 ```bash
@@ -86,6 +97,7 @@ cd /home/user/frosthold/_worktrees/f4-convergence
 node build.mjs
 node tests/industrial-warehouse.mjs
 node tests/warehouse-prototype.mjs
+node tests/warehouse-reserved-index.mjs
 node tests/core.mjs
 node experiments/diagnose-pop50-heating.mjs --out=/tmp/heating.json
 ```
