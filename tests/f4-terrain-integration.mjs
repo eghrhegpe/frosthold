@@ -105,5 +105,66 @@ check('F4.T7 unsupported F4 sizes, tampered saves and unknown terrain are reject
  return {rejected:['url36','url66','url22x44','unknownTerrain','savedWidth36','savedBadVersion']};
 });
 
+check('F4.T8 territory expansion: four-neighbour unlock opens placement and resource access, costs nothing',()=>{
+ const b=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=44&tutorial=0'});
+ const {sim,api}=b,t0=api.observe().territory;
+ assert.equal(t0.ownedCount,4);assert.equal(t0.totalTerritories,16);assert.equal(t0.ownedCells,484);assert.equal(t0.totalCells,1936);
+ assert.equal(t0.unlockable.length,8);
+ const a0=api.openingAudit({workers:2,workShare:.6});
+ const woodBefore=sim.resources.wood,stoneBefore=sim.resources.stone,popBefore=api.observe().population.count;
+ assert.match(sim.placeBlockReason('house',13,2,0),/不在当前领土范围内/);
+ const far=api.execute({type:'unlockTerritory',tx:1,tz:1});assert.equal(far.ok,false);assert.equal(far.code,'notAdjacent');
+ const bad=api.execute({type:'unlockTerritory',tx:2,tz:0});assert.equal(bad.ok,false);assert.equal(bad.code,'outOfBounds');
+ const r=api.execute({type:'unlockTerritory',tx:1,tz:0});assert.equal(r.ok,true);assert.equal(r.result.ownedCount,5);assert.equal(r.result.ownedCells,605);
+ assert.equal(sim.resources.wood,woodBefore);assert.equal(sim.resources.stone,stoneBefore);assert.equal(api.observe().population.count,popBefore);
+ const t1=api.observe().territory;
+ same(t1.owned,t0.owned.concat([[1,0]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]));assert.equal(t1.unlockable.length,8);
+ assert.equal(sim.placeBlockReason('house',13,2,0),'');
+ const a1=api.openingAudit({workers:2,workShare:.6});
+ assert.equal(a1.geography.ownedCells,605);assert.ok(a1.geography.forestTrees>a0.geography.forestTrees);
+ assert.ok(a1.sites.housing.candidateAnchors>a0.sites.housing.candidateAnchors);
+ assert.ok(a1.sites.gather.best.seasonCapacity>=a0.sites.gather.best.seasonCapacity);
+ // Building inside the newly unlocked territory is now permitted (normal build material cost only).
+ sim.resources.wood=50;
+ const built=api.execute({type:'build',building:'house',x:13,z:2,rot:0});
+ assert.equal(built.ok,true,built.error);
+ assert.equal(api.observe().population.count,popBefore);assert.equal(sim.resources.stone,stoneBefore);
+ assert.equal(api.execute({type:'unlockTerritory',tx:1,tz:0}).code,'owned');
+ const s22=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=22&tutorial=0'});
+ assert.equal(s22.api.observe().territory.unlockable.length,0);
+ assert.equal(s22.api.execute({type:'unlockTerritory',tx:1,tz:0}).code,'outOfBounds');
+ return {owned:t1.owned,ownedCells:t1.ownedCells,forestBefore:a0.geography.forestTrees,forestAfter:a1.geography.forestTrees,housingBefore:a0.sites.housing.candidateAnchors,housingAfter:a1.sites.housing.candidateAnchors,woodBefore};
+});
+check('F4.T9 territory save/reload, old-save default and tampered-territory rejection',()=>{
+ const b=bootGame(2027,{search:'?new=1&seed=2027&terrain=f4&size=44&tutorial=0'}),{api}=b;
+ assert.equal(api.execute({type:'unlockTerritory',tx:-1,tz:-2}).ok,true);
+ const snap=api.snapshot();assert.ok(snap.saved);
+ const savedWorld=JSON.parse(snap.raw).world;
+ same(savedWorld.territories,[[-1,-2],[-1,-1],[0,-1],[-1,0],[0,0]]);
+ const reload=bootGame(2027,{nativeRaw:snap.raw});
+ assert.equal(reload.sim.worldBoot.error,null);assert.equal(reload.api.observe().territory.ownedCount,5);
+ same(reload.api.observe().territory.owned,savedWorld.territories);
+ // Old F4 save without territories restores the initial central four blocks.
+ const old=JSON.parse(snap.raw);delete old.world.territories;
+ const oldBoot=bootGame(2027,{nativeRaw:JSON.stringify(old)});assert.equal(oldBoot.sim.worldBoot.error,null);
+ assert.equal(oldBoot.api.observe().territory.ownedCount,4);
+ // Reloading an old save into a live F4 world clears previously unlocked state (no leak).
+ b.sim.setSavedRawForWorkTest(JSON.stringify(old));assert.equal(b.sim.load(),true);
+ assert.equal(api.observe().territory.ownedCount,4);
+ const cases=[
+  ['badList',d=>{d.world.territories={};},/领土列表无效/],
+  ['badCoord',d=>{d.world.territories=[[1.5,0]];},/领土坐标/],
+  ['outOfBounds',d=>{d.world.territories=[[-1,-1],[0,-1],[-1,0],[0,0],[2,0]];},/超出地图范围/],
+  ['duplicate',d=>{d.world.territories=[[-1,-1],[0,-1],[-1,0],[0,0],[0,0]];},/重复/],
+  ['missingInitial',d=>{d.world.territories=[[1,0]];},/缺少初始领土/],
+  ['disconnected',d=>{d.world.territories=[[-1,-1],[0,-1],[-1,0],[0,0],[1,1]];},/四邻相连/],
+ ];
+ for(const [name,mut,re] of cases){const d=JSON.parse(snap.raw);mut(d);const r=bootGame(2027,{nativeRaw:JSON.stringify(d)});assert.match(r.sim.worldBoot.error,re,name);}
+ const legacy=bootGame(2027,{search:'?new=1&seed=2027&size=22&tutorial=0'});
+ const lr=legacy.api.execute({type:'unlockTerritory',tx:1,tz:0});
+ assert.equal(lr.ok,false);assert.equal(lr.code,'unsupported');
+ return {ownedOnReload:5,oldDefault:4,rejected:cases.map(c=>c[0])};
+});
+
 console.log(`F4 INTEGRATION SUMMARY: ${passed}/${passed+failed} passed`);
 if(failed)process.exit(1);

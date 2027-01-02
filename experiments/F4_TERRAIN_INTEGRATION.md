@@ -4,8 +4,10 @@
 F1（legacy，terrainVersion=1）和 F3（terrainVersion=2）的生成器、存档和默认规则保持不变；
 F4 只在显式指定 `terrain=f4` / `terrainVersion=3` 时启用。
 
-当前分支：`exp/f4-terrain-integration-2027-01-02`；功能提交 `1347dc9`，已无冲突合并 `origin/main=86db467`
-（合并提交 `f028263`）。以下测试、三阶段实验与构建均已在合并后的 `f028263` 上重跑。
+当前分支：`exp/f4-terrain-integration-2027-01-02`；F4 已合入 `origin/main`。后续两个独立提交补齐了：
+① 世界管理 UI 的 F4 新建入口（22/44、地形版本/总面积/初始经营面积）；
+② 领土持久化与四邻域基础扩张（无资源/人口门槛）及土地/建造模式的领土边界。
+以下测试在包含这两步的最新分支上重跑。
 
 ## 1. 怎么打开
 
@@ -19,7 +21,8 @@ node build.mjs
 在浏览器打开 `frosthold-threejs.html?new=1&seed=2027&terrain=f4&size=22&tutorial=0`。
 `size` 只接受 `22` 或 `44`（省略时默认 22）；`size=36/66` 或不等的 `w/h` 会明确报错。
 如果当前浏览器已有存档，`?new=1` 会被安全规则拒绝；用新的浏览器上下文/无痕窗口，或先在游戏内
-删除/重置世界再打开。F4 第一阶段只通过 URL 和 `GameAPI` 选择，**世界管理 UI 尚未增加 F4 选项**。
+删除/重置世界再打开。也可以在「聚落 → 世界管理 → 新建世界」中选择地形「F4 世界坐标（22/44）」创建；
+旧世界继续保留自身地形版本与尺寸。
 
 44×44 世界示例：`frosthold-threejs.html?new=1&seed=2027&terrain=f4&size=44&tutorial=0`。
 44 地图的初始经营范围仍是中央 22×22（4 块 11×11 领土），外围是可见但暂不可建设的同一世界。
@@ -60,11 +63,12 @@ api.openingAudit({workers:2,workShare:.6}); // 实时开局审计：候选选址
   - `gather.laborPerWorkerSeasonBare/FullTool` 与 `example.perSeason`（机械劳动上限，不是实际入库预测）。
 - `experiments/game-api.mjs`：无头宿主 HOOK 增加 `worldBoot` 和 `terrainVersion` 两个只读 getter 供测试使用。
 - 新增测试/实验：
-  - `tests/f4-terrain-integration.mjs`：7 项集成回归（尺寸/嵌套一致/领土/开局审计/存档/F1F3 不变/拒绝非法输入）。
+  - `tests/f4-terrain-integration.mjs`：9 项集成回归（尺寸/嵌套一致/领土/开局审计/存档/F1F3 不变/拒绝非法输入/基础扩张/领土持久化与旧档兼容）。
   - `experiments/f4-staged-growth.mjs`：真实无头游戏的三阶段经营实验（5→8→11→14），每阶段结束保存合法快照并
     用真实 `bootGame(nativeRaw)` 重载后再继续；记录采集入库、采集工时、批次、食物消耗/净盈余、各移民门槛采样、
     建房木材成本，输出 JSON 和保存的存档文件。
   - `experiments/f4-game-browser-smoke.mjs`：真实 Chromium/WebGL 冒烟并截图 22/44。
+  - `tests/f4-world-territory-browser.mjs`：真实 Chromium 的世界管理 + 土地领土 UI 回归。
 
 没有修改：森林密度、采集产量、工具倍率、人口准入/门槛、食物配方、挑战目标；也没有改 F1/F3 的默认行为。
 
@@ -74,10 +78,13 @@ api.openingAudit({workers:2,workShare:.6}); // 实时开局审计：候选选址
 cd /home/user/worktrees/f4-terrain-integration
 node build.mjs
 node tests/f4-terrain-integration.mjs
-# 预期：F4 INTEGRATION SUMMARY: 7/7 passed
+# 预期：F4 INTEGRATION SUMMARY: 9/9 passed
+
+node tests/f4-world-territory-browser.mjs --out-dir=/tmp/f4-ui-test
+# 预期：PASS F4 world-manager creation (22/44), land territory unlock, overlay visibility, persistence and reload
 
 node tests/core.mjs
-# 预期：CORE SUMMARY: 531/531 passed（合并后在 f028263 重跑：531/531 passed，113313 ms）
+# 预期：CORE SUMMARY: 531/531 passed（最新合并后重跑：531/531 passed，114565 ms）
 
 node experiments/f4-staged-growth.mjs --seed=2027 --size=22 \
   --save-dir=/tmp/f4-saves-2027 --out=/tmp/f4-result-2027.json
@@ -86,6 +93,15 @@ node experiments/f4-staged-growth.mjs --seed=2027 --size=22 \
 node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
 # 预期：ok=true，无 console/page error，22/44 都 terrain=3、owned=4、pop=5、1 座在建议事厅
 ```
+
+## 3.1 世界管理 UI 与领土扩张（2027-01-02 后续）
+
+- **世界管理入口**（`src/70-pages.js`）：新建世界增加地形选择 `默认 F1/F3（18~36）` 与 `F4 世界坐标（22/44）`；选 F4 时提供 22/44 边长（宽高联动），确认框与页面摘要显示地形版本、总面积、初始经营面积；世界列表每行也显示 `F4 世界坐标 · 44×44（共 1936 格） · 初始经营区 484 格`。旧世界记录保留自己的 terrainVersion。
+- **领土身份与扩张**（`src/00-scene.js`、`src/61-game-api.js`）：领土是固定 11×11 世界坐标块；初始拥有中央四块；`GameAPI.execute({type:'unlockTerritory',tx,tz})` 只允许解锁与已拥有领土四邻相邻且在固定地图内的领土，无木材/石料/人口成本；22×22 已满 4 块，44×44 可从 4 扩到 16 块。
+- **复用统一领土查询**：建筑、道路、桥、耕地、清障、采伐/补种、采集/狩猎/林业/矿点范围与 `openingAudit` 都走 `tileInOwnedTerritory` / `territoryPlacementReason`；解锁后 `ownedCells` 484→605、森林 450→520、住宅候选 365→434（种子 2027 解锁 (1,0) 的实测）。
+- **存档**：F4 世界写入 `world.territories:[[tx,tz],...]`；读档校验数组格式、整数坐标、地图边界、初始四块、无重复且与初始四块四邻连通，否则存档读取失败并给出明确中文错误。旧 F4 存档没有该字段时默认中央四块；重新读取旧档会清掉当前内存里多出来的已解锁领土（不泄漏）；比较快照时把缺失字段规范为初始四块。
+- **边界表现**：`src/31-placement.js` 增加领土边界线（已拥有绿色、可解锁四邻金色）；正常经营隐藏，打开「土地」页或建造模式显示。土地页顶部显示 `领土管理 · 已拥有 x/y 块`、可经营/总面积与相邻解锁按钮；地图上点击金色边界的外围领土也会解锁（非相邻则提示只能解锁四邻）。
+- **新增回归**：`tests/f4-terrain-integration.mjs` 扩至 9 项（T8 扩张/建设权限/资源访问/无成本，T9 存档重载/旧档默认/六类篡改拒绝）；`tests/f4-world-territory-browser.mjs` 用真实 Chromium 验证世界管理创建 22/44、土地页解锁、边界显隐（土地/建造显示，聚落与 Esc 隐藏）、保存重载和旧世界保留。
 
 ## 4. 实验结果摘要（2027-01-02）
 

@@ -266,6 +266,9 @@ function gameSnapshotCompare(a,b){
   let out=state;
   const w=state?.world;
   if(w&&typeof w==='object'&&!Object.hasOwn(w,'terrainVersion'))out={...out,world:{...w,terrainVersion:savedTerrainVersion(state)}};
+  // 旧 F4 快照没有领土列表：读档会恢复为初始中央四块，比较时规范到同一视图。
+  if(w&&typeof w==='object'&&savedTerrainVersion(state)===TERRAIN_VERSION_F4&&!Object.hasOwn(w,'territories'))
+   out={...out,world:{...w,territories:F4_INITIAL_TERRITORY_COORDS.map(p=>p.slice())}};
   if(out&&typeof out==='object'&&!Object.hasOwn(out,'watchTierVersion'))out={...out,watchTierVersion:2};
   return out;
  };

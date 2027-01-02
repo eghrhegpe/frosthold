@@ -1,8 +1,9 @@
 # 农业集约化实验原型 2：水井原地升级为蓄水井
 
 日期：2027-01-02
-分支：`exp/irrigation-cistern-2027-01-02`（基线 `origin/main` `7155215`，已合并 `origin/main` 的 `98bd403`、`9d719f9`、`9893c72`、`86db467`，合并提交 `66721e3`）
-性质：可运行实验原型 + 32 人合法存档四臂对照。半径 5 格、升级 4 石是用户给出的候选参数，尚未承诺为正式平衡。
+正式保留基线：`5317719`（用户 2027-01-02 确认正式保留蓄水井升级，4 石升级成本暂不调整；后续外观与索引提交已合并 `origin/main` `ca73f26`（含 F4 地形、共享水井覆盖口径 `90644c6` 与矿场有限储量））
+分支：`exp/irrigation-cistern-2027-01-02`
+性质：已正式保留的生产实现 + 32 人合法存档四臂对照。半径 5 格、升级 4 石固定为本轮基线参数；四臂数值仅来自 seed77 单存档，不承诺普适最优。
 
 ## 问题
 
@@ -17,7 +18,7 @@
 - 复用既有升级流程：`buildingUpgrades.well` 与 `buildingUpgradeActions` 注册；`buildingUpgrade(b)` 对水井按 `b.variant` 判断（普通井可升级，蓄水井不可再升级）；`buildingUpgradeEffect/Rows` 增加“灌溉半径 3 → 5 格（灌溉工时与产量倍率不变）”。
 - 升级期间：`finishBuildingUpgrade` 完工前旧建筑仍是普通水井，继续提供半径 3 覆盖；完工后同一建筑改为 `variant='cistern'`，立即启用半径 5，不新建建筑、不换 ID、不换占地。
 - 停用/拆除：`irrigationYieldMult` 只看作物批次 `crop.irrigated===true`；升级、停用或拆除水井都不会清除已完成的灌溉标记。
-- 外观：`src/buildings/civic/well.js` 新增 `storageWellModel`，为石砌蓄水槽（宽水面、四面石壁、压顶石块、前侧木水口、后侧石柱横木），与普通水井（圆井圈+双木柱+坡屋顶）可一眼区分；模型在 1×1 占地内（四向包围盒 ≤ 0.48 格），预览器 264 三角面 vs 普通井 144 三角面。
+- 外观：`src/buildings/civic/well.js` 新增 `storageWellModel`，为低矮石砌蓄水槽（降低池壁、扩大水面、连续低石压顶、前侧石砌出水口与槽内可见水），后侧横梁增加圆柱形辘轳、深色绳索卷、垂绳与悬在水面上的木桶；与普通水井（圆井圈+双木柱+坡屋顶）一眼可分，也不再像带城垛的防御建筑。模型在 1×1 占地内（四向包围盒 ≤ 0.48 格、最高 0.75 格），预览器 332 三角面 vs 普通井 144 三角面。
 - 检查面板/HUD/建造提示改按当前水井半径查询；建造卡片说明可花 4 石升级为蓄水井、半径扩大到 5 格。
 - 独立建筑预览器补充 `well` 基础定义与 `cistern` 变体（只读展示，不入游戏注册表），新增截图与 smoke 校验。
 
@@ -34,8 +35,14 @@
 | `tools/test-matrix.json` | `fields` 组加入新测试（seconds 32→33，覆盖项补充蓄水井） |
 | `experiments/irrigation-cistern-schemes.mjs`（新增） | 32 人合法存档四臂全年对照脚本 |
 | `experiments/fixtures/irrigation-cistern-2027-01-02.json` | 原始结果（逐季工时、收获事件、升级采样、覆盖日志） |
-| `docs/assets/agriculture-cistern-2027-01-02/` | 普通水井/蓄水井预览器截图与并排对比图 |
+| `docs/assets/agriculture-cistern-2027-01-02/` | 普通水井/蓄水井预览器截图与并排对比图（最新低池壁+辘轳版） |
 | `docs/agriculture-cistern-prototype-2027-01-02.md`（本文） | 说明、实验、复现与交接 |
+
+## 正式保留结论
+
+- **正式保留**：普通水井 → 蓄水井原地升级进入生产主线，升级成本维持 **4 石**，半径 3→5、1×1、零固定岗位、灌溉工时/工具磨损/×1.5 产量倍率不变。`5317719` 登记为正式水井升级基线；四臂实验原始结果保留在 `experiments/fixtures/irrigation-cistern-2027-01-02.json` 与研究索引。
+- **玩家价值来自生产组织方式变化，而非单纯数值加成**：同为 8 石投入，蓄水井在 seed77 对照中实际覆盖 15→19 畦（+26.7%）、建设劳动 107.5→85.9 人秒（−20.1%）、井占地 2→1 格（−50%）、秋收 316→326（+10 粮）；同时把春播/秋收峰值劳动转移到夏季窗口，减少开垦新地需求。该结论为单存档条件性证据，不外推为所有布局的固定收益。
+- **后续节奏**：不再专门花时间调整蓄水井数值，未来在正常经营实验中顺便积累不同布局/人口的数据；提水水车、水渠、肥料设施留待 F4 河道地图集成后按路线研究。GA16、GA20、SN9 与选测耗时漂移作为独立基线问题处理，不与水井平衡混合。
 
 ## 存档对照实验
 
@@ -101,6 +108,7 @@
 cd /home/user/frontier-tool-model
 node build.mjs
 node tests/agriculture-cistern.mjs
+node tools/research-index-check.mjs
 node experiments/irrigation-cistern-schemes.mjs
 # 输出 experiments/fixtures/irrigation-cistern-2027-01-02.json
 
@@ -119,16 +127,17 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 已通过：
 
 - `node tests/agriculture-cistern.mjs`：**8/8 passed**
-- `node tests/core.mjs`：**531/531 passed**（432 fresh sims，约 130 秒，最终合并后重跑）
-- `node tests/core.mjs --fields`：通过
-- `tests/agriculture-irrigation.mjs`：11 passed
+- `node tests/core.mjs`：**531/531 passed**（432 fresh sims，约 128 秒，合并 `origin/main` `ca73f26` 后重跑；合并前在 `3b12eca` 上曾见上游 `T9.1` 失败，合并 F4 提交后已恢复通过）
+- `node tests/core.mjs --fields`：通过（上一轮记录）
+- `tests/agriculture-irrigation.mjs`：12 passed（含上游新增 I12：检查器/HUD 共享覆盖与待灌数统计，蓄水井半径文案仍按等级查询）
 - `tests/seasonal-field-handoff.mjs`、`tests/r10-farm-impl.test.mjs`、`tests/architecture-isolation.mjs`、`tests/tool-wear-actions.mjs`、`tests/food-forecast.mjs`：通过
 - `tests/balance-contracts.mjs`：12/12；`tests/dense-building-upgrades.mjs`：OK
 - `tests/building-access.mjs`：11/11；`tests/persistence-building-id.mjs`：18/18；`tests/ui-copy-contract.mjs`：通过
 - `python3 tests/building_viewer.py`：**VIEWER SMOKE: PASS**（well 渲染通过；well/cistern 变体校验通过）
-- 预览器截图：普通井 12 mesh / 144 tris；蓄水井 22 mesh / 264 tris；四向几何包围盒均在 ±0.48 内，无溢出。
+- `node tools/research-index-check.mjs`：**RESEARCH-INDEX CHECK OK**（entries=60，commits=60，inputs=36，outputs=101，warnings=0；含 `agriculture-cistern-well-upgrade`）
+- 最新外观复查（`origin/main` `3b12eca` 之上，`node build.mjs && node tools/build-viewer.mjs`）：普通井 12 mesh / 144 tris；蓄水井 23 mesh / 332 tris（最高 0.75 格）；四向几何包围盒均在 ±0.48 内，无溢出，无页面错误；`well-cistern.png` 与并排图 `well-vs-cistern.png` 已重生成。
 
-基线既有失败（GA16/GA20、SN9 已在最终合并后重跑确认；`persistence-farm-plan`/`site-work` 沿用上一轮基线复现记录；均非本轮引入）：
+基线既有失败（GA16/GA20、SN9 已在上一轮最终合并后重跑确认；`persistence-farm-plan`/`site-work` 沿用上一轮基线复现记录；均非本轮引入；最新合并 `ca73f26` 后 `core.mjs` 已全通过）：
 
 - `tests/game-api.mjs`：GA16、GA20 失败（21 passed）——与上一轮报告一致。
 - `tests/snapshot.mjs`：SN9 失败（10 passed）——测试前提不满足，与上一轮一致。
@@ -145,7 +154,8 @@ python3 tests/building_viewer.py --shot well --variant cistern docs/assets/agric
 
 ## 未解决风险与下一步
 
-- **平衡未定**：4 石升级成本、半径 5、同位置收益差只来自单份 32 人存档（seed77）；`two_wells` 与 `upgraded_cistern` 的 19 vs 15 畦强依赖该存档农田分布，不能直接外推为普遍最优。下一次应换 2–3 份不同布局的合法 32/50/77 人存档复测，并观察是否因半径 5 覆盖过多造成灌溉劳动挤压其他产业。
-- **单井臂播种/收获波动**：单井臂 31 播/30 收是真实模拟结果，不是井阻挡；但它降低了“单井 vs 蓄水井”的纯度，后续实验应记录未播/未收原因（季节截止、任务抢占等）或运行多种子对照。
-- **升级成本/升级入口**：当前升级对所有玩家默认可发现，是否保留为默认升级项、是否加更多前置条件尚未确认；`docs/research-index.json` 尚未登记本轮报告。
-- **明确延后**：水渠、提水设施、水资源库存、新的产量倍率均未实现；水渠的四邻域/曼哈顿距离 2 方案留待 F4 地图正式接入后再研究。
+- **结论条件性（单存档）**：4 石成本、半径 5 与收益差只来自 seed77 32 人单份存档；`two_wells` 与 `upgraded_cistern` 的 15 vs 19 畦依赖该存档农田分布，不能直接外推为普遍最优。该项已按用户决定正式保留、4 石暂不调整，未来只在正常经营实验中顺带记录不同布局/人口/季节劳动数据，不再专门追加复测调参。
+- **单井臂播种/收获波动**：单井臂 31 播/30 收是真实模拟结果，不是井阻挡；原始四臂记录保留，不据此修改平衡。
+- **正式保留后的观察项**：4 石升级成本暂不调整；未来正常经营实验顺带记录不同农田布局、人口规模与季节劳动分配，不专门追加蓄水井平衡试验。
+- **明确延后**：提水水车（12→8 秒为候选）、水渠连通网络、肥料设施、水资源库存和新的产量倍率均未实现；水渠的四邻域/曼哈顿距离 2 方案留待 F4 河道地图正式接入后再研究。
+- **外观可继续打磨但不阻塞**：本轮已按反馈降低池壁、扩大水面、增加石砌出水口与辘轳/绳索/木桶；后续美术细节不改变 1×1 占地和灌溉规则。

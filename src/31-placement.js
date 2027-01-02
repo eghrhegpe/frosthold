@@ -37,6 +37,43 @@ rangeOverlay.add(boundary,markers,plantMarkers);
 rangeOverlay.visible=false;
 rangeOverlay.renderOrder=20;
 scene.add(rangeOverlay);
+// F4 territory boundary overlay: visible only in land management or build
+// placement, hidden during normal select-mode play to keep the landscape clean.
+const territoryOverlay=new THREE.Group();
+territoryOverlay.visible=false;
+territoryOverlay.renderOrder=89;
+ground.add(territoryOverlay);
+let territoryOverlayBuiltRevision=-1;
+const territoryOwnedLineMat=new THREE.LineBasicMaterial({color:0xb8f28f,transparent:true,opacity:.98,depthTest:false,depthWrite:false,toneMapped:false});
+const territoryUnlockLineMat=new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false});
+function territoryLineGeometry(keys){
+ const size=F4Terrain.TERRITORY_SIZE,y=.16,pts=[];
+ for(const [tx,tz] of keys){
+  const x0=tx*size,x1=(tx+1)*size,z0=tz*size,z1=(tz+1)*size;
+  pts.push(new THREE.Vector3(x0,y,z0),new THREE.Vector3(x1,y,z0),new THREE.Vector3(x1,y,z0),new THREE.Vector3(x1,y,z1),
+   new THREE.Vector3(x1,y,z1),new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z0));
+ }
+ return new THREE.BufferGeometry().setFromPoints(pts);
+}
+function rebuildTerritoryOverlay(){
+ const owned=ownedTerritories(),unlock=typeof f4UnlockableTerritories==='function'?f4UnlockableTerritories():[];
+ for(const child of [...territoryOverlay.children]){territoryOverlay.remove(child);child.geometry?.dispose?.()}
+ const add=(keys,mat)=>{
+  if(!keys.length)return;
+  const geo=territoryLineGeometry(keys),line=new THREE.LineSegments(geo,mat);
+  line.renderOrder=89;line.frustumCulled=false;territoryOverlay.add(line);
+ };
+ add(owned,territoryOwnedLineMat);
+ add(unlock,territoryUnlockLineMat);
+ territoryOverlayBuiltRevision=territoryOverlayRevision;
+}
+function refreshTerritoryOverlay(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return;
+ const open=typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open');
+ const show=mode!=='select'||(open&&typeof activePage!=='undefined'&&(activePage==='land'||activePage==='build'));
+ if(territoryOverlayBuiltRevision!==territoryOverlayRevision)rebuildTerritoryOverlay();
+ territoryOverlay.visible=show;
+}
 function forestCandidateText({cut,plant}){
  return `可采伐候选 ${cut.length} 棵（实际采伐受储备、额度及认领限制） · 可种植 ${plant.length} 处`;
 }
@@ -703,6 +740,7 @@ function stagePlacement(p){
 }
 // Inventory or a site condition can change while the finger is off the map.
 function refreshPlacement(){
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  const plan=pendingPlacement;
  if(!plan){
   if(preview?.visible){

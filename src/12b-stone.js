@@ -7,8 +7,8 @@ function stoneSeconds(){
 // World-cell reserves sit below terrain and building occupancy. Until a terrain
 // generator supplies independent deposits, original rock cells seed both minerals.
 const MINERAL_DEPOSITS={
- stonePit:{radius:5,units:15,ledger:'pitLeft',label:'石料'},
- mine:{radius:8,units:30,ledger:'oreLeft',label:'铁矿石'},
+ stonePit:{radius:MINERAL_RADIUS,units:60,ledger:'pitLeft',label:'石料'},
+ mine:{radius:MINERAL_RADIUS,units:30,ledger:'oreLeft',label:'铁矿石'},
 };
 resources.mineralVersion=1;
 function mineralRemaining(type,t){
@@ -59,7 +59,7 @@ p2.afterLoad.push(()=>{
  for(const b of buildings){
   if(b.type!=='stonePit')continue;
   for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
-   if(t&&t.type!=='water')ledger[t.z*GRID_W+t.x]??=MINERAL_DEPOSITS.stonePit.units;
+   if(t&&t.type!=='water')ledger[t.z*GRID_W+t.x]??=15;
   }
  }
  resources.mineralVersion=1;
@@ -80,7 +80,7 @@ function extractedStoneSupply(facts=null,b=null){
  }
  return available+pending;
 }
-const pitDesc='每批 1 石，工具齐备 12 秒，徒手 20 秒。开采 5 格内的地下石料，重叠范围共享储量，拆建不恢复。默认不限产；可按已入库和待入库的石料设停产线。';
+const pitDesc=`每批 1 石，工具齐备 12 秒，徒手 20 秒。开采 ${MINERAL_RADIUS} 格内的地下石料，重叠范围共享储量，拆建不恢复。默认不限产；可按已入库和待入库的石料设停产线。`;
 buildingDefs.stonePit={label:'采石场',cost:{wood:7},w:2,d:2,jobs:1,desc:pitDesc,recipe:{outputs:{stone:1}}};
 p2.placeRules.stonePit=(x,z)=>mineralStock('stonePit',x,z)>0;
 p2.jobs.stonePit={

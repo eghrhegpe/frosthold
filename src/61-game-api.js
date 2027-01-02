@@ -618,6 +618,14 @@ function gameApiExecute(action){
  const type=action.type;
  if(typeof type!=='string'||!type)return gameApiFail('动作缺少 type','badArguments');
  if(type==='coverFrost')return p2.frost.cover();
+ if(type==='unlockTerritory'){
+  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return gameApiFail('仅 F4 世界支持领土扩张','unsupported');
+  if(!Number.isInteger(action.tx)||!Number.isInteger(action.tz))return gameApiFail('unlockTerritory 需要整数坐标 tx tz','badArguments');
+  const r=typeof unlockF4Territory==='function'?unlockF4Territory(action.tx,action.tz):{ok:false,code:'unsupported',error:'领土扩张不可用'};
+  if(!r.ok)return gameApiFail(r.error,r.code||'rejected');
+  refreshHUD();
+  return {ok:true,result:r.result};
+ }
  if(type==='build'){
   const buildType=action.building??action.buildingType;
   if(typeof buildType!=='string'||!buildType)return gameApiFail('build 需要 building','badArguments');

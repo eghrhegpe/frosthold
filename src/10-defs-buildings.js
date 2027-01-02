@@ -1,4 +1,5 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
+const MINERAL_RADIUS=8;
 const WELL_CISTERN_VARIANT='cistern';
 const WATCH_STATS={wooden:{label:'木质哨塔',range:6,dps:1.5},stone:{label:'石基哨塔',range:9,dps:3},high:{label:'高层石塔',range:12,dps:3}};
 const RAID_WOLF_HP=16,RAID_WOLF_SPEED=.35,RAID_BREACH_RADIUS=1.2,RAID_TARGET_X=0,RAID_TARGET_Z=0;
@@ -403,7 +404,7 @@ function placeBlockReason(type,x,z,rot){
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);
  if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';
- if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'8 格内没有剩余地下铁矿':type==='stonePit'?'5 格内没有剩余地下石料':'选址不满足该建筑的条件';
+ if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return Object.hasOwn(MINERAL_DEPOSITS,type)?`${MINERAL_RADIUS} 格内没有剩余地下${MINERAL_DEPOSITS[type].label}`:'选址不满足该建筑的条件';
  // 堆场围死检查放最后：它是唯一需要连通性判定的规则，前面的廉价规则已经筛掉大多数候选。
  const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  if(typeof approachSealReason==='function'){const accessWhy=approachSealReason(type,x,z,rot,cells);if(accessWhy)return accessWhy}

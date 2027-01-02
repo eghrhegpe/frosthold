@@ -38,6 +38,8 @@ const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=36;
 // version 3（F4 世界坐标空间场）仅在显式指定 terrain=f4 / terrainVersion=3 时启用，第一阶段只开放 22/44。
 const TERRAIN_VERSION_LEGACY=1, TERRAIN_VERSION_F3=2, TERRAIN_VERSION_F4=3;
 const F4_GAME_SIZES=Object.freeze([22,44]), F4_DEFAULT_SIZE=22;
+// F4 领土身份固定为 11×11 世界坐标块；初始拥有中央四块。列表顺序与 ownedTerritories() 一致。
+const F4_INITIAL_TERRITORY_COORDS=Object.freeze([[-1,-1],[0,-1],[-1,0],[0,0]]);
 function validTerrainVersion(v){return v===TERRAIN_VERSION_LEGACY||v===TERRAIN_VERSION_F3||v===TERRAIN_VERSION_F4?v:null}
 function defaultTerrainVersion(w,h){return (Number(w)>=36||Number(h)>=36)?TERRAIN_VERSION_F3:TERRAIN_VERSION_LEGACY}
 function savedTerrainVersion(d){
@@ -50,6 +52,30 @@ function savedTerrainVersion(d){
 function validWorldDimension(v){return Number.isInteger(v)&&v>=WORLD_MIN_SIZE&&v<=WORLD_MAX_SIZE}
 function validWorldDimensions(w,h){return validWorldDimension(w)&&validWorldDimension(h)}
 function validF4GameDimensions(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w===h&&F4_GAME_SIZES.includes(w)}
+function validateSavedF4Territories(d){
+ const list=d?.world?.territories;
+ if(list===undefined)return; // 旧 F4 存档没有该字段：读档时默认中央四块
+ if(!Array.isArray(list))throw new Error('存档 F4 领土列表无效');
+ const width=d.world.width,height=d.world.height;
+ if(!validF4GameDimensions(width,height))throw new Error('存档 F4 地图尺寸不受支持（仅支持 22×22 或 44×44）');
+ const half=width/F4Terrain.TERRITORY_SIZE/2,seen=new Set();
+ for(const item of list){
+  if(!Array.isArray(item)||item.length!==2||!Number.isInteger(item[0])||!Number.isInteger(item[1]))throw new Error('存档 F4 领土坐标无效');
+  const [tx,tz]=item;
+  if(tx<-half||tx>=half||tz<-half||tz>=half)throw new Error('存档 F4 领土坐标超出地图范围');
+  const key=tx+','+tz;if(seen.has(key))throw new Error('存档 F4 领土列表存在重复');seen.add(key);
+ }
+ const initial=F4_INITIAL_TERRITORY_COORDS;
+ for(const [tx,tz] of initial)if(!seen.has(tx+','+tz))throw new Error('存档 F4 领土缺少初始领土');
+ const queue=initial.map(([x,z])=>[x,z]),visited=new Set(initial.map(([x,z])=>x+','+z));
+ while(queue.length){
+  const [x,z]=queue.shift();
+  for(const [nx,nz] of [[x+1,z],[x-1,z],[x,z+1],[x,z-1]]){
+   const key=nx+','+nz;if(seen.has(key)&&!visited.has(key)){visited.add(key);queue.push([nx,nz])}
+  }
+ }
+ if(visited.size!==seen.size)throw new Error('存档 F4 领土必须与初始领土四邻相连');
+}
 function terrainSupportsDimensions(v,w,h){return v===TERRAIN_VERSION_F4?validF4GameDimensions(w,h):validWorldDimensions(w,h)}
 function terrainDimensionError(v,w,h){
  return v===TERRAIN_VERSION_F4?`F4 地形仅支持 22×22 或 44×44（收到 ${w}×${h}）`:`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${w}×${h}）`;
@@ -78,6 +104,7 @@ function parseStoredWorld(raw){
   }else if((hasW&&!validWorldDimension(d.world.width))||(hasH&&!validWorldDimension(d.world.height))){
    throw new Error(`存档地图尺寸不受当前版本支持（支持 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE}）`);
   }
+  if(tv===TERRAIN_VERSION_F4)validateSavedF4Territories(d);
  }
  savedMaterialVersion(d);savedFrontierVersion(d);savedTerrainVersion(d);
  return d;
