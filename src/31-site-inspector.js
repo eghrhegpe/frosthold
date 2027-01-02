@@ -17,7 +17,7 @@ function siteBaseFacts(b){
  }
  if(t==='house'){
   const stone=houseVariant(b)==='stone',blocked=gameApiActiveGuardReason(b,false);
-  const note=stone?'整栋冬季柴耗与普通民居相同':'吸引新居民入住';
+  const note=resolveBuilding(b.type,houseVariant(b)).definition.desc;
   return ['🛏️',b.active===false?'0':'+'+houseCapacity(b),stone?'石基住宅床位':'住宅床位',note+(blocked?' · '+(familyEnabled()?blocked:'已住满，不能关闭') :'')];
  }
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒',`射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC} · `+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
@@ -103,7 +103,7 @@ function siteStatTiles(b){
  if(t==='house'){
   const stone=houseVariant(b)==='stone',housing=housingBuildingFacts(b);
   return [{label:stone?'石基床位':'住宅床位',value:String(housing.usableBeds),sub:'最多 '+housing.nominalBeds+' 人'},
-   {label:'已入住',value:housing.occupants+'/'+housing.usableBeds,sub:stone?'石基住宅':'民居'},
+   {label:'已入住',value:housing.occupants+'/'+housing.usableBeds,sub:resolveBuilding(b.type,houseVariant(b)).definition.label},
    {label:'全村木柴',value:String(n(resources.firewood)),sub:stone?'柴耗同木屋':'冬季取暖'}];
  }
  if(t==='watch'){

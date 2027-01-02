@@ -1240,6 +1240,7 @@ function stepVillagersImpl(dt){
    // do not reserve an actor that has not started a real cycle.
    const toolReady=toolWorkReady(v,v.job);
    if(!toolReady){if(!(v.wait>0)||(v.job.type==='gather'&&!gatherForestOk(v.job)))releaseVillager(v);continue}
+   interval*=buildingCycleMultiplier(v.job);
    advanceProductionClock(v,interval,increment);
    p2.toolWearTick?.(v,dt);
    if(isField(v.job)){
