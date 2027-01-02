@@ -1,6 +1,6 @@
 {
   "kind": "frosthold-food-growth-50",
-  "generatedAt": "2027-01-02T01:58:13.206Z",
+  "generatedAt": "2027-01-02T02:02:03.788Z",
   "source": {
     "save": "pop29-g2-legacy-save-4320.json",
     "seed": 2027,
@@ -13,10 +13,10 @@
     "t": 6480,
     "elapsed": 2160,
     "pop": 53,
-    "wallMs": 158660.81,
+    "wallMs": 160404.72,
     "finalSave": {
-      "path": "/home/user/frosthold/_worktrees/food-growth-50/experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
-      "bytes": 160764,
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+      "bytes": 160783,
       "t": 6480,
       "pop": 53
     }
@@ -28,8 +28,8 @@
     "seasonIndex": 2,
     "pop": 50,
     "saved": {
-      "path": "/home/user/frosthold/_worktrees/food-growth-50/experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
-      "bytes": 161022,
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+      "bytes": 161041,
       "t": 5280,
       "pop": 50
     },
@@ -356,14 +356,6 @@
         "wood": 5,
         "stone": 0
       },
-      "sampledWorkSeconds": 126,
-      "sampledHaulSeconds": 27,
-      "sampledToBuildSeconds": 39,
-      "obstacleTrees": 16,
-      "obstacleRocks": 0,
-      "clearedWood": 16,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 5,
       "materialsRequired": 5,
       "placementStockDelta": {
@@ -371,7 +363,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 367,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 126,
+      "sampledHaulSeconds": 27,
+      "sampledToBuildSeconds": 39,
+      "obstacleTrees": 16,
+      "obstacleRocks": 0,
+      "clearedWood": 16,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 2,
@@ -387,6 +387,14 @@
         "wood": 3,
         "stone": 0
       },
+      "materialsDelivered": 3,
+      "materialsRequired": 3,
+      "placementStockDelta": {
+        "wood": 0,
+        "stone": 0
+      },
+      "woodStockAtComplete": 338,
+      "stoneStockAtComplete": 7,
       "sampledWorkSeconds": 36,
       "sampledHaulSeconds": 39,
       "sampledToBuildSeconds": 37,
@@ -405,15 +413,7 @@
         "seasonUsed": 0,
         "seasonRemaining": 11
       },
-      "complete": true,
-      "materialsDelivered": 3,
-      "materialsRequired": 3,
-      "placementStockDelta": {
-        "wood": 0,
-        "stone": 0
-      },
-      "woodStockAtComplete": 338,
-      "stoneStockAtComplete": 7
+      "complete": true
     },
     {
       "seq": 3,
@@ -429,14 +429,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 9,
-      "sampledHaulSeconds": 10,
-      "sampledToBuildSeconds": 6,
-      "obstacleTrees": 1,
-      "obstacleRocks": 0,
-      "clearedWood": 1,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -444,7 +436,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 339,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 9,
+      "sampledHaulSeconds": 10,
+      "sampledToBuildSeconds": 6,
+      "obstacleTrees": 1,
+      "obstacleRocks": 0,
+      "clearedWood": 1,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 4,
@@ -460,14 +460,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 16,
-      "sampledHaulSeconds": 12,
-      "sampledToBuildSeconds": 3,
-      "obstacleTrees": 2,
-      "obstacleRocks": 0,
-      "clearedWood": 2,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -475,7 +467,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 311,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 16,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 3,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 5,
@@ -491,14 +491,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 19,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -506,7 +498,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 321,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 19,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 6,
@@ -522,14 +522,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 39,
-      "sampledHaulSeconds": 8,
-      "sampledToBuildSeconds": 13,
-      "obstacleTrees": 6,
-      "obstacleRocks": 0,
-      "clearedWood": 6,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -537,7 +529,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 310,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 39,
+      "sampledHaulSeconds": 8,
+      "sampledToBuildSeconds": 13,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 7,
@@ -553,14 +553,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 4,
-      "sampledHaulSeconds": 28,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -568,7 +560,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 310,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 28,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 8,
@@ -584,14 +584,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 34,
-      "sampledHaulSeconds": 21,
-      "sampledToBuildSeconds": 8,
-      "obstacleTrees": 5,
-      "obstacleRocks": 0,
-      "clearedWood": 5,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -599,7 +591,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 308,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 34,
+      "sampledHaulSeconds": 21,
+      "sampledToBuildSeconds": 8,
+      "obstacleTrees": 5,
+      "obstacleRocks": 0,
+      "clearedWood": 5,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 9,
@@ -615,14 +615,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 40,
-      "sampledHaulSeconds": 14,
-      "sampledToBuildSeconds": 18,
-      "obstacleTrees": 6,
-      "obstacleRocks": 0,
-      "clearedWood": 6,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -630,7 +622,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 311,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 18,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 10,
@@ -646,14 +646,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 22,
-      "sampledHaulSeconds": 18,
-      "sampledToBuildSeconds": 21,
-      "obstacleTrees": 3,
-      "obstacleRocks": 0,
-      "clearedWood": 3,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -661,7 +653,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 309,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 22,
+      "sampledHaulSeconds": 18,
+      "sampledToBuildSeconds": 21,
+      "obstacleTrees": 3,
+      "obstacleRocks": 0,
+      "clearedWood": 3,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 11,
@@ -677,14 +677,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 40,
-      "sampledHaulSeconds": 26,
-      "sampledToBuildSeconds": 18,
-      "obstacleTrees": 6,
-      "obstacleRocks": 0,
-      "clearedWood": 6,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -692,7 +684,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 319,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 26,
+      "sampledToBuildSeconds": 18,
+      "obstacleTrees": 6,
+      "obstacleRocks": 0,
+      "clearedWood": 6,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 12,
@@ -708,14 +708,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 16,
-      "sampledHaulSeconds": 19,
-      "sampledToBuildSeconds": 19,
-      "obstacleTrees": 2,
-      "obstacleRocks": 0,
-      "clearedWood": 2,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -723,7 +715,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 312,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 16,
+      "sampledHaulSeconds": 19,
+      "sampledToBuildSeconds": 19,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 13,
@@ -739,14 +739,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 9,
-      "sampledHaulSeconds": 20,
-      "sampledToBuildSeconds": 21,
-      "obstacleTrees": 1,
-      "obstacleRocks": 0,
-      "clearedWood": 1,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -754,7 +746,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 314,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 9,
+      "sampledHaulSeconds": 20,
+      "sampledToBuildSeconds": 21,
+      "obstacleTrees": 1,
+      "obstacleRocks": 0,
+      "clearedWood": 1,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 14,
@@ -770,14 +770,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 22,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -785,7 +777,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 311,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 22,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 15,
@@ -801,14 +801,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 8,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -816,7 +808,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 320,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 8,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 16,
@@ -832,14 +832,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 14,
-      "sampledToBuildSeconds": 1,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -847,7 +839,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 308,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 1,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 17,
@@ -863,14 +863,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 14,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -878,7 +870,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 314,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 14,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 18,
@@ -894,14 +894,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 15,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -909,7 +901,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 314,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 15,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 19,
@@ -925,14 +925,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 15,
-      "sampledHaulSeconds": 24,
-      "sampledToBuildSeconds": 30,
-      "obstacleTrees": 2,
-      "obstacleRocks": 0,
-      "clearedWood": 2,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -940,7 +932,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 309,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 15,
+      "sampledHaulSeconds": 24,
+      "sampledToBuildSeconds": 30,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 20,
@@ -956,14 +956,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 4,
-      "sampledHaulSeconds": 16,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -971,7 +963,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 316,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 16,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 21,
@@ -987,14 +987,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 37,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1002,7 +994,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 312,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 37,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 22,
@@ -1018,14 +1018,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 138,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1033,7 +1025,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 332,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 138,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 23,
@@ -1049,14 +1049,6 @@
         "wood": 5,
         "stone": 0
       },
-      "sampledWorkSeconds": 119,
-      "sampledHaulSeconds": 28,
-      "sampledToBuildSeconds": 24,
-      "obstacleTrees": 15,
-      "obstacleRocks": 0,
-      "clearedWood": 15,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 5,
       "materialsRequired": 5,
       "placementStockDelta": {
@@ -1064,7 +1056,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 380,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 119,
+      "sampledHaulSeconds": 28,
+      "sampledToBuildSeconds": 24,
+      "obstacleTrees": 15,
+      "obstacleRocks": 0,
+      "clearedWood": 15,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 24,
@@ -1080,14 +1080,6 @@
         "wood": 4,
         "stone": 0
       },
-      "sampledWorkSeconds": 103,
-      "sampledHaulSeconds": 55,
-      "sampledToBuildSeconds": 25,
-      "obstacleTrees": 12,
-      "obstacleRocks": 0,
-      "clearedWood": 12,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 4,
       "materialsRequired": 4,
       "placementStockDelta": {
@@ -1095,7 +1087,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 383,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 103,
+      "sampledHaulSeconds": 55,
+      "sampledToBuildSeconds": 25,
+      "obstacleTrees": 12,
+      "obstacleRocks": 0,
+      "clearedWood": 12,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 25,
@@ -1111,14 +1111,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 4,
-      "sampledHaulSeconds": 17,
-      "sampledToBuildSeconds": 8,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -1126,7 +1118,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 370,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 17,
+      "sampledToBuildSeconds": 8,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 26,
@@ -1142,14 +1142,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 39,
-      "sampledToBuildSeconds": 1,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -1157,7 +1149,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 374,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 39,
+      "sampledToBuildSeconds": 1,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 27,
@@ -1173,14 +1173,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 4,
-      "sampledHaulSeconds": 12,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -1188,7 +1180,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 371,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 28,
@@ -1204,14 +1204,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 40,
-      "sampledHaulSeconds": 101,
-      "sampledToBuildSeconds": 37,
-      "obstacleTrees": 2,
-      "obstacleRocks": 0,
-      "clearedWood": 2,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1219,7 +1211,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 374,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 40,
+      "sampledHaulSeconds": 101,
+      "sampledToBuildSeconds": 37,
+      "obstacleTrees": 2,
+      "obstacleRocks": 0,
+      "clearedWood": 2,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 29,
@@ -1235,14 +1235,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 54,
-      "sampledToBuildSeconds": 17,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1250,7 +1242,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 374,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 54,
+      "sampledToBuildSeconds": 17,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 30,
@@ -1266,14 +1266,6 @@
         "wood": 4,
         "stone": 0
       },
-      "sampledWorkSeconds": 28,
-      "sampledHaulSeconds": 48,
-      "sampledToBuildSeconds": 3,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 4,
       "materialsRequired": 4,
       "placementStockDelta": {
@@ -1281,7 +1273,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 374,
-      "stoneStockAtComplete": 7
+      "stoneStockAtComplete": 7,
+      "sampledWorkSeconds": 28,
+      "sampledHaulSeconds": 48,
+      "sampledToBuildSeconds": 3,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 31,
@@ -1297,14 +1297,6 @@
         "wood": 7,
         "stone": 5
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 57,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1312,7 +1304,15 @@
         "stone": -5
       },
       "woodStockAtComplete": 372,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 57,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 32,
@@ -1328,14 +1328,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 104,
-      "sampledToBuildSeconds": 23,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1343,7 +1335,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 378,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 104,
+      "sampledToBuildSeconds": 23,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 33,
@@ -1359,14 +1359,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 125,
-      "sampledHaulSeconds": 73,
-      "sampledToBuildSeconds": 33,
-      "obstacleTrees": 15,
-      "obstacleRocks": 0,
-      "clearedWood": 15,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1374,7 +1366,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 384,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 125,
+      "sampledHaulSeconds": 73,
+      "sampledToBuildSeconds": 33,
+      "obstacleTrees": 15,
+      "obstacleRocks": 0,
+      "clearedWood": 15,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 34,
@@ -1390,14 +1390,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 92,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1405,7 +1397,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 384,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 92,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 35,
@@ -1421,14 +1421,6 @@
         "wood": 7,
         "stone": 0
       },
-      "sampledWorkSeconds": 29,
-      "sampledHaulSeconds": 25,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 7,
       "materialsRequired": 7,
       "placementStockDelta": {
@@ -1436,7 +1428,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 384,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 29,
+      "sampledHaulSeconds": 25,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 36,
@@ -1452,14 +1452,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 4,
-      "sampledHaulSeconds": 12,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -1467,7 +1459,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 378,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 4,
+      "sampledHaulSeconds": 12,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     },
     {
       "seq": 37,
@@ -1483,14 +1483,6 @@
         "wood": 1,
         "stone": 0
       },
-      "sampledWorkSeconds": 3,
-      "sampledHaulSeconds": 30,
-      "sampledToBuildSeconds": 0,
-      "obstacleTrees": 0,
-      "obstacleRocks": 0,
-      "clearedWood": 0,
-      "finalForage": null,
-      "complete": true,
       "materialsDelivered": 1,
       "materialsRequired": 1,
       "placementStockDelta": {
@@ -1498,7 +1490,15 @@
         "stone": 0
       },
       "woodStockAtComplete": 380,
-      "stoneStockAtComplete": 2
+      "stoneStockAtComplete": 2,
+      "sampledWorkSeconds": 3,
+      "sampledHaulSeconds": 30,
+      "sampledToBuildSeconds": 0,
+      "obstacleTrees": 0,
+      "obstacleRocks": 0,
+      "clearedWood": 0,
+      "finalForage": null,
+      "complete": true
     }
   ],
   "yearRows": [
@@ -1831,8 +1831,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 10289.62,
-        "wallMsPerSimSecond": 28.582
+        "wallMs": 10201.3,
+        "wallMsPerSimSecond": 28.337
       },
       "buildingsEnd": {
         "hall": 1,
@@ -2584,8 +2584,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 14033.15,
-        "wallMsPerSimSecond": 38.981
+        "wallMs": 13595.84,
+        "wallMsPerSimSecond": 37.766
       },
       "buildingsEnd": {
         "hall": 1,
@@ -3025,8 +3025,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 22398.22,
-        "wallMsPerSimSecond": 62.217
+        "wallMs": 22560.53,
+        "wallMsPerSimSecond": 62.668
       },
       "buildingsEnd": {
         "hall": 1,
@@ -3382,8 +3382,8 @@
         "flourEnd": 1.06
       },
       "cpu": {
-        "wallMs": 23758.43,
-        "wallMsPerSimSecond": 65.996
+        "wallMs": 24488.84,
+        "wallMsPerSimSecond": 68.025
       },
       "buildingsEnd": {
         "hall": 1,
@@ -3724,8 +3724,8 @@
         "flourEnd": 4
       },
       "cpu": {
-        "wallMs": 52531.05,
-        "wallMsPerSimSecond": 145.92
+        "wallMs": 54038.12,
+        "wallMsPerSimSecond": 150.106
       },
       "buildingsEnd": {
         "hall": 1,
@@ -4066,8 +4066,8 @@
         "flourEnd": 2
       },
       "cpu": {
-        "wallMs": 33948.84,
-        "wallMsPerSimSecond": 94.302
+        "wallMs": 33789.04,
+        "wallMsPerSimSecond": 93.858
       },
       "buildingsEnd": {
         "hall": 1,
@@ -4131,16 +4131,16 @@
     }
   ],
   "cpu": {
-    "totalWallMs": 158660.81,
+    "totalWallMs": 160404.72,
     "simulatedSeconds": 2160,
-    "wallMsPerSimSecond": 73.454,
+    "wallMsPerSimSecond": 74.261,
     "wallMsPerYear": [
-      10289.62,
-      14033.15,
-      22398.22,
-      23758.43,
-      52531.05,
-      33948.84
+      10201.3,
+      13595.84,
+      22560.53,
+      24488.84,
+      54038.12,
+      33789.04
     ],
     "note": "wallMs 包含每秒密集库存采样、施工采样、每季 api.observe() 与经营决策；同一进程内测量，不是独立基准。"
   },

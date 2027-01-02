@@ -1,6 +1,6 @@
 {
   "kind": "frosthold-food-growth-50",
-  "generatedAt": "2027-01-02T01:58:13.206Z",
+  "generatedAt": "2027-01-02T02:02:03.788Z",
   "repo": "/home/user/frosthold/_worktrees/food-growth-50",
   "source": {
     "save": "pop29-g2-legacy-save-4320.json",
@@ -5706,8 +5706,8 @@
     "seasonIndex": 2,
     "pop": 50,
     "saved": {
-      "path": "/home/user/frosthold/_worktrees/food-growth-50/experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
-      "bytes": 161022,
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+      "bytes": 161041,
       "t": 5280,
       "pop": 50
     },
@@ -5734,10 +5734,10 @@
     "t": 6480,
     "elapsed": 2160,
     "pop": 53,
-    "wallMs": 158660.81,
+    "wallMs": 160404.72,
     "finalSave": {
-      "path": "/home/user/frosthold/_worktrees/food-growth-50/experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
-      "bytes": 160764,
+      "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+      "bytes": 160783,
       "t": 6480,
       "pop": 53
     }
@@ -6255,8 +6255,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 10289.62,
-        "wallMsPerSimSecond": 28.582
+        "wallMs": 10201.3,
+        "wallMsPerSimSecond": 28.337
       },
       "buildingsEnd": {
         "hall": 1,
@@ -7008,8 +7008,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 14033.15,
-        "wallMsPerSimSecond": 38.981
+        "wallMs": 13595.84,
+        "wallMsPerSimSecond": 37.766
       },
       "buildingsEnd": {
         "hall": 1,
@@ -7449,8 +7449,8 @@
         "flourEnd": 0
       },
       "cpu": {
-        "wallMs": 22398.22,
-        "wallMsPerSimSecond": 62.217
+        "wallMs": 22560.53,
+        "wallMsPerSimSecond": 62.668
       },
       "buildingsEnd": {
         "hall": 1,
@@ -7806,8 +7806,8 @@
         "flourEnd": 1.06
       },
       "cpu": {
-        "wallMs": 23758.43,
-        "wallMsPerSimSecond": 65.996
+        "wallMs": 24488.84,
+        "wallMsPerSimSecond": 68.025
       },
       "buildingsEnd": {
         "hall": 1,
@@ -8148,8 +8148,8 @@
         "flourEnd": 4
       },
       "cpu": {
-        "wallMs": 52531.05,
-        "wallMsPerSimSecond": 145.92
+        "wallMs": 54038.12,
+        "wallMsPerSimSecond": 150.106
       },
       "buildingsEnd": {
         "hall": 1,
@@ -8490,8 +8490,8 @@
         "flourEnd": 2
       },
       "cpu": {
-        "wallMs": 33948.84,
-        "wallMsPerSimSecond": 94.302
+        "wallMs": 33789.04,
+        "wallMsPerSimSecond": 93.858
       },
       "buildingsEnd": {
         "hall": 1,
@@ -14468,16 +14468,16 @@
     }
   ],
   "cpu": {
-    "totalWallMs": 158660.81,
+    "totalWallMs": 160404.72,
     "simulatedSeconds": 2160,
-    "wallMsPerSimSecond": 73.454,
+    "wallMsPerSimSecond": 74.261,
     "wallMsPerYear": [
-      10289.62,
-      14033.15,
-      22398.22,
-      23758.43,
-      52531.05,
-      33948.84
+      10201.3,
+      13595.84,
+      22560.53,
+      24488.84,
+      54038.12,
+      33789.04
     ],
     "note": "wallMs 包含每秒密集库存采样、施工采样、每季 api.observe() 与经营决策；同一进程内测量，不是独立基准。"
   },
