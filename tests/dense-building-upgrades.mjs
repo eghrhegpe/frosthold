@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
+import { BALANCE } from './balance-contracts.mjs';
+import { watchWorkshopBatch } from './workshop-batch-fixture.mjs';
 
 const seed = 37;
 let { sim, api } = bootGame(seed, { historicalFrontierFixture: true });
@@ -22,7 +24,7 @@ const view = id => api.observe().buildings.find(b => b.id === id);
 const house = add('house');
 add('bakery');
 const workshops = [
-  { b: add('mill'), action: 'upgradeMill', variant: 'twinMillstones', stone: 4, input: 'grain', output: 'flour', amount: 1 },
+  { b: add('mill'), action: 'upgradeMill', variant: 'twinMillstones', stone: 4, input: 'grain', output: 'flour' },
   { b: add('woodcutter'), action: 'upgradeWoodcutter', variant: 'dryingRack', stone: 3, input: 'wood', output: 'firewood' },
   { b: add('tailor'), action: 'upgradeTailor', variant: 'displayBay', stone: 2, input: 'leather', output: 'clothes' },
 ];
@@ -30,7 +32,9 @@ const apartment = { type: 'upgradeApartment', buildingId: house.id };
 assert.equal(api.execute(apartment).code, 'blocked');
 sim.resources.stone = 27;
 
-function runBatch(game, { b: original, input, output, amount }) {
+// Isolated mechanism fixture: start with one accepted batch and one worker already at work.
+// This deliberately measures processing, not routing, staffing policy or a legal settlement.
+function prepareBatch(game, { b: original, input, output }) {
   const { sim } = game;
   const b = sim.buildings.find(q => q.id === original.id);
   for (const other of sim.buildings) { other.active = other === b || other.type === 'bakery'; other.workers = []; }
@@ -40,29 +44,67 @@ function runBatch(game, { b: original, input, output, amount }) {
   b.stopAt = 100;
   sim.resources.happiness = 100;
   sim.resources.tools = 20;
-  const recipe = sim.buildingDefs[b.type].recipe;
-  const inputAmount = recipe?.inputs[input] ?? amount;
+  const recipe = BALANCE.recipes[b.type];
+  const inputAmount = recipe.inputs[input];
   if (b.type === 'mill') b.millGrain = inputAmount;
   else b.inputs[input] = inputAmount;
   const v = sim.villagers[0];
   b.workers = [v];
   Object.assign(v, { job: b, state: 'working', wait: 0, x: b.x + 1, z: b.z, tx: b.x + 1, tz: b.z });
-  let ticks = 0, consumed = 0;
-  while (!consumed && ticks < 800) {
-    sim.stepVillagers(dt);
-    sim.setTimeForWorkTest(sim.gameTime + dt);
-    ticks++;
-    consumed = inputAmount - (b.type === 'mill' ? b.millGrain : b.inputs[input]);
+  return {b, v, inputAmount, expected:recipe.outputs[output], batch:watchWorkshopBatch(game,b,v,output)};
+}
+
+function runBatch(game, w, verifyHaul=false) {
+  const {b, inputAmount, expected, batch} = prepareBatch(game,w);
+  const ticks = batch.runToDrop(320); // 16 s ceiling for these full-tool, prepositioned workers
+  const [lot] = batch.lots();
+  assert.equal(batch.lots().length,1);
+  assert.equal(lot.produced,expected);
+  assert.equal(b.type === 'mill' ? b.millGrain : b.inputs[w.input],0,
+    `${b.type}: expected all ${inputAmount} accepted input units to be consumed`);
+  assert.equal(lot.received,0,'produced is not delivered');
+  if (verifyHaul) {
+    const {sim} = game, actual = sim.groundLots.find(l => l.id === lot.id);
+    assert.ok(actual);
+    if (!actual.worker) assert.ok(sim.offerPickup(sim.villagers[1],[actual],new Set(),false,false),
+      'fixture has no reachable carrier');
+    const before = sim.totalFlour();
+    const haulTicks = batch.runToReceipt(lot.id,expected,1200); // bounded logistics, after recording processing time
+    assert.equal(sim.totalFlour()-before,expected);
+    assert.ok(!sim.groundLots.some(l => l.id === lot.id));
+    console.log(`mill lot #${lot.id}: dropped ${lot.produced}, initially credited 0, received ${lot.received} after ${haulTicks} haul ticks`);
   }
-  assert.equal(consumed, inputAmount, b.type);
-  assert.equal(sim.groundLots.filter(l => l.source === b.type && l.kind === output)
-    .reduce((total, l) => total + l.amount, 0), recipe?.outputs[output] ?? amount, b.type);
   return ticks;
 }
 
 assert.ok(sim.save());
 const baselineRaw = sim.savedRaw;
-const baselines = workshops.map(w => runBatch(bootGame(seed, { nativeRaw: baselineRaw }), w));
+// Same mill, worker and locally accepted grain, but no active downstream bakery.
+{
+  const game = bootGame(seed,{nativeRaw:baselineRaw}), w = workshops[0];
+  const {b, v, batch, inputAmount} = prepareBatch(game,w);
+  for (const q of game.sim.buildings) if (q.type === 'bakery') q.active=false;
+  assert.equal(batch.status().reason,'noFlourDemand');
+  assert.throws(() => batch.runToDrop(1), /noFlourDemand/);
+  batch.tick(); // native gate rejects the worker too
+  assert.notEqual(v.job,b);
+  assert.equal(b.millGrain,inputAmount);
+  assert.equal(batch.lots().length,0);
+}
+// Global wood alone cannot pay a woodcutter's local input requirement.
+{
+  const game = bootGame(seed,{nativeRaw:baselineRaw}), w = workshops[1];
+  const {b,v,batch} = prepareBatch(game,w);
+  b.inputs.wood=0;
+  game.sim.resources.wood=10;
+  const facts=batch.status();
+  assert.ok(['waitingInput','inputDelivery'].includes(facts.reason),JSON.stringify(facts));
+  assert.equal(facts.inputs.find(i=>i.key==='wood').local,0);
+  batch.tick();
+  assert.notEqual(v.job,b);
+  assert.equal(batch.lots().length,0);
+}
+const baselines = workshops.map(w => runBatch(bootGame(seed,{nativeRaw:baselineRaw}), w, w.b.type === 'mill'));
 
 assert.ok(api.execute({ type: 'upgradeHouse', buildingId: house.id }).ok);
 advanceUntil(() => house.variant === 'stone');
