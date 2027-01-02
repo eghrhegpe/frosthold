@@ -1,5 +1,26 @@
 // Each batch has one owner at most. Only arrival at the depot credits inventory.
 const groundLots=[],dropMeshes={};let groundLotSeq=0;function groundLotId(){return ++groundLotSeq}
+// 地面批次生命周期只读契约（阶段 1，详见 docs/lot-lifecycle-contract.md）：
+// 每个 groundLots 成员只处于 waitingPickup / toPickup / carrying 之一。
+// 入库(delivered)不是活批次状态：finishLot 记入目标后同步减少 amount 或移除批次。
+const LOT_LIFECYCLE_STAGES=Object.freeze(['waitingPickup','toPickup','carrying']);
+function lotLifecycleStage(l){
+ if(!l)return null;
+ if(l.worker?.carry)return 'carrying';
+ if(l.worker)return 'toPickup';
+ return 'waitingPickup';
+}
+function lotLifecycleSummary(lots=groundLots){
+ const bucket=()=>({lots:0,amount:0});
+ const out={pending:bucket(),waitingPickup:bucket(),toPickup:bucket(),carrying:bucket()};
+ for(const l of lots||[]){
+  if(!l)continue;
+  const stage=lotLifecycleStage(l),amount=Number(l.amount)||0;
+  out.pending.lots++;out.pending.amount+=amount;
+  out[stage].lots++;out[stage].amount+=amount;
+ }
+ return out;
+}
 // Grain inside mills or in transit to them still occupies storage capacity; a mill
 // buffer is not extra storage. Counting it leaves room for the mill's food output.
 function millGrainTotalScan(){
