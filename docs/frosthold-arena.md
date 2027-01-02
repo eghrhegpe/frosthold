@@ -13,7 +13,8 @@ Send one JSON object per stdin line; receive one JSON object per stdout line. Th
 | observe | default compact v2; mode:"legacy" for old Arena projection, mode:"full" for original GameAPI.observe, mode:"detail" for raw plus full explanation |
 | legal | options:{types:["build","clearCells"],sites:false,siteLimit:3} (action types, not building names) |
 | sites | building:"gather",limit:8; world build coordinates and rotation |
-| clearingSites | tool:"fell" / "quarry" / "clearLand",limit:8; grid coordinates and true current mature-wood/stone quote |
+| clearingSites | tool:"fell" / "quarry" / "clearLand",limit:8; grid coordinates and true current mature-wood/stone quote; optional forageImpact:true |
+| clearingQuote | tool:"fell" / "quarry" / "clearLand", cells:[{x,z},…]; exact current batch quote, duplicate or blocked cells not counted |
 | roadPath | from:{x,z},to:{x,z}; real route quote |
 | explain | optional target:{building:"gather"} or {buildingId:2} |
 | execute | action: one documented GameAPI action; use separate advance for time |
@@ -118,3 +119,15 @@ Evidence in experiments/fixtures/arena-observation-v2.json contains measurements
 The short test suite checks gzip/JSON content hashes, exact wire integrity and archived A/B parity without rerunning the year. The original historical fixture is not a balance golden and has not been rewritten.
 
 If a sibling subsequently changes production source, the newest main will (correctly) reject exact execution replay of these historical ledgers. Archive integrity can still be checked by tests/arena.mjs. To reproduce execution at the recorded content, use a separate local checkout of historical main 548f188213d42c739780e2313b61d5fa8dd9cad6 and take ONLY src/62-game-snapshot.js from the published Arena snapshot fix plus the Arena runner/projection/replay files and these fixtures from the published Arena v2 commit. Commit that temporary local source tree (do not push); git rev-parse HEAD:src must equal f32cdf73b71973a09f5e06f07c71c4cd24369d87. Build the HTML, then run the archive verifier against that tree. It additionally checks actual built-HTML and runner/dependency SHA values; expected hashes are in the evidence JSON. No new gameplay behavior is inferred for sibling commits not run in the recorded experiment.
+
+### Clearing quote ecology
+
+Opt-in `clearingSites` ecology and `clearingQuote` use mature-wood yields and
+the current season's actual shared forest quota rules. `wood` is the current
+yield estimate if the order clears, not delivered stock; `treeCount` includes
+saplings, which yield no wood. `forageImpact` measures the union of completed,
+active gatherers' forest ranges (not a sum across huts), so overlapping huts
+and duplicate coordinates are not counted twice. `seasonCapacityLoss` is the
+change to the theoretical current-season quota; `seasonRemainingLoss` also
+honors the shared ledger's existing debits, including for felled trees. Zero
+does not include potential future buildings or project future fruit deliveries.

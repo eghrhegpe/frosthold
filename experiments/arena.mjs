@@ -23,7 +23,7 @@ const deliveryKeys = ['food','rawGrain','wood','stone','firewood','ore','tools',
 const riskKeys = ['food','firewood','health','tools'];
 const plainObject = o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const validLimit = n=>n===undefined||(Number.isSafeInteger(n)&&n>=1&&n<=64);
-const allowedOps = ['init','observe','legal','sites','clearingSites','roadPath','explain','execute','batch','advance','finish'];
+const allowedOps = ['init','observe','legal','sites','clearingSites','clearingQuote','roadPath','explain','execute','batch','advance','finish'];
 export function arenaSourceMetadata(){
   const git = (...args) => execFileSync('git',args,{cwd:new URL('../',import.meta.url),encoding:'utf8'}).trim();
   return {head:git('rev-parse','HEAD'),srcTree:git('rev-parse','HEAD:src'),
@@ -221,7 +221,10 @@ export class Arena {
         this.metrics.queryCalls++;return {ok:true,building:req.building,sites:this.api.sites(req.building,req.limit??8)};
       case 'clearingSites':
         if(!['quarry','fell','clearLand'].includes(req.tool)||!validLimit(req.limit))return fail('unknown clearing tool or invalid limit');
-        this.metrics.queryCalls++;return {ok:true,tool:req.tool,sites:this.api.clearingSites(req.tool,req.limit??8)};
+        if(req.forageImpact!==undefined&&typeof req.forageImpact!=='boolean')return fail('forageImpact must be boolean');
+        this.metrics.queryCalls++;return {ok:true,tool:req.tool,sites:this.api.clearingSites(req.tool,req.limit??8,{forageImpact:req.forageImpact})};
+      case 'clearingQuote':
+        this.metrics.queryCalls++;return this.api.clearingQuote(req.tool,req.cells);
       case 'roadPath':this.metrics.queryCalls++;return this.api.roadPath(req.from,req.to);
       case 'explain':this.metrics.queryCalls++;return this.api.explain(req.target);
       case 'execute':return this.execute(req);
