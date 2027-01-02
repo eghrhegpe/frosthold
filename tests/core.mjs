@@ -519,10 +519,16 @@ function interruptionReplay(delay=0){
  for(const kind of ['role','site']){
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
   for(const b of s.buildings)b.active=b===yard;
-  yard.staffLimit=2;
+  // 先只开放 1 个名额让第一名伐木工进入在岗状态，再扩到 2 个名额并派第二名出门；
+  // 半径扩大后两棵最近树可能距离相同，同时派工会让两人同 tick 到岗，无法构造
+  // 「一人在岗、一人赶路」的中断前提。减员后的断言保持原样。
   const [a,b]=s.villagers;
-  s.assignIdle(a);s.assignIdle(b);
+  yard.staffLimit=1;
+  s.assignIdle(a);
   for(let i=0;i<500&&!yard.workers.some(v=>v.state==='working'&&v.wait>.1);i++)s.stepWorld(.05);
+  yard.staffLimit=2;
+  s.assignIdle(b);
+  for(let i=0;i<50&&!yard.workers.some(v=>v.state==='toWork');i++)s.stepWorld(.05);
   const started=yard.workers.find(v=>v.state==='working');
   const incoming=yard.workers.find(v=>v.state==='toWork');
   if(!started||!incoming)throw Error('expected one working and one incoming lumberjack');
@@ -2677,8 +2683,10 @@ if (includeStrategy) {
   sim.resources.tools=20;
   // silence every existing food/wood producer so deliveries.food can only come from the gather hut
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
-  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  // 采集半径由规则决定（候选版从 4.5 扩到 10），夹具用实际 range 判定而不是写死旧半径。
+  const forestNear = (x, z) => new Set(sim.forestTrees({type:'gather', x, z}).map(i => sim.treePositions[i].cell)).size;
   let noForestSpot = null, placeSpot = null;
+  // 先在出生区附近找可建林地；空地拒绝样本可以来自地图上任意合法平地（扩大到 10 格后出生区可能处处见林）。
   for (const t of sim.grid) {
     if (Math.abs(t.wx)>4 || Math.abs(t.wz)>4 || t.type === 'water' || t.build) continue;
     const x = Math.round(t.wx), z = Math.round(t.wz);
@@ -2686,8 +2694,32 @@ if (includeStrategy) {
     if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
     if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
     const n = forestNear(x, z);
-    if (!noForestSpot && n < 3 && sim.canPlace('gather', x, z, 0) === false) noForestSpot = { x, z, forest: n };
     if (!placeSpot && n >= 3 && sim.canPlace('gather', x, z, 0) === true) placeSpot = { x, z, forest: n };
+  }
+  // 半径 10 时 22×22 旧图出生区几乎处处有 ≥3 片林；选一块离可建点最远的合法平地，
+  // 走真实 removeTreeInstance 路径清掉范围内树木后，再断言 canPlace 因缺林而拒绝。
+  let openCandidate = null;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    const cells = sim.footprintCells('gather', x, z, 0);
+    if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
+    if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
+    const n = forestNear(x, z);
+    if (n < 3 && sim.canPlace('gather', x, z, 0) === false) { noForestSpot = { x, z, forest: n }; break; }
+    if (!openCandidate && placeSpot && n >= 3 && sim.canPlace('gather', x, z, 0) === true) openCandidate = { x, z, forest: n };
+  }
+  if (!noForestSpot && openCandidate) {
+    const ids = sim.forestTrees({type:'gather', x:openCandidate.x, z:openCandidate.z});
+    const initialCanPlace = sim.canPlace('gather', openCandidate.x, openCandidate.z, 0);
+    for (const i of ids) {
+      const p = sim.treePositions[i];
+      sim.removeTreeInstance(i);
+      const cell = sim.grid[p.cell]; if (cell) cell.type = 'grass';
+    }
+    const afterForest = forestNear(openCandidate.x, openCandidate.z);
+    const rejectedAfterClear = initialCanPlace === true && sim.canPlace('gather', openCandidate.x, openCandidate.z, 0) === false;
+    if (rejectedAfterClear) noForestSpot = { x: openCandidate.x, z: openCandidate.z, forest: afterForest, cleared: ids.length };
   }
   const placedOk = !!placeSpot && sim.placeBuilding('gather', placeSpot.x, placeSpot.z, 0, true);
   const hut = sim.buildings[sim.buildings.length - 1];
@@ -2707,15 +2739,13 @@ if (includeStrategy) {
     if (winterCarry > 0 && sim.deliveries.food > winterBefore) break;
   }
   const winterDelivered = sim.deliveries.food - winterBefore;
-  // clear every live tree within 4.5 of the hut (same removal path as fellNearestTree: hide instances + removedForest)
+  // clear every live tree in the hut's actual gather range (same removal path as fellNearestTree)
   let felled = 0;
-  for (let i = 0; i < sim.treePositions.length; i++) {
+  for (const i of sim.forestTrees(hut)) {
     const p = sim.treePositions[i];
-    if (!sim.removedForest.has(i) && Math.hypot(p.x - hut.x, p.z - hut.z) <= 4.5) {
-      sim.removeTreeInstance(i);
-      const t = sim.grid[p.cell]; if (t) t.type = 'grass';
-      felled++;
-    }
+    sim.removeTreeInstance(i);
+    const t = sim.grid[p.cell]; if (t) t.type = 'grass';
+    felled++;
   }
   sim.fast(20, 0.05); // walk back + finish any 6 s cycle and hit the no-forest exit
   const noGatherJobs = sim.villagers.every(v => !v.job || v.job.type !== 'gather');
@@ -3533,7 +3563,7 @@ if (includeStrategy) {
 {
   const sim = boot(); simCount++;
   const before = sim.buildSeqAdvice();
-  sim.seedBuild('house', ...firstSpot(sim, 'house'));
+  sim.buildings.push({ type: 'woodcutter', progress: 1 });
   const afterHouse = sim.buildSeqAdvice();
   sim.save();
   const saved = JSON.parse(sim.savedRaw);
@@ -3541,7 +3571,7 @@ if (includeStrategy) {
   const restoredAdvice = restored.buildSeqAdvice();
   check('T12.5 存档不含 buildStage/buildSeqSeenStage，读档后发展建议按当前建筑状态重算',
     !('buildStage' in saved) && !('buildSeqSeenStage' in saved)
-    && before && afterHouse && before.type === 'house' && afterHouse.type !== 'house'
+    && before && afterHouse && before.type === 'woodcutter' && afterHouse.type === 'house' && restoredAdvice?.type === afterHouse.type
     && restoredAdvice && restoredAdvice.type === afterHouse.type,
     { before, afterHouse, restoredAdvice, keys: Object.keys(saved).filter(k => /build/i.test(k)) });
 }
@@ -3883,10 +3913,10 @@ if (includeStrategy) {
 {
   const sim = boot(); simCount++;
   const a0 = sim.buildSeqAdvice();
-  sim.buildings.push({ type: 'house', progress: 1 });
+  sim.buildings.push({ type: 'woodcutter', progress: 1 });
   const a1 = sim.buildSeqAdvice();
-  check('T12.3 开局建议先给民居；建成 1 栋民居后改为下一个未建且可负担的采集小屋，不依赖阶段表',
-    a0 && a0.type === 'house' && /民居/.test(a0.title) && a1 && a1.type === 'gather' && /采集小屋/.test(a1.title),
+  check('T12.3 开局建议先建立持续木柴（劈柴场），建成后改为下一个优先目标（民居），不依赖阶段表',
+    a0 && a0.type === 'woodcutter' && /劈柴场/.test(a0.title) && a1 && a1.type === 'house' && /民居/.test(a1.title),
     { a0: a0 && { type: a0.type, title: a0.title }, a1: a1 && { type: a1.type, title: a1.title } });
 }
 
@@ -3905,8 +3935,10 @@ if (includeStrategy) {
   sim.resources.wood = 0; sim.resources.stone = 0;
   const adv = sim.buildSeqAdvice();
   const html = adv ? sim.p2.buildAdvice.hudHtml(adv) : '';
-  check('T12.3b 所有候选都付不起时保留首个未建建议，HUD 展示缺口并禁用按钮',
-    adv && adv.type === 'house' && html.includes('data-build-advice="house" disabled') && html.includes(`可用木材还差 ${BALANCE.buildingCosts.house.wood}`),
+  check('T12.3b 目标付不起时保留首个未建建议并进入筹备阶段，HUD 展示缺口并禁用按钮',
+    adv && adv.type === 'woodcutter' && adv.phase === 'prepare'
+    && html.includes('data-build-advice="woodcutter" disabled') && html.includes('data-build-phase="prepare"')
+    && html.includes(`可用木材还差 ${BALANCE.buildingCosts.woodcutter.wood}`),
     { adv, html });
 }
 
@@ -3964,19 +3996,21 @@ if (includeStrategy) {
   const sim = boot(); simCount++;
   const advice = sim.buildSeqAdvice();
   const html = sim.p2.buildAdvice.hudHtml(advice);
-  check('T12.3i 资源充足且无警示时 HUD 只有发展建议头、建议行与按钮，不再出现阶段/进度字段',
-    advice && advice.type === 'house'
+  check('T12.3i 资源充足且无警示时 HUD 只保留建议头、建议行、阶段提示与按钮，不出现旧阶段/进度字段',
+    advice && advice.type === 'woodcutter' && advice.phase === 'build'
     && html.includes('class="taskHudCard"') && html.includes('data-build-guide="1"')
-    && html.includes('data-mode="house"') && html.includes('data-build-advice="house"')
+    && html.includes('data-mode="woodcutter"') && html.includes('data-build-advice="woodcutter"')
+    && html.includes('data-build-phase="build"')
     && !html.includes('data-build-stage') && !html.includes('data-build-progress') && !html.includes('data-build-warn'),
     { advice, html });
 
   sim.resources.wood = 3;
   const shortageHtml = sim.p2.buildAdvice.hudHtml(advice);
-  check('T12.3j 建议资源不足时复用 buildingShortage 写出缺口并禁用建议按钮',
+  check('T12.3j 建议资源不足时复用 buildingShortage 写出缺口、切换筹备阶段并禁用建议按钮',
     shortageHtml.includes('<br>')
-    && shortageHtml.includes(`data-mode="house"`)
-    && shortageHtml.includes(`data-build-advice="house" disabled`),
+    && shortageHtml.includes(`data-mode="woodcutter"`)
+    && shortageHtml.includes('data-build-phase="prepare"')
+    && shortageHtml.includes(`data-build-advice="woodcutter" disabled`),
     shortageHtml);
 
   sim.resources.wood = 300;
@@ -3984,7 +4018,7 @@ if (includeStrategy) {
   const warnHtml = sim.p2.buildAdvice.hudHtml(advice);
   check('T12.3k HUD 卡片内追加 data-build-warn 警示，且不添加 pointer-events:auto',
     warnHtml.includes('data-build-warn="1"')
-    && warnHtml.includes('data-build-advice="house"')
+    && warnHtml.includes('data-build-advice="woodcutter"')
     && !warnHtml.includes('pointer-events:auto'),
     warnHtml);
 }
@@ -4032,6 +4066,48 @@ if (includeStrategy) {
     && C.ledgerFoodLowExcludes.every(t => !detail.includes(t)),
     { freshMatches: fresh === C.taskHudFresh, shortage, warnHtml,
       foodWarns: foodWarns.map(w => w.text), chainWarns: chainWarns.map(w => ({ id: w.id, text: w.text })), detail });
+}
+
+// ---- T12.3n 经营建议三阶段与未来瓶颈：建造/筹备/等待、住房看增长条件、防御按损失、春播留施工时间 ----
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push({ type: 'woodcutter', progress: 1 });
+  sim.resources.food = 5;
+  const adv = sim.buildSeqAdvice();
+  check('T12.3n 口粮不足时即使住房已满也不提前推荐民居（住房不应截胡口粮）',
+    adv && adv.type !== 'house', { adv });
+
+  const s2 = boot(); simCount++;
+  s2.buildings.push({ type: 'woodcutter', progress: 1 }, { type: 'house', progress: 1 }, { type: 'house', progress: 1 });
+  s2.seasonIndex = 2; s2.resources.food = 100; s2.resources.wood = 20; s2.resources.firewood = 20;
+  s2.resources.eventLog = [{ type: 'raid_breach', amount: 12 }, { type: 'raid_breach', amount: 10 }];
+  const defAdv = s2.buildSeqAdvice();
+  check('T12.3o 两次破门损失后，哨塔作为经济防御进入建议并排在可选生产建筑之前',
+    defAdv && defAdv.type === 'watch' && defAdv.id === 'watch-defense' && defAdv.phase === 'build'
+    && /22/.test(defAdv.reason), { defAdv });
+
+  const s3 = boot(); simCount++;
+  for (let i = s3.buildings.length - 1; i >= 0; i--) if (s3.buildings[i].type === 'plot') s3.buildings.splice(i, 1);
+  s3.seasonTime = 70; // 春播剩 20 秒，不足以完成施工+播种
+  s3.resources.wood = 0;
+  const springAdv = s3.buildSeqAdvice();
+  check('T12.3p 春播剩余不足 40 秒时不推荐赶窗耕地',
+    !springAdv || (springAdv.type !== 'plot' && springAdv.id !== 'spring-plot'), { springLeft: s3.p2.buildAdvice.springLeft, springAdv });
+
+  const s4 = boot(); simCount++;
+  s4.buildings.push({ type: 'gather', progress: 1 }, { type: 'woodcutter', progress: 1 });
+  s4.resources.food = 5; s4.seasonIndex = 2;
+  const gatherAdv = s4.buildSeqAdvice();
+  check('T12.3q 首座采集营地已存在且人口未明显超过容量时，不再因缺粮机械推荐第二座采集营地',
+    !gatherAdv || gatherAdv.type !== 'gather', { gatherAdv });
+
+  const s5 = boot(); simCount++;
+  s5.buildings.push({ type: 'woodcutter', progress: 1 }, { type: 'house', progress: .4 });
+  s5.resources.food = 100;
+  const waitAdv = s5.buildSeqAdvice();
+  check('T12.3r 目标正在施工且无其他硬瓶颈时给出等待建议，并附带下次检查间隔',
+    waitAdv && waitAdv.phase === 'wait' && waitAdv.waitFor === 'construction' && waitAdv.type === null
+    && waitAdv.nextCheck > 0 && waitAdv.action === null, { waitAdv });
 }
 
 // ---- T12.4 阶段旁路 API 已彻底移除：自由经营与挑战只按真实条件判断 ----
@@ -4129,6 +4205,9 @@ if (includeStrategy) {
 
 {
  const sim=boot();simCount++;
+ sim.resources.autoFarm=true; // 隔离 192f1ef 后的春/秋农事优先派工，保持本块只验证工地送料预约
+ for(const b of sim.buildings) if(b.type==='plot') b.active=false;
+ for(const v of sim.villagers) v.farmPost=null;
  sim.resources.wood=100;
  const spot=firstSpot(sim,'house');
  sim.placeBuilding('house',...spot,0,false);
@@ -4160,6 +4239,9 @@ if (includeStrategy) {
 
 {
  const sim=boot();simCount++;
+ sim.resources.autoFarm=true; // 同样隔离农事优先派工，只验证共用工地队列优先级
+ for(const b of sim.buildings) if(b.type==='plot') b.active=false;
+ for(const v of sim.villagers) v.farmPost=null;
  sim.resources.wood=100;
  const sites=[];
  for(const priority of [1,3]){
@@ -4291,6 +4373,9 @@ simCount+=8;
 }
 {
  const s=boot();simCount++;
+ s.resources.autoFarm=true; // 隔离农事优先派工，只验证已装货工地暂停后的一次交付
+ for(const b of s.buildings) if(b.type==='plot') b.active=false;
+ for(const v of s.villagers) v.farmPost=null;
  s.resources.wood=100;
  s.placeBuilding('house',...firstSpot(s,'house'),0,false);
  const site=Object.assign(s.buildings.at(-1),{obstacles:[],materialsRequired:5,materialsDelivered:0});
@@ -4312,14 +4397,15 @@ simCount+=8;
   check('T20a 秋季缺柴且未建劈柴场时建议劈柴场，不被阶段候选（民居）抢先',
     !!fire && /data-mode="woodcutter"/.test(fire.attr) && adv && adv.type === 'woodcutter' && adv.title === fire.cta, { fire, adv });
   sim.seasonIndex = 0;
-  check('T20b 春夏无柴火 blocker，发展建议仍从民居开始', sim.buildSeqAdvice()?.type === 'house');
+  check('T20b 春夏无柴火 blocker，发展建议先建立劈柴场而非提前买民居', sim.buildSeqAdvice()?.type === 'woodcutter');
   sim.resources.wood = 4;
   const adv2 = sim.buildSeqAdvice();
-  check('T20c 民居付不起时改建议付得起的阶段候选（采集小屋）', adv2 && adv2.type === 'gather', { adv2 });
+  check('T20c 目标材料充足时按建造阶段建议劈柴场', adv2 && adv2.type === 'woodcutter' && adv2.phase === 'build', { adv2 });
   sim.resources.wood = 2;
   const adv3 = sim.buildSeqAdvice();
-  check('T20d 候选都付不起时保留首个未建建议（民居），HUD 写出缺口并禁用按钮',
-    adv3 && adv3.type === 'house' && sim.p2.buildAdvice.hudHtml(adv3).includes('data-build-advice="house" disabled'), { adv3 });
+  check('T20d 目标材料不足时保留同一目标并进入筹备阶段，不再跳到其他付得起的建筑',
+    adv3 && adv3.type === 'woodcutter' && adv3.phase === 'prepare' && adv3.woodGap === 2
+    && sim.p2.buildAdvice.hudHtml(adv3).includes('data-build-advice="woodcutter" disabled'), { adv3 });
 }
 {
   const sim = boot(); simCount++;
@@ -6692,11 +6778,13 @@ simCount+=8;
   const savedHasVersion=savedF3.world.terrainVersion===2;
   const reloaded=boot(null,false,null,{savedRaw:f3a.savedRaw,store:store36}); simCount++;
   const reloadOk=reloaded.load()&&reloaded.world.terrainVersion===2&&gridSig(reloaded)===gridSig(f3a)&&treeSig(reloaded)===treeSig(f3a);
-  const d22=boot(null,false,null,{search:'?new=1&seed=719',store:new Map()}); simCount++;
+  const dDefault=boot(null,false,null,{search:'?new=1&seed=719',store:new Map()}); simCount++;
+  const default36=dDefault.world.terrainVersion===2&&dDefault.world.width===36&&dDefault.world.height===36&&!dDefault.grid.frontierLayoutPlan;
+  const d22=boot(null,false,null,{search:'?new=1&seed=719&size=22',store:new Map()}); simCount++;
   const legacy22=d22.world.terrainVersion===1&&d22.world.width===22&&!!d22.grid.frontierLayoutPlan;
-  check('T63.12 正式地形入口：36×36 使用 F3(terrainVersion=2) 且同种子确定、存档写版本并可读回原图；22×22 缺省继续旧 F 与前沿布局',
-   deterministic&&f3MapOk&&savedHasVersion&&reloadOk&&legacy22,
-   {deterministic,f3MapOk,forest:f3a.grid.filter(t=>t.type==='forest').length,savedVersion:savedF3.world.terrainVersion,reloadOk,legacy22});
+  check('T63.12 正式地形入口：36×36 使用 F3(terrainVersion=2) 且同种子确定、存档写版本并可读回原图；默认 36 为 F3，显式 22×22 继续旧 F 与前沿布局',
+   deterministic&&f3MapOk&&savedHasVersion&&reloadOk&&default36&&legacy22,
+   {deterministic,f3MapOk,forest:f3a.grid.filter(t=>t.type==='forest').length,savedVersion:savedF3.world.terrainVersion,reloadOk,default36,legacy22});
  }
 }
 

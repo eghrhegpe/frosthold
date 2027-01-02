@@ -32,7 +32,7 @@ let persistenceLoadBlocked=false;
 // 页面启动顺序：00-scenario.js → 00-scene.js。当前激活世界仍使用统一槽 `frosthold-three-save`，
 // 其他世界归档在 `frosthold-world-v1:<id>`；目录 `frosthold-worlds-v1` 记录世界列表与最近激活 id。
 // 这样旧存档/旧测试仍从统一槽恢复，同时多个世界可以独立保存、切换和继续经营。
-const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=22, WORLD_DEFAULT_HEIGHT=22;
+const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=36, WORLD_DEFAULT_HEIGHT=36;
 const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=36;
 // 地形生成版本：历史存档缺省 version 1（旧 F 生成器），新 36/64 地图使用 version 2（F3 径向自然森林）。
 const TERRAIN_VERSION_LEGACY=1, TERRAIN_VERSION_F3=2;

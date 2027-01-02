@@ -47,7 +47,7 @@ Object.assign(p2.jobs,{
  gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
  lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
-const FORESTRY_RADIUS=4.8;
+const FORESTRY_RADIUS=15;
 // 默认采伐与补种都开：先砍完成熟树，再补种树桩与空地，树苗 6 季后重新可砍。存档里的
 // forestCut/forestPlant=false 仍按玩家选择关闭（旧档 forestMode 由 60-persistence-loop 迁移）。
 function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant!==false}}
@@ -287,19 +287,19 @@ function forestTreeAllowedInPlan(treeId,exclude,reserved,cache){
  }
  return covered;
 }
-// The quota plan only uses cut candidates. An approach can pass its own
-// freshly scanned candidates; the quota plan updates only token/clock fields.
+// The plan only uses cut candidates. An approach can pass its own freshly
+// scanned candidates. Real trees, reserve trees, claims, tasks and labor are
+// the limits; no automatic cut-token gate.
 function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
  const options=forestOptions(b),raw=candidates??forestryCandidates(b,{cut:true,plant:false});
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
- const tokens=raw.cut.length?(readOnly?forestCutTokensPreview(b):forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature))):0;
  const reserved=forestReservedIds(exclude),allowedCuts=new Set();
  if(p2.forestry?.stats)p2.forestry.stats.plans++;
  // All candidates in one plan share the same reservation and forest state.
  // The count map is deliberately ephemeral: a later plan may see new claims,
  // felled trees, planted trees, or changed hut options, even in the same tick.
- if(tokens>=1){
+ if(raw.cut.length){
   if(p2.forestry.spatialCoverage!==false){
    if(p2.forestry?.stats)p2.forestry.stats.spatialPlans++;
    const coverage=new Map();
@@ -312,15 +312,13 @@ function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
    for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
   }
  }
- return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
+ return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0,tokens:allowedCuts.size>0?1:0};
 }
-// 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/采伐额度/是否可砍）。
+// 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/是否可砍/可种植）。
 function forestryWorkSummary(b){
  const raw=forestryCandidates(b,{cut:true,plant:true}),plan=forestryPlan(b,null,true,raw);
- const burst=Math.max(1,p2.forestry?.burst||1);
- const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
  const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
- return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
+ return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵 · 可种植 ${raw.plant.length} 处`;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
@@ -349,7 +347,6 @@ function lumberApproach(b,v){
     const already=v.job===b&&v.treeId===tree.id&&v.planting===false&&!tree.plant;
     v.planting=tree.plant;
     v.treeId=tree.id;
-    if(!tree.plant&&!already&&!plan.legacy)forestCutSpend(b);
     return true;
    }
   });

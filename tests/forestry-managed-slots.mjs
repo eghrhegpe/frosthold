@@ -12,7 +12,9 @@ const step=(s)=>{s.stepVillagers(.05);s.setTimeForWorkTest(s.gameTime+.05);};
 const pose=(s,b,v,id,plant,x,z)=>{b.workers=[v];Object.assign(v,{job:b,state:'working',treeId:id,planting:plant,wait:0,x,z,tx:x,tz:z,readyAt:0,retryAt:0,path:[]});delete v.workCycleBasis;};
 function idle(s){for(const b of s.buildings){b.active=false;b.workers=[];}for(const v of s.villagers){s.releaseVillager(v);Object.assign(v,{job:null,state:'idle',wait:1e9,retryAt:1e9,readyAt:0,path:[],wandering:false})}}
 function setup(seed){
- const h=boot(seed),{sim:s,api}=h,f=s.forestProbe;
+ // Local planting fixture stays on the original 22×22 legacy map; the
+ // production default map is now 36×36 F3.
+ const h=boot(seed,{search:'?new=1&seed='+seed+'&size=22&tutorial=0'}),{sim:s,api}=h,f=s.forestProbe;
  const [x,z]=s.grid.frontierLayoutPlan.reservedSupport.lumber;assert.ok(s.canPlace('lumber',x,z,0));s.seedBuild('lumber',x,z);const b=s.buildings.at(-1);
  idle(s);b.forestCut=false;b.forestPlant=true;b.plantSpecies='oak';b.active=true;b.stopAt=null;s.resources.happiness=100;
  const c=s.grid.map((t,cell)=>({t,cell,ids:active(s,cell)})).filter(q=>f.forestLand(q.t)&&Math.hypot(q.t.wx-b.x,q.t.wz-b.z)<4.5&&q.ids.length>=2&&s.canPlace('plot',Math.round(q.t.wx),Math.round(q.t.wz),0)).sort((a,b)=>b.ids.length-a.ids.length)[0];assert.ok(c);
