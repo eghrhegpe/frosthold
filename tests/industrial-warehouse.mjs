@@ -117,6 +117,11 @@ function walkableNear(sim, b, min = 2, max = 6) {
   assert.equal(off.ok, true);
   assert.equal(sim.p2.isWarehouseAccept(wh, 'ore'), false);
   assert.equal(api.observe().buildings.find(b => b.id === wh.id).warehouse.accept.ore, false);
+  const detail = sim.buildingDetails(wh)[1];
+  assert.ok(detail.includes('各物资占用'), 'building detail shows per-item occupancy');
+  assert.ok(detail.includes('在途'), 'building detail shows in-transit reservation');
+  assert.ok(detail.includes('剩余'), 'building detail shows remaining capacity');
+  assert.ok(detail.includes('已停收'), 'building detail explains stopped reception');
   const bad = api.execute({type: 'setWarehouseAccept', buildingId: wh.id, kind: 'food', enabled: false});
   assert.equal(bad.ok, false, 'unsupported kind rejected');
   console.log('ok 2 legal build / completion / GameAPI switches');
@@ -153,6 +158,10 @@ function walkableNear(sim, b, min = 2, max = 6) {
   assert.equal(oreAp.store, wh);
   assert.equal(sim.reserveLot(v2, oreLot, null), true);
   assert.equal(oreLot.reserved, 5, 'reservation capped by shared remaining capacity');
+  const byKind = sim.industrialWarehouseReservedByKind(wh);
+  approx(byKind.ore, 5, 'per-kind reserved reports in-transit ore');
+  approx(byKind.wood, 0, 'per-kind reserved has no stale wood');
+  approx(sim.industrialWarehouseRoom(wh, 'stone', null), 0, 'room reports zero when shared capacity is full');
   const v3 = sim.villagers[2]; clearVillager(sim, v3); v3.x = pos.x; v3.z = pos.z;
   const oreLot2 = addLot(sim, {kind: 'stone', amount: 3, x: pos.x, z: pos.z, source: 'stonePit'});
   const ap2 = sim.stockpileApproach({x: pos.x, z: pos.z, lot: oreLot2});

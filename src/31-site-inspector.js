@@ -28,7 +28,8 @@ function siteBaseFacts(b){
  if(t==='warehouse'){
   industrialWarehouseNormalize(b);
   const total=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null),cap=industrialWarehouseCapacity();
-  return ['🏭',n(total)+'/'+cap,'工业堆场',(buildingDefs.warehouse.desc||'')+(reserved>0?` 在途预留 ${n(reserved)}。`:'')+` 库存：木 ${n(industrialWarehouseStored(b,'wood'))} · 石 ${n(industrialWarehouseStored(b,'stone'))} · 矿 ${n(industrialWarehouseStored(b,'ore'))}。`];
+  const room=Math.max(0,cap-total-reserved),byRes=industrialWarehouseReservedByKind(b);
+  return ['🏭',n(total)+'/'+cap,'工业堆场',(buildingDefs.warehouse.desc||'')+` 占用：木 ${n(industrialWarehouseStored(b,'wood'))}(途 ${n(byRes.wood)}) · 石 ${n(industrialWarehouseStored(b,'stone'))}(途 ${n(byRes.stone)}) · 矿 ${n(industrialWarehouseStored(b,'ore'))}(途 ${n(byRes.ore)})。在途预留 ${n(reserved)} · 剩余 ${n(room)}${room<=1e-9?'（已满）':''}。`];
  }
  const key=siteStockKey(t),facts=productionFacts(b),stock=facts?.stop?productionNumber(facts.stop.stock):n(industrialWarehouseSlots(key)?industrialStockTotal(key):(resources[key]||0));
  if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}

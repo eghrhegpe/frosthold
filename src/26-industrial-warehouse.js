@@ -69,6 +69,16 @@ function industrialWarehouseReservedTotal(b, except) {
   }
   return n;
 }
+// 分物资在途预留明细，供建筑详情/仓库面板解释共享容量占用。
+function industrialWarehouseReservedByKind(b) {
+  const out = { wood: 0, stone: 0, ore: 0 };
+  if (!b) return out;
+  for (const l of groundLots) {
+    if (!l || l.store !== b || !industrialWarehouseSlots(l.kind) || l.dest || l.mill) continue;
+    out[l.kind] += Math.max(0, Number(l.reserved) || 0);
+  }
+  return out;
+}
 function industrialWarehouseRoom(b, kind, except, opts = {}) {
   if (!b || b.removed || b.progress < 1 || b.type !== 'warehouse' || !industrialWarehouseSlots(kind)) return 0;
   if (b.active === false && opts.ignoreActive !== true) return 0;
@@ -339,19 +349,27 @@ p2.refreshWarehouseControls = function (b) {
   box.hidden = !show;
   if (!show) return;
   industrialWarehouseNormalize(b);
+  const byReserved = industrialWarehouseReservedByKind(b);
+  const fmt = v => { const x = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
   for (const kind of INDUSTRIAL_WAREHOUSE_KINDS) {
     const btn = box.querySelector(`[data-warehouse-kind="${kind}"]`);
     if (!btn) continue;
     const on = industrialWarehouseAccepts(b, kind);
     btn.setAttribute('aria-checked', String(on));
     const state = btn.querySelector('small');
-    if (state) state.textContent = (on ? '接收中' : '已停收') + ' · 存 ' + Math.floor(industrialWarehouseStored(b, kind));
+    const rs = byReserved[kind] || 0;
+    if (state) state.textContent = (on ? '接收中' : '已停收') + ' · 存 ' + fmt(industrialWarehouseStored(b, kind)) + (rs > 0 ? ' · 途 ' + fmt(rs) : '');
   }
   const summary = $('warehouseSummary');
   if (summary) {
     const total = industrialWarehouseStoredTotal(b);
     const reserved = industrialWarehouseReservedTotal(b, null);
-    summary.textContent = `容量 ${total} / ${industrialWarehouseCapacity()} · 在途预留 ${reserved} · 剩余 ${Math.max(0, industrialWarehouseCapacity() - total - reserved)}`;
+    const cap = industrialWarehouseCapacity();
+    const room = Math.max(0, cap - total - reserved);
+    const stopped = INDUSTRIAL_WAREHOUSE_KINDS.filter(k => !industrialWarehouseAccepts(b, k)).map(k => INDUSTRIAL_WAREHOUSE_KIND_LABELS[k]);
+    summary.textContent = `容量 ${fmt(total)} / ${fmt(cap)} · 在途预留 ${fmt(reserved)} · 剩余 ${fmt(room)}` +
+      (room <= 1e-9 ? '（已满，暂停接收新批次）' : '') +
+      (stopped.length ? ` · 已停收：${stopped.join('、')}` : '');
   }
 };
 

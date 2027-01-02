@@ -105,7 +105,7 @@ globalThis.__sim = {
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, CLEAR_TREE_WOOD, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
-  industrialWarehouseStats, industrialPickSource, industrialBindDestination, industrialWarehouseTake, industrialSpendCentralFirst, industrialInputSupplyAmount, industrialWarehouseRoom, industrialWarehouseReservedTotal, offerSiteSupply, reserveLot,
+  industrialWarehouseStats, industrialPickSource, industrialBindDestination, industrialWarehouseTake, industrialSpendCentralFirst, industrialInputSupplyAmount, industrialWarehouseRoom, industrialWarehouseReservedTotal, industrialWarehouseReservedByKind, buildingDetails, offerSiteSupply, reserveLot,
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
   fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
   inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('removeHint').textContent};},
