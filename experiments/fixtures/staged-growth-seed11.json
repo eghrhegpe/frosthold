@@ -1,0 +1,622 @@
+{
+  "kind": "staged-growth-candidate",
+  "schema": 1,
+  "policySha256": "f3195e6a46ef8f3d480914aac3c673d438860f01fe75ce356566c2eeb7ed2a37",
+  "engineSha256": "781e02ee1c93204445a117a1a0a1c79fb1a4130d8cd825d29fb1f864d5ddadee",
+  "source": "caaaf75a07972b230d8f81c4cb1b9bc88da781c4",
+  "world": {
+    "seed": 11,
+    "width": 36,
+    "height": 36
+  },
+  "initial": {
+    "t": 0,
+    "pop": 5,
+    "beds": 0,
+    "health": 85,
+    "food": 0,
+    "heat": 0,
+    "wood": 0,
+    "standingSown": 0,
+    "deliveredRawThisYear": 0,
+    "complete": {
+      "hall": 0
+    }
+  },
+  "through": 2,
+  "stages": [
+    {
+      "id": "first-meal",
+      "from": 0,
+      "to": 50,
+      "deadline": 90,
+      "status": "passed",
+      "reason": null,
+      "targetPopulation": 5,
+      "required": [
+        [
+          "gather",
+          1
+        ],
+        [
+          "hall",
+          1
+        ]
+      ],
+      "missing": [],
+      "firstGroupComplete": 35,
+      "gateAtCompletion": {
+        "mode": "natural",
+        "status": {
+          "code": "housing",
+          "gate": "beds",
+          "text": "住房已满：5/5，完工新民居后才能继续增长。"
+        },
+        "request": 1,
+        "firstGate": "housing",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 5,
+          "spare": 0,
+          "passes": false
+        },
+        "health": {
+          "current": 45.5927,
+          "minimum": 50,
+          "passes": false
+        },
+        "timerStock": {
+          "current": 2.6889,
+          "minimum": 20,
+          "shortfall": 17.3111,
+          "passes": false
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": -7.3111,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 19.3111,
+          "passes": false
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 55.3111,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "conditionalIncome",
+          "horizonSeconds": 35,
+          "estimatedNaturalDelivery": 4,
+          "conditionalEndBalance": 3.58,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      },
+      "entry": {
+        "t": 0,
+        "pop": 5,
+        "beds": 0,
+        "health": 85,
+        "food": 0,
+        "heat": 0,
+        "wood": 0,
+        "standingSown": 0,
+        "deliveredRawThisYear": 0,
+        "complete": {
+          "hall": 0
+        }
+      },
+      "end": {
+        "t": 50,
+        "pop": 5,
+        "beds": 5,
+        "health": 50.6,
+        "food": 3.36,
+        "heat": 0,
+        "wood": 0,
+        "standingSown": 0,
+        "deliveredRawThisYear": 0,
+        "complete": {
+          "hall": 1,
+          "gather": 1
+        }
+      },
+      "foodDelivered": 6,
+      "edibleStockNet": 3.36,
+      "gateSampleSeconds": {
+        "housing": 50
+      },
+      "gateSampleSecondsAfterGroupComplete": {
+        "housing": 15
+      },
+      "firstHousingOnlySample": null,
+      "growth": {
+        "mode": "natural",
+        "status": {
+          "code": "housing",
+          "gate": "beds",
+          "text": "住房已满：5/5，完工新民居后才能继续增长。"
+        },
+        "request": 1,
+        "firstGate": "housing",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 5,
+          "spare": 0,
+          "passes": false
+        },
+        "health": {
+          "current": 50.5545,
+          "minimum": 50,
+          "passes": true
+        },
+        "timerStock": {
+          "current": 3.3556,
+          "minimum": 20,
+          "shortfall": 16.6444,
+          "passes": false
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": -6.6444,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 18.6444,
+          "passes": false
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 54.6444,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "conditionalIncome",
+          "horizonSeconds": 40,
+          "estimatedNaturalDelivery": 4.8,
+          "conditionalEndBalance": 4.6,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      }
+    },
+    {
+      "id": "first-new-resident",
+      "from": 50,
+      "to": 360,
+      "deadline": 360,
+      "status": "blocked",
+      "reason": "population-not-reached",
+      "targetPopulation": 6,
+      "required": [
+        [
+          "plot",
+          2
+        ],
+        [
+          "house",
+          1
+        ]
+      ],
+      "missing": [],
+      "firstGroupComplete": 255,
+      "gateAtCompletion": {
+        "mode": "natural",
+        "status": {
+          "code": "food",
+          "gate": "currentStock",
+          "text": "存粮不足：当前 9，自然增长至少需要 20 食物。"
+        },
+        "request": 1,
+        "firstGate": "food",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 8,
+          "spare": 3,
+          "passes": true
+        },
+        "health": {
+          "current": 69.152,
+          "minimum": 50,
+          "passes": true
+        },
+        "timerStock": {
+          "current": 9.1333,
+          "minimum": 20,
+          "shortfall": 10.8667,
+          "passes": false
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": -0.8667,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 12.8667,
+          "passes": false
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 48.8667,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "conditionalIncome",
+          "horizonSeconds": 15,
+          "estimatedNaturalDelivery": 2.25,
+          "conditionalEndBalance": 10.05,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      },
+      "entry": {
+        "t": 50,
+        "pop": 5,
+        "beds": 5,
+        "health": 50.6,
+        "food": 3.36,
+        "heat": 0,
+        "wood": 0,
+        "standingSown": 0,
+        "deliveredRawThisYear": 0,
+        "complete": {
+          "hall": 1,
+          "gather": 1
+        }
+      },
+      "end": {
+        "t": 360,
+        "pop": 5,
+        "beds": 8,
+        "health": 70,
+        "food": 6.8,
+        "heat": 0,
+        "wood": 1,
+        "standingSown": 0,
+        "deliveredRawThisYear": 0,
+        "complete": {
+          "hall": 1,
+          "gather": 1,
+          "plot": 2,
+          "house": 1
+        }
+      },
+      "foodDelivered": 51,
+      "edibleStockNet": 3.44,
+      "gateSampleSeconds": {
+        "housing": 205,
+        "food": 105
+      },
+      "gateSampleSecondsAfterGroupComplete": {
+        "food": 105
+      },
+      "firstHousingOnlySample": null,
+      "growth": {
+        "mode": "natural",
+        "status": {
+          "code": "food",
+          "gate": "currentStock",
+          "text": "存粮不足：当前 6，自然增长至少需要 20 食物。"
+        },
+        "request": 1,
+        "firstGate": "food",
+        "timerEligible": false,
+        "admissionPossibleNow": false,
+        "guaranteedGrowth": false,
+        "housing": {
+          "population": 5,
+          "capacity": 8,
+          "spare": 3,
+          "passes": true
+        },
+        "health": {
+          "current": 69.9923,
+          "minimum": 50,
+          "passes": true
+        },
+        "timerStock": {
+          "current": 6.8,
+          "minimum": 20,
+          "shortfall": 13.2,
+          "passes": false
+        },
+        "settlement": {
+          "cost": 10,
+          "afterPayment": -3.2,
+          "minimumAfterPayment": 12,
+          "minimumBeforePayment": 22,
+          "shortfall": 15.2,
+          "passes": false
+        },
+        "forecast": {
+          "populationAfter": 6,
+          "horizonSeconds": 360,
+          "consumption": 48,
+          "expectedHarvest": 0,
+          "criticalInSeconds": 360,
+          "minimumStock": 0,
+          "requiredBeforePaymentExclusive": 58,
+          "reserveEpsilon": 0.000001,
+          "shortfallToBoundary": 51.2,
+          "passes": false,
+          "counts": "stockAndDatedSownHarvest",
+          "countsNaturalTrend": false
+        },
+        "currentSettlementTrend": {
+          "population": 5,
+          "status": "conditionalIncome",
+          "horizonSeconds": 60,
+          "estimatedNaturalDelivery": 8,
+          "conditionalEndBalance": 9.47,
+          "changesAdmission": false,
+          "extrapolateBeyondWindow": false
+        },
+        "note": "各栏为当前条件独立报价；首个阻塞按实际计时顺序。预测门槛须严格高于所列边界及微量余量；近期采渔趋势不计入接纳。"
+      }
+    }
+  ],
+  "seasonEnds": [
+    {
+      "t": 90,
+      "pop": 5,
+      "beds": 5,
+      "health": 54.4,
+      "food": 7.8,
+      "heat": 0,
+      "wood": 0,
+      "standingSown": 0,
+      "deliveredRawThisYear": 0,
+      "complete": {
+        "hall": 1,
+        "gather": 1
+      }
+    },
+    {
+      "t": 180,
+      "pop": 5,
+      "beds": 5,
+      "health": 55,
+      "food": 14.8,
+      "heat": 0,
+      "wood": 4,
+      "standingSown": 0,
+      "deliveredRawThisYear": 0,
+      "complete": {
+        "hall": 1,
+        "gather": 1,
+        "plot": 2
+      }
+    },
+    {
+      "t": 270,
+      "pop": 5,
+      "beds": 8,
+      "health": 69.4,
+      "food": 11.8,
+      "heat": 0,
+      "wood": 1,
+      "standingSown": 0,
+      "deliveredRawThisYear": 0,
+      "complete": {
+        "hall": 1,
+        "gather": 1,
+        "plot": 2,
+        "house": 1
+      }
+    },
+    {
+      "t": 360,
+      "pop": 5,
+      "beds": 8,
+      "health": 70,
+      "food": 6.8,
+      "heat": 0,
+      "wood": 1,
+      "standingSown": 0,
+      "deliveredRawThisYear": 0,
+      "complete": {
+        "hall": 1,
+        "gather": 1,
+        "plot": 2,
+        "house": 1
+      }
+    }
+  ],
+  "firstOrder": {
+    "gather": 0,
+    "plot": 95,
+    "house": 220
+  },
+  "firstBuilt": {
+    "gather": 5,
+    "hall": 35,
+    "plot": 125,
+    "house": 255
+  },
+  "firstSownSample": {},
+  "actions": [
+    {
+      "t": 0,
+      "a": {
+        "type": "build",
+        "building": "gather",
+        "x": 2,
+        "z": 3,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 50,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 13,
+            "z": 13
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 80,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 12
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 95,
+      "a": {
+        "type": "build",
+        "building": "plot",
+        "x": 1,
+        "z": 2,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 125,
+      "a": {
+        "type": "build",
+        "building": "plot",
+        "x": 1,
+        "z": 3,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 130,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 23,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 160,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 11,
+            "z": 17
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 195,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 24,
+            "z": 17
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 220,
+      "a": {
+        "type": "build",
+        "building": "house",
+        "x": 3,
+        "z": 1,
+        "rot": 0
+      },
+      "ok": true
+    }
+  ],
+  "completedYears": [
+    {
+      "minPop": 5,
+      "dry": 20.25,
+      "cold": 90,
+      "lost": 0,
+      "raw": 0,
+      "hand": 0,
+      "water": 0,
+      "forest": 57,
+      "bread": 0,
+      "tools": 0,
+      "paid": 0,
+      "grinding": 31,
+      "hauling": 0,
+      "minFood": 0,
+      "minFuel": 0,
+      "year": 1,
+      "pop": 5,
+      "food": 6.8,
+      "grain": 0,
+      "outside": 1,
+      "fuel": 0,
+      "wood": 1
+    }
+  ],
+  "stop": "first-missed-stage",
+  "challenge": null
+}

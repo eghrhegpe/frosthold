@@ -184,9 +184,10 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  if(defenseNeed&&!(springBuildable&&foodConcern))add({type:'watch',id:'watch-defense',title:'建木质哨塔',reason:`狼袭破门 ${defense.breaches} 次、累计损失 ${Math.round(defense.loss*10)/10} 粮；哨塔不占生产岗位，能保护已有存粮，避免继续被抢。`});
  // 6) 食物：按“预测空床/下一人”备粮，春季新地必须留足施工+播种时间；已有可播空畦时先播种。
  let springMore=false;
- const targetPlots=buildSeqTargetPlots(pop,cap);
+ // 耕地目标与教程「补足耕地（至少 N 格）」同源：在挑战备粮目标之外，不得低于 lessonAcreage 推导的最低格数。
+ const targetPlots=Math.max(buildSeqTargetPlots(pop,cap),typeof lessonAcreage==='function'?lessonAcreage(pop).minimum:0);
  if(springBuildable&&foodConcern&&spring.readyPlots>=1&&spring.sowable===0&&spring.pendingPlots===0&&spring.readyPlots<targetPlots){
-  add({type:'plot',id:'spring-plot-more',title:'补耕地',reason:`当前食物展望不安全：春季剩 ${Math.ceil(spring.left)} 秒，赶在窗内补播的耕地今年就能收 +8；错过要等明年春季。`});
+  add({type:'plot',id:'spring-plot-more',title:'补耕地',reason:`当前食物展望不安全：春季内补播的耕地今年就能收+8；错过要等明年春季。`});
   springMore=true;
  }
  if(foodConcern&&!springMore&&spring.pendingPlots===0&&!springWaiting&&(!spring.spring||springBuildable)&&spring.readyPlots<targetPlots){
@@ -326,9 +327,11 @@ function buildSeqHudHtml(adv,warns=null){
  const phaseText=phaseNow?`${phaseNow==='prepare'?'筹备':phaseNow==='wait'?'等待':'建造'}：${phaseNow==='prepare'?'目标材料未齐，先筹备再建（不中途改买低优先级建筑）':phaseNow==='wait'?'等待当前施工/播种/交付完成':'材料已足，可立即建造'}`:'';
  const label=adv?(adv.type?buildingDefs[adv.type].label:adv.title):'';
  const warnHtml=(warns??buildSeqWarn()).map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
+ const hintHtml=hint?`<div class="taskHudHint" data-build-hint="1">${adv.hint}</div>`:'';
  return `<div class="taskHudCard">`+
   `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
-  `<div class="taskHudRow"${phase}><span>${adv?`建议：${label}${row?` · ${buildCostText(adv.type)}`:''}${phaseText?`<br>${phaseText}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}${prereq}${hint}</span>`+
+  hintHtml+
+  `<div class="taskHudRow"${phase}><span>${adv?`建议：${label}${row?` · ${buildCostText(adv.type)}`:''}${phaseText?`<br>${phaseText}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}${prereq}</span>`+
   (adv&&adv.type?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>${prereqBtn}`:'')+
   `</div>${warnHtml}</div>`;
 }

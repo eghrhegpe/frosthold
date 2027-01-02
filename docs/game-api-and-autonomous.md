@@ -116,7 +116,9 @@ node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 
 已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；Phase C 已补上内存分支快照 `GameSnapshot`（见 `docs/phase-c-snapshot.md`，`tests/snapshot.mjs`），恢复基于模拟状态契约 + runtime 精确回填，不再需要每个分支从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
 
-## 5→11 人自主经营实验（`experiments/autonomous-5-11.mjs`）
+## 5→11 人自主经营历史实验（`experiments/autonomous-5-11.mjs`）
+
+> 保留原测试口径与历史策略；这里的预存粮、时间与住房门槛不用于当前零库存新局。当前入口见 [阶段验收](staged-growth-checkpoints.md)：`npm run experiment:growth`。
 
 固定真实世界种子 `11 / 23 / 37`，从五人开局运行 5 年（1800 秒），只通过 `GameAPI.observe / legalActions / execute / advance` 行动，不设预设建造顺序。每 15 秒做一次“观察→决策”；等待或拒绝扩建时记录原因。
 
