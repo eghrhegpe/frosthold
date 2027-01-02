@@ -18,10 +18,6 @@ export function warehouseSourcePatch(src) {
  let out = src;
  const rewrites = [
   [
-   "v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD);",
-   "v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD,v.woodSourceStore);"
-  ],
-  [
    "case 'toSupply':ap=stockpileApproach(v);break;",
    "case 'toSupply':ap=(typeof __whSiteSupplyApproach==='function'?__whSiteSupplyApproach(v):stockpileApproach(v));break;"
   ]

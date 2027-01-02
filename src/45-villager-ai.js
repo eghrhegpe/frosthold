@@ -684,7 +684,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);delete v.woodSourceStore;if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -774,7 +774,7 @@ function publishTasks(board){
  Object.assign(board,{sites,production,fields,grain,mills,supply,heating,lots:groundLots});
 }
 function offerSiteSupply(v,sites,index){
- if(resources.wood<=0)return false;
+ if(!(industrialStockTotal('wood')>0))return false;
  let site,distance=Infinity;
  for(const b of sites){
   if(site&&(b.priority||1)<(site.priority||1))break;
@@ -783,9 +783,12 @@ function offerSiteSupply(v,sites,index){
   if(d<distance){distance=d;site=b}
  }
  if(!site)return false;
- const sp=stockpileApproach(v);
- if(!sp){v.retryAt=gameTime+3;v.lastBlockReason='堆场周围没有可通行位置';return false}
- if(!sendVillager(v,sp.x,sp.z,'toSupply',site,sp.path))return false;
+ const want=Math.min(WOOD_LOAD,remainingWood(site));
+ const avail=Math.max(0,industrialStockTotal('wood')-reservedWood(site)-woodPolicy.playerReserve());
+ const pick=industrialPickSource(v,site,'wood',want,{maxAmount:avail});
+ if(!pick){v.retryAt=gameTime+3;v.lastBlockReason='没有可达的木材来源';return false}
+ if(!sendVillager(v,pick.apV.x,pick.apV.z,'toSupply',site,pick.apV.path))return false;
+ v.woodSourceStore=pick.store??null;
  (site.deliveryWorkers??=[]).push(v);
  return true;
 }
@@ -998,8 +1001,8 @@ function stepVillagersImpl(dt){
     else if(v.state==='toSupply'){
      const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';invalidateDispatchRoleCounts();continue}
      if(!getSiteWorkState(job).canDeliver){releaseVillager(v);continue}
-     v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD);
-     if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.retryAt=gameTime+1;continue}
+     v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD,v.woodSourceStore);
+     if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';delete v.woodSourceStore;invalidateDispatchRoleCounts();v.retryAt=gameTime+1;continue}
      v.cargo.visible=true;v.cargo.children[0].visible=true;v.cargo.children[1].visible=false;v.cargo.children[2].visible=false;
      const ap=siteApproach(job,v);
      if(!ap||!sendVillager(v,ap.x,ap.z,'toSite',job,ap.path)){
@@ -1009,7 +1012,7 @@ function stepVillagersImpl(dt){
     }
     else if(v.state==='toSite'){
      if(v.job&&!v.job.removed){v.job.materialsInTransit=Math.max(0,(v.job.materialsInTransit||0)-(v.carryAmount||0));v.job.materialsDelivered=Math.min(v.job.materialsRequired,(v.job.materialsDelivered||0)+(v.carryAmount||0));v.job.deliveryWorkers=(v.job.deliveryWorkers||[]).filter(w=>w!==v);syncSiteStage(v.job)}
-     v.carry=null;v.carryAmount=0;v.cargo.visible=false;v.job=null;v.state='idle';invalidateDispatchRoleCounts();
+     v.carry=null;v.carryAmount=0;v.cargo.visible=false;v.job=null;delete v.woodSourceStore;v.state='idle';invalidateDispatchRoleCounts();
     }
     else if(v.state==='toRock'){
      if(v.job?.trees||v.job?.t?.type==='rock'){v.state='workingRock';v.job.worker=v;v.wait=0;message(v.job.trees?'居民开始伐木。':'居民抵达岩石，开始开凿。')}

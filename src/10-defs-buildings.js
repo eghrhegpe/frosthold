@@ -6,6 +6,7 @@ const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:5,stone:4},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:5},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{wood:1},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:7},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
  stoneHouse:{label:'石基住宅',cost:{wood:7,stone:8},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{wood:9},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:4},w:2,d:2,desc:'可采伐成树，也能补种树桩、经营林地',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:4},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:3},w:2,d:2,desc:'在森林旁采集食物，半径内共享季节再生额度，每批最多1粮',jobs:2},watch:{label:'哨塔',cost:{wood:9,stone:5},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:8,stone:5},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:7,stone:3},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:9,stone:8},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
+buildingDefs.warehouse={label:'工业堆场',cost:{wood:8,stone:5},w:3,d:3,storage:{capacity:60,accepts:['wood','stone','ore']},desc:'3×3 区域仓储，容量 60；储存木材、石材、矿石，三种物资可分别开关接收。关闭接收不影响已有库存的取用；无需岗位。',jobs:0};
 // 当前世界只有 V2 实体材料价格：建筑定义中的 cost 即权威价格，不再有旧定义+启动覆盖。
 // The first frontier shelter is one legal player order, not an initial
 // asset. It still needs a worker and uses normal shared forest food capacity.
@@ -305,7 +306,7 @@ function buildingShortage(cost){
  const needs=[];
  const wood=(cost.wood||0)-woodPolicy.available();
  if(wood>0)needs.push('可用木材还差 '+Math.ceil(wood));
- if(cost.stone>resources.stone)needs.push('石料还差 '+Math.ceil(cost.stone-resources.stone));
+ if(cost.stone>industrialStockTotal('stone'))needs.push('石料还差 '+Math.ceil(cost.stone-industrialStockTotal('stone')));
  if(cost.food>resources.food)needs.push('口粮还差 '+Math.ceil(cost.food-resources.food));
  return needs.join('，');
 }
@@ -327,11 +328,11 @@ function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
  const featureBlock=buildingFeatureBlockReason(buildType);
  if(featureBlock){message(featureBlock+'；可在控制台执行 p2.peopleEnable() 开启。');return false}
-const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}
+const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){const stoneCost=Math.max(0,Number(cost.stone)||0);if(stoneCost>0)industrialSpendCentralFirst('stone',stoneCost);p2.food.consume(cost.food||0)}
  const cells=footprintCells(buildType,x,z,rot);
  const reserved=new Set(excavations.map(q=>q.t));
  const unassigned=cells.filter(t=>!reserved.has(t));
- const cellIds=new Set(unassigned.map(t=>t.z*GRID_W+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=unassigned.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*GRID_W+t.x,t,progress:0,expectedRemaining:surfaceRockRemaining(t)}))];const requiredWood=def.cost.wood||0;let b={id:nextBuildingId(buildings),type:buildType,x,z,rot,progress:0,inputs:{},...(buildType==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,...(initialCamp?{frontierCamp:true}:{}),stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
+ const cellIds=new Set(unassigned.map(t=>t.z*GRID_W+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=unassigned.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*GRID_W+t.x,t,progress:0,expectedRemaining:surfaceRockRemaining(t)}))];const requiredWood=def.cost.wood||0;let b={id:nextBuildingId(buildings),type:buildType,x,z,rot,progress:0,inputs:{},...(buildType==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,...(initialCamp?{frontierCamp:true}:{}),stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);if(buildType==='warehouse')industrialWarehouseNormalize(b);
  cells.forEach(t=>t.build=b);invalidateWalkConnectivity('placeBuilding');syncSiteStage(b);if(initialCamp)resources.frontierCampUsed=true;if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);

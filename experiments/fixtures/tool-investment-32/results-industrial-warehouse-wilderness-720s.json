@@ -1,0 +1,3564 @@
+{
+  "schema": "frosthold-industrial-warehouse-wilderness-v1",
+  "savePath": "/home/user/frontier-tool-model/experiments/fixtures/wilderness/f3-mid719-32.json",
+  "seconds": 720,
+  "outer": {
+    "x": -11,
+    "z": -8,
+    "rot": 0
+  },
+  "arms": [
+    {
+      "arm": "B",
+      "withWarehouse": false,
+      "seconds": 720,
+      "wallMs": 163746,
+      "outer": {
+        "site": {
+          "x": -11,
+          "z": -8,
+          "rot": 0
+        },
+        "id": 64,
+        "outerDoneT": 9300.000000004913,
+        "warehouse": {
+          "built": false
+        },
+        "roadGrid": [],
+        "roadCells": [],
+        "roadPaid": 0,
+        "roadCost": null
+      },
+      "initial": {
+        "time": 9150,
+        "pop": 32,
+        "cap": 32,
+        "food": 245.3,
+        "wood": 658,
+        "stone": 6,
+        "tools": 13,
+        "plots": 44,
+        "nearGather": [
+          {
+            "id": 2,
+            "x": -7,
+            "z": 7,
+            "forestCells": 43,
+            "matureTrees": 96,
+            "seasonCapacity": 40,
+            "seasonUsed": 12,
+            "seasonRemaining": 28
+          },
+          {
+            "id": 29,
+            "x": 10,
+            "z": 11,
+            "forestCells": 46,
+            "matureTrees": 127,
+            "seasonCapacity": 44.5,
+            "seasonUsed": 11,
+            "seasonRemaining": 33.5
+          }
+        ],
+        "totalMature": 1418,
+        "stumps": 1,
+        "saplings": 56,
+        "physicalWood": 661
+      },
+      "end": {
+        "time": 9870,
+        "pop": 32,
+        "cap": 32,
+        "food": 260.41,
+        "wood": 769,
+        "stone": 9,
+        "tools": 16,
+        "health": 70,
+        "plots": 44,
+        "nearGather": [
+          {
+            "id": 2,
+            "x": -7,
+            "z": 7,
+            "forestCells": 41,
+            "matureTrees": 94,
+            "seasonCapacity": 38,
+            "seasonUsed": 13,
+            "seasonRemaining": 25
+          },
+          {
+            "id": 29,
+            "x": 10,
+            "z": 11,
+            "forestCells": 46,
+            "matureTrees": 127,
+            "seasonCapacity": 44.5,
+            "seasonUsed": 10,
+            "seasonRemaining": 34.5
+          }
+        ],
+        "totalMature": 1362,
+        "stumps": 1,
+        "saplings": 103,
+        "physicalWood": 769,
+        "centralWood": 769,
+        "warehouseWood": 0,
+        "warehouseStored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "deliveries": {
+          "food": 5618.080888888878,
+          "flour": 0,
+          "wood": 1113,
+          "stone": 19,
+          "firewood": 648,
+          "ore": 230,
+          "tools": 114,
+          "leather": 0,
+          "clothes": 0
+        },
+        "totalWoodWithWarehouse": 769,
+        "warehouseCfg": null,
+        "warehouseStores": null
+      },
+      "warehouse": {
+        "built": false
+      },
+      "deltas": {
+        "physicalWoodWithWarehouse": 108,
+        "physicalWood": 108,
+        "centralWood": 108,
+        "deliveredWood": 138,
+        "nearGatherCapacity": [
+          {
+            "id": 2,
+            "before": 40,
+            "after": 38,
+            "lost": 2
+          },
+          {
+            "id": 29,
+            "before": 44.5,
+            "after": 44.5,
+            "lost": 0
+          }
+        ],
+        "mature": -56,
+        "stumps": 0,
+        "saplings": 47
+      },
+      "probe": {
+        "deliveredWood": 0,
+        "clearingWoodDelivered": 0,
+        "deliveredByHut": {
+          "5": {
+            "qty": 22,
+            "lots": 22,
+            "firstT": 9183.550000006608,
+            "lastT": 9869.19999999663
+          },
+          "30": {
+            "qty": 63,
+            "lots": 63,
+            "firstT": 9176.300000006713,
+            "lastT": 9869.14999999663
+          },
+          "64": {
+            "qty": 44,
+            "lots": 44,
+            "firstT": 9336.050000004388,
+            "lastT": 9863.04999999672
+          }
+        },
+        "cutsByHut": {
+          "5": {
+            "count": 23,
+            "tLast": 219267.1000000349
+          },
+          "30": {
+            "count": 62,
+            "tLast": 589848.0000001118
+          },
+          "64": {
+            "count": 45,
+            "tLast": 431452.6000000326
+          }
+        },
+        "plantsByHut": {},
+        "transport": {
+          "5": {
+            "sec": 320.4000000000386,
+            "loaded": 182.3000000000072,
+            "empty": 138.09999999999715,
+            "dist": 362.745000000003,
+            "loadedDist": 197.16750000000937,
+            "emptyDist": 165.57749999999416,
+            "onRoadSec": 0
+          },
+          "30": {
+            "sec": 1390.3499999992832,
+            "loaded": 924.2999999997071,
+            "empty": 466.0500000000717,
+            "dist": 1569.754999999627,
+            "loadedDist": 1003.8350000000731,
+            "emptyDist": 565.9199999999673,
+            "onRoadSec": 0
+          },
+          "64": {
+            "sec": 1221.5999999994367,
+            "loaded": 734.3999999998798,
+            "empty": 487.2000000000765,
+            "dist": 1397.3599999999135,
+            "loadedDist": 797.3525000000567,
+            "emptyDist": 600.0074999999649,
+            "onRoadSec": 0
+          },
+          "clearingWood": {
+            "sec": 341.2000000000433,
+            "loaded": 177.25000000000605,
+            "empty": 163.95000000000303,
+            "dist": 398.9650000000066,
+            "loadedDist": 192.28000000000893,
+            "emptyDist": 206.68499999999142,
+            "onRoadSec": 0
+          }
+        },
+        "road": {},
+        "clear": {
+          "sec": 75.99999999999783
+        },
+        "construction": {
+          "sec": 52.59999999999915
+        },
+        "lumberJob": {
+          "all": 2909.9500000018206
+        },
+        "workerStates": {
+          "toBuild": 24.000000000000206,
+          "toPickup": 1255.299999999406,
+          "toWork": 1177.9999999994764,
+          "working": 1585.7999999991055,
+          "return": 2018.2499999987122,
+          "clearingSite": 75.99999999999783,
+          "toSite": 17.550000000000114,
+          "building": 28.60000000000027
+        },
+        "lotsProduced": 131,
+        "lots": [
+          {
+            "hut": 64,
+            "t": 9721.299999998782,
+            "qty": 1,
+            "id": 5046
+          },
+          {
+            "hut": 64,
+            "t": 9722.299999998768,
+            "qty": 1,
+            "id": 5047
+          },
+          {
+            "hut": 30,
+            "t": 9723.249999998754,
+            "qty": 1,
+            "id": 5048
+          },
+          {
+            "hut": 5,
+            "t": 9730.699999998646,
+            "qty": 1,
+            "id": 5052
+          },
+          {
+            "hut": 5,
+            "t": 9754.249999998303,
+            "qty": 1,
+            "id": 5061
+          },
+          {
+            "hut": 30,
+            "t": 9754.349999998301,
+            "qty": 1,
+            "id": 5062
+          },
+          {
+            "hut": 30,
+            "t": 9761.399999998199,
+            "qty": 1,
+            "id": 5067
+          },
+          {
+            "hut": 64,
+            "t": 9765.49999999814,
+            "qty": 1,
+            "id": 5070
+          },
+          {
+            "hut": 30,
+            "t": 9766.949999998118,
+            "qty": 1,
+            "id": 5071
+          },
+          {
+            "hut": 64,
+            "t": 9769.849999998076,
+            "qty": 1,
+            "id": 5073
+          },
+          {
+            "hut": 64,
+            "t": 9778.099999997956,
+            "qty": 1,
+            "id": 5080
+          },
+          {
+            "hut": 5,
+            "t": 9780.949999997914,
+            "qty": 1,
+            "id": 5081
+          },
+          {
+            "hut": 30,
+            "t": 9785.599999997847,
+            "qty": 1,
+            "id": 5085
+          },
+          {
+            "hut": 30,
+            "t": 9794.24999999772,
+            "qty": 1,
+            "id": 5089
+          },
+          {
+            "hut": 64,
+            "t": 9797.69999999767,
+            "qty": 1,
+            "id": 5092
+          },
+          {
+            "hut": 5,
+            "t": 9804.199999997576,
+            "qty": 1,
+            "id": 5094
+          },
+          {
+            "hut": 64,
+            "t": 9806.249999997546,
+            "qty": 1,
+            "id": 5097
+          },
+          {
+            "hut": 30,
+            "t": 9810.04999999749,
+            "qty": 1,
+            "id": 5099
+          },
+          {
+            "hut": 64,
+            "t": 9810.599999997483,
+            "qty": 1,
+            "id": 5101
+          },
+          {
+            "hut": 64,
+            "t": 9819.349999997356,
+            "qty": 1,
+            "id": 5107
+          },
+          {
+            "hut": 30,
+            "t": 9822.349999997312,
+            "qty": 1,
+            "id": 5112
+          },
+          {
+            "hut": 30,
+            "t": 9827.549999997236,
+            "qty": 1,
+            "id": 5114
+          },
+          {
+            "hut": 5,
+            "t": 9829.499999997208,
+            "qty": 1,
+            "id": 5116
+          },
+          {
+            "hut": 64,
+            "t": 9834.999999997128,
+            "qty": 1,
+            "id": 5120
+          },
+          {
+            "hut": 30,
+            "t": 9835.199999997125,
+            "qty": 1,
+            "id": 5121
+          },
+          {
+            "hut": 30,
+            "t": 9839.849999997057,
+            "qty": 1,
+            "id": 5125
+          },
+          {
+            "hut": 64,
+            "t": 9843.349999997006,
+            "qty": 1,
+            "id": 5128
+          },
+          {
+            "hut": 64,
+            "t": 9847.299999996949,
+            "qty": 1,
+            "id": 5130
+          },
+          {
+            "hut": 30,
+            "t": 9852.999999996866,
+            "qty": 1,
+            "id": 5131
+          },
+          {
+            "hut": 5,
+            "t": 9858.94999999678,
+            "qty": 1,
+            "id": 5134
+          }
+        ],
+        "odd": {},
+        "deliveredIds": {
+          "5": [
+            {
+              "id": 4584,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4603,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4643,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4690,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4718,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4735,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4762,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4780,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4808,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4838,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4858,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4890,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4932,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4973,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4999,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5012,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5036,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5052,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5061,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5081,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5094,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5134,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ],
+          "30": [
+            {
+              "id": 4567,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4585,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4589,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4592,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4586,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4625,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4629,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4674,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4688,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4699,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4696,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4705,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4717,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4725,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4720,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4740,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4734,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4756,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4751,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4758,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4786,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4773,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4776,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4792,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4804,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4812,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4819,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4822,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4837,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4828,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4841,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4853,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4856,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4862,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4871,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4884,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4878,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4926,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4914,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4972,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4963,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4982,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4976,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5002,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4986,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5003,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5016,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5011,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5029,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5033,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5040,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5048,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5067,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5062,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5071,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5085,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5089,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5114,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5099,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5125,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5112,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5121,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5131,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ],
+          "64": [
+            {
+              "id": 4714,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4722,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4727,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4728,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4746,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4761,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4775,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4790,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4791,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4811,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4814,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4820,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4829,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4840,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4852,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4832,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4846,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4860,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4869,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4877,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4880,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4934,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4936,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4970,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4975,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4987,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4992,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4996,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5009,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5017,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5018,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5026,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5047,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5038,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5046,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5073,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5080,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5070,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5092,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5097,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5107,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5101,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5128,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5130,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ]
+        }
+      },
+      "labor": {
+        "roles": {
+          "construction:lumber": {
+            "work": 104.6,
+            "walk": 24.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:plot": {
+            "work": 0,
+            "walk": 0,
+            "haul": 1696.6,
+            "wait": 1.5,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:mine": {
+            "work": 0,
+            "walk": 0,
+            "haul": 805.1,
+            "wait": 10.9,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:lumber": {
+            "work": 0,
+            "walk": 0,
+            "haul": 2902.3,
+            "wait": 34.6,
+            "idle": 0,
+            "other": 0
+          },
+          "lumber": {
+            "work": 1579.3,
+            "walk": 1191.2,
+            "haul": 0,
+            "wait": 6.5,
+            "idle": 0,
+            "other": 0
+          },
+          "no-task": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 2079.7,
+            "other": 36
+          },
+          "transport:gather": {
+            "work": 0,
+            "walk": 0,
+            "haul": 5337.3,
+            "wait": 41.6,
+            "idle": 0,
+            "other": 0
+          },
+          "farm": {
+            "work": 2198.2,
+            "walk": 488.9,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "gather": {
+            "work": 1297,
+            "walk": 1336.7,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 128.5,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "blacksmith": {
+            "work": 93.1,
+            "walk": 31.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:clearing": {
+            "work": 0,
+            "walk": 0,
+            "haul": 419.4,
+            "wait": 0.1,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 67.3,
+            "wait": 6.2,
+            "idle": 0,
+            "other": 0
+          },
+          "mine": {
+            "work": 170.6,
+            "walk": 268.8,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:house": {
+            "work": 0,
+            "walk": 0,
+            "haul": 366.3,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:hall": {
+            "work": 0,
+            "walk": 0,
+            "haul": 15.6,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "construction-supply:lumber": {
+            "work": 0,
+            "walk": 0,
+            "haul": 17.6,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 83.7,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "woodcutter": {
+            "work": 100.2,
+            "walk": 30.2,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 64,
+            "wait": 5.2,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "sectors": {
+          "建设与服务": {
+            "work": 104.6,
+            "walk": 24.1,
+            "haul": 17.6,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "物流搬运": {
+            "work": 0,
+            "walk": 0,
+            "haul": 11886.2,
+            "wait": 100.1,
+            "idle": 0,
+            "other": 0
+          },
+          "林业": {
+            "work": 1679.5,
+            "walk": 1221.4,
+            "haul": 0,
+            "wait": 6.5,
+            "idle": 0,
+            "other": 0
+          },
+          "空闲": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 2079.7,
+            "other": 36
+          },
+          "农业": {
+            "work": 2198.2,
+            "walk": 488.9,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "采集": {
+            "work": 1297,
+            "walk": 1336.7,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "矿冶工具": {
+            "work": 263.7,
+            "walk": 300,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "closure": 23040
+      },
+      "actions": [
+        {
+          "t": 9150,
+          "phase": "outer-hut",
+          "action": {
+            "type": "build",
+            "building": "lumber",
+            "x": -11,
+            "z": -8,
+            "rot": 0
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 64,
+            "building": "lumber",
+            "x": -11,
+            "z": -8,
+            "rot": 0
+          }
+        },
+        {
+          "t": 9150,
+          "phase": "outer-hut",
+          "action": {
+            "type": "setPriority",
+            "buildingId": 64,
+            "priority": 2
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 64,
+            "priority": 2
+          }
+        },
+        {
+          "t": 9300,
+          "phase": "outer-hut-ready",
+          "action": {
+            "type": "setPriority",
+            "buildingId": 64,
+            "priority": 2
+          },
+          "ok": true,
+          "result": null
+        }
+      ],
+      "notes": [],
+      "events": []
+    },
+    {
+      "arm": "W",
+      "withWarehouse": true,
+      "seconds": 720,
+      "wallMs": 160403,
+      "outer": {
+        "site": {
+          "x": -11,
+          "z": -8,
+          "rot": 0
+        },
+        "id": 64,
+        "outerDoneT": 9315.000000004695,
+        "warehouse": {
+          "built": true,
+          "id": 65,
+          "site": {
+            "x": -9,
+            "z": -10,
+            "rot": 0,
+            "d": 2.83,
+            "corridorClearance": 2.8
+          },
+          "placedAt": 9150,
+          "completedAt": 9335,
+          "acceptTogglesDone": true,
+          "toggles": [
+            {
+              "kind": "stone",
+              "enabled": false,
+              "t": 9335
+            },
+            {
+              "kind": "ore",
+              "enabled": false,
+              "t": 9335
+            }
+          ],
+          "accept": {
+            "wood": true,
+            "stone": false,
+            "ore": false
+          },
+          "capacity": 60,
+          "stored": {
+            "wood": 60,
+            "stone": 0,
+            "ore": 0
+          },
+          "reserved": 0,
+          "room": 0,
+          "flow": {
+            "add": {
+              "wood": 60,
+              "stone": 0,
+              "ore": 1
+            },
+            "take": {
+              "wood": 0,
+              "stone": 0,
+              "ore": 1
+            },
+            "binds": 0,
+            "addEvents": [
+              {
+                "t": 9361.750000004015,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9362.600000004002,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9363.45000000399,
+                "kind": "ore",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9372.150000003863,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9375.050000003821,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9377.20000000379,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9385.550000003668,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9386.10000000366,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9393.70000000355,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9396.250000003512,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9431.500000003,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9434.450000002957,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9435.150000002946,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9436.650000002925,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9451.050000002715,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9452.350000002696,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9454.300000002668,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9461.70000000256,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9462.000000002556,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9466.800000002486,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9468.100000002467,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9471.050000002424,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9484.800000002224,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9490.450000002142,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9491.800000002122,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9493.750000002094,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9498.400000002026,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9506.40000000191,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9507.80000000189,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9509.10000000187,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9514.750000001788,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9514.850000001787,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9516.350000001765,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9522.400000001677,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9522.650000001673,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9531.300000001547,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9536.950000001465,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9539.750000001424,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9540.10000000142,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9543.250000001373,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9546.800000001322,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9550.000000001275,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9564.650000001062,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9567.150000001026,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9574.050000000925,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9581.100000000823,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9585.200000000763,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9585.250000000762,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9585.600000000757,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9595.900000000607,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9596.250000000602,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9609.100000000415,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9615.900000000316,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9633.350000000062,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9634.000000000053,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9640.899999999952,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9644.599999999899,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9653.44999999977,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9657.349999999713,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9657.349999999713,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              },
+              {
+                "t": 9679.49999999939,
+                "kind": "wood",
+                "amount": 1,
+                "warehouseId": 65
+              }
+            ],
+            "takeEvents": [
+              {
+                "t": 9388.450000003626,
+                "kind": "ore",
+                "amount": 1,
+                "warehouseId": 65
+              }
+            ]
+          }
+        },
+        "roadGrid": [],
+        "roadCells": [],
+        "roadPaid": 0,
+        "roadCost": null
+      },
+      "initial": {
+        "time": 9150,
+        "pop": 32,
+        "cap": 32,
+        "food": 245.3,
+        "wood": 658,
+        "stone": 6,
+        "tools": 13,
+        "plots": 44,
+        "nearGather": [
+          {
+            "id": 2,
+            "x": -7,
+            "z": 7,
+            "forestCells": 43,
+            "matureTrees": 96,
+            "seasonCapacity": 40,
+            "seasonUsed": 12,
+            "seasonRemaining": 28
+          },
+          {
+            "id": 29,
+            "x": 10,
+            "z": 11,
+            "forestCells": 46,
+            "matureTrees": 127,
+            "seasonCapacity": 44.5,
+            "seasonUsed": 11,
+            "seasonRemaining": 33.5
+          }
+        ],
+        "totalMature": 1418,
+        "stumps": 1,
+        "saplings": 56,
+        "physicalWood": 661
+      },
+      "end": {
+        "time": 9870,
+        "pop": 32,
+        "cap": 32,
+        "food": 255.47,
+        "wood": 759,
+        "stone": 5,
+        "tools": 16,
+        "health": 70,
+        "plots": 44,
+        "nearGather": [
+          {
+            "id": 2,
+            "x": -7,
+            "z": 7,
+            "forestCells": 40,
+            "matureTrees": 92,
+            "seasonCapacity": 37,
+            "seasonUsed": 10,
+            "seasonRemaining": 27
+          },
+          {
+            "id": 29,
+            "x": 10,
+            "z": 11,
+            "forestCells": 46,
+            "matureTrees": 127,
+            "seasonCapacity": 44.5,
+            "seasonUsed": 10,
+            "seasonRemaining": 34.5
+          }
+        ],
+        "totalMature": 1353,
+        "stumps": 2,
+        "saplings": 96,
+        "physicalWood": 759,
+        "centralWood": 699,
+        "warehouseWood": 60,
+        "warehouseStored": {
+          "wood": 60,
+          "stone": 0,
+          "ore": 0
+        },
+        "deliveries": {
+          "food": 5613.133333333325,
+          "flour": 0,
+          "wood": 1111,
+          "stone": 20,
+          "firewood": 648,
+          "ore": 228,
+          "tools": 114,
+          "leather": 0,
+          "clothes": 0
+        },
+        "totalWoodWithWarehouse": 759,
+        "warehouseCfg": {
+          "accept": {
+            "wood": true,
+            "stone": false,
+            "ore": false
+          }
+        },
+        "warehouseStores": {
+          "wood": 60,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      "warehouse": {
+        "built": true,
+        "id": 65,
+        "site": {
+          "x": -9,
+          "z": -10,
+          "rot": 0,
+          "d": 2.83,
+          "corridorClearance": 2.8
+        },
+        "placedAt": 9150,
+        "completedAt": 9335,
+        "acceptTogglesDone": true,
+        "toggles": [
+          {
+            "kind": "stone",
+            "enabled": false,
+            "t": 9335
+          },
+          {
+            "kind": "ore",
+            "enabled": false,
+            "t": 9335
+          }
+        ],
+        "accept": {
+          "wood": true,
+          "stone": false,
+          "ore": false
+        },
+        "capacity": 60,
+        "stored": {
+          "wood": 60,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": 0,
+        "flow": {
+          "add": {
+            "wood": 60,
+            "stone": 0,
+            "ore": 1
+          },
+          "take": {
+            "wood": 0,
+            "stone": 0,
+            "ore": 1
+          },
+          "binds": 0,
+          "addEvents": [
+            {
+              "t": 9361.750000004015,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9362.600000004002,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9363.45000000399,
+              "kind": "ore",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9372.150000003863,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9375.050000003821,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9377.20000000379,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9385.550000003668,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9386.10000000366,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9393.70000000355,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9396.250000003512,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9431.500000003,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9434.450000002957,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9435.150000002946,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9436.650000002925,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9451.050000002715,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9452.350000002696,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9454.300000002668,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9461.70000000256,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9462.000000002556,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9466.800000002486,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9468.100000002467,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9471.050000002424,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9484.800000002224,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9490.450000002142,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9491.800000002122,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9493.750000002094,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9498.400000002026,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9506.40000000191,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9507.80000000189,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9509.10000000187,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9514.750000001788,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9514.850000001787,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9516.350000001765,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9522.400000001677,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9522.650000001673,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9531.300000001547,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9536.950000001465,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9539.750000001424,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9540.10000000142,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9543.250000001373,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9546.800000001322,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9550.000000001275,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9564.650000001062,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9567.150000001026,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9574.050000000925,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9581.100000000823,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9585.200000000763,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9585.250000000762,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9585.600000000757,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9595.900000000607,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9596.250000000602,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9609.100000000415,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9615.900000000316,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9633.350000000062,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9634.000000000053,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9640.899999999952,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9644.599999999899,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9653.44999999977,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9657.349999999713,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9657.349999999713,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            },
+            {
+              "t": 9679.49999999939,
+              "kind": "wood",
+              "amount": 1,
+              "warehouseId": 65
+            }
+          ],
+          "takeEvents": [
+            {
+              "t": 9388.450000003626,
+              "kind": "ore",
+              "amount": 1,
+              "warehouseId": 65
+            }
+          ]
+        }
+      },
+      "deltas": {
+        "physicalWoodWithWarehouse": 98,
+        "physicalWood": 98,
+        "centralWood": 38,
+        "deliveredWood": 136,
+        "nearGatherCapacity": [
+          {
+            "id": 2,
+            "before": 40,
+            "after": 37,
+            "lost": 3
+          },
+          {
+            "id": 29,
+            "before": 44.5,
+            "after": 44.5,
+            "lost": 0
+          }
+        ],
+        "mature": -65,
+        "stumps": 1,
+        "saplings": 40
+      },
+      "probe": {
+        "deliveredWood": 0,
+        "clearingWoodDelivered": 0,
+        "deliveredByHut": {
+          "5": {
+            "qty": 22,
+            "lots": 22,
+            "firstT": 9183.550000006608,
+            "lastT": 9856.349999996817
+          },
+          "30": {
+            "qty": 50,
+            "lots": 50,
+            "firstT": 9176.300000006713,
+            "lastT": 9854.349999996846
+          },
+          "64": {
+            "qty": 40,
+            "lots": 40,
+            "firstT": 9345.300000004254,
+            "lastT": 9869.399999996627
+          }
+        },
+        "cutsByHut": {
+          "5": {
+            "count": 23,
+            "tLast": 219286.4000000346
+          },
+          "30": {
+            "count": 54,
+            "tLast": 514491.3000000865
+          },
+          "64": {
+            "count": 43,
+            "tLast": 412092.0500000338
+          }
+        },
+        "plantsByHut": {},
+        "transport": {
+          "5": {
+            "sec": 443.95000000006667,
+            "loaded": 303.3000000000347,
+            "empty": 140.64999999999773,
+            "dist": 495.1250000000111,
+            "loadedDist": 328.67000000001974,
+            "emptyDist": 166.45499999999416,
+            "onRoadSec": 0
+          },
+          "30": {
+            "sec": 1442.8499999992355,
+            "loaded": 984.849999999652,
+            "empty": 458.00000000006986,
+            "dist": 1627.529999999612,
+            "loadedDist": 1069.8449999999877,
+            "emptyDist": 557.6849999999678,
+            "onRoadSec": 0
+          },
+          "64": {
+            "sec": 770.9499999998466,
+            "loaded": 364.0500000000485,
+            "empty": 406.90000000005824,
+            "dist": 894.6449999999965,
+            "loadedDist": 394.335000000025,
+            "emptyDist": 500.30999999997164,
+            "onRoadSec": 0
+          },
+          "clearingWood": {
+            "sec": 964.8499999996702,
+            "loaded": 512.0000000000821,
+            "empty": 452.8500000000687,
+            "dist": 1126.2799999998908,
+            "loadedDist": 555.1625000000377,
+            "emptyDist": 571.1174999999669,
+            "onRoadSec": 0
+          }
+        },
+        "road": {},
+        "clear": {
+          "sec": 173.40000000000518
+        },
+        "construction": {
+          "sec": 108.74999999999596
+        },
+        "lumberJob": {
+          "all": 2945.0500000019483
+        },
+        "workerStates": {
+          "toBuild": 51.54999999999921,
+          "toPickup": 1458.3999999992213,
+          "toWork": 1327.94999999934,
+          "working": 1456.8499999992227,
+          "return": 2164.1999999991076,
+          "clearingSite": 173.40000000000518,
+          "toSupply": 15.500000000000085,
+          "toSite": 17.550000000000114,
+          "building": 57.19999999999889
+        },
+        "lotsProduced": 121,
+        "lots": [
+          {
+            "hut": 30,
+            "t": 9717.649999998835,
+            "qty": 1,
+            "id": 5042
+          },
+          {
+            "hut": 5,
+            "t": 9723.049999998757,
+            "qty": 1,
+            "id": 5048
+          },
+          {
+            "hut": 30,
+            "t": 9725.299999998724,
+            "qty": 1,
+            "id": 5049
+          },
+          {
+            "hut": 64,
+            "t": 9735.599999998574,
+            "qty": 1,
+            "id": 5054
+          },
+          {
+            "hut": 5,
+            "t": 9751.499999998343,
+            "qty": 1,
+            "id": 5061
+          },
+          {
+            "hut": 30,
+            "t": 9758.349999998243,
+            "qty": 1,
+            "id": 5064
+          },
+          {
+            "hut": 64,
+            "t": 9761.199999998202,
+            "qty": 1,
+            "id": 5067
+          },
+          {
+            "hut": 30,
+            "t": 9771.849999998047,
+            "qty": 1,
+            "id": 5072
+          },
+          {
+            "hut": 30,
+            "t": 9772.94999999803,
+            "qty": 1,
+            "id": 5074
+          },
+          {
+            "hut": 5,
+            "t": 9777.249999997968,
+            "qty": 1,
+            "id": 5077
+          },
+          {
+            "hut": 64,
+            "t": 9790.89999999777,
+            "qty": 1,
+            "id": 5082
+          },
+          {
+            "hut": 64,
+            "t": 9803.699999997583,
+            "qty": 1,
+            "id": 5091
+          },
+          {
+            "hut": 30,
+            "t": 9804.749999997568,
+            "qty": 1,
+            "id": 5093
+          },
+          {
+            "hut": 30,
+            "t": 9807.199999997532,
+            "qty": 1,
+            "id": 5095
+          },
+          {
+            "hut": 5,
+            "t": 9807.499999997528,
+            "qty": 1,
+            "id": 5096
+          },
+          {
+            "hut": 64,
+            "t": 9817.799999997378,
+            "qty": 1,
+            "id": 5101
+          },
+          {
+            "hut": 30,
+            "t": 9819.799999997349,
+            "qty": 1,
+            "id": 5102
+          },
+          {
+            "hut": 64,
+            "t": 9823.1999999973,
+            "qty": 1,
+            "id": 5104
+          },
+          {
+            "hut": 30,
+            "t": 9824.049999997287,
+            "qty": 1,
+            "id": 5105
+          },
+          {
+            "hut": 64,
+            "t": 9830.599999997192,
+            "qty": 1,
+            "id": 5108
+          },
+          {
+            "hut": 5,
+            "t": 9834.049999997142,
+            "qty": 1,
+            "id": 5111
+          },
+          {
+            "hut": 64,
+            "t": 9836.049999997113,
+            "qty": 1,
+            "id": 5112
+          },
+          {
+            "hut": 30,
+            "t": 9836.499999997106,
+            "qty": 1,
+            "id": 5113
+          },
+          {
+            "hut": 64,
+            "t": 9848.299999996934,
+            "qty": 1,
+            "id": 5120
+          },
+          {
+            "hut": 30,
+            "t": 9848.749999996928,
+            "qty": 1,
+            "id": 5121
+          },
+          {
+            "hut": 5,
+            "t": 9850.049999996909,
+            "qty": 1,
+            "id": 5122
+          },
+          {
+            "hut": 30,
+            "t": 9853.699999996856,
+            "qty": 1,
+            "id": 5125
+          },
+          {
+            "hut": 30,
+            "t": 9861.149999996747,
+            "qty": 1,
+            "id": 5132
+          },
+          {
+            "hut": 64,
+            "t": 9863.599999996712,
+            "qty": 1,
+            "id": 5133
+          },
+          {
+            "hut": 30,
+            "t": 9866.049999996676,
+            "qty": 1,
+            "id": 5137
+          }
+        ],
+        "odd": {},
+        "deliveredIds": {
+          "5": [
+            {
+              "id": 4584,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4631,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4667,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4692,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4714,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4740,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4765,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4786,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4810,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4834,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4863,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4903,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4938,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4973,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5017,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5009,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5033,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5048,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5061,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5077,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5096,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5122,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ],
+          "30": [
+            {
+              "id": 4567,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4585,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4586,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4590,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4592,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4602,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4676,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4696,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4709,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4717,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4731,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4727,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4719,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4746,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4755,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4762,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4788,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4796,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4795,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4803,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4814,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4823,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4801,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4812,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4829,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4836,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4833,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4857,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4852,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4873,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4882,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4886,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4909,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4915,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4946,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4979,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4999,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5012,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5001,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5024,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5029,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5042,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5049,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5064,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5072,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5074,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5093,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5102,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5095,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5105,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ],
+          "64": [
+            {
+              "id": 4736,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4724,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4744,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4753,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4757,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4771,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4791,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4797,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4818,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4806,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4827,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4817,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4847,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4844,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4860,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4864,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4855,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4867,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4887,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4871,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4879,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4895,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4929,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4934,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4972,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4970,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4988,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4983,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 4989,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5020,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5022,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5035,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5039,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5054,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5067,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5082,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5091,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5101,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5104,
+              "source": "lumber",
+              "kind": "wood"
+            },
+            {
+              "id": 5108,
+              "source": "lumber",
+              "kind": "wood"
+            }
+          ]
+        }
+      },
+      "labor": {
+        "roles": {
+          "construction:lumber": {
+            "work": 103.2,
+            "walk": 24.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "construction:warehouse": {
+            "work": 127.4,
+            "walk": 27.7,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:plot": {
+            "work": 0,
+            "walk": 0,
+            "haul": 1781.5,
+            "wait": 1.5,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:mine": {
+            "work": 0,
+            "walk": 0,
+            "haul": 820.6,
+            "wait": 10.2,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:lumber": {
+            "work": 0,
+            "walk": 0,
+            "haul": 2628.2,
+            "wait": 33.7,
+            "idle": 0,
+            "other": 0
+          },
+          "lumber": {
+            "work": 1450.9,
+            "walk": 1340.1,
+            "haul": 0,
+            "wait": 6,
+            "idle": 0,
+            "other": 0
+          },
+          "no-task": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 1732.7,
+            "other": 36
+          },
+          "transport:gather": {
+            "work": 0,
+            "walk": 0,
+            "haul": 5015.1,
+            "wait": 38,
+            "idle": 0,
+            "other": 0
+          },
+          "farm": {
+            "work": 2202.4,
+            "walk": 415.6,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "gather": {
+            "work": 1203,
+            "walk": 1365.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:clearing": {
+            "work": 0,
+            "walk": 0,
+            "haul": 1091.5,
+            "wait": 0.1,
+            "idle": 0,
+            "other": 0
+          },
+          "input:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 172.7,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "blacksmith": {
+            "work": 92.4,
+            "walk": 41.3,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 85.2,
+            "wait": 4.8,
+            "idle": 0,
+            "other": 0
+          },
+          "construction-supply:lumber": {
+            "work": 0,
+            "walk": 0,
+            "haul": 33.1,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "mine": {
+            "work": 169.9,
+            "walk": 296.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:house": {
+            "work": 0,
+            "walk": 0,
+            "haul": 409.4,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:hall": {
+            "work": 0,
+            "walk": 0,
+            "haul": 9.1,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "construction-supply:warehouse": {
+            "work": 0,
+            "walk": 0,
+            "haul": 45.2,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 79.2,
+            "wait": 5.2,
+            "idle": 0,
+            "other": 0
+          },
+          "woodcutter": {
+            "work": 103.1,
+            "walk": 1.2,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 33,
+            "wait": 4.5,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "sectors": {
+          "建设与服务": {
+            "work": 230.6,
+            "walk": 51.8,
+            "haul": 78.3,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "物流搬运": {
+            "work": 0,
+            "walk": 0,
+            "haul": 12125.5,
+            "wait": 98,
+            "idle": 0,
+            "other": 0
+          },
+          "林业": {
+            "work": 1554.1,
+            "walk": 1341.3,
+            "haul": 0,
+            "wait": 6,
+            "idle": 0,
+            "other": 0
+          },
+          "空闲": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 1732.7,
+            "other": 36
+          },
+          "农业": {
+            "work": 2202.4,
+            "walk": 415.6,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "采集": {
+            "work": 1203,
+            "walk": 1365.1,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "矿冶工具": {
+            "work": 262.3,
+            "walk": 337.4,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "closure": 23040
+      },
+      "actions": [
+        {
+          "t": 9150,
+          "phase": "outer-hut",
+          "action": {
+            "type": "build",
+            "building": "lumber",
+            "x": -11,
+            "z": -8,
+            "rot": 0
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 64,
+            "building": "lumber",
+            "x": -11,
+            "z": -8,
+            "rot": 0
+          }
+        },
+        {
+          "t": 9150,
+          "phase": "outer-hut",
+          "action": {
+            "type": "setPriority",
+            "buildingId": 64,
+            "priority": 2
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 64,
+            "priority": 2
+          }
+        },
+        {
+          "t": 9150,
+          "phase": "warehouse-build",
+          "action": {
+            "type": "build",
+            "building": "warehouse",
+            "x": -9,
+            "z": -10,
+            "rot": 0
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 65,
+            "building": "warehouse",
+            "x": -9,
+            "z": -10,
+            "rot": 0
+          }
+        },
+        {
+          "t": 9315,
+          "phase": "outer-hut-ready",
+          "action": {
+            "type": "setPriority",
+            "buildingId": 64,
+            "priority": 2
+          },
+          "ok": true,
+          "result": null
+        },
+        {
+          "t": 9335,
+          "phase": "warehouse-wood-only",
+          "action": {
+            "type": "setWarehouseAccept",
+            "buildingId": 65,
+            "kind": "stone",
+            "enabled": false
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 65,
+            "kind": "stone",
+            "enabled": false
+          }
+        },
+        {
+          "t": 9335,
+          "phase": "warehouse-wood-only",
+          "action": {
+            "type": "setWarehouseAccept",
+            "buildingId": 65,
+            "kind": "ore",
+            "enabled": false
+          },
+          "ok": true,
+          "error": "",
+          "result": {
+            "buildingId": 65,
+            "kind": "ore",
+            "enabled": false
+          }
+        }
+      ],
+      "notes": [],
+      "events": [
+        {
+          "t": 9150.000000007096,
+          "type": "warehouse-build",
+          "id": 65,
+          "x": -9,
+          "z": -10
+        }
+      ]
+    }
+  ]
+}

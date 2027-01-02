@@ -7,7 +7,7 @@ for(const button of document.querySelectorAll('#buildbar [data-build]')){
  else if(type==='stoneRoad')button.textContent='石路 · '+roadPriceStone(false)+'石';
 }
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b});invalidateWalkConnectivity('seedBuild')}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);if(type==='warehouse')industrialWarehouseNormalize(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b});invalidateWalkConnectivity('seedBuild')}
 // New frontier worlds have a zero-material hall blueprint, not a gift of
 // completed industry. Existing versioned worlds retain their original layout.
 if(strictFrontierEnabled()){
@@ -291,6 +291,7 @@ function demolishBuildingCore(b,opts={}){
  const housing=familyEnabled()&&(b.type==='house'||b.type==='dorm')&&b.progress>=1?housingClosurePlan(b,opts):null;
  if(housing&&!housing.ok)return {ok:false,reason:housing.reason};
  if(housing)applyFamilyRelocation(housing,b);
+ if(b.type==='warehouse')industrialWarehouseOnDemolish(b);
  /* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){
   // R5：barn 与粮仓同口径——有食物/原粮存量时禁止拆除，避免存量在拆除后超中央堆场上限或丢失。

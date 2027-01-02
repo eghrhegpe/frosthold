@@ -67,6 +67,15 @@
    <div id="inspectStats" class="inspect-stats" data-ui-role="status"></div>
    <div id="inspectMeta" class="inspect-meta-line" data-ui-role="status"></div>
    <p id="inspectText"></p>
+   <section id="warehouseControls" class="inspect-subsection" data-ui-surface="contextual" data-ui-role="setting-group" aria-label="工业堆场接收设置" hidden>
+    <div class="inspect-subhead">允许接收的物资</div>
+    <div id="warehouseToggles" class="inspect-switch-row" role="group" aria-label="工业堆场物资接收开关">
+     <button type="button" role="switch" data-warehouse-kind="wood" aria-checked="true"><span>木材</span><small>接收中</small></button>
+     <button type="button" role="switch" data-warehouse-kind="stone" aria-checked="true"><span>石材</span><small>接收中</small></button>
+     <button type="button" role="switch" data-warehouse-kind="ore" aria-checked="true"><span>矿石</span><small>接收中</small></button>
+    </div>
+    <div id="warehouseSummary" class="inspect-meta-line" data-ui-role="status" style="margin-top:6px"></div>
+   </section>
   </section>
  </div>
  <div id="inspectPaneSettings" class="inspect-pane" role="tabpanel" aria-labelledby="inspectTabSettings" hidden>

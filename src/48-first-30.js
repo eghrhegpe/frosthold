@@ -101,7 +101,7 @@ function lessonRollover(lost){
   const a=lesson.annual,f=lessonFlow();
   const outside=f.field+f.supply+f.inside+f.flourGround+f.finished;
   lesson.years.push({...a,year:year-1,pop:villagers.length,food:resources.food,grain:f.store,outside,
-   fuel:resources.firewood,wood:resources.wood});
+   fuel:resources.firewood,wood:industrialStockTotal('wood')});
   if(lesson.years.length>10)lesson.years.shift();
   lesson.stable=a.minPop>=14&&a.dry===0&&a.cold===0;
   if(year===(lesson.startYear||1)+CHALLENGE_SPEC.durationYears){

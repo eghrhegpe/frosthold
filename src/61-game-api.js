@@ -185,6 +185,14 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='blacksmith'){
   o.variant=b.variant||null;o.label=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:o.label;
  }
+ if(b.type==='warehouse'&&b.progress>=1){
+  industrialWarehouseNormalize(b);
+  const capacity=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);
+  o.label=buildingDefs.warehouse.label;
+  o.warehouse={capacity,stored,reserved,room:Math.max(0,capacity-stored-reserved),
+   items:{wood:industrialWarehouseStored(b,'wood'),stone:industrialWarehouseStored(b,'stone'),ore:industrialWarehouseStored(b,'ore')},
+   accept:industrialWarehouseAcceptSnapshot(b)};
+ }
  if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
  if(work)o.work=work;
@@ -319,7 +327,7 @@ function gameApiObserve(){
   revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),housing:housingSummary(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
-  resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(resources.wood,2),stone:gameApiRound(resources.stone,2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(resources.ore||0,2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
+  resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(industrialStockTotal('wood'),2),stone:gameApiRound(industrialStockTotal('stone'),2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(industrialStockTotal('ore'),2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
   wood:{central:gameApiRound(resources.wood,2),constructionReserved:gameApiRound(reservedWood(),2),playerReserved:gameApiRound(woodPolicy.playerReserve(),2),available:gameApiRound(woodPolicy.available(),2)},
   needs:{annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(pop),2),foodCoverageSeconds:Number.isFinite(horizon.seconds)?gameApiRound(horizon.seconds,1):null,
    foodOutlook:{safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null,nextMaturity:Number.isFinite(outlook.field.eta)?gameApiRound(outlook.field.eta,1):null,nextHarvest:outlook.arrivals.length?gameApiRound(outlook.arrivals[0].harvestEta,1):null,forecastKind:outlook.forecastKind,projectedEndStock:gameApiRound(outlook.projectedEndStock,2),stockOnly:{need:gameApiRound(outlook.stockOnly.need,2),minStock:gameApiRound(outlook.stockOnly.minStock,2),safe:outlook.stockOnly.safe}}},
@@ -328,6 +336,7 @@ function gameApiObserve(){
   wildlife:wildlifeSummary(),
   frost:{...p2.frost.quote(),hitAt:p2.frost.config.hitAt,loss:p2.frost.config.loss},
   storage,
+  ...(industrialWarehouseStats().count?{warehouses:industrialWarehouseStats()}:{}),
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
   buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex,facts.get((b.region?.[0]??b).id))),
@@ -391,6 +400,13 @@ function gameApiBuildingActionDescriptors(b,want=()=>true){
   const head=b.region?.[0]??b,max=maxJobs(head)||0,limit=head.staffLimit??max;
   out.push({type:'setStaff',buildingId:b.id,building:b.type,current:limit,min:0,max,allowed:true,reasons:[]});
  }
+ if(want('setWarehouseAccept')&&b.progress>=1&&b.type==='warehouse'){
+  industrialWarehouseNormalize(b);
+  for(const kind of INDUSTRIAL_WAREHOUSE_KINDS){
+   const current=industrialWarehouseAccepts(b,kind);
+   out.push({type:'setWarehouseAccept',buildingId:b.id,building:b.type,kind,current,enabled:!current,allowed:true,reasons:[]});
+  }
+ }
  if((want('setFieldAuto')||want('setFieldCrop')||want('setFallow'))&&b.progress>=1&&isField(b)){
   const head=b.region?.[0]??b,group=fieldGroup(b),allFallow=group.every(p=>p.fallow);
   if(want('setFieldAuto'))out.push({type:'setFieldAuto',buildingId:b.id,building:b.type,current:!!head.manual,allowed:true,reasons:[]});
@@ -451,7 +467,7 @@ function gameApiLegalActions(options={}){
  }
  if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:roadPriceWood(false),bridgeWood:roadPriceWood(true),stonePerTile:roadPriceStone(false),upgradeWood:true});
  if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,...(j.stone?{stone:true,costStone:j.costStone}:{}),...(j.upgrade?{upgrade:true}:{}),allowed:true,reasons:[]});
- if(['setActive','setPriority','demolish',...buildingUpgradeActions,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
+ if(['setActive','setPriority','demolish',...buildingUpgradeActions,'setStaff','setWarehouseAccept','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
   for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b,want));
  if(want('setRoleCap'))for(const role of gameApiRoleKeys()){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
@@ -595,7 +611,7 @@ function gameApiExecute(action){
   if(shortage)return gameApiFail(shortage,'shortage');
   const site=makeConstructionSite(b.type,b.x,b.z,b.rot);
   world.add(site);b.site=site;b.upgradeProgress=0;
-  resources.stone-=upgrade.stone;
+  industrialSpendCentralFirst('stone',upgrade.stone);
   refreshHUD();
   return {ok:true,result:{buildingId:b.id,stone:upgrade.stone}};
  }
@@ -631,6 +647,14 @@ function gameApiExecute(action){
   if(!Number.isInteger(p)||p<1||p>3)return gameApiFail('priority 须为 1–3 的整数','badArguments');
   v.b.priority=p;sharePlan(v.b);refreshHUD();
   return {ok:true,result:{buildingId:v.b.id,priority:v.b.priority}};
+ }
+ if(type==='setWarehouseAccept'){
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  if(v.b.type!=='warehouse'||v.b.progress<1)return gameApiFail('只有已完工的工业堆场可设置接收物资','blocked');
+  if(!INDUSTRIAL_WAREHOUSE_KINDS.includes(action.kind))return gameApiFail('kind 必须是 wood、stone 或 ore','badArguments');
+  if(typeof action.enabled!=='boolean')return gameApiFail('setWarehouseAccept 需要布尔值 enabled','badArguments');
+  p2.setWarehouseAccept(v.b,action.kind,action.enabled);
+  return {ok:true,result:{buildingId:v.b.id,kind:action.kind,enabled:industrialWarehouseAccepts(v.b,action.kind)}};
  }
  if(type==='setStaff'){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;

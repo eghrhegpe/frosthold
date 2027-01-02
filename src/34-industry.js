@@ -23,7 +23,8 @@ function industryRecipeOf(type){
 }
 function industryStockOf(key){
  if(key==='tools')return Math.max(0,Number(resources.tools)||0);
- if(key==='ore')return Math.max(0,Number(resources.ore)||0);
+ if(key==='ore')return industrialStockTotal('ore');
+ if(key==='stone'||key==='wood')return industrialStockTotal(key);
  if(key==='firewood')return typeof heatingFuelSupply==='function'?heatingFuelSupply():Math.max(0,Number(resources.firewood)||0);
  if(key==='food')return Math.max(0,Number(resources.food)||0);
  if(INDUSTRY_EDIBLE.has(key))return Math.max(0,Number(resources.foodTypes?.[key])||0);
@@ -39,7 +40,7 @@ function industryPendingOf(key){
 }
 function industryResourceSupply(key){
  if(key==='wood'){
-  const central=Number(resources.wood)||0,local=buildingInputTotal('wood'),pending=industryPendingOf('wood');
+  const central=industrialStockTotal('wood'),local=buildingInputTotal('wood'),pending=industryPendingOf('wood');
   const constructionReserved=reservedWood(),playerReserved=woodPolicy.playerReserve(),stock=woodPolicy.available();
   const constructionTransit=buildings.reduce((n,b)=>n+(b.removed?0:Number(b.materialsInTransit)||0),0);
   return {key,stock,central,local,pending,constructionReserved,playerReserved,constructionTransit,physicalStock:central+local+pending+constructionTransit,

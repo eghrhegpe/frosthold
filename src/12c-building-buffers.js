@@ -358,6 +358,7 @@ function buildingGlobalInputAvailable(key, amount) {
     const pool = typeof heatingFuelSupply === 'function' ? heatingFuelSupply() : firewoodHousingStock();
     return pool - amount + 1e-9 >= firewoodHousingReserve();
   }
+  if (industrialWarehouseSlots(key)) return industrialStockTotal(key) + 1e-9 >= amount;
   return (Number(resources[key]) || 0) + 1e-9 >= amount;
 }
 // 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
@@ -372,6 +373,7 @@ function buildingConsumeInput(b, key, amount) {
   }
   if (key === 'flour') return p2.flour.consume(amount) + 1e-9 >= amount;
   if (key === 'wood') return woodPolicy.spend(amount);
+  if (industrialWarehouseSlots(key)) return industrialSpendCentralFirst(key, amount) + 1e-9 >= amount;
   if ((Number(resources[key]) || 0) + 1e-9 < amount) return false;
   resources[key] -= amount;
   return true;
@@ -392,46 +394,54 @@ function offerBuildingInputLot(v, b, key) {
   markDispatchDirty('offerBuildingInputLot');
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
-  const refill = entry.refill || entry.batch;
-  let amount = Math.min(refill, buildingInputRoom(b, key), key==='wood'?woodcutterOrderNeed(b):Infinity);
-  if (!(amount > 1e-8)) return null;
-  // 全村库存不足一整次翻倍补料时退回旧的一批，避免矿石少量入账时整座楼收不到料。
-  if (!buildingCanTakeGlobalInput(b, key, amount)) {
-    if (amount > entry.batch && buildingCanTakeGlobalInput(b, key, entry.batch)) amount = entry.batch;
-    else return null;
-  }
   if (b.removed || b.progress < 1 || b.active === false) return null;
+  // 整批补料优先；只有建筑本地已有/已有在途同种原料时，才允许按全村可用量少补（例如本地 1 矿补 1 矿）。
+  const amount = industrialInputSupplyAmount(b, entry, key);
+  if (!(amount > 1e-8)) return null;
   if (!buildingApproach(b, v, 'input')) return null;
-  // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场，其他资源都从堆场取。
-  let source = null, store;
+  // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场；工业物资在中央与完工工业堆场中
+  // 按可达路线成本选择，并优先单源整批，避免新增仓库把原本完整的配方批次拆成零散任务。
+  let source = null, store = null, lotAmount = amount;
   if (key === 'flour') {
     for (const candidate of [null, ...granaries()]) {
       if (storedFlour(candidate) + 1e-9 < amount) continue;
       const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
       if (ap) { source = ap; store = candidate; break; }
     }
+  } else if (industrialWarehouseSlots(key)) {
+    const maxAmount = key === 'wood' ? Math.max(0, woodPolicy.available()) : Math.max(0, industrialStockTotal(key));
+    const pick = industrialPickSource(v, b, key, amount, { maxAmount });
+    if (!pick) return null;
+    source = pick.apV;
+    store = pick.store ?? null;
+    lotAmount = Math.min(amount, pick.amount);
+    if (!(lotAmount > 1e-8)) return null;
   } else {
     source = stockpileApproach(v);
   }
   if (!source) return null;
   const lot = {
-    id: groundLotId(), x: source.x, z: source.z, amount, kind: key,
+    id: groundLotId(), x: source.x, z: source.z, amount: lotAmount, kind: key,
     foodKind: key === 'flour' ? 'flour' : key === 'grain' ? 'grain' : undefined,
     since: gameTime - .75, dest: b, destKey: key,
   };
   if (key === 'flour') lot.kind = 'flour';
   if (!reserveLot(v, lot, source.path)) return null;
-  // 从全村库存扣除（此时物资已在实体批次/搬运途中，不是凭空消失）。
+  // 从来源实体库存扣除（此时物资已在实体批次/搬运途中，不是凭空消失）。
   if (key === 'flour') {
-    const took = p2.flour.consume(amount, store);
-    if (took + 1e-9 < amount) {
+    const took = p2.flour.consume(lotAmount, store);
+    if (took + 1e-9 < lotAmount) {
       lot.amount = Math.max(0, took);
       if (!(lot.amount > 1e-8)) { leaveLot(v); v.state = 'idle'; v.path = []; return null; }
     }
-  } else if (key === 'wood') {
-    if (!woodPolicy.spend(amount)) { leaveLot(v); v.state = 'idle'; v.path = []; return null; }
+  } else if (industrialWarehouseSlots(key)) {
+    const took = industrialWarehouseTake(store, key, lotAmount);
+    if (took + 1e-9 < lotAmount) {
+      lot.amount = Math.max(0, took);
+      if (!(lot.amount > 1e-8)) { leaveLot(v); v.state = 'idle'; v.path = []; return null; }
+    }
   } else {
-    resources[key] = Math.max(0, (Number(resources[key]) || 0) - amount);
+    resources[key] = Math.max(0, (Number(resources[key]) || 0) - lotAmount);
   }
   lot.reserved = lot.amount;
   groundLots.push(lot);
@@ -473,12 +483,8 @@ function buildingInputSupplyCandidates(targets, urgent = false) {
         if (urgent && have + 1e-9 >= entry.need) continue;
         const room = buildingInputRoom(b, entry.key);
         if (room + 1e-9 < entry.batch) continue;
-        let orderAmount = Math.min(entry.refill || entry.batch, room, entry.key === 'wood' ? woodcutterOrderNeed(b) : Infinity);
+        const orderAmount = industrialInputSupplyAmount(b, entry, entry.key);
         if (!(orderAmount > 1e-8)) continue;
-        if (!buildingCanTakeGlobalInput(b, entry.key, orderAmount)) {
-          if (orderAmount > entry.batch && buildingCanTakeGlobalInput(b, entry.key, entry.batch)) orderAmount = entry.batch;
-          else continue;
-        }
         out.push({ b, key: entry.key, primary: Number(entry.primary) });
       }
     }

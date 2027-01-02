@@ -10,7 +10,7 @@ function smithToolGoal(b,t){
 }
 function oreSupplyState(t){
  return memoDispatchRead('oreSupplyState:'+(t?.stock??'')+'|'+(t?.cap??'')+'|'+(t?.autoTarget??'')+'|'+(t?.target??''),()=>{
- const central=Math.max(0,Number(resources.ore)||0),eligible=new Set();
+ const central=Math.max(0,Number(resources.ore)||0),warehouse=industrialWarehouseTotal('ore'),eligible=new Set();
  let local=0,committedLocal=0,pending=0,committedTransit=0,unbound=0;
  for(const b of buildings){
   if(b.removed)continue;
@@ -27,8 +27,8 @@ function oreSupplyState(t){
   else if(eligible.has(l.dest))committedTransit+=amount;
  }
  const committed=committedLocal+committedTransit;
- return {stock:central+unbound+committed,central,unbound,committedLocal,committedTransit,
-  local,pending,physicalStock:central+local+pending,strandedLocal:local-committedLocal,strandedTransit:pending-unbound-committedTransit};
+ return {stock:central+warehouse+unbound+committed,central,unbound,committedLocal,committedTransit,
+  local,pending,physicalStock:central+warehouse+local+pending,strandedLocal:local-committedLocal,strandedTransit:pending-unbound-committedTransit};
  });
 }
 function productionToolTarget(){

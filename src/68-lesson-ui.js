@@ -36,8 +36,8 @@ function lessonCard(p){
  return `<section class="fl-card" data-tutorial-goal="${p.id}" data-tutorial-category="${p.category||''}">
   <header><strong>${title}</strong><span>${TUTORIAL_CATEGORY_LABELS[p.category]||'当前建议'}</span></header>
   <p>${note}</p>
-  ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(woodPolicy.available())} 木 · ${Math.floor(resources.stone)} 石</span></div>`:''}
-  ${p.id==='quarry'?`<div class="fl-between"><b>已入库石料 ${Math.floor(resources.stone)} / ${lessonStoneNeed()}</b><span>累计交付 ${Math.floor(deliveries.stone||0)}</span></div>`:''}
+  ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(woodPolicy.available())} 木 · ${Math.floor(industrialStockTotal('stone'))} 石</span></div>`:''}
+  ${p.id==='quarry'?`<div class="fl-between"><b>已入库石料 ${Math.floor(industrialStockTotal('stone'))} / ${lessonStoneNeed()}</b><span>累计交付 ${Math.floor(deliveries.stone||0)}</span></div>`:''}
   ${extra}
   ${block?`<p class="fl-bad">${block}</p>`:''}
   <div class="fl-actions">${lessonButton(cmd,label,'main',block?'disabled':'')}${p.type||p.id==='quarry'?lessonButton('pin:'+p.id,lessonPin===p.id?'收起标记':'看位置'):''}${lessonButton('skip:'+p.id,'略过','quiet')}</div>
@@ -120,7 +120,7 @@ function lessonBook(){
  <div class="fl-sub">可选成就 · 不影响通关</div>
  ${checks(bonuses)}
  ${s&&gameTime<=1800+1e-6?'':`<section class="fl-card"><b>第 ${year} 年至今</b><p>收 ${lessonN(a.raw)} 原粮，磨出 ${lessonN(a.hand+a.water)} 面粉，烤出 ${lessonN(a.bread||0)} 面包，林食 ${lessonN(a.forest)}。<br>断粮 ${lessonN(a.dry)} 秒 · 缺柴 ${lessonN(a.cold)} 秒 · 霜损 ${a.lost} 畦</p>
- <p>铁矿 ${lessonN(resources.ore)} · 工具库存 ${lessonN(resources.tools)} · 累计交付工具 ${deliveries.tools||0} 件（自动补到岗位容量）</p></section>`}
+ <p>铁矿 ${lessonN(industrialStockTotal('ore'))} · 工具库存 ${lessonN(resources.tools)} · 累计交付工具 ${deliveries.tools||0} 件（自动补到岗位容量）</p></section>`}
  ${archive}
  <p class="fl-meta">按游戏时间计。1 年 360 秒，暂停时不计时，倍速会缩短实际时长。挑战任务随当前世界存档，不再独立存档。</p>
  <div class="fl-actions">${lessonButton('reset','按当前种子重开世界','quiet')}</div>`;

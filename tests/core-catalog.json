@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T19:21:51.243Z",
+  "generatedAt": "2027-01-02T01:10:19.362Z",
   "core": "tests/core.mjs",
   "staticTitleCount": 464,
   "note": "标题来自 node tests/core.mjs --list 的静态目录；循环内动态展开的断言使运行期总数更高。boot 调用点为源码粗计，不等同运行期 fresh sim 数。",
@@ -1161,7 +1161,7 @@
     },
     {
       "index": 227,
-      "title": "T12.8 注册表包含全部 22 个正式建筑类型（含面包房 bakery 与渔夫小屋 fisher，无预览候选）",
+      "title": "T12.8 注册表包含全部 23 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher 与工业堆场 warehouse，无预览候选）",
       "category": "L1-economy-mechanic"
     },
     {

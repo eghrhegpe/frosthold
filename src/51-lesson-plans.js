@@ -41,7 +41,7 @@ function tutorialCtx(){
  return {byType,pop:villagers.length,cap:popCap(),houses:byType.house||0,gather:byType.gather||0,woodcutters:byType.woodcutter||0,
   lumber:byType.lumber||0,granaries:(byType.granary||0)+(byType.barn||0),mills:byType.mill||0,mines:byType.mine||0,blacksmiths:byType.blacksmith||0,
   plots:buildings.filter(b=>b&&b.type==='plot'&&!b.removed).length,acreage,toolsIndustry,
-  food:resources.food,foodSeconds:seconds,stone:resources.stone,wood:resources.wood,tools:resources.tools,toolNeed,
+  food:resources.food,foodSeconds:seconds,stone:industrialStockTotal('stone'),wood:industrialStockTotal('wood'),tools:resources.tools,toolNeed,
   fuelStock,fuelTarget,fuelShort:Math.max(0,fuelTarget-fuelStock),seasonIndex};
 }
 function tutorialGoalNote(p,ctx=tutorialCtx()){
@@ -121,7 +121,7 @@ function lessonStoneNeed(){
 // Reuse the visible player clearing quote; pending jobs and in-transit stone are not stock.
 function lessonRockJobs(p){
  const pending=excavations.filter(q=>!q.trees&&q.t?.type==='rock').reduce((n,q)=>n+q.stone,0)+groundLots.filter(l=>l.kind==='stone').reduce((n,l)=>n+l.amount,0);
- const needed=Math.max(0,lessonStoneNeed()-resources.stone-pending);
+ const needed=Math.max(0,lessonStoneNeed()-industrialStockTotal('stone')-pending);
  if(!needed)return [];
  const tiles=grid.filter(t=>t.type==='rock').sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)||a.z-b.z||a.x-b.x);
  const jobs=[];let quoted=0;

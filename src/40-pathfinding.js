@@ -472,7 +472,48 @@ function buildingWorkerApproachPruned(b,v,startInfo=null){
  return ap;
 }
 function stockpileApproach(v,anyStore=false){
+ // 施工搬运者在 toSupply 途中被重路由时，直接回到最初选定的来源（工业堆场），
+ // 避免因路径被占而把“去仓库取木”改成“去中央取木”。
+ if(!v.lot&&v.state==='toSupply'&&v.woodSourceStore)return industrialWarehouseStopApproach(v,v.woodSourceStore);
  const lot=v.lot;
+ if(lot&&!lot.dest&&!lot.mill&&industrialWarehouseSlots(lot.kind)){
+  const hasStore=Object.prototype.hasOwnProperty.call(lot,'store');
+  const fixed=!hasStore?undefined:(lot.store&&industrialWarehouses().includes(lot.store)?lot.store:null);
+  const allowCentral=fixed===undefined||fixed===null||anyStore;
+  const spots=workSpots(v);
+  for(const w of villagers){
+   if(w!==v&&['return','toSupply'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
+  }
+  const geom=depotGeometry();
+  const candidates=[];
+  if(allowCentral)for(const k of geom.ring){
+   const t=grid[k];
+   if(freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz,store:null});
+  }
+  const whList=fixed?[fixed]:(fixed===undefined||anyStore?industrialWarehouseActive():[]);
+  for(const b of whList){
+   if(b.removed||b.progress<1)continue;
+   const isFixed=fixed===b;
+   if(!isFixed&&!industrialWarehouseAccepts(b,lot.kind))continue;
+   const room=industrialWarehouseRoom(b,lot.kind,lot,isFixed?{respectAccept:false,ignoreActive:true}:{});
+   const need=Math.min(lot.amount||0,INDUSTRIAL_WAREHOUSE_MIN_DEPOSIT);
+   if(room+1e-9<need)continue;
+   for(const c of buildingAccessBoundaryCells(b)){
+    if(freeStation(spots,c.x,c.z))candidates.push({x:c.x,z:c.z,store:b});
+   }
+  }
+  const free=reachableApproach(v,candidates);
+  if(free)return free;
+  if(fixed&&industrialWarehouses().includes(fixed)&&(industrialWarehouseAccepts(fixed,lot.kind)||(lot.reserved||0)>0)){
+   // 该仓首选边界位全被占：允许退回该仓共享边界位，不把已绑定批次送到别处。
+   return reachableApproach(v,buildingAccessBoundaryCells(fixed).map(c=>({x:c.x,z:c.z,store:fixed})));
+  }
+  if(allowCentral){
+   // 与旧生产非食物回退一致：环位全占时允许共享堆场交付点，避免搬运者卡死重试。
+   return reachableApproach(v,geom.depot.map(k=>({x:grid[k].wx,z:grid[k].wz,store:null})));
+  }
+  return null;
+ }
  const eligible=!lot?.foodKind?()=>true:
   !anyStore&&lot.store!==undefined?store=>lot.store===store:storageLotEligibility(lot);
  const depotEligible=eligible(null);

@@ -99,6 +99,31 @@ function finishLot(v){
   delete l.mill;
   delete l.store;
  }
+ // 工业堆场入库：已绑定且仍存在的仓库是物理目的地；按共享容量与在途预留部分/全部入库。
+ if(industrialWarehouseSlots(l.kind)&&l.store){
+  const destStore=l.store&&l.store.type==='warehouse'&&industrialWarehouses().includes(l.store)?l.store:null;
+  if(destStore){
+   const reserved=Math.max(0,Number(l.reserved)||0);
+   const room=industrialWarehouseRoom(destStore,l.kind,l,{respectAccept:false,ignoreActive:true});
+   const accepts=industrialWarehouseAccepts(destStore,l.kind);
+   // 关闭接收开关时，已在途并已预留的批次仍按原预留入库；未预留的不再进入。
+   const allowed=accepts?room:Math.min(room,reserved);
+   const gain=Math.min(l.amount,Math.max(0,allowed));
+   if(gain>1e-8){
+    industrialWarehouseAdd(destStore,l.kind,gain);
+    deliveries[l.kind]=(deliveries[l.kind]||0)+gain;
+    if(lesson)lessonReceipt(l,gain);
+   }
+   v.carryLeather=0;
+   l.amount=Math.max(0,l.amount-gain);
+   if(l.amount<1e-8)groundLots.splice(groundLots.indexOf(l),1);
+   leaveLot(v);
+   return;
+  }
+  // 仓库已拆除/未完工：解除失效绑定，退回中央堆场或重新选择其他仓库。
+  delete l.store;
+  delete l.reserved;
+ }
  const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
  let gain=l.amount;
  if(key==='food'){
@@ -219,6 +244,17 @@ function foodDeliveryApproach(v){
   delete v.lot.mill;
  }
  const current=stockpileApproach(v);
+ if(v.lot && !v.lot.foodKind && industrialWarehouseSlots(v.lot.kind)){
+  if(current){
+   const nextStore=current.store??null;
+   const cur=v.lot.store===undefined?undefined:v.lot.store;
+   if(cur!==nextStore||cur===undefined)industrialBindDestination(v.lot,nextStore);
+   return current;
+  }
+  const next=stockpileApproach(v,true);
+  if(next)industrialBindDestination(v.lot,next.store??null);
+  return next;
+ }
  if(!v.lot?.foodKind)return current;
  if(current){
   if(v.lot.store===undefined)reserveFoodStore(v.lot,current.store??null);
@@ -238,10 +274,31 @@ function reserveLot(v,l,path){
   markDispatchDirty('reserveLot.worker');
   return true;
  }
- const destination=l.mill?buildingApproach(l.mill,v,'input'):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
- if(l.foodKind&&!destination)return false;
+ if(l.mill){
+  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
+  v.lot=l;l.worker=v;
+  markDispatchDirty('reserveLot.worker');
+  return true;
+ }
+ if(l.foodKind){
+  const destination=stockpileApproach({x:l.x,z:l.z,lot:l});
+  if(!destination)return false;
+  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
+  reserveFoodStore(l,destination.store??null);
+  v.lot=l;l.worker=v;
+  markDispatchDirty('reserveLot.worker');
+  return true;
+ }
+ if(industrialWarehouseSlots(l.kind)){
+  const destination=stockpileApproach({x:l.x,z:l.z,lot:l});
+  if(!destination)return false;
+  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
+  industrialBindDestination(l,destination.store??null);
+  v.lot=l;l.worker=v;
+  markDispatchDirty('reserveLot.worker');
+  return true;
+ }
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
- if(destination&&!l.mill)reserveFoodStore(l,destination.store??null);
  v.lot=l;l.worker=v;
  markDispatchDirty('reserveLot.worker');
  return true;

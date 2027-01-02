@@ -224,7 +224,7 @@ p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿
 p2.pages.productionTypes.push('mine','blacksmith');
 p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场；作业时按工具覆盖率累计磨损';
 p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约' + toolBareDuration(6) + '秒；作业按覆盖率累计磨损，满覆盖每' + P2_TOOL_WEAR_SECONDS_PER_POINT + '秒1点，工具上限按需工具岗位数增长）';
-p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
+p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(industrialStockTotal('ore'))} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────
 p2.afterLoad.push(()=>{

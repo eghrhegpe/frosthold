@@ -382,7 +382,7 @@ function pave(path,instant=false,opts={}){
  if(why){message(why);return false}
  if(instant&&waiting.size){message('请等待清障完成。');return false}
  if(!woodPolicy.spend(wood))return false;
- if(stoneCost){if(resources.stone<stoneCost)return false;resources.stone-=stoneCost}
+ if(stoneCost){if(industrialStockTotal('stone')+1e-9<stoneCost)return false;industrialSpendCentralFirst('stone',stoneCost)}
  if(instant){
   clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);
   for(const t of fresh)if(t.type==='rock')removeBoulder(t);
