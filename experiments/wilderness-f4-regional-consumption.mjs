@@ -26,6 +26,7 @@ const defaultSave=fileURLToPath(new URL('./fixtures/wilderness/f3-mid719-32.json
 const savePath=arg('save',defaultSave);
 const outPath=arg('out','');
 const seconds=Number(arg('seconds','900'));
+const impl=arg('impl','proto');
 const arms=(arg('arms','A0,A1,A2,A3')).split(',').filter(Boolean);
 const raw=fs.readFileSync(savePath,'utf8');
 const OUTER={x:-11,z:-8,rot:0};
@@ -34,8 +35,12 @@ const round=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):null;
 
 const probePatch=`
 (()=>{
- const P={outerId:null,setOuterId(id){P.outerId=id},lots:new Map(),outerDelivered:{wood:0,lots:0},outerTransport:{sec:0,loaded:0,empty:0,dist:0,loadedDist:0,emptyDist:0}};
+ const P={outerId:null,setOuterId(id){P.outerId=id},lots:new Map(),outerDelivered:{wood:0,lots:0},outerTransport:{sec:0,loaded:0,empty:0,dist:0,loadedDist:0,emptyDist:0},whAdd:{wood:0,stone:0,ore:0},whTake:{wood:0,stone:0,ore:0}};
  const add=(o,k,n)=>{o[k]=(o[k]||0)+n};
+ const origWhAdd=typeof industrialWarehouseAdd==='function'?industrialWarehouseAdd:null;
+ if(origWhAdd){industrialWarehouseAdd=function(b,kind,amount,...rest){const r=origWhAdd.call(this,b,kind,amount,...rest);if(r>0)add(P.whAdd,kind,r);return r;};}
+ const origWhTake=typeof industrialWarehouseTake==='function'?industrialWarehouseTake:null;
+ if(origWhTake){industrialWarehouseTake=function(store,kind,amount,...rest){const r=origWhTake.call(this,store,kind,amount,...rest);if(store&&r>0)add(P.whTake,kind,r);return r;};}
  const origDrop=dropGoods;
  dropGoods=function(v,b,kind,...args){
   const idBefore=groundLotSeq,res=origDrop.apply(this,arguments);
@@ -120,8 +125,9 @@ function runArm(arm){
  const t0=performance.now();
  const ledger=makeLaborLedger();
  const useWh=arm!=='A0';
- const src=useWh?warehouseSourcePatch:undefined;
- const ep=useWh?warehouseRuntimePatch({capacity:60})+'\n'+probePatch:probePatch;
+ const useProto=useWh&&impl!=='prod';
+ const src=useProto?warehouseSourcePatch:undefined;
+ const ep=(useProto?warehouseRuntimePatch({capacity:60})+'\n':'')+probePatch;
  const {sim,api}=bootGame(719,{nativeRaw:raw,tutorial:false,ledger,sourcePatch:src,experimentPatch:ep});
  const P=sim.experimentProbe;
  const initObs=api.observe(),initSnap=snap(sim);
@@ -145,7 +151,7 @@ function runArm(arm){
   if(!useWh||whId==null)return;
   const whb=sim.buildings.find(b=>b.id===whId);
   if(!whb||whb.progress<1)return;
-  const whWood=Number(sim.experimentProbe.warehouseTotal?.('wood')||0);
+  const whWood=useProto?Number(sim.experimentProbe.warehouseTotal?.('wood')||0):Number(api.observe().warehouses?.stored?.wood||0);
   if(arm==='A2'&&woodcutterId==null&&whWood>=4&&remaining>=150){
    woodcutterSite=chooseNearSite(sim,api,'woodcutter',whSite);
    const w=act({type:'build',building:'woodcutter',x:woodcutterSite.x,z:woodcutterSite.z,rot:0},'woodcutter');
@@ -176,8 +182,8 @@ function runArm(arm){
  const samples=[];
  function sample(){
   const o=api.observe();const w=sim.experimentProbe;
-  const st=w.warehouseCount?w.stats():null;
-  const whStores=w.warehouses?w.warehouses():[];
+  const st=useProto&&w.warehouseCount?w.stats():null;
+  const whStores=useProto&&w.warehouseCount?w.warehouses():o.buildings.filter(b=>b.type==='warehouse').map(b=>({id:b.id,storage:{wood:b.warehouse?.items?.wood||0,stone:b.warehouse?.items?.stone||0,ore:b.warehouse?.items?.ore||0},total:b.warehouse?.stored||0,reserved:b.warehouse?.reserved||0}));
   samples.push({t:round(sim.gameTime,1),food:round(o.resources.food,2),wood:round(o.resources.wood,2),stone:round(o.resources.stone,2),firewood:round(sim.resources.firewood||0,2),deliveredWood:round(sim.deliveries.wood||0,2),deliveredFirewood:round(sim.deliveries.firewood||0,2),pop:o.population.count,health:round(o.population.health,1),warehouse:{total:whStores.reduce((n,x)=>n+(x.storage?.wood||0),0),stores:whStores.map(x=>({id:x.id,wood:round(x.storage?.wood||0,2),total:round(x.total||0,2)})),stats:st?{depositedWood:round(st.deposited.wood||0,2),inputFromWarehouseWood:round(st.inputFromWarehouse.wood||0,2),constructionFromWarehouseWood:round(st.constructionFromWarehouse.wood||0,2),constructionTripsFromWarehouse:st.constructionTripsFromWarehouse||0}:null}});
  }
  sample();
@@ -194,9 +200,9 @@ function runArm(arm){
  const roles=aggregateRoles(ledger.result().periods);
  const summary=roleSummary(roles);
  const whProbe=sim.experimentProbe;
- const whStores=whProbe.warehouseCount?whProbe.warehouses():[];
- const whStats=whProbe.warehouseCount?whProbe.stats():null;
- const whCfg=whProbe.cfg?whProbe.cfg():null;
+ const whStores=useProto&&whProbe.warehouseCount?whProbe.warehouses():endObs.buildings.filter(b=>b.type==='warehouse').map(b=>({id:b.id,x:b.x,z:b.z,active:b.active,storage:b.warehouse?.items||{},total:b.warehouse?.stored||0,reserved:b.warehouse?.reserved||0,room:b.warehouse?.room||0,accept:b.warehouse?.accept||null}));
+ const whStats=useProto&&whProbe.warehouseCount?whProbe.stats():(endObs.warehouses||null);
+ const whCfg=useProto&&whProbe.cfg?whProbe.cfg():(endObs.warehouses?{capacity:endObs.warehouses.capacityPer,accepts:['wood','stone','ore']}:null);
  const whEndWood=whStores.reduce((n,s)=>n+(s.storage?.wood||0),0);
  const physicalWood=round(endSnap.wood,2);
  const totalWood=round(physicalWood+whEndWood,2);
@@ -207,10 +213,10 @@ function runArm(arm){
   arm,warehouseMode:useWh,seconds,wallMs:Math.round(performance.now()-t0),errors,
   outer:{site:OUTER,id:outerId},planned,orderTimes,buildTimes,
   init,end:{t:round(sim.gameTime,2),pop:endObs.population.count,cap:endObs.population.cap,food:round(endObs.resources.food,2),wood:round(endObs.resources.wood,2),stone:round(endObs.resources.stone,2),firewood:round(sim.resources.firewood||0,2),tools:round(endObs.tools.stock,2),health:round(endObs.population.health,1),
-   physicalWood,warehouseWood:round(whEndWood,2),totalWoodWithWarehouse:totalWood,centralWood:round(whProbe.central?whProbe.central('wood'):endObs.resources.wood,2),
+   physicalWood,warehouseWood:round(whEndWood,2),totalWoodWithWarehouse:totalWood,centralWood:round(useProto&&whProbe.central?whProbe.central('wood'):(endObs.wood?.central??endObs.resources.wood),2),
    warehouseStores:whStores,warehouseCfg:whCfg,warehouseStats:whStats,deliveries:{...sim.deliveries},nearGathers,totalMature:sim.treeRecords.length-sim.removedTrees.size,stumps:sim.stumps.size,saplings:sim.saplingIds.size},
   deltas:{physicalWood:round(physicalWood-init.physicalWood,2),totalWoodWithWarehouse:round(totalWood-init.physicalWood,2),deliveredWood:round((sim.deliveries.wood||0)-init.deliveries.wood,2),deliveredFirewood:round((sim.deliveries.firewood||0)-(init.deliveries.firewood||0),2),food:round(endObs.resources.food-init.food,2),firewoodStock:round((sim.resources.firewood||0)-init.firewood,2)},
-  probe:{outerDeliveredWood:round(P.outerDelivered.wood,2),outerDeliveredLots:P.outerDelivered.lots,outerTransport:Object.fromEntries(Object.entries(P.outerTransport).map(([k,v])=>[k,round(v,2)])),lotsTracked:P.lots.size},outerId,
+  probe:{outerDeliveredWood:round(P.outerDelivered.wood,2),outerDeliveredLots:P.outerDelivered.lots,outerTransport:Object.fromEntries(Object.entries(P.outerTransport).map(([k,v])=>[k,round(v,2)])),lotsTracked:P.lots.size,whAdd:Object.fromEntries(Object.entries(P.whAdd).map(([k,v])=>[k,round(v,2)])),whTake:Object.fromEntries(Object.entries(P.whTake).map(([k,v])=>[k,round(v,2)]))},outerId,
   logistics:{warehouseStats:whStats,roles:summary.focus,sectors:summary.sectors},
   samples,actions,
  };

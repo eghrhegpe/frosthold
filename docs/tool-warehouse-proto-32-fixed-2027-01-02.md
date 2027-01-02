@@ -1,3 +1,5 @@
+> 后续说明（2027-01-02）：并行提交 `bcc93ea` 已把工业堆场 V1 正式化到 `src/26-industrial-warehouse.js`（3×3/容量60/8木5石/wood,stone,ore 三开关/持久化/拆除/UI，测试 `tests/industrial-warehouse.mjs` 7/7）。本页保留原型阶段的修复与 T0/T3/T4 对照记录；生产实现上的区域消费复跑见 `docs/wilderness-f4-regional-consumption-2027-01-02.md`。
+
 # 工业仓库原型修复后：T0 / T3 / 仓库探针（非合法 T4，2027-01-02）
 
 > 本文替代 `docs/tool-warehouse-proto-32.md` 中旧原型产出的结果。旧结果受 `stockpileApproach` 在“环形站位全被返程搬运工占据”时缺少中央堆场兜底、以及 `reserveLot`/`finishLot` 缺少 `markDispatchDirty` 的缺陷影响；旧表中“仓库使直接工具劳动 +186.5 人秒”的结论作废。
