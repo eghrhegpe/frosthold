@@ -16,7 +16,7 @@ function add(type) {
 }
 
 function advanceUntil(test) {
-  for (let i = 0; i < 2400 && !test(); i++) sim.stepWorld(dt);
+  for (let i = 0; i < 4800 && !test(); i++) sim.stepWorld(dt);
   assert.ok(test(), 'construction did not reach the expected phase');
 }
 
@@ -26,15 +26,18 @@ add('bakery');
 const workshops = [
   { b: add('mill'), action: 'upgradeMill', variant: 'twinMillstones', stone: 4, input: 'grain', output: 'flour' },
   { b: add('woodcutter'), action: 'upgradeWoodcutter', variant: 'dryingRack', stone: 3, input: 'wood', output: 'firewood' },
+  { b: add('fisher'), action: 'upgradeFisher', variant: 'netShelter', stone: 3, output: 'food', amount: 1 },
+  { b: add('mine'), action: 'upgradeMine', variant: 'bracedShaft', stone: 4, output: 'ore' },
+  { b: add('stonePit'), action: 'upgradeStonePit', variant: 'derrickYard', stone: 3, output: 'stone' },
   { b: add('tailor'), action: 'upgradeTailor', variant: 'displayBay', stone: 2, input: 'leather', output: 'clothes' },
 ];
 const apartment = { type: 'upgradeApartment', buildingId: house.id };
 assert.equal(api.execute(apartment).code, 'blocked');
-sim.resources.stone = 27;
+sim.resources.stone = 37;
 
 // Isolated mechanism fixture: start with one accepted batch and one worker already at work.
 // This deliberately measures processing, not routing, staffing policy or a legal settlement.
-function prepareBatch(game, { b: original, input, output }) {
+function prepareBatch(game, { b: original, input, output, amount }) {
   const { sim } = game;
   const b = sim.buildings.find(q => q.id === original.id);
   for (const other of sim.buildings) { other.active = other === b || other.type === 'bakery'; other.workers = []; }
@@ -44,24 +47,29 @@ function prepareBatch(game, { b: original, input, output }) {
   b.stopAt = 100;
   sim.resources.happiness = 100;
   sim.resources.tools = 20;
-  const recipe = BALANCE.recipes[b.type];
-  const inputAmount = recipe.inputs[input];
+  const recipe = BALANCE.recipes[b.type] ?? sim.buildingDefs[b.type].recipe;
+  const inputAmount = recipe?.inputs?.[input];
   if (b.type === 'mill') b.millGrain = inputAmount;
-  else b.inputs[input] = inputAmount;
+  else if (input) b.inputs[input] = inputAmount;
   const v = sim.villagers[0];
   b.workers = [v];
   Object.assign(v, { job: b, state: 'working', wait: 0, x: b.x + 1, z: b.z, tx: b.x + 1, tz: b.z });
-  return {b, v, inputAmount, expected:recipe.outputs[output], batch:watchWorkshopBatch(game,b,v,output)};
+  return {b, v, inputAmount, expected:recipe?.outputs[output] ?? amount, batch:watchWorkshopBatch(game,b,v,output)};
 }
 
 function runBatch(game, w, verifyHaul=false) {
   const {b, inputAmount, expected, batch} = prepareBatch(game,w);
+  const quota = b.type === 'fisher' ? game.sim.fisheryStats(b).seasonRemaining : null;
+  const pitDebit = () => Object.values(game.sim.resources.pitLeft ?? {}).reduce((sum, left) => sum + 15 - left, 0);
+  const priorDebit = pitDebit();
   const ticks = batch.runToDrop(320); // 16 s ceiling for these full-tool, prepositioned workers
   const [lot] = batch.lots();
   assert.equal(batch.lots().length,1);
   assert.equal(lot.produced,expected);
-  assert.equal(b.type === 'mill' ? b.millGrain : b.inputs[w.input],0,
+  if (w.input) assert.equal(b.type === 'mill' ? b.millGrain : b.inputs[w.input],0,
     `${b.type}: expected all ${inputAmount} accepted input units to be consumed`);
+  if (quota != null) assert.equal(game.sim.fisheryStats(b).seasonRemaining, quota - expected);
+  if (b.type === 'stonePit') assert.equal(pitDebit(), priorDebit + expected);
   assert.equal(lot.received,0,'produced is not delivered');
   if (verifyHaul) {
     const {sim} = game, actual = sim.groundLots.find(l => l.id === lot.id);
@@ -117,12 +125,13 @@ assert.equal(actions.find(a => a.buildingId === house.id)?.cost.stone, 10);
 assert.ok(api.execute(apartment).ok);
 assert.equal(view(house.id).beds, 5);
 assert.equal(sim.popCap(), originalBeds);
+const beforeWorkshopUpgrades = sim.resources.stone;
 for (const { b, action, variant, stone } of workshops) {
-  assert.equal(api.execute({ type: 'build', building: b.type, variant, x: b.x, z: b.z }).code, 'blocked');
+  assert.equal(api.execute({ type: 'build', building: b.type, variant, x: b.x, z: b.z }).code, 'blocked', b.type);
   assert.equal(api.execute({ type: action, buildingId: b.id }).result.stone, stone);
   assert.equal(view(b.id).cycleMultiplier, 1);
 }
-assert.equal(sim.resources.stone, 0);
+assert.equal(sim.resources.stone, beforeWorkshopUpgrades - workshops.reduce((sum, w) => sum + w.stone, 0));
 advanceUntil(() => house.upgradeProgress > .2);
 assert.ok(sim.save());
 

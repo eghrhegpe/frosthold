@@ -101,7 +101,7 @@ def check_upgrade_prototypes(page):
           const v = window.__viewer;
           const footprint = v.def(type);
           const meta = v.variants(type).find(m => m.key === variant);
-          const registered = meta?.prototype === true && v.getState().variant === variant;
+          const registered = (meta?.prototype === true || meta?.upgradeOnly === true) && v.getState().variant === variant;
           const complete = v.structure();
           const limit = [], accessErrors = [];
           const expected = variant === 'timberCollect'
