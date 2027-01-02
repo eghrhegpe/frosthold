@@ -3,7 +3,7 @@ import {bootGame} from '../experiments/game-api.mjs';
 
 // 阶段 1 契约回归：冻结 groundLots 的 waitingPickup / toPickup / carrying / pending 口径。
 // 不测试 UI、预测或 CLI/AI 投影；这些属于后续阶段。
-const probe=`globalThis.__experimentProbe={lotLifecycleStage,lotLifecycleSummary,fieldLots,fieldGroup,dropGoods,releaseVillager,finishLot,reserveLot};`;
+const probe=`globalThis.__experimentProbe={lotLifecycleStage,lotLifecycleSummary,fieldLots,fieldGroup,dropGoods,releaseVillager,finishLot,reserveLot,loadOnce};`;
 const boot=()=>bootGame(11,{tutorial:false,experimentPatch:probe});
 const close=(a,b,msg)=>assert.ok(Math.abs(a-b)<1e-6,`${msg||''} ${a} != ${b}`);
 const buckets=['pending','waitingPickup','toPickup','carrying'];
@@ -112,6 +112,23 @@ const advanceUntil=(h,fn,maxSteps,message)=>{
  close(lot.amount,5,'partial residual amount');
  close(gain+lot.amount,8,'partial conservation');
  assertSummary(p.lotLifecycleSummary(),only('waitingPickup',1,5),'LOT3 residual');
+ // Invalid persisted quantities must not become live, counted lots. Validate
+ // the input boundary, not the summary (which remains a transparent read).
+ sim.save();const raw=JSON.parse(sim.savedRaw);
+ const before=h.snapshot.capture();
+ for(const invalid of [0,-3,null,'5']){
+  const bad=JSON.parse(JSON.stringify(raw));
+  bad.groundLots.find(x=>x.id===lot.id).amount=invalid;
+  assert.equal(p.loadOnce(JSON.stringify(bad)),false,'invalid lot amount '+invalid);
+  assert.ok(h.snapshot.compare(before,h.snapshot.capture()).equal,'failed load must preserve world');
+ }
+ assert.ok(p.loadOnce(JSON.stringify(raw)));
+ assertSummary(p.lotLifecycleSummary(),only('waitingPickup',1,5),'native valid positive lot');
+ const legacy=JSON.parse(JSON.stringify(raw));
+ const oldLot=legacy.groundLots.find(x=>x.id===lot.id);
+ delete legacy.groundLots;legacy.grainLots=[{x:oldLot.x,z:oldLot.z,amount:2.5,since:oldLot.since}];
+ assert.ok(p.loadOnce(JSON.stringify(legacy)));
+ assertSummary(p.lotLifecycleSummary(),only('waitingPickup',1,2.5),'legacy grainLots positive amount');
  console.log('PASS LOT3 partial delivery conserves 8 = 3 delivered + 5 waitingPickup');
 }
 console.log('LOT-LIFECYCLE-CONTRACT 3/3');

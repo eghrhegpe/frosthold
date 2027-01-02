@@ -211,6 +211,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
     const lotIds=new Set();
     for(const lot of normalizedLots){
      if(!lot||typeof lot!=='object')throw new Error('地面批次无效');
+     if(!Number.isFinite(lot.amount)||lot.amount<=0)throw new Error('地面批次数量无效');
      if(!Number.isSafeInteger(lot.id)||lot.id<=0)continue;
      if(lotIds.has(lot.id))throw new Error('地面批次 ID 重复');
      lotIds.add(lot.id);restoredGroundLotSeq=Math.max(restoredGroundLotSeq,lot.id);
