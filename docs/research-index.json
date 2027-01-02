@@ -2386,6 +2386,154 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "early-forest-economy-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "正式零库存 22×22 开局首两年（t=720）三种合法木材顺序对照：劈柴→护林 / 护林→劈柴 / 首两年不建护林；5 seeds 11/23/37/88/5，GameAPI 全程动作、劳动账本、木石对账与冷读档",
+      "codeCommit": "41d65e464ef32fd71d56bf00f6c851448d54d7c2",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "41d65e464ef32fd71d56bf00f6c851448d54d7c2",
+      "report": "docs/early-forest-economy-2027-01-02.md",
+      "scripts": [
+        "experiments/early-forest-economy-2027-01-02.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/early-forest-economy-2027-01-02/strict-first-two-years.json",
+          "sha256": "31d9423bcd1d69765c041ecea4f4ae8a50040b7720954d8a02673ebe2cf9f769",
+          "bytes": 390753
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "arms": [
+          "fuel_first",
+          "lumber_first",
+          "defer_lumber"
+        ],
+        "until": 720
+      },
+      "keyFindings": {
+        "fuelFirstToolsAt720": 9,
+        "lumberFirstToolsAt720": 0,
+        "deferLumberToolsAt720": 3,
+        "firstFirewoodMedianSeconds": {
+          "fuel_first": 182,
+          "lumber_first": 265,
+          "defer_lumber": 190.5
+        },
+        "firstFirewoodRangeSeconds": {
+          "fuel_first": [
+            176.5,
+            187.25
+          ],
+          "lumber_first": [
+            261.25,
+            297
+          ],
+          "defer_lumber": [
+            181.25,
+            193.25
+          ]
+        },
+        "heatShortfallSeeds": {
+          "fuel_first": 0,
+          "lumber_first": 1,
+          "defer_lumber": 0
+        },
+        "lumberFirstHeatShortfallSecondsSeed37": 26.8,
+        "mineCompleteMedianSeconds": {
+          "fuel_first": 473,
+          "lumber_first": 573,
+          "defer_lumber": 375.5
+        },
+        "blacksmithCompleteCount": {
+          "fuel_first": 5,
+          "lumber_first": 0,
+          "defer_lumber": 2
+        },
+        "firstToolMedianSeconds": {
+          "fuel_first": 697.5,
+          "lumber_first": null,
+          "defer_lumber": 656.75
+        },
+        "manualFelledWood": {
+          "fuel_first": [
+            17,
+            21
+          ],
+          "lumber_first": [
+            15,
+            18
+          ],
+          "defer_lumber": [
+            19,
+            21
+          ]
+        },
+        "lumberWood": {
+          "fuel_first": [
+            6,
+            11
+          ],
+          "lumber_first": [
+            8,
+            12
+          ],
+          "defer_lumber": [
+            0,
+            0
+          ]
+        },
+        "manualFellingSharePct": {
+          "fuel_first": 65.9,
+          "lumber_first": 61.5,
+          "defer_lumber": 100.0
+        },
+        "saplingsAtEnd": {
+          "fuel_first": [
+            26,
+            51
+          ],
+          "lumber_first": [
+            30,
+            61
+          ],
+          "defer_lumber": [
+            0,
+            0
+          ]
+        },
+        "campCapacityChangedSeeds": {
+          "fuel_first": 2,
+          "lumber_first": 3,
+          "defer_lumber": 0
+        },
+        "coldBalanceEqualRuns": 15,
+        "woodAndStoneResidualZeroRuns": 15
+      },
+      "notes": [
+        "首两年即使建护林小屋，手伐仍占毛木约三分之二；护林首两年主要贡献是补种 26–61 棵与 6–11 木补充。",
+        "先护林把劈柴场推迟到 227–242s 完工，首次木柴 261–297s，撞上/越过冬季 270s；seed37 缺热 26.8s 且 5/5 种子 t=720 无工具。",
+        "首两年不建护林矿场更早，但 4/5 种子期末木≤1、无补种，工具总数仅 3 件；下一轮补晚护林臂与更长窗口。"
+      ],
+      "unresolved": [
+        "late-lumber-after-blacksmith-arm",
+        "early-forest-beyond-two-years-and-population-growth",
+        "early-felling-site-distance-and-roads"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }
