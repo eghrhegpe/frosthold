@@ -459,16 +459,18 @@ function plotOutlook(cells){
  const sowLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
  return {added:added.length,count,capacity,paused,groups:groups.length,yield:plannedYield+added.length*crop.yield,yieldLabel,sowLeft};
 }
-// A forecast about a new, unsown single plot, not a dispatch simulation.
+// A forecast about the first unsown bed of a new field, not a dispatch simulation.
 // Omitting clearance, deliveries, travel and scheduler delays makes the
 // happy, fully tooled sow time a floor, never a completion promise.
 const PLOT_CONSTRUCTION_RATE=.3;
-function plotCalendarQuote({work=null,placementBlocked=false,locationKnown=false,progress=0,cropId=DEFAULT_CROP_ID}={}){
+const BUILDING_CONSTRUCTION_RATE=.035;
+function plotCalendarQuote({type='plot',work=null,placementBlocked=false,locationKnown=false,progress=0,cropId=DEFAULT_CROP_ID}={}){
  const season=farmSeasonLength(),springLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
  const nextSpringIn=Math.max(0,(4-seasonIndex)*season-seasonTime);
  const crop=cropDefinitions[cropId]||cropDefinitions[DEFAULT_CROP_ID];
  const eligible=farmEstimateCandidates(null).filter(Boolean);
- const constructionMin=Math.max(0,1-progress)/PLOT_CONSTRUCTION_RATE;
+ const beds=farmBeds({type});
+ const constructionMin=Math.max(0,1-progress)/(type==='plot'?PLOT_CONSTRUCTION_RATE:BUILDING_CONSTRUCTION_RATE);
  const sowMin=farmActionDuration(null,1,FARM_ACTION_SEC);
  const sowNow=eligible.length?Math.min(...eligible.map(v=>farmActionDuration(v))):null;
  let firstMatureFromSpring=Infinity;
@@ -485,12 +487,16 @@ function plotCalendarQuote({work=null,placementBlocked=false,locationKnown=false
  else if(constructionMin+sowMin>=springLeft-1e-9)status='tooLateEvenInBestCase';
  else if(!eligible.length||!harvestWindow||work?.paused)status='unknown';
  const next=seasonIndex!==0||status==='tooLateEvenInBestCase';
- return {status,crop:cropDefinitions[cropId]?cropId:DEFAULT_CROP_ID,year,
+ return {status,type,beds,crop:cropDefinitions[cropId]?cropId:DEFAULT_CROP_ID,year,
   springSecondsRemaining:round(springLeft),
   nextSpring:{year:year+1,startsInSeconds:round(nextSpringIn)},
   timing:{constructionWorkMinimumSeconds:round(constructionMin),
    sowWorkMinimumSeconds:round(sowMin),sowWorkWithFastestCurrentWorkerSeconds:round(sowNow),
    harvestWorkMinimumSeconds:round(sowMin),eligibleWorkers:eligible.length,
+   allBedsSowWorkMinimumPersonSeconds:round(sowMin*beds),
+   allBedsHarvestWorkMinimumPersonSeconds:round(sowMin*beds),
+   allBedsSowWorkAtCurrentFastestSpeedPersonSeconds:sowNow==null?null:round(sowNow*beds),
+   allBedsGuaranteed:false,
    sowFinishLowerBoundFromNowSeconds:round(constructionMin+sowMin),
    springWorkSlackAtCurrentSpeedSeconds:springLeft>0&&sowNow!=null?round(springLeft-constructionMin-sowNow):null,
    estimatedReadyInSeconds:null,

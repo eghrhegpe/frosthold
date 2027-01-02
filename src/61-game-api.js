@@ -918,7 +918,7 @@ function gameApiExplain(target){
    }
   }
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
-  if(b.type==='plot'&&b.progress<1)building.farmCalendar=plotCalendarQuote({work:building.work,locationKnown:true,progress:b.progress,cropId:fieldCropId(b)});
+  if(isField(b)&&b.progress<1)building.farmCalendar=plotCalendarQuote({type:b.type,work:building.work,locationKnown:true,progress:b.progress,cropId:fieldCropId(b)});
   const detail=siteFacts(b,building.production,building.exteriorAccess);
   building.diagnosis=detail[4];
   return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:detail[3]||''};
@@ -931,7 +931,7 @@ function gameApiExplain(target){
   const at=positioned?{type,x:target.x,z:target.z,rot:target.rot??0}:null;
   const footprint=at?footprintCells(type,at.x,at.z,at.rot):null;
   const spatial=footprint?.length&&footprint.every(Boolean)?{placementBlockReason:placeBlockReason(type,at.x,at.z,at.rot),constructionExteriorAccess:siteExteriorAccess(at,true),gatheringImpact:siteForageImpact(new Set(footprint)),accessFacts:typeof buildingAccessFacts==='function'?buildingAccessFacts(at,'*'):null}:{};
-  if(type==='plot')spatial.farmCalendar=plotCalendarQuote({
+  if(isField({type}))spatial.farmCalendar=plotCalendarQuote({type,
    locationKnown:!!at,placementBlocked:!st.hasLegalSite||!!at&&(!footprint?.length||!footprint.every(Boolean)||!!spatial.placementBlockReason)
   });
   if(at&&type==='lumber'&&footprint.every(Boolean)){

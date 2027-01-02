@@ -1162,7 +1162,7 @@ function stepVillagersImpl(dt){
    }
    else if(work.canConstruct){
     const phase=Math.floor(b.progress*3);
-    b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? PLOT_CONSTRUCTION_RATE : b.frontierCamp ? .3 : .035));updateBuildingConstructionVisual(b);
+    b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? PLOT_CONSTRUCTION_RATE : b.frontierCamp ? .3 : BUILDING_CONSTRUCTION_RATE));updateBuildingConstructionVisual(b);
     if(workOptions.move&&b.progress<1&&Math.floor(b.progress*3)>phase)shiftStation(v);
     if(b.progress>=1){invalidateWalkConnectivity('buildingComplete');if(b.type==='plot')rebuildPlots();if(b.type==='hall')reassignDisplacedHomes(villagers.filter(v=>!v.homeHouseKey));b.stage='complete';b.mesh.scale.y=1;if(b.site){world.remove(b.site);b.site=null}b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';invalidateDispatchRoleCounts();markDispatchDirty('buildingComplete');message(isField(b)?'农田建造完成，可在春季播种。':b.type==='house'?(lesson?'民居已完工，夏末可接纳居民。':'民居建造完成，新居民即将入住！'):'建筑施工完成！');refreshHUD()}
    }

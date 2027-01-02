@@ -46,7 +46,7 @@
 
 #### 新田农时预报价
 
-`GameAPI.explain({building:'plot',x,z,rot}).building.farmCalendar`（坐标可省略）及未完工耕地的建筑详情返回春播倒计时、下个春季、单格施工与播种最佳工时下界、按现有可工作居民及工具计算的播种工时。普通 CLI 可用 `explain build plot [x z rot]`，Arena 可用相同目标的 `explain` 请求。实际完工 ETA 为未知；工时下界不包括清障、材料交付、通勤和派工，现有工地状态与材料单列。
+`GameAPI.explain({building:'plot',x,z,rot}).building.farmCalendar`（坐标可省略）（农田用 building: farm）及未完工耕地/农田的建筑详情返回春播倒计时、下个春季、整栋施工、每畦播种最佳工时下界及全田播收最低人秒（3×3 农田目前真实机制为两畦）、按现有可工作居民及工具计算的播种工时。普通 CLI 可用 `explain build plot [x z rot]`，Arena 可用相同目标的 `explain` 请求。实际完工 ETA 为未知；工时下界不包括清障、材料交付、通勤和派工，现有工地状态与材料单列。
 
 `tooLateEvenInBestCase` 表示施工加播种工时下界已耗尽春播窗口；`springClosed` 表示不在春季；`possibleNotGuaranteed` 不保证派工、完工、出粮或入库。预计首收时间只是基于作物日历和最佳收割工时的最早下界；秋季窗口不保证抗霜冻或入库。
 
