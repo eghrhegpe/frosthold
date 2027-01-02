@@ -408,7 +408,13 @@ function refreshInspect(b){
   upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
   $('upgradeEffect').textContent=`开始${upgrade.workLabel}`;
   $('upgradeCost').textContent=upgrade.stone;
-  $('upgradeNote').textContent=paused?'请先启用建筑':missing>0?`石料还差 ${missing}（现有 ${Math.floor(industrialStockTotal('stone')||0)}）`:`完工后${buildingUpgradeEffect(upgrade)}。${diagnosis?.upgrade?.hint||''}`;
+  const readiness=$('upgradeReadiness');
+  if(readiness){
+   readiness.textContent=paused?'请先启用建筑':missing>0?`石料还差 ${missing}（现有 ${Math.floor(industrialStockTotal('stone')||0)}）`:'材料已齐，可开始改造';
+   readiness.dataset.ready=paused||missing>0?'0':'1';
+  }
+  const hint=diagnosis?.upgrade?.hint||'';
+  $('upgradeNote').textContent=hint||`完工后${buildingUpgradeEffect(upgrade)}。`;
   $('upgradeNote').hidden=false;
  }
  $('inspectProgress').hidden=progress==null;

@@ -438,10 +438,8 @@ p2.refreshWarehouseControls = function (b) {
     const reserved = industrialWarehouseReservedTotal(b, null);
     const cap = industrialWarehouseCapacity();
     const room = Math.max(0, cap - total - reserved);
-    const stopped = INDUSTRIAL_WAREHOUSE_KINDS.filter(k => !industrialWarehouseAccepts(b, k)).map(k => INDUSTRIAL_WAREHOUSE_KIND_LABELS[k]);
-    summary.textContent = `容量 ${fmt(total)} / ${fmt(cap)} · 在途预留 ${fmt(reserved)} · 剩余 ${fmt(room)}` +
-      (room <= 1e-9 ? '（已满，暂停接收新批次）' : '') +
-      (stopped.length ? ` · 已停收：${stopped.join('、')}` : '');
+    summary.textContent = '关闭接收只阻止新批次入库，已有库存仍可取用；无需岗位。' +
+      (room <= 1e-9 ? '当前仓容已满，暂停接收新批次。' : '');
   }
 };
 
