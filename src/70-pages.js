@@ -23,21 +23,35 @@ function villagerName(i){return VILLAGER_SURNAMES[i%VILLAGER_SURNAMES.length]+VI
 const VILLAGER_STATE_LABELS={idle:'空闲',toRock:'前往清障',workingRock:'清理树石',clearingSite:'清理工地',toPickup:'拾取物资',toSupply:'前往堆场取料',toSite:'向工地运料',toBuild:'前往施工',building:'施工中',toWork:'前往岗位',working:'工作中',toRoad:'前往铺路',workingRoad:'铺路施工',return:'运输返程'};
 function pageButton(label,action,secondary=false){return `<button ${secondary?'':'class="primary"'} data-action="${action}">${label}</button>`}
 function worldEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let worldNewWidth=WORLD_DEFAULT_WIDTH,worldNewHeight=WORLD_DEFAULT_HEIGHT;
+let worldNewWidth=WORLD_DEFAULT_WIDTH,worldNewHeight=WORLD_DEFAULT_HEIGHT,worldNewTerrain='default';
 const WORLD_SIZE_OPTIONS=[18,20,22,24,26,28,30,32,34,36];
-function worldSizeOptionsHtml(key,selected){
- return WORLD_SIZE_OPTIONS.map(n=>`<option value="${n}"${n===selected?' selected':''}>${n}</option>`).join('');
+function worldTerrainLabel(tv){
+ const v=validTerrainVersion(tv)??TERRAIN_VERSION_LEGACY;
+ return v===TERRAIN_VERSION_F4?'F4 世界坐标':v===TERRAIN_VERSION_F3?'F3 径向森林':'F1 经典';
+}
+function worldInitialTerritoryArea(tv,width,height){
+ return validTerrainVersion(tv)===TERRAIN_VERSION_F4?22*22:Number(width)*Number(height);
+}
+function worldNewSizeOptionsHtml(selected){
+ const sizes=worldNewTerrain==='f4'?F4_GAME_SIZES:WORLD_SIZE_OPTIONS;
+ const val=sizes.includes(Number(selected))?Number(selected):sizes[0];
+ return sizes.map(n=>`<option value="${n}"${n===val?' selected':''}>${n}</option>`).join('');
 }
 function worldsOverviewHtml(){
  const data=typeof listWorlds==='function'?listWorlds():{worlds:[],activeId:null};
  const activeId=data.activeId||WORLD.id;
  const rows=(data.worlds||[]).map(w=>{
   const current=w.id===activeId||w.id===WORLD.id;
-  const meta=`${w.width||WORLD_DEFAULT_WIDTH}×${w.height||WORLD_DEFAULT_HEIGHT} · 种子 ${w.seed} · 第 ${w.year||1} 年 · 人口 ${w.population||0} · 建筑 ${w.buildings||0}${w.challenge?' · 五年挑战':''}${w.hasSave?'':' · 尚未保存'}`;
+  const width=w.width||WORLD_DEFAULT_WIDTH,height=w.height||WORLD_DEFAULT_HEIGHT,tv=validTerrainVersion(w.terrainVersion)??TERRAIN_VERSION_LEGACY;
+  const meta=`${worldTerrainLabel(tv)} · ${width}×${height}（共 ${width*height} 格） · 初始经营区 ${worldInitialTerritoryArea(tv,width,height)} 格 · 种子 ${w.seed} · 第 ${w.year||1} 年 · 人口 ${w.population||0} · 建筑 ${w.buildings||0}${w.challenge?' · 五年挑战':''}${w.hasSave?'':' · 尚未保存'}`;
   const actions=current?'<span class="tag">当前</span>':`<button data-action="world:switch:${encodeURIComponent(w.id)}">切换</button><button data-action="world:delete:${encodeURIComponent(w.id)}">删除</button>`;
-  return `<div class="listCard" data-world-id="${worldEsc(w.id)}"><div><b>${worldEsc(w.name||'未命名世界')}${current?' · 当前世界':''}</b><small>${meta}</small></div><div class="rowActions">${actions}</div></div>`;
+  return `<div class="listCard" data-world-id="${worldEsc(w.id)}" data-world-terrain="${tv}"><div><b>${worldEsc(w.name||'未命名世界')}${current?' · 当前世界':''}</b><small>${meta}</small></div><div class="rowActions">${actions}</div></div>`;
  }).join('');
- return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>宽 <select data-world-new-width aria-label="新世界宽度">${worldSizeOptionsHtml('width',worldNewWidth)}</select></label><label>高 <select data-world-new-height aria-label="新世界高度">${worldSizeOptionsHtml('height',worldNewHeight)}</select></label><button data-action="world:new">新建世界</button></div><p class="worldNewHint">新世界使用新的随机种子；宽高决定地图格数（默认 ${WORLD_DEFAULT_WIDTH}×${WORLD_DEFAULT_HEIGHT}，越大越慢热）。新世界默认自由经营，需要时可在「聚落」给世界附加五年挑战。</p><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
+ const f4=worldNewTerrain==='f4';
+ const tv=f4?TERRAIN_VERSION_F4:defaultTerrainVersion(worldNewWidth,worldNewHeight);
+ const total=worldNewWidth*worldNewHeight, initial=worldInitialTerritoryArea(tv,worldNewWidth,worldNewHeight);
+ const sizeNote=f4?'F4 领土为 11×11 世界坐标块，22×22 共 4 块领土、44×44 共 16 块领土，新世界初始拥有中央 4 块（22×22 经营区）。':'默认地形沿用 F1/F3：22~34 为 F1，36 为 F3；宽高决定整张地图的初始经营范围。';
+ return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>地形 <select data-world-new-terrain aria-label="新世界地形版本"><option value="default"${f4?'':' selected'}>默认 F1/F3（18~36）</option><option value="f4"${f4?' selected':''}>F4 世界坐标（22/44）</option></select></label>${f4?'<label>边长 <select data-world-new-width aria-label="新世界边长">'+worldNewSizeOptionsHtml(worldNewWidth)+'</select></label><input type="hidden" data-world-new-height value="'+worldNewHeight+'">':'<label>宽 <select data-world-new-width aria-label="新世界宽度">'+worldNewSizeOptionsHtml(worldNewWidth)+'</select></label><label>高 <select data-world-new-height aria-label="新世界高度">'+worldNewSizeOptionsHtml(worldNewHeight)+'</select></label>'}<button data-action="world:new">新建世界</button></div><p class="worldNewHint" data-world-new-summary>将新建：${worldTerrainLabel(tv)} · ${worldNewWidth}×${worldNewHeight} · 总面积 ${total} 格 · 初始经营面积 ${initial} 格。${sizeNote}</p><p class="worldNewHint">新世界使用新的随机种子；旧世界始终保留自己的地形版本与尺寸。新世界默认自由经营，需要时可在「聚落」给世界附加五年挑战。</p><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子、原地形版本和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
 }
 function goalState(){
  const pop=villagers.length,cap=popCap();
@@ -157,7 +171,7 @@ function renderPage(){
   <button data-action="wood:more" aria-label="增加木材保留" ${woodPolicy.available()>=1?'':'disabled'}>＋</button></div><div class="pageSection">建造操作</div><div class="listCard"><div><b>旋转建筑</b><small>每次旋转 90°，改变占地朝向</small></div><button data-action="rotate">旋转 ↻</button></div>`;
  }else if(activePage==='land'){
   const forests=standingTrees().size,rocks=grid.filter(t=>t.type==='rock').length,roads=grid.filter(t=>t.road).length,roadSites=roadJobs.length,rockBusy=excavations.length;
-  content.innerHTML=`<p class="pageSub">可在护林小屋开启「种植树木」；碎石不会再生。建筑占地内的障碍由施工队自动清理，掉落物运回后入库（每棵成树 +${CLEAR_TREE_WOOD} 木材、每块岩石 +1 石料）；也可以用「采石」派人开凿岛上的岩石露头，逐项完成后运输石料。</p><div class="statGrid"><div class="statCard"><b>${forests}</b><small>森林地块</small></div><div class="statCard"><b>${rocks}</b><small>待清理碎石地块</small></div><div class="statCard"><b>${rockBusy}</b><small>清障任务</small></div><div class="statCard"><b>${roadSites}</b><small>在建道路</small></div></div><div class="pageSection">土地工具</div><div class="listCard"><div><b>地下矿产</b><small>金色标记为石料，蓝色标记为铁矿。放置采石场或矿场时可查看范围内的剩余储量。</small></div><button data-action="mineral-map">${mineralMapOn?'关闭矿产图层':'显示矿产图层'}</button></div><div class="listCard"><div><b>建筑自动清障</b><small>建筑占地内的树木和小石块清理后在工地边缘待运；清理后地块永久变为可建造地面。石块不会再生。地下矿藏可从附近开采，地表清理或建造不影响储量。</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>框选清障</b><small>每棵成树 ${CLEAR_TREE_WOOD} 木材，幼树无产出。关闭护林小屋补种可保持空地。</small></div><button data-mode="fell">伐木</button><button data-mode="clearLand">清理树石</button></div><div class="listCard"><div><b>开凿岩石</b><small>框选岩石露头，空闲居民前往清障（每块工具齐备 6 秒，徒手 10 秒），运输每块 1 石料${first30?'，可补水磨、面包房、矿场或铁匠铺的缺口':'（石料可用于建造哨塔）'}</small></div><button data-mode="quarry">采石</button></div><div class="listCard"><div><b>铺设道路</b><small>木路 ${roadPriceText()}（木路/桥梁移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%）；石路 ${stoneRoadPriceText()}（移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%，只铺新陆地格；已有木路可直接升级为石路，升级按每格已付木材一半向下取整退旧木，实付 1 木退 0 木）。规划后由空闲居民到场施工</small></div><button data-mode="road">木路</button><button data-mode="stoneRoad">石路</button><button data-traffic-heat="1">${trafficHeatOn?'关闭交通热力':'交通热力'}</button></div><div class="listCard"><div><b>统一拆除</b><small>框选树木、岩石、道路与建筑：树石派工清障，建筑按规则回收木材，在建道路全额退、已建成道路/桥按已付木材/石料回收一半（向下取整）；不可拆的建筑自动跳过</small></div><button data-mode="demolish">开始</button></div>${roadJobs.length?`<div class="pageSection">进行中的道路施工</div>${roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'铺路施工中':'居民前往中'):'等待空闲居民';const pay=j.stone?roadPriceStone(false)+' 石料':roadJobPaidWood(t)+' 木材';return `<div class="listCard"><div><b>${j.upgrade?'升级石路':j.stone?'石路':j.bridge?'桥梁':'道路'} (${j.x}, ${j.z}) · ${pct}%</b><small>${j.upgrade?'升级石路':j.stone?'石路':j.bridge?'木桥':'道路'} ${pay} · ${status} · 取消退还 ${pay}</small><div class="meter"><i style="width:${pct}%"></i></div></div><button data-cancel-road="${j.x},${j.z}">取消</button></div>`}).join('')}`:''}${excavations.length?`<div class="pageSection">进行中的清障</div>${excavations.map(q=>`<div class="listCard"><div><b>${q.t.roadSite?'道路 · ':''}${q.trees?'伐木 · 剩 '+q.trees.length+' 棵':'岩石露头'} · ${Math.floor(q.progress*100)}%</b><small>施工 ${Math.floor(q.workTime)} 秒 · ${q.trees?'每棵成树 '+CLEAR_TREE_WOOD+' 木材':'剩余 '+q.stone+' 石料'}</small><div class="meter"><i style="width:${q.progress*100}%"></i></div></div><span class="tag">${q.worker?(q.worker.state==='workingRock'?'清理中':'居民前往中'):'等待劳动力'}</span></div>`).join('')}`:''}<div class="pageSection">建筑自动处理</div><div class="listCard"><div><b>树木清理</b><small>建筑占地内自动砍伐，木材入库</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>地形整平</b><small>当前仅允许坡度较小的地块建造</small></div><span class="tag">有限</span></div>`;
+  content.innerHTML=`<p class="pageSub">可在护林小屋开启「种植树木」；碎石不会再生。建筑占地内的障碍由施工队自动清理，掉落物运回后入库（每棵成树 +${CLEAR_TREE_WOOD} 木材、每块岩石 +1 石料）；也可以用「采石」派人开凿岛上的岩石露头，逐项完成后运输石料。</p><div class="statGrid"><div class="statCard"><b>${forests}</b><small>森林地块</small></div><div class="statCard"><b>${rocks}</b><small>待清理碎石地块</small></div><div class="statCard"><b>${rockBusy}</b><small>清障任务</small></div><div class="statCard"><b>${roadSites}</b><small>在建道路</small></div></div><div class="pageSection">土地工具</div><div class="listCard"><div><b>地下矿产</b><small>金色标记为石料，蓝色标记为铁矿。放置采石场或矿场时可查看范围内的剩余可开采储量。${TERRAIN_VERSION===TERRAIN_VERSION_F4?'仅可开采已拥有领土内的矿藏。':''}</small></div><button data-action="mineral-map">${mineralMapOn?'关闭矿产图层':'显示矿产图层'}</button></div><div class="listCard"><div><b>建筑自动清障</b><small>建筑占地内的树木和小石块清理后在工地边缘待运；清理后地块永久变为可建造地面。石块不会再生。地下矿藏可从附近开采，地表清理或建造不影响储量。</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>框选清障</b><small>每棵成树 ${CLEAR_TREE_WOOD} 木材，幼树无产出。关闭护林小屋补种可保持空地。</small></div><button data-mode="fell">伐木</button><button data-mode="clearLand">清理树石</button></div><div class="listCard"><div><b>开凿岩石</b><small>框选岩石露头，空闲居民前往清障（每块工具齐备 6 秒，徒手 10 秒），运输每块 1 石料${first30?'，可补水磨、面包房、矿场或铁匠铺的缺口':'（石料可用于建造哨塔）'}</small></div><button data-mode="quarry">采石</button></div><div class="listCard"><div><b>铺设道路</b><small>木路 ${roadPriceText()}（木路/桥梁移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%）；石路 ${stoneRoadPriceText()}（移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%，只铺新陆地格；已有木路可直接升级为石路，升级按每格已付木材一半向下取整退旧木，实付 1 木退 0 木）。规划后由空闲居民到场施工</small></div><button data-mode="road">木路</button><button data-mode="stoneRoad">石路</button><button data-traffic-heat="1">${trafficHeatOn?'关闭交通热力':'交通热力'}</button></div><div class="listCard"><div><b>统一拆除</b><small>框选树木、岩石、道路与建筑：树石派工清障，建筑按规则回收木材，在建道路全额退、已建成道路/桥按已付木材/石料回收一半（向下取整）；不可拆的建筑自动跳过</small></div><button data-mode="demolish">开始</button></div>${roadJobs.length?`<div class="pageSection">进行中的道路施工</div>${roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'铺路施工中':'居民前往中'):'等待空闲居民';const pay=j.stone?roadPriceStone(false)+' 石料':roadJobPaidWood(t)+' 木材';return `<div class="listCard"><div><b>${j.upgrade?'升级石路':j.stone?'石路':j.bridge?'桥梁':'道路'} (${j.x}, ${j.z}) · ${pct}%</b><small>${j.upgrade?'升级石路':j.stone?'石路':j.bridge?'木桥':'道路'} ${pay} · ${status} · 取消退还 ${pay}</small><div class="meter"><i style="width:${pct}%"></i></div></div><button data-cancel-road="${j.x},${j.z}">取消</button></div>`}).join('')}`:''}${excavations.length?`<div class="pageSection">进行中的清障</div>${excavations.map(q=>`<div class="listCard"><div><b>${q.t.roadSite?'道路 · ':''}${q.trees?'伐木 · 剩 '+q.trees.length+' 棵':'岩石露头'} · ${Math.floor(q.progress*100)}%</b><small>施工 ${Math.floor(q.workTime)} 秒 · ${q.trees?'每棵成树 '+CLEAR_TREE_WOOD+' 木材':'剩余 '+q.stone+' 石料'}</small><div class="meter"><i style="width:${q.progress*100}%"></i></div></div><span class="tag">${q.worker?(q.worker.state==='workingRock'?'清理中':'居民前往中'):'等待劳动力'}</span></div>`).join('')}`:''}<div class="pageSection">建筑自动处理</div><div class="listCard"><div><b>树木清理</b><small>建筑占地内自动砍伐，木材入库</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>地形整平</b><small>当前仅允许坡度较小的地块建造</small></div><span class="tag">有限</span></div>`;
  }else{
   const staffed=buildings.filter(b=>groupHead(b)&&b.progress>=1&&p2.isProductive(b.type));const assigned=villagers.filter(v=>primaryPost(v)).length;const builders=builderCount();const buckets=laborBuckets();const laborers=buckets.idle;const settling=buckets.settling;const traveling=buckets.traveling;const index=indexSiteClearing();
   let clearingSites=0,waitingMaterials=0;
@@ -267,9 +281,26 @@ $('toolMore').onclick=()=>{
  renderPage();resetPageScroll();
 };
 $('pageContent').addEventListener('change',e=>{
- const w=e.target.closest&&e.target.closest('[data-world-new-width]'),h=e.target.closest&&e.target.closest('[data-world-new-height]');
- if(w)worldNewWidth=clamp(Number(w.value)||WORLD_DEFAULT_WIDTH,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
- if(h)worldNewHeight=clamp(Number(h.value)||WORLD_DEFAULT_HEIGHT,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
+ const t=e.target.closest&&e.target.closest('[data-world-new-terrain]'),w=e.target.closest&&e.target.closest('[data-world-new-width]'),h=e.target.closest&&e.target.closest('[data-world-new-height]');
+ if(t){
+  worldNewTerrain=t.value==='f4'?'f4':'default';
+  if(worldNewTerrain==='f4'){
+   const pick=F4_GAME_SIZES.includes(worldNewWidth)?worldNewWidth:22;worldNewWidth=worldNewHeight=pick;
+  }else{
+   if(!WORLD_SIZE_OPTIONS.includes(worldNewWidth))worldNewWidth=WORLD_DEFAULT_WIDTH;
+   if(!WORLD_SIZE_OPTIONS.includes(worldNewHeight))worldNewHeight=WORLD_DEFAULT_HEIGHT;
+  }
+  renderPage();return;
+ }
+ if(w){
+  if(worldNewTerrain==='f4'){const n=F4_GAME_SIZES.includes(Number(w.value))?Number(w.value):22;worldNewWidth=worldNewHeight=n;}
+  else worldNewWidth=clamp(Number(w.value)||WORLD_DEFAULT_WIDTH,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
+ }
+ if(h){
+  if(worldNewTerrain==='f4'){const n=F4_GAME_SIZES.includes(Number(h.value))?Number(h.value):22;worldNewWidth=worldNewHeight=n;}
+  else worldNewHeight=clamp(Number(h.value)||WORLD_DEFAULT_HEIGHT,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
+ }
+ if(w||h)renderPage();
 });
 $('pageContent').addEventListener('toggle',e=>{
  const fold=e.target.closest&&e.target.closest('details.overview-fold');
@@ -278,7 +309,14 @@ $('pageContent').addEventListener('toggle',e=>{
 $('pageContent').addEventListener('click',e=>{const heat=e.target.closest('[data-traffic-heat]'),m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]'),cr=e.target.closest('[data-cancel-road]');if(heat){trafficHeatOn=!trafficHeatOn;refreshTrafficHeat();message(trafficHeatText());renderPage();return}if(m){setMode(m.dataset.mode);closePage();return}if(cr){const [x,z]=cr.dataset.cancelRoad.split(',').map(Number);if(cancelRoadJobAt(x,z))renderPage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches||v.hasAttribute('data-forestry')){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=villagerLine(vv);$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
  if(act==='mineral-map'){mineralMapOn=!mineralMapOn;setMode('select');closePage();if(mineralMapOn)message('地下矿产 · 金色石料 · 蓝色铁矿');return}
  if(act==='world:manage'){mobileToolDetails=true;renderPage();scrollPageTo($('pageContent').querySelector('[data-world-manager]'));return}
- if(act==='world:new'){if(confirm(`保存并归档当前世界，再生成新种子开始一张 ${worldNewWidth}×${worldNewHeight} 的全新地形？`))newWorld(undefined,worldNewWidth,worldNewHeight);return}
+ if(act==='world:new'){
+  const terrain=worldNewTerrain==='f4'?TERRAIN_VERSION_F4:null;
+  const tv=terrain??defaultTerrainVersion(worldNewWidth,worldNewHeight);
+  const label=worldTerrainLabel(tv),total=worldNewWidth*worldNewHeight,initial=worldInitialTerritoryArea(tv,worldNewWidth,worldNewHeight);
+  if(confirm(`保存并归档当前世界，再生成新种子开始一张 ${label} ${worldNewWidth}×${worldNewHeight}（总面积 ${total} 格，初始经营面积 ${initial} 格）的全新世界？`))
+   newWorld(undefined,worldNewWidth,worldNewHeight,terrain);
+  return;
+ }
  if(act==='world:reset'){requestResetCurrentWorld();return}
  if(act.startsWith('world:switch:')){const id=decodeURIComponent(act.slice('world:switch:'.length));if(!switchWorld(id))message('无法切换世界：目标世界不存在或存档不可用。');return}
  if(act.startsWith('world:delete:')){const id=decodeURIComponent(act.slice('world:delete:'.length));if(confirm('确定删除这个世界的存档？此操作不可恢复。')){if(deleteWorld(id)){message('世界已删除。');renderPage()}else message('当前世界不能删除，请先切换到其他世界。')}return}
