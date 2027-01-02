@@ -156,8 +156,8 @@ export function resultOK(argv,status,output){
   const expected=short?['short']:[];if(long)expected.push('long');
   try{
    const partitions=rows.map(m=>JSON.parse(m[1]));
-   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?70:7)))return false;
-   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
+   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?76:7)))return false;
+   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',18]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
    if(long){
     const summary=output.match(/^ECONOMY-CONSERVATION-SUMMARY (.+)$/m);
     if(!summary||partitions.find(r=>r.partition==='long').boots!==1)return false;
@@ -165,7 +165,7 @@ export function resultOK(argv,status,output){
     if(stats.actualTicks!==36000||stats.yearLoads!==5)return false;
     for(let i=1;i<=7;i++)if(checks.filter(c=>c.startsWith('EC3.'+i+' ')).length!==1)return false;
    }
-   const total=(short?70:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
+   const total=(short?76:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
@@ -263,6 +263,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 8\/8 passed$/gm)].length===1;}
 if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 11\/11$/gm)].length===1;}
+ if(argv.includes('tests/warehouse-economy-accounting.mjs'))return [...output.matchAll(/^PASS warehouse economy oracle: deposit, withdraw\/refund, consume, cold read, demolition$/gm)].length===1;
  if(argv.includes('tests/industrial-warehouse.mjs')){
   const rows=[...output.matchAll(/^ok (\d+) /gm)].map(m=>Number(m[1]));
   return rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11,12,13'&&[...output.matchAll(/^industrial warehouse V1 tests passed$/gm)].length===1;

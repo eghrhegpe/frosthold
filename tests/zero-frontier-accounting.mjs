@@ -11,7 +11,13 @@ export function runFrontierOracleContracts(){
  wood(1,8);wood(1,8.4,1.05,false);wood(2,4,1,false);wood(1,7,1,false);
  let s=base({wood:4});recipe('woodcutter',s,()=>{return false;},true);recipe('woodcutter',s,()=>{s.resources.wood--;return false;},false);
  for(const [quantity,removed,stump,match] of [[1,true,true,true],[2,true,true,false],[1,false,false,false],[1,true,false,false]]){s=base();s.treeRecords=[{id:0,cell:0,state:'mature'}];recipe('lumber',s,()=>{s.resources.wood+=quantity;if(removed)s.removedTrees.add(0);if(stump)s.stumps.add(0);return true;},match,{treeId:0,planting:false});}
- s=base();recipe('mine',s,()=>{s.resources.ore++;return true;},true);s=base();recipe('mine',s,()=>{s.resources.ore+=2;return true;},false);
+ // The H synthetic contract now supplies the physical source state required by
+ // the shared geology oracle; it may no longer treat output as proof of extraction.
+ function oreFixture(){const s=base();s.grid=[{wx:0,wz:0,type:'grass',rockInitial:1}];return s;}
+ const mine={type:'mine',x:0,z:0};
+ s=oreFixture();recipe('mine',s,()=>{s.resources.ore++;s.resources.oreLeft={0:29};return true;},true,{},mine);
+ s=oreFixture();const extra=recipe('mine',s,()=>{s.resources.ore+=2;s.resources.oreLeft={0:29};return true;},false,{},mine);assert.equal(extra.sourceOK,true);
+ s=oreFixture();const undepleted=observeHJob(s,'mine',{},()=>{s.resources.ore++;return true;},{},mine);assert.equal(undepleted.sourceOK,false);assert.equal(undepleted.matched,false);
  for(const [ore,wood,tool,match] of [[2,1,1,true],[1,1,1,false],[2,0,1,false]]){s=base({ore:4,wood:3});recipe('blacksmith',s,()=>{s.resources.ore-=ore;s.resources.wood-=wood;s.resources.tools+=tool;return true;},match);}
  function gather(old,allowed,actual,debits,match){const s=base({forestForage:{key:4,used:{...old}}});s.treeRecords=[{id:0,cell:0},{id:1,cell:0},{id:2,cell:0},{id:3,cell:1},{id:4,cell:2}];s.forestTrees=()=>allowed;
   recipe('gather',s,()=>{s.resources.food+=actual;for(const [id,n] of Object.entries(debits))s.resources.forestForage.used[id]=(s.resources.forestForage.used[id]||0)+n;return actual>0;},match);

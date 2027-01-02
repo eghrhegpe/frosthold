@@ -687,7 +687,7 @@
     },
     {
       "id": "fields",
-      "seconds": 33,
+      "seconds": 34,
       "commands": [
         ["node", "tests/farm-task-binding.mjs"],
         ["node","tests/seasonal-field-handoff.mjs"],
