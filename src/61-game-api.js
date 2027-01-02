@@ -174,7 +174,7 @@ function gameApiBuildingSummary(b,index,facts){
  const o={id:b.id,type:b.type,label:buildingDefs[b.type]?.label||b.type,x:b.x,z:b.z,rot:b.rot,progress:gameApiRound(b.progress,3),complete:b.progress>=1,active:b.active!==false,priority:b.priority||1,
   staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
  if(production){o.production=production;o.status=production.label+' · 在岗 '+crew+'/'+production.staffLimit;}
- if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
+ if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;o.soilState=typeof fieldSoilState==='function'?fieldSoilState(head):'normal';o.soilBonus=typeof fieldSoilBonusActive==='function'&&fieldSoilBonusActive(head)?1:0;}
  if(b.type==='gather'){o.forage=forageRangeStats(b);if(b.frontierCamp){o.frontierCamp=true;o.label='初建采集营地';}}
  if(b.type==='hunter')o.hunting=huntingStatus(b);
  if(b.type==='fisher')o.fishery=fisheryStats(b);
@@ -230,6 +230,7 @@ function gameApiFieldsSummary(){
   const cells=plots.filter(p=>p&&!p.removed).map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));
   if(!cells.length)continue;
   groups.push({id:head.id,type:head.type,cells,crop:fieldCropId(head),fallow:cells.every(c=>c.fallow),manual:!!head.manual,
+   soilState:typeof fieldSoilState==='function'?fieldSoilState(head):'normal',soilBonus:typeof fieldSoilBonusActive==='function'&&fieldSoilBonusActive(head)?1:0,
    staffLimit:head.staffLimit??null,maxJobs:typeof maxJobs==='function'?maxJobs(head):0,
    jobLimit:head.progress>=1&&typeof jobLimit==='function'?jobLimit(head):0});
  }

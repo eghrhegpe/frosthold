@@ -14,8 +14,9 @@ function siteBaseFacts(b,facts){
   const planted=beds.filter(Boolean).length,ripe=beds.filter(c=>cropStage(c)===4).length;
   const paused=plots.filter(p=>p.fallow).length;
   const cropLabel=fieldCropLabel(b);
+  const soilText=typeof fieldSoilState==='function'?(fieldSoilState(b)==='fertile'?(fieldSoilBonusActive(b)?'养地（收获 +1）':'养地（明年生效）'):'普通'):'';
   return ['🌾',planted+'/'+beds.length,cropLabel+' · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
-   '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 待运 '+fieldHaulStatus(plots)];
+   '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 地力 '+soilText+' · 待运 '+fieldHaulStatus(plots)];
  }
  if(t==='house'){
   const stone=houseVariant(b)==='stone',blocked=gameApiActiveGuardReason(b,false);

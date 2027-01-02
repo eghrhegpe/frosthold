@@ -1347,10 +1347,12 @@ function stepVillagersImpl(dt){
     if(fieldCrop){
      const b=v.job;
      const crop=b.sown[v.bed];
-     const amount=+(fieldCrop.yield*irrigationYieldMult(crop)*p2.fieldYieldMult(v,b)).toFixed(2);
+     // 五层农业·产量加法：基础 + 灌溉增量 + 地力增量，最后乘现有非工具产量因子（不新增乘数链）。
+     const amount=+(fieldYieldRawAmount(b,crop)*p2.fieldYieldMult(v,b)).toFixed(2);
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
+     if(typeof recordFieldHarvest==='function')recordFieldHarvest(b,crop);
       delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
      completeToolAction(v,b,'harvest');
      const continuing=continueFieldWork(v,b);

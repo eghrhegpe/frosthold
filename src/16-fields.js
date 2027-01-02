@@ -58,6 +58,72 @@ function cropDefinition(crop){
  // Crops saved before crop IDs were introduced are all barley.
  return cropDefinitions[crop?.id]||cropDefinitions.barley;
 }
+// ===== 五层农业·地力层：状态属于田区（fieldGroup），不属于单畦批次 =====
+// 有限状态机：普通 --(豆类实际收获)--> 养地 --(下一年/后续年份作物实际收获消耗)--> 普通。
+// 休耕整片经过一次年界也进入养地；连续种大麦不惩罚；同一年多个畦收豆只维持养地不叠加。
+// 状态镜像写入田区每一格只为存档/拆分前可读；权威读取始终取组长（fieldGroup[0]）。
+const FIELD_SOIL_NORMAL='normal';
+const FIELD_SOIL_FERTILE='fertile';
+const FIELD_FERTILE_YIELD_BONUS=1;
+function fieldSoilHead(b){const g=fieldGroup(b);return g[0]||b;}
+function fieldSoilState(b){const h=fieldSoilHead(b);return h&&h.soilState===FIELD_SOIL_FERTILE?FIELD_SOIL_FERTILE:FIELD_SOIL_NORMAL;}
+function fieldSoilYear(b){const h=fieldSoilHead(b),y=Number(h?.soilYear);return Number.isFinite(y)?y:null;}
+function setFieldSoilNormal(b){
+ for(const t of fieldGroup(b)){delete t.soilState;delete t.soilYear;}
+}
+function setFieldSoilFertile(b,grantYear){
+ const y=Number.isFinite(Number(grantYear))?Number(grantYear):null;
+ for(const t of fieldGroup(b)){t.soilState=FIELD_SOIL_FERTILE;if(y!=null)t.soilYear=y;else delete t.soilYear;}
+}
+function syncFieldSoil(b){
+ const g=fieldGroup(b),head=g[0]||b;
+ if(!head)return;
+ if(head.soilState===FIELD_SOIL_FERTILE){
+  for(const t of g){if(t===head)continue;t.soilState=FIELD_SOIL_FERTILE;if(head.soilYear!=null)t.soilYear=head.soilYear;else delete t.soilYear;}
+ }else{
+  for(const t of g){if(t===head)continue;delete t.soilState;delete t.soilYear;}
+ }
+}
+// 养地只在“收获年份晚于授予年份”时提供 +1；避免当年连续收多畦豆类重复吃加成。
+function fieldSoilBonusActive(b,harvestYear=year){
+ if(fieldSoilState(b)!==FIELD_SOIL_FERTILE)return false;
+ const granted=fieldSoilYear(b);
+ return granted==null||granted<Number(harvestYear);
+}
+// 产量加法定死为 base + 灌溉增量 base×(1.5-1) + 地力增量(+1)，最后才乘现有非工具产量因子。
+function fieldCropYieldAmount(crop,{fertile=false}={}){
+ const def=cropDefinition(crop),base=Number(def.yield)||0;
+ const irrigationBonus=crop?.irrigated===true?base*(IRRIGATION_YIELD_MULT-1):0;
+ const soilBonus=fertile?FIELD_FERTILE_YIELD_BONUS:0;
+ return base+irrigationBonus+soilBonus;
+}
+function fieldYieldRawAmount(b,crop,{harvestYear=year}={}){
+ return fieldCropYieldAmount(crop,{fertile:fieldSoilBonusActive(b,harvestYear)});
+}
+// 只在作物实际收获成功时调用（45-villager-ai.js 收割完成分支）。
+function recordFieldHarvest(b,cropOrDef){
+ const cropId=typeof cropOrDef==='string'?cropOrDef:(cropOrDef?.id||fieldCropId(b));
+ const harvestYear=Number(year)||1;
+ if(cropId==='beans'){
+  // 同一年多畦豆类：状态保持养地，授予年份固定为今年，不叠加层数。
+  setFieldSoilFertile(b,harvestYear);
+  return;
+ }
+ if(fieldSoilBonusActive(b,harvestYear))setFieldSoilNormal(b);
+}
+// 年界：整片休耕的田区恢复为养地（授予年份记作刚结束的年份，来年作物可消耗）。
+function advanceFieldSoilNewYear(newYear){
+ const seen=new Set();
+ for(const b of buildings){
+  if(!b||b.removed||!isField(b))continue;
+  const group=fieldGroup(b),head=group[0]||b;
+  if(seen.has(head))continue;seen.add(head);
+  syncFieldSoil(head);
+  if(group.length&&group.every(t=>t.fallow)&&fieldSoilState(head)!==FIELD_SOIL_FERTILE){
+   setFieldSoilFertile(head,Number(newYear)-1);
+  }
+ }
+}
 function fieldCropId(b){
  return cropDefinitions[b?.crop]?b.crop:DEFAULT_CROP_ID;
 }
@@ -445,6 +511,13 @@ function updateFarmLaborCaps(){
  if(changed)reconcileFarmCrews();
 }
 if(typeof p2!=='undefined'){
+ p2.soil={
+  normal:FIELD_SOIL_NORMAL,fertile:FIELD_SOIL_FERTILE,bonus:FIELD_FERTILE_YIELD_BONUS,
+  state:fieldSoilState,year:fieldSoilYear,bonusActive:fieldSoilBonusActive,
+  yieldAmount:fieldCropYieldAmount,rawYield:fieldYieldRawAmount,
+  setFertile:setFieldSoilFertile,setNormal:setFieldSoilNormal,sync:syncFieldSoil,
+  recordHarvest:recordFieldHarvest,advanceNewYear:advanceFieldSoilNewYear
+ };
  p2.farmCalendar={
   // actionSec/baseSec 是无个人修正时的标准基础节拍；当前正常幸福下两者均为 6s。
   actionSec:FARM_ACTION_SEC,baseSec:FARM_ACTION_SEC,
@@ -499,6 +572,7 @@ function sharePlan(b){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
   if(b.crop&&cropDefinitions[b.crop])t.crop=b.crop;
  }
+ if(typeof syncFieldSoil==='function')syncFieldSoil(b);
  // Both pause controls share this path. Keep in-flight deliveries intact.
  if(b.active===false&&b.type==='lumber')trimPosts(b,0);
  if(b.active===false&&isField(b))for(const v of farmCrew(b))v.farmPost=null;
@@ -595,10 +669,34 @@ function rebuildPlots(savedPlots=null){
  for(const b of buildings){
   if(b.type!=='plot'||b.progress<1||!b.region||oldSeen.has(b.region))continue;
   oldSeen.add(b.region);
-  oldGroups.push({members:new Set(b.region),active:b.active!==false,priority:b.priority||1,manual:!!b.manual,staffLimit:b.staffLimit??maxJobs(b)});
+  const soilHead=b.region[0]||b;
+  oldGroups.push({members:new Set(b.region),active:b.active!==false,priority:b.priority||1,manual:!!b.manual,staffLimit:b.staffLimit??maxJobs(b),
+   soilState:soilHead.soilState===FIELD_SOIL_FERTILE?FIELD_SOIL_FERTILE:FIELD_SOIL_NORMAL,soilYear:Number.isFinite(Number(soilHead.soilYear))?Number(soilHead.soilYear):null});
  }
  const groups=connectedPlots(buildings.filter(b=>b.type==='plot'&&b.progress>=1));
  for(const group of groups)for(const t of group)Object.defineProperty(t,'region',{value:group,configurable:true});
+ // 地力随田区迁移：合并取“有养地的最新年份”，拆分只把养地交给一个优先片段，避免拆田复制加成。
+ // 读档/首次建组（没有旧 region）时从各格保存的镜像字段恢复。
+ const soilByGroup=new Map();
+ const plantedCount=g=>g.reduce((n,t)=>n+(t.sown||[]).filter(Boolean).length,0);
+ for(const old of oldGroups){
+  if(old.soilState!==FIELD_SOIL_FERTILE)continue;
+  const parts=groups.filter(g=>g.some(t=>old.members.has(t)));
+  if(!parts.length)continue;
+  const target=parts.slice().sort((a,c)=>plantedCount(c)-plantedCount(a)||c.length-a.length||groups.indexOf(a)-groups.indexOf(c))[0];
+  const prev=soilByGroup.get(target);
+  if(!prev||Number(old.soilYear??-Infinity)>Number(prev.soilYear??-Infinity))soilByGroup.set(target,{soilYear:old.soilYear});
+ }
+ if(!oldGroups.length){
+  for(const group of groups){
+   let best=null;
+   for(const t of group)if(t.soilState===FIELD_SOIL_FERTILE){
+    const y=Number.isFinite(Number(t.soilYear))?Number(t.soilYear):null;
+    if(!best||Number(y??-Infinity)>Number(best.soilYear??-Infinity))best={soilYear:y};
+   }
+   if(best)soilByGroup.set(group,best);
+  }
+ }
  const inherited=new Map(groups.map(g=>[g,[]]));
  for(const old of oldGroups){
   const parts=groups.filter(g=>g.some(t=>old.members.has(t)));
@@ -615,6 +713,10 @@ function rebuildPlots(savedPlots=null){
  }
  for(const group of groups){
   const head=group[0],capacity=maxJobs(head),sources=inherited.get(group);
+  const soil=soilByGroup.get(group);
+  if(soil){head.soilState=FIELD_SOIL_FERTILE;if(soil.soilYear!=null)head.soilYear=soil.soilYear;else delete head.soilYear;}
+  else{delete head.soilState;delete head.soilYear;}
+  for(const t of group){if(t===head)continue;if(soil){t.soilState=FIELD_SOIL_FERTILE;if(soil.soilYear!=null)t.soilYear=soil.soilYear;else delete t.soilYear;}else{delete t.soilState;delete t.soilYear;}}
   if(sources.length){
    head.active=sources.every(s=>s.active);
    head.priority=Math.max(...sources.map(s=>s.priority));

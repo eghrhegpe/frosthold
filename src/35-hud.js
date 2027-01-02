@@ -258,7 +258,8 @@ function buildingDetails(b,facts=null){
   const group=fieldGroup(b),lots=group.flatMap(fieldLots);
   const crop=b.type==='plot'?'本格 '+fieldBedStatus(b,0)+' · 连片成熟 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' / '+group.length+' 格':
    [0,1].map(i=>'地块 '+(i+1)+' · '+fieldBedStatus(b,i)).join('　');
-  return ['',crop+'\n待运 '+fieldHaulStatus(group)+' · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批'];
+  const soil=typeof fieldSoilState==='function'?(fieldSoilState(b)==='fertile'?(fieldSoilBonusActive(b)?'地力：养地（本次收获 +1）':'地力：养地（明年起生效）'):'地力：普通'):'';
+  return ['',crop+'\n'+soil+' · 待运 '+fieldHaulStatus(group)+' · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批'];
  }
  case 'mill':{
   const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker).length;

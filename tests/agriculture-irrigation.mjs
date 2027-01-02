@@ -854,7 +854,139 @@ check('C5 生命周期失效事件：水渠建成/拆除、水源启停、领土
 });
 
 
-console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);
+function rolloverFieldYear(sim) {
+  sim.setSeasonForWorkTest(3);
+  sim.setSeasonTimeForWorkTest(89.95);
+  const before = sim.year;
+  sim.stepWorld(0.05);
+  assert.equal(sim.seasonIndex, 0);
+  assert.equal(sim.year, before + 1, 'year rolled over');
+  return sim.year;
+}
+check('E1 地力有限状态机：豆类收获→养地；同年多畦不叠加；下一年作物 +1 后消耗；休耕恢复；连作大麦无罚', () => {
+  const { sim, plot: f } = workingFixture();
+  const soil = sim.p2.soil;
+  sim.seedBuild('plot', 2, 3);
+  const rest = sim.buildings.at(-1);
+  rest.active = true; rest.fallow = true; rest.sown = []; rest.sownYears = [];
+  assert.equal(soil.state(f), 'normal');
+  assert.equal(soil.yieldAmount({ id: 'barley', irrigated: false }, { fertile: false }), 8);
+  assert.equal(soil.yieldAmount({ id: 'barley', irrigated: true }, { fertile: false }), 12);
+  assert.equal(soil.yieldAmount({ id: 'barley', irrigated: true }, { fertile: true }), 13, '加法 8+4+1');
+  assert.equal(soil.yieldAmount({ id: 'barley', irrigated: true }, { fertile: false }) + 1, 13, '不是新乘数链');
+  const y0 = sim.year;
+  f.sown = []; f.sownYears = [];
+  soil.recordHarvest(f, { id: 'beans' });
+  assert.equal(soil.state(f), 'fertile');
+  assert.equal(soil.year(f), y0);
+  soil.recordHarvest(f, { id: 'beans' });
+  soil.recordHarvest(f, { id: 'beans' });
+  assert.equal(soil.state(f), 'fertile', 'multiple bean beds same year stay fertile');
+  assert.equal(soil.bonusActive(f), false, 'same-year extra beds do not consume or stack');
+  assert.equal(soil.rawYield(f, { id: 'barley', irrigated: false }), 8, 'same year no bonus');
+  assert.equal(soil.rawYield(f, { id: 'beans', irrigated: false }), 8, 'same year beans not boosted');
+  const y1 = rolloverFieldYear(sim);
+  assert.equal(y1, y0 + 1);
+  assert.equal(soil.bonusActive(f), true, 'fertile active next year');
+  assert.equal(soil.rawYield(f, { id: 'barley', irrigated: false }), 9, 'next barley base8+soil1');
+  assert.equal(soil.state(rest), 'fertile', 'one fallow year recovers fertility');
+  soil.recordHarvest(f, { id: 'barley' });
+  assert.equal(soil.state(f), 'normal', 'used by next barley -> normal');
+  assert.equal(soil.rawYield(f, { id: 'barley', irrigated: false }), 8);
+  for (let i = 0; i < 3; i++) {
+    soil.recordHarvest(f, { id: 'barley' });
+    assert.equal(soil.state(f), 'normal');
+    assert.equal(soil.rawYield(f, { id: 'barley', irrigated: false }), 8);
+  }
+});
+
+check('E2 实际收割走加法结算：养地+灌溉 13；真实豆类收获才授予养地', () => {
+  const { sim, plot, crop, v, step, assign } = workingFixture();
+  const soil = sim.p2.soil;
+  const grainTotal = () => sim.groundLots.filter(l => l.kind === 'rawGrain').reduce((s, l) => s + l.amount, 0)
+    + (sim.resources.foodTypes?.grain || 0);
+  soil.setFertile(plot, sim.year - 1);
+  crop.irrigated = true; crop.heat = 90;
+  const forecast = sim.experimentProbe.fieldHarvestForecast();
+  assert.equal(forecast.items.find(x => x.buildingId === plot.id).raw, 13, 'forecast reads additive yield');
+  const base = grainTotal();
+  assert.equal(assign(plot), true);
+  let n = 0; while (v.job && n < 400) { step(); n++; }
+  assert.ok(Math.abs(grainTotal() - base - 13) < 1e-6, `actual harvest 13, got ${grainTotal() - base}`);
+  assert.equal(soil.state(plot), 'normal', 'fertility consumed by next barley harvest');
+  // 豆类：真实收获成功才授予
+  soil.setNormal(plot);
+  plot.sown = [{ id: 'beans', batchId: 8201, heat: 0, start: sim.gameTime, duration: 90 }];
+  plot.sownYears = [sim.year];
+  plot.sown[0].heat = 72;
+  assert.equal(soil.state(plot), 'normal', 'not fertile before beans harvested');
+  assert.equal(assign(plot), true);
+  assert.equal(v.farmAction, 'harvest');
+  n = 0; while (v.job && n < 400) { step(); n++; }
+  assert.equal(soil.state(plot), 'fertile', 'beans actual harvest grants fertile');
+  assert.equal(soil.year(plot), sim.year);
+  assert.equal(soil.bonusActive(plot), false, 'not active until next year');
+});
+
+check('E3 地力随田区持久化与迁移：改作物/读档/部分拆除重建不丢失；拆分不复制加成', () => {
+  const { sim, plot } = workingFixture();
+  const soil = sim.p2.soil;
+  soil.setFertile(plot, sim.year - 1);
+  const rCrop = sim.api.execute({ type: 'setFieldCrop', buildingId: plot.id, crop: 'beans' });
+  assert.ok(rCrop?.ok);
+  assert.equal(soil.state(plot), 'fertile', 'changing crop keeps soil state');
+  // 原生存档往返
+  sim.save();
+  const loaded = bootGame(37, { tutorial: false, experimentPatch: PROBE, nativeRaw: sim.savedRaw });
+  const lp = loaded.sim.buildings.find(b => b.id === plot.id);
+  assert.ok(lp);
+  assert.equal(loaded.sim.p2.soil.state(lp), 'fertile', 'native save preserves soil');
+  assert.equal(loaded.sim.p2.soil.bonusActive(lp), true);
+  // 三格连片田区，中间拆除（不再连通）→ 拆分只让一个片段保留养地，避免复制
+  const makePlot = (id, x, z) => ({ id, type: 'plot', x, z, rot: 0, progress: 1, active: true, sown: [{ id: 'barley', batchId: 8300 + id, heat: 0, start: sim.gameTime, duration: 90 }], sownYears: [sim.year] });
+  const keep = sim.buildings.splice(0);
+  try {
+    const a = makePlot(601, 0, 0), b = makePlot(602, 1, 0), c = makePlot(603, 2, 0);
+    sim.buildings.push(a, b, c);
+    sim.rebuildPlots();
+    soil.setFertile(a, sim.year - 1);
+    sim.rebuildPlots(); // sync initial group
+    assert.equal(soil.state(a), 'fertile');
+    // 拆除中格：重建后只剩两个不连通片段
+    sim.buildings.splice(sim.buildings.indexOf(b), 1);
+    sim.rebuildPlots();
+    const states = [a, c].map(t => soil.state(t));
+    assert.equal(states.filter(s => s === 'fertile').length, 1, 'split does not clone soil bonus');
+    const keeper = soil.state(a) === 'fertile' ? a : c;
+    assert.equal(soil.state(keeper), 'fertile');
+    // 重建中格并合并：养地仍只保留一份且恢复为整组状态
+    const b2 = makePlot(604, 1, 0);
+    sim.buildings.push(b2);
+    sim.rebuildPlots();
+    assert.equal(soil.state(a), 'fertile');
+    assert.equal(soil.state(b2), 'fertile');
+    // 再拆掉一格，剩余片段仍保留
+    sim.buildings.splice(sim.buildings.indexOf(b2), 1);
+    sim.rebuildPlots();
+    assert.ok([a, c].some(t => soil.state(t) === 'fertile'), 'partial demolish keeps soil in remaining group');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('E4 地力可见性：观察/田区摘要/检查器/HUD 输出一致且不抛错', () => {
+  const { sim, plot } = workingFixture();
+  const soil = sim.p2.soil;
+  soil.setFertile(plot, sim.year - 1);
+  const obs = sim.api.observe();
+  const row = obs.buildings.find(b => b.id === plot.id);
+  assert.equal(row.soilState, 'fertile');
+  assert.equal(row.soilBonus, 1);
+  const group = obs.fields?.find(g => g.cells.some(c => c.id === plot.id)) || sim.api.fields?.().find?.(g => g.cells.some(c => c.id === plot.id));
+  if (group) { assert.equal(group.soilState, 'fertile'); assert.equal(group.soilBonus, 1); }
+  assert.doesNotThrow(() => sim.siteFacts(plot));
+  assert.match(sim.siteFacts(plot)[3], /地力 养地/);
+  assert.doesNotThrow(() => sim.buildingInfo(plot));
+});
+
 function findReachableIrrigationPlot(sim, v, predicate = () => true) {
   const candidates = sim.grid.filter(t => t.type !== 'water' && !t.build && !t.road && !t.roadSite)
     .map(t => ({ t, ...gridAnchor(sim, t) }))
@@ -991,3 +1123,5 @@ check('D3 水车+水渠执行：河岸水车经渠道送水至半径6外农田�
   assert.equal(plot.sown[0].irrigated, true);
   assert.ok(Math.abs(t - 8) <= 0.11, `channel waterwheel irrigation ~8s, got ${t.toFixed(2)}`);
 });
+
+console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);
