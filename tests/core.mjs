@@ -4158,6 +4158,9 @@ if (includeStrategy) {
 
 {
  const sim=boot();simCount++;
+ sim.resources.autoFarm=true; // 隔离 192f1ef 后的春/秋农事优先派工，保持本块只验证工地送料预约
+ for(const b of sim.buildings) if(b.type==='plot') b.active=false;
+ for(const v of sim.villagers) v.farmPost=null;
  sim.resources.wood=100;
  const spot=firstSpot(sim,'house');
  sim.placeBuilding('house',...spot,0,false);
@@ -4189,6 +4192,9 @@ if (includeStrategy) {
 
 {
  const sim=boot();simCount++;
+ sim.resources.autoFarm=true; // 同样隔离农事优先派工，只验证共用工地队列优先级
+ for(const b of sim.buildings) if(b.type==='plot') b.active=false;
+ for(const v of sim.villagers) v.farmPost=null;
  sim.resources.wood=100;
  const sites=[];
  for(const priority of [1,3]){
@@ -4320,6 +4326,9 @@ simCount+=8;
 }
 {
  const s=boot();simCount++;
+ s.resources.autoFarm=true; // 隔离农事优先派工，只验证已装货工地暂停后的一次交付
+ for(const b of s.buildings) if(b.type==='plot') b.active=false;
+ for(const v of s.villagers) v.farmPost=null;
  s.resources.wood=100;
  s.placeBuilding('house',...firstSpot(s,'house'),0,false);
  const site=Object.assign(s.buildings.at(-1),{obstacles:[],materialsRequired:5,materialsDelivered:0});
