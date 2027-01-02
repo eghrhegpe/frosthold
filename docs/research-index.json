@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "eee58758753d8f40c154e330faf44f8770e17504",
+  "snapshotCommit": "03db3579a1441508905c27c489d2c8b99e6fb624",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -3025,6 +3025,54 @@
         "production-facts-pf3-preexisting",
         "naive-workstation-epoch-overhead-refined",
         "inline-work-state-exit-audit"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-winddown-2027-01-02",
+      "kind": "implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "性能专项收尾：PF3 区分物理木柴/有效供热保障/停产依据并修正劈柴场展示；工位纪元缓存键定向测试；异主机 CPU 锁旧持有者释放 TOCTOU 与心跳 token 校验",
+      "codeCommit": "03db3579a1441508905c27c489d2c8b99e6fb624",
+      "inputCommit": "81723f646bbdf789687432dbb605c92fdf9a0e9f",
+      "resultCommit": "03db3579a1441508905c27c489d2c8b99e6fb624",
+      "report": "docs/perf-winddown-2027-01-02.md",
+      "scripts": [
+        "tests/production-facts.mjs",
+        "tests/pickup-board-local-invalidation.mjs",
+        "tests/cpu-budget.test.mjs",
+        "tools/shared-cache.mjs",
+        "tools/cpu-budget-exec.mjs"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "runParams": {
+        "baselineCommit": "81723f646bbdf789687432dbb605c92fdf9a0e9f",
+        "verification": [
+          "node build.mjs",
+          "node tools/test-plan.mjs quick"
+        ]
+      },
+      "keyFindings": {
+        "firewoodPhysical": 8,
+        "firewoodCentral": 2,
+        "firewoodEffectiveSupply": 5.4,
+        "firewoodStopTarget": 5.4,
+        "productionFactsChecks": "8/8",
+        "pickupInvalidationChecks": 10,
+        "cpuBudgetContracts": 10,
+        "testPlanQuick": "23/23 groups; failed 0"
+      },
+      "notes": [
+        "PF3 旧断言期望 stop.stock=8 来自 288bd20 前的物理供应口径；现 stop.stock 为逐屋封顶后的有效供热保障，stop.physical 单独暴露物理库存，界面按物理库存/有效保障/停产线分列。",
+        "stockpileApproach 共享兜底不检查 freeStation，工位占用单独不能把食物交付布尔可行性变为 false；新增测试验证工位释放推进 workStationStateEpoch 并重建缓存键，布尔值在共享兜底下保持 true。",
+        "CPU 锁 release/heartbeat 与 reap lock 串行并校验 token；旧持有者恢复后不会误删/刷新新持有者锁；包装器心跳发现丢锁后停止子进程。"
+      ],
+      "unresolved": [
+        "workstation-occupancy-not-sole-false-cause-with-shared-fallback",
+        "cpu-lease-loss-does-not-kill-grandchildren"
       ],
       "supersedes": [],
       "supersededBy": []
