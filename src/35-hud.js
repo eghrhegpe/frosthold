@@ -295,10 +295,10 @@ function buildingDetails(b,facts=null){
   return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
-  const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
-  return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，当前工具覆盖下基准 ${n(stoneSeconds()*buildingCycleMultiplier(b))} 秒。`];
+  const left=mineralStock(b.type,b.x,b.z);
+  return [left?'':'石料已采尽',`${mineralStockText(b.type,b.x,b.z)} · 拆建不恢复。\n每批 1 石，当前工具覆盖下基准 ${n(stoneSeconds()*buildingCycleMultiplier(b))} 秒。`];
  }
- case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具' + n(6*buildingCycleMultiplier(b)) + '秒、徒手约' + toolBareDuration(6*buildingCycleMultiplier(b)) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
+ case 'mine':return [p2MineHasRock(b.x,b.z)?'':'铁矿已采尽',mineralStockText(b.type,b.x,b.z)+'；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具' + n(6*buildingCycleMultiplier(b)) + '秒、徒手约' + toolBareDuration(6*buildingCycleMultiplier(b)) + '秒）。全村铁矿石 '+n(industrialStockTotal('ore'))+'。'];
  case 'blacksmith':{
   const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
   const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';

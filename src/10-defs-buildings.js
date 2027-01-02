@@ -401,7 +401,7 @@ function placeBlockReason(type,x,z,rot){
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);
  if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';
- if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'需要靠近岩石或已清理的岩格':type==='stonePit'?'此处地下石料已耗尽':'选址不满足该建筑的条件';
+ if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'8 格内没有剩余地下铁矿':type==='stonePit'?'5 格内没有剩余地下石料':'选址不满足该建筑的条件';
  // 堆场围死检查放最后：它是唯一需要连通性判定的规则，前面的廉价规则已经筛掉大多数候选。
  const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  if(typeof approachSealReason==='function'){const accessWhy=approachSealReason(type,x,z,rot,cells);if(accessWhy)return accessWhy}

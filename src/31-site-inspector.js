@@ -48,7 +48,7 @@ function siteBaseFacts(b,facts){
   const s=facts?.stop?.stoneSupply;
   info=buildingInfo(b).detail+(s?' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · 待运 '+productionNumber(s.awaitingPickup)+' · 搬运中 '+productionNumber(s.carried)+' · 建设下单即扣石':'');
  }
- if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
+ if(t==='mine')info=mineralStockText(t,b.x,b.z);
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(industrialStockTotal('ore'))+' · 木材 '+n(industrialStockTotal('wood'))+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 '+buildingDefs.woodcutter.recipe.inputs.wood+' 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(industrialStockTotal('wood'));
  if(t==='mill')info=`${buildingCacheSummary(b)} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;

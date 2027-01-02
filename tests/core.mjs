@@ -158,7 +158,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   get plantedTreeIds(){return plantedTreeIds}, get groundLots(){return groundLots}, get workOptions(){return workOptions},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
-  get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
+  get removedForest(){return removedForest}, stoneSeconds,mineralStock,mineralCells,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
@@ -1424,16 +1424,18 @@ for(const cancel of [false,true]){
  sim.resources.tools=20;
  check('Equipped mining takes 12 seconds',sim.stoneSeconds()===12);
  const [x,z]=firstSpot(sim,'stonePit');
- const cells=sim.footprintCells('stonePit',x,z,0);
+ const cells=sim.mineralCells('stonePit',x,z);
+ const initial=sim.mineralStock('stonePit',x,z);
  for(const b of sim.buildings)b.active=false;
  sim.placeBuilding('stonePit',x,z,0,true);
  const pit=sim.buildings.at(-1);
  sim.fast(90);
- const left=sim.pitStock(cells);
- check('Pit depletes only on real output',left<60&&60-left===sim.deliveries.stone+sim.groundLots.filter(l=>l.source==='stonePit').reduce((n,l)=>n+l.amount,0),{left,stone:sim.deliveries.stone});
+ const left=sim.mineralStock('stonePit',x,z);
+ check('Pit depletes only on real output',left<initial&&initial-left===sim.deliveries.stone+sim.groundLots.filter(l=>l.source==='stonePit').reduce((n,l)=>n+l.amount,0),{left,stone:sim.deliveries.stone});
  sim.save();
  const restored=boot();restored.savedRaw=sim.savedRaw;restored.load();
- check('Underground stock survives reload',restored.pitStock(restored.footprintCells('stonePit',x,z,0))===left);
+ check('Underground stock survives reload',restored.mineralStock('stonePit',x,z)===left);
+ sim.resources.pitLeft??={};
  for(const t of cells)sim.resources.pitLeft[sim.grid.indexOf(t)]=0;
  check('Exhausted pit stops hiring',!sim.p2.jobs.stonePit.canAssign(pit));
  sim.inspect(pit);sim.demolish();

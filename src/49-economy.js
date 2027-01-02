@@ -597,7 +597,7 @@ function productionFacts(b){
    if(!o.cut&&!o.plant)set('forestOff','林业作业已关闭');
    else if(!plan.cutAllowed&&!raw.plant.length)set('forestNoWork','暂无可作业林木',forestryWorkSummary(b));
   }
-  if(!reason&&b.type==='mine'&&!p2MineHasRock(b.x,b.z))set('noMineRock','附近无岩石');
+  if(!reason&&b.type==='mine'&&!p2MineHasRock(b.x,b.z))set('noMineRock','范围内无剩余铁矿');
   if(!reason&&b.type==='stonePit'&&!p2.jobs.stonePit.canAssign(b))set('stoneExhausted','石料已采尽');
   if(!reason&&b.type==='bakery'){
    if(!bakeryFuelReady(b))set('fuelReserved','木柴留作取暖');

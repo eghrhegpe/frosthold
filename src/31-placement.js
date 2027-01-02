@@ -1,4 +1,17 @@
 let trafficHeatOn=false;
+let mineralMapOn=false;
+const mineralMapStone=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffdc7a,size:5,sizeAttenuation:false,depthTest:false,depthWrite:false}));
+const mineralMapOre=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0x81dbff,size:5,sizeAttenuation:false,depthTest:false,depthWrite:false}));
+for(const marker of [mineralMapStone,mineralMapOre]){
+ marker.visible=false;marker.renderOrder=20;scene.add(marker);
+}
+function refreshMineralMap(){
+ const visible=mineralMapOn&&mode==='select';
+ for(const [type,marker,offset] of [['stonePit',mineralMapStone,-.14],['mine',mineralMapOre,.14]]){
+  marker.visible=visible;
+  if(visible)drawRangeMarkers(marker,grid.filter(t=>mineralRemaining(type,t)>0).map(t=>({x:t.wx+offset,z:t.wz})));
+ }
+}
 function trafficHeatText(){let total=0,loaded=0,cells=0;for(let k=0;k<trafficCounts.length;k++){if(trafficCounts[k]){cells++;total+=trafficCounts[k];loaded+=trafficLoaded[k]}}return `交通热力：${cells} 格 · 通行 ${total} 次 · 载货 ${loaded} 次（蓝=低频，橙/红=高频；只统计村民实际跨格）`;}
 function refreshTrafficHeat(){
  if(!trafficHeatOn||mode!=='select')return;
@@ -41,8 +54,8 @@ function drawRangeMarkers(cloud,points){
  cloud.frustumCulled=false;
 }
 function showWorkRange(x,z){
- const mine=mode==='mine',lumber=mode==='lumber',watch=mode==='watch';
- const radius=watch?watchStatsFor('wooden').range:mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:mode==='gather'?FOREST_FOOD_RADIUS:mode==='hunter'?4.5:0;
+ const mineral=Object.hasOwn(MINERAL_DEPOSITS,mode),lumber=mode==='lumber',watch=mode==='watch';
+ const radius=watch?watchStatsFor('wooden').range:mineral?MINERAL_DEPOSITS[mode].radius:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:mode==='gather'?FOREST_FOOD_RADIUS:mode==='hunter'?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
@@ -57,9 +70,9 @@ function showWorkRange(x,z){
   plants=candidates.plant;
   const mature=treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(b,id)&&!footprint.has(grid[p.cell])?1:0),0);
   label=`范围内成树 ${mature} 棵 · 金色可采伐候选 ${points.length} 棵（非保证可采伐） · 绿色可种植 ${plants.length} 处`;
- }else if(mine){
-  points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
-  label=`🪨 ${points.length}`;
+ }else if(mineral){
+  points=mineralCells(mode,x,z).map(t=>({x:t.wx,z:t.wz}));
+  label=mineralStockText(mode,x,z);
  }else if(mode==='hunter'){
   const q=huntingStatus(b,footprint);points=q.liveCellKeys.map(k=>({x:grid[k].wx,z:grid[k].wz}));label=huntingRangeText(q);
  }else if(mode==='fisher'){
@@ -517,7 +530,7 @@ function updatePreview({x,z},why){
  const access=typeof buildingAccessFacts==='function'?buildingAccessFacts({type:mode,x,z,rot:rotation},'*'):null;
  const accessCells=access&&access.hasAccessDef?access.cells:[];
  const accessByKey=new Map(accessCells.map(c=>[c.gz*GRID_W+c.gx,c]));
- const overlay=[...cells,...(mode==='mine'?grid.filter(t=>ironSite(t)&&!cells.includes(t)):[]),...zone,...critTiles];
+ const overlay=[...cells,...zone,...critTiles];
  const seen=new Set(overlay.map(t=>t&&t.z*GRID_W+t.x));
  for(const c of accessCells){
   const t=grid[c.gz*GRID_W+c.gx];
@@ -529,7 +542,7 @@ function updatePreview({x,z},why){
   if(cells.includes(t))return why?planBad:(inCrit.has(t)?0xff9b42:planGood);
   if(inCrit.has(t))return 0xff9b42;
   if(inZone.has(t))return sealHit?planBad:0xffd94a;
-  return mode==='mine'?planRock:planGood;
+  return planGood;
  };
  showCells(overlay,tintCell,accessCells.map(c=>grid[c.gz*GRID_W+c.gx]).filter(Boolean));
 }
@@ -612,7 +625,7 @@ function describePlan(plan,touch){
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
    why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?' · 拖动微调':' · 点击放置');
   if(!why&&buildingDefs[mode]?.beds)text+=' · '+houseOrderBudgetText();
-  if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
+
   if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
   if(!why&&preview){
    const b={type:mode,x:end.x,z:end.z,rot:rotation},footprint=new Set(footprintCells(mode,end.x,end.z,rotation));

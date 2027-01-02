@@ -63,8 +63,8 @@ check('MS3 actual wear mid-cycle does not erase prior work',()=>{
  assert.equal(f.sim.resources.tools,0);const extra=cycle(f),expected=ticks((BASE-3)/TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`wear continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,ORE);
  console.log('MS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+extra)*dt,batch:f.lot().amount}));
 });
-check('MS4 education and market remain independent yield factors',()=>{
- const f=fixture(1,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,ORE*1.26);
+check('MS4 education yield remains active alongside a logistics market',()=>{
+ const f=fixture(1,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,ORE*1.2);
 });
 check('MS5 stop target, pause and invalid ore source cannot create ore or wear',()=>{
  const f=fixture(1),before=snap(f.sim);for(let i=0;i<60;i++)f.step();
