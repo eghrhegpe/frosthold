@@ -3288,9 +3288,9 @@
       "status": "validated",
       "implementation": "research-only",
       "scope": "默认零库存开局 3 seeds(11/37/19)；玩家代理 card-1s / note-wait-meal / optimal-opening × 600s；狼群 2×2 完整再模拟（初始 raidTimer 150→300、单次上限 6）× 720s；Stage C 诊断可信度逐项取证；只审计不改生产规则",
-      "codeCommit": "8bd370064e6b9b8ddc849e32c66587c5db746c41",
+      "codeCommit": "951ddb9ebc5c710d575b24b85d549998b49a503e",
       "inputCommit": "9848ad77632e07ec1b65654152b6b7ea71c9d8c1",
-      "resultCommit": "f385b8ef5e3a40d05adc510f54c9c23dbfdc57aa",
+      "resultCommit": "e621c7f2dc956e2007324866e8aafb1bfa7d073c",
       "report": "docs/new-player-survival-loop-audit-2027-01-02.md",
       "scripts": [
         "experiments/new-player-survival-loop.mjs"
