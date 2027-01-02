@@ -1,0 +1,94 @@
+{
+  "baseline": {
+    "gitHead": "754e808b1f226ed5f6d65cc625f63d6ef7b4e442",
+    "saveDigest": "cbb41750b65639ad",
+    "totalMs": 26611.82,
+    "firstTickMs": 13244.09,
+    "avgTickMs": 44.353,
+    "p95TickMs": 65.81,
+    "audit": {
+      "dirtyCalls": 2592,
+      "activeClears": 1120,
+      "eligibleMissScans": 926,
+      "eligibleMsInclusive": 8153.790901999978,
+      "hasRoomCalls": 351169,
+      "storageCanStoreCalls": 353296,
+      "storageRoomCalls": 358290,
+      "memoHits": 1568546,
+      "memoMisses": 726240
+    },
+    "storageFactsMisses": 1083,
+    "dirtyBySource": {
+      "food.consume": 600,
+      "offerBuildingInputLot": 86,
+      "reserveLot": 540,
+      "reserveLot.worker": 540,
+      "industrialWarehouse.takeCentral": 86,
+      "offerBuildingInputLot.pushed": 86,
+      "collectLot.carry": 118,
+      "reserveFoodStore": 454,
+      "finishLot": 40,
+      "leaveLot": 40,
+      "food.add": 2
+    },
+    "callsCumulative": {
+      "offerPickup": 454,
+      "reserveLot": 540,
+      "finishLot": 40,
+      "assignIdle": 729,
+      "pickupRoute": 454,
+      "findPath": 454,
+      "taskOffers": 1103,
+      "offerBuildingInputSupply": 0,
+      "offerProductionTask": 660,
+      "offerRefillTask": 29,
+      "offerUrgentFoodTask": 0
+    }
+  },
+  "localBoard": {
+    "gitHead": "754e808b1f226ed5f6d65cc625f63d6ef7b4e442",
+    "saveDigest": "cbb41750b65639ad",
+    "totalMs": 18949.88,
+    "firstTickMs": 7650.9,
+    "avgTickMs": 31.583,
+    "p95TickMs": 62.83,
+    "audit": {
+      "dirtyCalls": 2592,
+      "activeClears": 1580,
+      "eligibleMissScans": 96,
+      "eligibleMsInclusive": 556.1588149999902,
+      "hasRoomCalls": 21127,
+      "storageCanStoreCalls": 23254,
+      "storageRoomCalls": 28248,
+      "memoHits": 1280688,
+      "memoMisses": 64628
+    },
+    "storageFactsMisses": 1118,
+    "dirtyBySource": {
+      "food.consume": 600,
+      "offerBuildingInputLot": 86,
+      "reserveLot": 540,
+      "reserveLot.worker": 540,
+      "industrialWarehouse.takeCentral": 86,
+      "offerBuildingInputLot.pushed": 86,
+      "collectLot.carry": 118,
+      "reserveFoodStore": 454,
+      "finishLot": 40,
+      "leaveLot": 40,
+      "food.add": 2
+    },
+    "callsCumulative": {
+      "offerPickup": 454,
+      "reserveLot": 540,
+      "finishLot": 40,
+      "assignIdle": 729,
+      "pickupRoute": 454,
+      "findPath": 454,
+      "taskOffers": 1103,
+      "offerBuildingInputSupply": 0,
+      "offerProductionTask": 660,
+      "offerRefillTask": 29,
+      "offerUrgentFoodTask": 0
+    }
+  }
+}

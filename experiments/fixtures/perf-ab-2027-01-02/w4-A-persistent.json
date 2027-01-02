@@ -1,0 +1,2094 @@
+{
+  "scenario": "W-real-warehouse",
+  "point": "W4",
+  "generatedAt": "2027-01-02T02:43:19.839Z",
+  "bootStartedAt": "2027-01-02T02:42:09.078Z",
+  "note": "Real completed warehouse buildings and real wood/stone/ore ground lots through reserve/stockpile/finish paths. Placement is legal in default mode; completion is forced for measurement and excludes construction labor. Injected lots are synthetic production input, and this probe does NOT prove industrial warehouse economic benefit.",
+  "params": {
+    "seed": 77,
+    "size": 64,
+    "population": 500,
+    "batches": 1000,
+    "warehousesRequested": 20,
+    "batchAmount": 2,
+    "seconds": 20,
+    "buildMode": "legal"
+  },
+  "town": {
+    "counts": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "placed": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "requestedBuildings": 279,
+    "baselineWarehouses": 0,
+    "warehouseBuild": {
+      "mode": "legal",
+      "requested": 20,
+      "placed": 20,
+      "completed": 20,
+      "stoneCostCharged": 100,
+      "completion": "forced by experiment completeAllBuildings after legal placement; not natural construction labor"
+    }
+  },
+  "initialWarehouse": {
+    "stats": {
+      "count": 20,
+      "capacityPer": 60,
+      "stored": {
+        "wood": 0,
+        "stone": 0,
+        "ore": 0
+      },
+      "storedTotal": 0,
+      "reserved": 0,
+      "room": 1200,
+      "reservedByKind": {
+        "wood": 0,
+        "stone": 0,
+        "ore": 0
+      }
+    },
+    "buildings": [
+      {
+        "id": 281,
+        "x": 3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 282,
+        "x": -3,
+        "z": 2,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 283,
+        "x": -3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 284,
+        "x": 4,
+        "z": 7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 285,
+        "x": 2,
+        "z": -4,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 286,
+        "x": 7,
+        "z": 5,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 287,
+        "x": -4,
+        "z": 7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 288,
+        "x": 2,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 289,
+        "x": -6,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 290,
+        "x": 5,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 291,
+        "x": 7,
+        "z": -7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 292,
+        "x": 8,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 293,
+        "x": -7,
+        "z": -4,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 294,
+        "x": 2,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 295,
+        "x": 10,
+        "z": -7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 296,
+        "x": -4,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 297,
+        "x": -7,
+        "z": 11,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 298,
+        "x": -4,
+        "z": -10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 299,
+        "x": 10,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      },
+      {
+        "id": 300,
+        "x": 16,
+        "z": 1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 0,
+        "room": {
+          "wood": 60,
+          "stone": 60,
+          "ore": 60
+        }
+      }
+    ]
+  },
+  "finalWarehouse": {
+    "stats": {
+      "count": 20,
+      "capacityPer": 60,
+      "stored": {
+        "wood": 36,
+        "stone": 26,
+        "ore": 22
+      },
+      "storedTotal": 84,
+      "reserved": 934,
+      "room": 182,
+      "reservedByKind": {
+        "wood": 378,
+        "stone": 274,
+        "ore": 282
+      }
+    },
+    "buildings": [
+      {
+        "id": 281,
+        "x": 3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 10,
+          "stone": 10,
+          "ore": 2
+        },
+        "reserved": 18,
+        "room": {
+          "wood": 20,
+          "stone": 20,
+          "ore": 20
+        }
+      },
+      {
+        "id": 282,
+        "x": -3,
+        "z": 2,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 4,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 20,
+        "room": {
+          "wood": 36,
+          "stone": 36,
+          "ore": 36
+        }
+      },
+      {
+        "id": 283,
+        "x": -3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 48,
+        "room": {
+          "wood": 12,
+          "stone": 12,
+          "ore": 12
+        }
+      },
+      {
+        "id": 284,
+        "x": 4,
+        "z": 7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 2,
+          "stone": 0,
+          "ore": 2
+        },
+        "reserved": 8,
+        "room": {
+          "wood": 48,
+          "stone": 48,
+          "ore": 48
+        }
+      },
+      {
+        "id": 285,
+        "x": 2,
+        "z": -4,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 2,
+          "stone": 2,
+          "ore": 2
+        },
+        "reserved": 54,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 286,
+        "x": 7,
+        "z": 5,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 14,
+          "stone": 8,
+          "ore": 12
+        },
+        "reserved": 26,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 287,
+        "x": -4,
+        "z": 7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 44,
+        "room": {
+          "wood": 16,
+          "stone": 16,
+          "ore": 16
+        }
+      },
+      {
+        "id": 288,
+        "x": 2,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 10,
+        "room": {
+          "wood": 50,
+          "stone": 50,
+          "ore": 50
+        }
+      },
+      {
+        "id": 289,
+        "x": -6,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 290,
+        "x": 5,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 291,
+        "x": 7,
+        "z": -7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 2,
+          "ore": 2
+        },
+        "reserved": 56,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 292,
+        "x": 8,
+        "z": 10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 2,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 58,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 293,
+        "x": -7,
+        "z": -4,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 2,
+          "ore": 0
+        },
+        "reserved": 58,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 294,
+        "x": 2,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 295,
+        "x": 10,
+        "z": -7,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 296,
+        "x": -4,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 297,
+        "x": -7,
+        "z": 11,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 298,
+        "x": -4,
+        "z": -10,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        },
+        "reserved": 60,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 299,
+        "x": 10,
+        "z": 13,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 0,
+          "stone": 2,
+          "ore": 0
+        },
+        "reserved": 58,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      },
+      {
+        "id": 300,
+        "x": 16,
+        "z": 1,
+        "progress": 1,
+        "active": true,
+        "accept": {
+          "wood": true,
+          "stone": true,
+          "ore": true
+        },
+        "stored": {
+          "wood": 2,
+          "stone": 0,
+          "ore": 2
+        },
+        "reserved": 56,
+        "room": {
+          "wood": 0,
+          "stone": 0,
+          "ore": 0
+        }
+      }
+    ]
+  },
+  "lots": {
+    "created": 1000,
+    "reserveAttempts": 546,
+    "reserveSuccess": 546,
+    "reserveFail": 0,
+    "claimedEver": 546,
+    "deliveredEver": 52,
+    "deliveredAmount": 104,
+    "stillGround": 948,
+    "inTransit": 494,
+    "carriedNow": 25,
+    "unclaimed": 454,
+    "claimantCount": 494,
+    "initialRoomTrue": null,
+    "initialRoomFalse": null
+  },
+  "metrics": {
+    "ticks": 400,
+    "totalMs": 42012.4218680001,
+    "firstTickMs": 21006.711108999996,
+    "avgTickMs": 105.03105467000024,
+    "p50TickMs": 16.12286849999873,
+    "p95TickMs": 96.72071895000262,
+    "maxTickMs": 21006.711108999996,
+    "lastSecondAvgTickMs": 44.37542345000038,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 29785.818563,
+        "ticks": 20
+      },
+      {
+        "second": 2,
+        "ms": 534.470024000002,
+        "ticks": 20
+      },
+      {
+        "second": 3,
+        "ms": 853.2908979999993,
+        "ticks": 20
+      },
+      {
+        "second": 4,
+        "ms": 740.4869580000013,
+        "ticks": 20
+      },
+      {
+        "second": 5,
+        "ms": 700.8391409999967,
+        "ticks": 20
+      },
+      {
+        "second": 6,
+        "ms": 768.4528040000005,
+        "ticks": 20
+      },
+      {
+        "second": 7,
+        "ms": 622.664761,
+        "ticks": 20
+      },
+      {
+        "second": 8,
+        "ms": 546.0908710000003,
+        "ticks": 20
+      },
+      {
+        "second": 9,
+        "ms": 525.2183569999979,
+        "ticks": 20
+      },
+      {
+        "second": 10,
+        "ms": 630.7180619999999,
+        "ticks": 20
+      },
+      {
+        "second": 11,
+        "ms": 877.951052000004,
+        "ticks": 20
+      },
+      {
+        "second": 12,
+        "ms": 780.6418239999912,
+        "ticks": 20
+      },
+      {
+        "second": 13,
+        "ms": 492.92916900001,
+        "ticks": 20
+      },
+      {
+        "second": 14,
+        "ms": 580.3163800000038,
+        "ticks": 20
+      },
+      {
+        "second": 15,
+        "ms": 762.9927800000005,
+        "ticks": 20
+      },
+      {
+        "second": 16,
+        "ms": 720.788217999987,
+        "ticks": 20
+      },
+      {
+        "second": 17,
+        "ms": 257.8822849999997,
+        "ticks": 20
+      },
+      {
+        "second": 18,
+        "ms": 487.68001500000537,
+        "ticks": 20
+      },
+      {
+        "second": 19,
+        "ms": 485.1237309999997,
+        "ticks": 20
+      },
+      {
+        "second": 20,
+        "ms": 887.5084690000076,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      }
+    ],
+    "bootMs": 242.85764700000001,
+    "setupMs": 70310.558144
+  },
+  "queries": {
+    "warehouseCalls": 1178,
+    "warehouseElements": 353400,
+    "activeCalls": 546,
+    "activeElements": 163800,
+    "reservedCalls": 11836,
+    "reservedElements": 11865016,
+    "reservedMs": 37.368472999936785,
+    "roomCalls": 11716,
+    "roomMs": 136.37740499970096,
+    "roomZero": 1960,
+    "roomWarehouseCalls": 11716,
+    "roomWarehouseMs": 136.37740499970096,
+    "pickSourceCalls": 3,
+    "pickSourceMs": 128.05793999999878,
+    "pickSourceNull": 0,
+    "stockpileCalls": 629,
+    "stockpileMs": 990.9947519998932,
+    "stockpileNull": 0,
+    "reachableCalls": 1362,
+    "reachableMs": 1128.7627970001013,
+    "reachableNull": 494,
+    "canStoreCalls": 0,
+    "canStoreFalse": 0,
+    "canStoreMs": 0,
+    "foodRoomCalls": 0,
+    "foodRoomFalse": 0,
+    "foodRoomMs": 0,
+    "hasRoomCalls": 400127,
+    "hasRoomFalse": 0,
+    "hasRoomMs": 1067.774290999212,
+    "reservedFoodCalls": 0,
+    "reservedFoodMs": 0,
+    "granariesCalls": 404,
+    "granariesElements": 3636,
+    "granariesScanCalls": 960,
+    "granariesScanElements": 8640,
+    "factBuilds": 560,
+    "factBuildMs": 113.86033399991356,
+    "factMaxBuildMs": 1.193966000006185,
+    "reserveAttempts": 546,
+    "reserveSuccess": 546,
+    "reserveFail": 0,
+    "finishCalls": 52,
+    "finishInjected": 52,
+    "kindAttempts": {
+      "wood": 222,
+      "stone": 163,
+      "ore": 161
+    },
+    "kindSuccess": {
+      "wood": 222,
+      "stone": 163,
+      "ore": 161
+    },
+    "stockpileStoreKinds": {
+      "warehouse": 574,
+      "central": 49,
+      "other": 0,
+      "null": 0
+    },
+    "stockpileByKind": {
+      "wood": {
+        "calls": 253,
+        "wh": 234,
+        "central": 19,
+        "null": 0
+      },
+      "stone": {
+        "calls": 185,
+        "wh": 167,
+        "central": 18,
+        "null": 0
+      },
+      "ore": {
+        "calls": 185,
+        "wh": 173,
+        "central": 12,
+        "null": 0
+      }
+    },
+    "explicit": {
+      "sweeps": 60,
+      "roomCalls": 60,
+      "roomMs": 0.7877130000124453,
+      "pickCalls": 3,
+      "pickMs": 128.21255500000552
+    },
+    "warehouseElementsAvgPerCall": 300,
+    "reservedElementsAvgPerCall": 1002.4515038864481,
+    "reservedMsAvgPerCall": 0.0031571876478486637,
+    "roomMsAvgPerCall": 0.011640270143368126,
+    "stockpileMsAvgPerCall": 1.5755083497613565,
+    "reachableMsAvgPerCall": 0.8287538891337014,
+    "pickSourceMsAvgPerCall": 42.685979999999596,
+    "factBuildAvgMs": 0.20332202499984564
+  },
+  "explicitSweep": {
+    "warehouseCount": 20,
+    "roomCalls": 60,
+    "pickCalls": 3,
+    "roomRows": [
+      {
+        "warehouseId": 281,
+        "kind": "wood",
+        "room": 20,
+        "ms": 0.0204
+      },
+      {
+        "warehouseId": 281,
+        "kind": "stone",
+        "room": 20,
+        "ms": 0.0132
+      },
+      {
+        "warehouseId": 281,
+        "kind": "ore",
+        "room": 20,
+        "ms": 0.0133
+      },
+      {
+        "warehouseId": 282,
+        "kind": "wood",
+        "room": 36,
+        "ms": 0.0143
+      },
+      {
+        "warehouseId": 282,
+        "kind": "stone",
+        "room": 36,
+        "ms": 0.0127
+      },
+      {
+        "warehouseId": 282,
+        "kind": "ore",
+        "room": 36,
+        "ms": 0.0125
+      },
+      {
+        "warehouseId": 283,
+        "kind": "wood",
+        "room": 12,
+        "ms": 0.014
+      },
+      {
+        "warehouseId": 283,
+        "kind": "stone",
+        "room": 12,
+        "ms": 0.0124
+      },
+      {
+        "warehouseId": 283,
+        "kind": "ore",
+        "room": 12,
+        "ms": 0.0123
+      },
+      {
+        "warehouseId": 284,
+        "kind": "wood",
+        "room": 48,
+        "ms": 0.0148
+      },
+      {
+        "warehouseId": 284,
+        "kind": "stone",
+        "room": 48,
+        "ms": 0.0127
+      },
+      {
+        "warehouseId": 284,
+        "kind": "ore",
+        "room": 48,
+        "ms": 0.0124
+      },
+      {
+        "warehouseId": 285,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0138
+      },
+      {
+        "warehouseId": 285,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0125
+      },
+      {
+        "warehouseId": 285,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0123
+      },
+      {
+        "warehouseId": 286,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0131
+      },
+      {
+        "warehouseId": 286,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0123
+      },
+      {
+        "warehouseId": 286,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0123
+      },
+      {
+        "warehouseId": 287,
+        "kind": "wood",
+        "room": 16,
+        "ms": 0.014
+      },
+      {
+        "warehouseId": 287,
+        "kind": "stone",
+        "room": 16,
+        "ms": 0.0127
+      },
+      {
+        "warehouseId": 287,
+        "kind": "ore",
+        "room": 16,
+        "ms": 0.0125
+      },
+      {
+        "warehouseId": 288,
+        "kind": "wood",
+        "room": 50,
+        "ms": 0.0131
+      },
+      {
+        "warehouseId": 288,
+        "kind": "stone",
+        "room": 50,
+        "ms": 0.0124
+      },
+      {
+        "warehouseId": 288,
+        "kind": "ore",
+        "room": 50,
+        "ms": 0.0123
+      },
+      {
+        "warehouseId": 289,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0132
+      },
+      {
+        "warehouseId": 289,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0138
+      },
+      {
+        "warehouseId": 289,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0135
+      },
+      {
+        "warehouseId": 290,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0232
+      },
+      {
+        "warehouseId": 290,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0124
+      },
+      {
+        "warehouseId": 290,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0121
+      },
+      {
+        "warehouseId": 291,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0128
+      },
+      {
+        "warehouseId": 291,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0119
+      },
+      {
+        "warehouseId": 291,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 292,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.013
+      },
+      {
+        "warehouseId": 292,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0119
+      },
+      {
+        "warehouseId": 292,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0119
+      },
+      {
+        "warehouseId": 293,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0133
+      },
+      {
+        "warehouseId": 293,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 293,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 294,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0131
+      },
+      {
+        "warehouseId": 294,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 294,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0119
+      },
+      {
+        "warehouseId": 295,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0134
+      },
+      {
+        "warehouseId": 295,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0121
+      },
+      {
+        "warehouseId": 295,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 296,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0134
+      },
+      {
+        "warehouseId": 296,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 296,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0229
+      },
+      {
+        "warehouseId": 297,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0138
+      },
+      {
+        "warehouseId": 297,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 297,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 298,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0132
+      },
+      {
+        "warehouseId": 298,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 298,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 299,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0133
+      },
+      {
+        "warehouseId": 299,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0118
+      },
+      {
+        "warehouseId": 299,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.012
+      },
+      {
+        "warehouseId": 300,
+        "kind": "wood",
+        "room": 0,
+        "ms": 0.0125
+      },
+      {
+        "warehouseId": 300,
+        "kind": "stone",
+        "room": 0,
+        "ms": 0.0122
+      },
+      {
+        "warehouseId": 300,
+        "kind": "ore",
+        "room": 0,
+        "ms": 0.0119
+      }
+    ],
+    "roomTotalMs": 0.788,
+    "pickTotalMs": 128.213,
+    "pickRows": [
+      {
+        "kind": "wood",
+        "ms": 50.4047,
+        "storeId": 300,
+        "cost": 80,
+        "amount": 2
+      },
+      {
+        "kind": "stone",
+        "ms": 40.9616,
+        "storeId": 299,
+        "cost": 80,
+        "amount": 2
+      },
+      {
+        "kind": "ore",
+        "ms": 36.8463,
+        "storeId": 300,
+        "cost": 80,
+        "amount": 2
+      }
+    ]
+  },
+  "cache": {
+    "dirtyCalls": 2295,
+    "dirtyActiveCalls": 562,
+    "dirtyBySource": {
+      "food.consume": 400,
+      "offerBuildingInputLot": 6,
+      "reserveLot": 552,
+      "reserveLot.worker": 552,
+      "flour.consume": 4,
+      "offerBuildingInputLot.pushed": 6,
+      "collectLot.carry": 83,
+      "industrialWarehouse.bindDestination": 546,
+      "finishLot": 52,
+      "industrialWarehouse.add": 42,
+      "leaveLot": 52
+    },
+    "clearsBySource": {
+      "offerBuildingInputLot": 6,
+      "reserveLot": 552,
+      "offerBuildingInputLot.pushed": 4
+    },
+    "memoHits": 158534,
+    "memoMisses": 419744,
+    "memoHitTopKeys": [
+      {
+        "key": "heatingFuelSupply",
+        "count": 26382
+      },
+      {
+        "key": "fuelReserveGate",
+        "count": 26382
+      },
+      {
+        "key": "firewoodProcessingReserve",
+        "count": 26376
+      },
+      {
+        "key": "inputEntries:gather|",
+        "count": 18216
+      },
+      {
+        "key": "inputEntries:lumber|",
+        "count": 13248
+      },
+      {
+        "key": "inputEntries:warehouse|",
+        "count": 10488
+      },
+      {
+        "key": "inputEntries:woodcutter|",
+        "count": 8832
+      },
+      {
+        "key": "inputEntries:mine|",
+        "count": 6624
+      },
+      {
+        "key": "inputEntries:blacksmith|",
+        "count": 6072
+      },
+      {
+        "key": "inputEntries:bakery|",
+        "count": 3187
+      },
+      {
+        "key": "inputEntries:granary|",
+        "count": 2208
+      },
+      {
+        "key": "inputEntries:barn|",
+        "count": 1656
+      }
+    ],
+    "memoMissTopKeys": [
+      {
+        "key": "buildingInputTotal:flour",
+        "count": 560
+      },
+      {
+        "key": "storageFacts:v1",
+        "count": 560
+      },
+      {
+        "key": "reservedFoodAggregate:v1",
+        "count": 560
+      },
+      {
+        "key": "millGrainTotal:v1",
+        "count": 560
+      },
+      {
+        "key": "productionRoleCounts",
+        "count": 559
+      },
+      {
+        "key": "inputEntries:bakery|",
+        "count": 558
+      },
+      {
+        "key": "heatingFuelSupply",
+        "count": 554
+      },
+      {
+        "key": "fuelReserveGate",
+        "count": 554
+      },
+      {
+        "key": "fuelCoverTarget",
+        "count": 554
+      },
+      {
+        "key": "millSupplyGlobalReady:v1",
+        "count": 552
+      },
+      {
+        "key": "flourBufferTarget",
+        "count": 552
+      },
+      {
+        "key": "activeBakeryExists",
+        "count": 552
+      }
+    ]
+  },
+  "final": {
+    "gameTime": 20.00000000000015,
+    "population": 500,
+    "buildings": 300,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4,
+      "warehouse": 20
+    },
+    "groundLots": 954,
+    "injectedGroundLots": 948,
+    "food": 999822.2222222015,
+    "rawGrain": 1000000,
+    "flour": 999992,
+    "villagerStates": {
+      "return": 31,
+      "toPickup": 469
+    },
+    "treeRecordCount": 5153,
+    "removedTrees": 0,
+    "activeTreeRecords": 5153,
+    "matureTrees": 5153,
+    "forestCells": 1754
+  },
+  "saveDigest": "e1724c8d332c0916"
+}

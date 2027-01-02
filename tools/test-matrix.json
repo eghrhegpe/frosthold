@@ -757,6 +757,10 @@
         ],
         [
           "node",
+          "tests/dense-building-upgrades.mjs"
+        ],
+        [
+          "node",
           "tests/verify_trade_r5.mjs"
         ]
       ],

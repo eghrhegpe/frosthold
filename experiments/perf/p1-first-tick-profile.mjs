@@ -52,6 +52,7 @@ const ticksArg = args.ticks == null ? Math.round(seconds / DT) : Math.max(1, Mat
 const flag = (value) => value === true || value === '1' || value === 'true';
 const completeAll = flag(args['complete-all']) || flag(args.completeAll);
 const cacheOff = flag(args['cache-off']) || flag(args.cacheOff);
+const forestOff = flag(args['forest-off']) || flag(args.forestOff);
 const profilePath = args.profile ? path.resolve(ROOT, String(args.profile)) : null;
 const outPath = args.out ? path.resolve(ROOT, String(args.out)) : null;
 const sampleInterval = num('sample-interval', 200);
@@ -133,7 +134,7 @@ const P1_HOOK = `
       sendVillager: 0, sendVillagerOk: 0, sendVillagerFail: 0,
       markDispatchDirty: 0,
       lumberApproach: 0, lumberApproachHit: 0, lumberApproachNull: 0,
-      forestryCandidates: 0, forestryPlan: 0, forestMatureIn: 0,
+      forestryCandidates: 0, forestryPlan: 0, forestryPlanMs: 0, forestMatureIn: 0,
       roleCacheInvalidate: 0, stationIndexReset: 0, jobWorkersPush: 0
     },
     taskOffers: {}, taskOk: {}, taskFail: {},
@@ -221,7 +222,16 @@ const P1_HOOK = `
     if (r) S.calls.lumberApproachHit++; else S.calls.lumberApproachNull++;
   });
   install('forestryCandidates', () => { S.calls.forestryCandidates++; });
-  install('forestryPlan', () => { S.calls.forestryPlan++; });
+  const forestryPlanOrig = globalThis.forestryPlan;
+  if (typeof forestryPlanOrig === 'function' && !forestryPlanOrig.__p1Timed) {
+    const wrappedForestryPlan = function(...args) {
+      const t0 = performance.now();
+      try { return forestryPlanOrig.apply(this, args); }
+      finally { S.calls.forestryPlanMs += performance.now() - t0; S.calls.forestryPlan++; }
+    };
+    wrappedForestryPlan.__p1Timed = true;
+    globalThis.forestryPlan = wrappedForestryPlan;
+  }
   install('forestMatureIn', () => { S.calls.forestMatureIn++; });
 
   if (typeof taskOffers === 'object' && taskOffers) {
@@ -293,6 +303,7 @@ function scalarSnapshot(sim) {
     taskFail: structuredClone(S.taskFail),
     cache: cloneStats(sim.p2.dispatchCache?.stats?.()),
     reachability: cloneStats(sim.p2.reachability?.stats?.()),
+    forestry: cloneStats(sim.p2.forestry?.stats),
     jobPrune: cloneStats(sim.p2.jobPrune?.stats?.()),
     idleTaskFacts: cloneStats(sim.p2.idleTaskFacts?.stats?.()),
   };
@@ -323,6 +334,12 @@ function deltaScalar(before, after) {
     out.reachability = {};
     for (const k of Object.keys(after.reachability)) {
       if (typeof after.reachability[k] === 'number') out.reachability[k] = after.reachability[k] - (before.reachability[k] || 0);
+    }
+  }
+  if (before.forestry && after.forestry) {
+    out.forestry = {};
+    for (const k of Object.keys(after.forestry)) {
+      if (typeof after.forestry[k] === 'number') out.forestry[k] = after.forestry[k] - (before.forestry[k] || 0);
     }
   }
   if (before.jobPrune && after.jobPrune) {
@@ -374,6 +391,7 @@ async function main() {
   if (sim.materialVersion !== 2) throw new Error(`synthetic pressure fixture requires material v2; got ${sim.materialVersion}`);
 
   if (cacheOff) sim.p2.dispatchCache?.setDisabled?.(true);
+  if (forestOff) sim.p2.forestry?.setSpatialCoverage?.(false);
 
   const tSetup0 = performance.now();
   const town = buildTown(sim, pops, staffMode);
@@ -388,6 +406,7 @@ async function main() {
   // 计数器在 setup 完成后清零；setup 期间的 dirty/缓存初始化不混入首 tick。
   sim.p2.dispatchCache?.resetStats?.();
   sim.p2.reachability?.resetStats?.();
+  if(sim.p2.forestry?.stats) Object.assign(sim.p2.forestry.stats,{plans:0,spatialPlans:0,legacyPlans:0,coverageBuilds:0,coverageTreeChecks:0});
   sim.p2.jobPrune?.resetStats?.();
   sim.p2.idleTaskFacts?.resetStats?.();
   p1Stats.calls = Object.fromEntries(Object.keys(p1Stats.calls).map(k => [k, 0]));
@@ -459,7 +478,7 @@ async function main() {
       buildSha256: buildSha,
       profileSamplingIntervalUs: sampleInterval,
     },
-    params: {seed, size, pops, staffMode, completeAll, cacheOff, ticks: ticksArg, dt: DT, seconds: ticksArg * DT},
+    params: {seed, size, pops, staffMode, completeAll, cacheOff, forestOff, ticks: ticksArg, dt: DT, seconds: ticksArg * DT},
     timing: {
       bootMs: +bootMs.toFixed(1),
       setupMs: +setupMs.toFixed(1),

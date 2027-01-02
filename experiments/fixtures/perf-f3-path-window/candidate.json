@@ -9,15 +9,15 @@
   },
   "map": "36x36",
   "runtime": {
-    "bootMs": 133,
-    "advanceMs": 18373,
-    "totalMs": 18582
+    "bootMs": 147,
+    "advanceMs": 18191,
+    "totalMs": 18408
   },
   "probe": {
     "findPathCalls": 57811,
     "findPathOk": 57811,
     "findPathEmpty": 0,
-    "findPathMs": 13454.5,
+    "findPathMs": 13257.4,
     "pathCells": 1498071,
     "heapPushes": 11013198,
     "heapPops": 8635107,

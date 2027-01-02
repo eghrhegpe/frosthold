@@ -125,12 +125,25 @@ function withTickDispatchCache(fn) {
 function invalidateDispatchRoleCounts() {
   if (_dispatchReadCache) _dispatchReadCache.delete('productionRoleCounts');
 }
+// R5b：认领/预留写点只改单个批次的 worker/store/reserved，保留已构建的
+// pickupEligible 共享板，由 42-harvest 在容量变化时做余量复核/局部失效。
+// 其它所有 dirty 仍整表清空；未列出的写点不会意外保留任何投影。
+const DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES = new Set([
+  'reserveLot', 'reserveLot.worker', 'reserveFoodStore', 'industrialWarehouse.bindDestination'
+]);
+const _pickupBoardMeta = new WeakMap();
 function markDispatchDirty(source = 'other') {
   const S = _dispatchCacheStats;
   if (S) { S.dirtyCalls++; bumpStat(S.dirtyBySource, source); }
   if (_dispatchReadCache && _dispatchReadCache.size) {
     if (S) { S.dirtyActiveCalls++; bumpStat(S.clearsBySource, source); }
-    _dispatchReadCache.clear();
+    if (DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES.has(source)) {
+      for (const key of Array.from(_dispatchReadCache.keys())) {
+        if (!String(key).startsWith('pickupEligible:')) _dispatchReadCache.delete(key);
+      }
+    } else {
+      _dispatchReadCache.clear();
+    }
   }
 }
 // Test-only differential switch: false runs the original uncached scans and

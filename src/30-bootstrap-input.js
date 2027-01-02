@@ -315,6 +315,7 @@ function demolishBuildingCore(b,opts={}){
  }
  // 拆除会删除在途批次的 store/reserved，也可能把磨坊/建筑输入拆成新地面批；
  // 若恰好处于派工缓存作用域，必须在所有地面批次字段与数组增删完成后失效。
+ industrialReservedIndexInvalidate();
  markDispatchDirty('demolishBuilding.groundLots');
  b.inputs={};
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.

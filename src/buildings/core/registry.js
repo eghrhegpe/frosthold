@@ -81,7 +81,7 @@ function resolveBuilding(type, variant) {
   }
   const variantMeta = v !== null ? variants.find(e => e.key === v) : null;
   const defKey = (variantMeta && variantMeta.def) ? variantMeta.def : canonicalType;
-  const definition = buildingDefs[defKey];
+  const definition = variantMeta?.definition ?? buildingDefs[defKey];
   if (!definition) throw new Error(`建筑定义缺失：${canonicalType}${v ? '/' + v : ''} 指向 buildingDefs.${defKey}`);
   return { canonicalType, variant: v, definition, model, variantMeta, defKey, legacyAlias: type !== canonicalType };
 }

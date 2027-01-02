@@ -222,7 +222,13 @@ const PATCHES = [
   if (S) { S.dirtyCalls++; bumpStat(S.dirtyBySource, source); }
   if (_dispatchReadCache && _dispatchReadCache.size) {
     if (S) { S.dirtyActiveCalls++; bumpStat(S.clearsBySource, source); }
-    _dispatchReadCache.clear();
+    if (DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES.has(source)) {
+      for (const key of Array.from(_dispatchReadCache.keys())) {
+        if (!String(key).startsWith('pickupEligible:')) _dispatchReadCache.delete(key);
+      }
+    } else {
+      _dispatchReadCache.clear();
+    }
   }
 }`,
     neu: `function markDispatchDirty(source = 'other') {
@@ -231,8 +237,15 @@ const PATCHES = [
   if (S) { S.dirtyCalls++; bumpStat(S.dirtyBySource, source); }
   if (_dispatchReadCache && _dispatchReadCache.size) {
     if (S) { S.dirtyActiveCalls++; bumpStat(S.clearsBySource, source); }
-    if (__p2a) { try { __p2a.onDirtyStart(source, true, _dispatchReadCache.size); __p2a.onClear(source, _dispatchReadCache); } catch (e) {} }
-    _dispatchReadCache.clear();
+    if (__p2a) { try { __p2a.onDirtyStart(source, true, _dispatchReadCache.size); } catch (e) {} }
+    if (DISPATCH_PICKUP_BOARD_PRESERVE_SOURCES.has(source)) {
+      for (const key of Array.from(_dispatchReadCache.keys())) {
+        if (!String(key).startsWith('pickupEligible:')) _dispatchReadCache.delete(key);
+      }
+    } else {
+      if (__p2a) { try { __p2a.onClear(source, _dispatchReadCache); } catch (e) {} }
+      _dispatchReadCache.clear();
+    }
   } else if (__p2a) { try { __p2a.onDirtyStart(source, false, 0); } catch (e) {} }
 }`,
   },
@@ -289,13 +302,10 @@ const PATCHES = [
   {
     name: 'pickupEligibleScan',
     required: false,
-    old: ` return memoDispatchRead('pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0),()=>pickupEligibleLotsScan(lots,urgent,foodOnly));`,
-    neu: ` return memoDispatchRead('pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0),()=>{
-   const __t0=(globalThis.__p2Audit&&performance.now)?performance.now():0;
-   const __r=pickupEligibleLotsScan(lots,urgent,foodOnly);
-   if(globalThis.__p2Audit){try{globalThis.__p2Audit.onEligibleScan(lots,__r,performance.now()-__t0,urgent,foodOnly);}catch(e){}}
-   return __r;
- });`,
+    old: `  const out=pickupEligibleLotsScan(lots,urgent,foodOnly);`,
+    neu: `  const __t0=(globalThis.__p2Audit&&performance.now)?performance.now():0;
+  const out=pickupEligibleLotsScan(lots,urgent,foodOnly);
+  if(globalThis.__p2Audit){try{globalThis.__p2Audit.onEligibleScan(lots,out,performance.now()-__t0,urgent,foodOnly);}catch(e){}}`,
   },
   {
     name: 'collectLot',

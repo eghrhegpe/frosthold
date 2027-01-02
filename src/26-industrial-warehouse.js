@@ -33,11 +33,63 @@ function industrialWarehouseSnapshot(b) {
   industrialWarehouseNormalize(b);
   return { wood: b.storage.wood, stone: b.storage.stone, ore: b.storage.ore };
 }
+// 工业在途预留持久聚合索引：按仓库对象维护 total/byKind/lots，写点增量维护，
+// 读档/拆除/快照恢复等批量改写后整体失效并按需重建。这样查询为 O(1)，不依赖 tick 缓存，
+// 也不会在写点“先建聚合、立刻 markDispatchDirty 清空”之间来回重建。
+const industrialReservedIndex = { ready: false, byStore: new Map(), warehouseByKind: { wood: 0, stone: 0, ore: 0 } };
+function industrialReservedIndexInvalidate() {
+  if (!industrialReservedIndex.ready && industrialReservedIndex.byStore.size === 0) return;
+  industrialReservedIndex.ready = false;
+  industrialReservedIndex.byStore = new Map();
+  industrialReservedIndex.warehouseByKind = { wood: 0, stone: 0, ore: 0 };
+}
+function industrialReservedContribution(l) {
+  if (!l || !l.store || !industrialWarehouseSlots(l.kind) || l.dest || l.mill) return null;
+  return { store: l.store, kind: l.kind, value: Math.max(0, Number(l.reserved) || 0) };
+}
+function industrialReservedIndexAddLot(l) {
+  if (!industrialReservedIndex.ready) return;
+  const c = industrialReservedContribution(l);
+  if (!c) return;
+  let bucket = industrialReservedIndex.byStore.get(c.store);
+  if (!bucket) {
+    bucket = { total: 0, byKind: { wood: 0, stone: 0, ore: 0 }, lots: new Set() };
+    industrialReservedIndex.byStore.set(c.store, bucket);
+  }
+  if (bucket.lots.has(l)) return;
+  bucket.total += c.value;
+  bucket.byKind[c.kind] += c.value;
+  bucket.lots.add(l);
+  if (c.store.type === 'warehouse') industrialReservedIndex.warehouseByKind[c.kind] += c.value;
+}
+// 在修改/删除批次的 store/reserved 之前调用，用修改前的字段扣减旧贡献。
+function industrialReservedIndexRemoveLot(l) {
+  if (!industrialReservedIndex.ready) return;
+  const c = industrialReservedContribution(l);
+  if (!c) return;
+  const bucket = industrialReservedIndex.byStore.get(c.store);
+  if (!bucket || !bucket.lots.has(l)) return;
+  bucket.lots.delete(l);
+  bucket.total -= c.value;
+  bucket.byKind[c.kind] -= c.value;
+  if (bucket.lots.size === 0) industrialReservedIndex.byStore.delete(c.store);
+  if (c.store.type === 'warehouse') industrialReservedIndex.warehouseByKind[c.kind] -= c.value;
+}
+function industrialReservedIndexEnsure() {
+  if (industrialReservedIndex.ready) return industrialReservedIndex;
+  industrialReservedIndex.byStore = new Map();
+  industrialReservedIndex.warehouseByKind = { wood: 0, stone: 0, ore: 0 };
+  industrialReservedIndex.ready = true;
+  for (const l of groundLots) industrialReservedIndexAddLot(l);
+  return industrialReservedIndex;
+}
 function industrialWarehouseAcceptSnapshot(b) {
   industrialWarehouseNormalize(b);
   return { wood: b.accept.wood, stone: b.accept.stone, ore: b.accept.ore };
 }
 function industrialWarehouses() {
+  // 建筑表规模远小于 groundLots，且这里常位于会立即 markDispatchDirty 的写路径之前；
+  // 直接扫描避免为一次成员检查触发整份 storageFacts 构建后被立刻清空。
   return buildings.filter(b => b && !b.removed && b.type === 'warehouse' && b.progress >= 1);
 }
 function industrialWarehouseActive() {
@@ -60,22 +112,26 @@ function industrialWarehouseStoredTotal(b) {
   return n;
 }
 // 在途预留：已经选定该仓、尚未入账的工业批次（不含以该仓为取货来源的“送建筑输入”批次）。
+// 读工业预留持久聚合索引，查询为 O(1)；except 时从该仓聚合中扣除当前批次。
 function industrialWarehouseReservedTotal(b, except) {
   if (!b) return 0;
-  let n = 0;
-  for (const l of groundLots) {
-    if (!l || l === except || l.store !== b || !industrialWarehouseSlots(l.kind) || l.dest || l.mill) continue;
-    n += Math.max(0, Number(l.reserved) || 0);
+  const aggregate = industrialReservedIndexEnsure().byStore.get(b);
+  let n = aggregate ? aggregate.total : 0;
+  // 只有 except 确实是本仓聚合中被计入的批次时才扣除；与旧扫描的 l===except 语义一致。
+  if (except && aggregate && aggregate.lots.has(except)) {
+    n -= Math.max(0, Number(except.reserved) || 0);
   }
-  return n;
+  return Math.max(0, n);
 }
 // 分物资在途预留明细，供建筑详情/仓库面板解释共享容量占用。
 function industrialWarehouseReservedByKind(b) {
   const out = { wood: 0, stone: 0, ore: 0 };
   if (!b) return out;
-  for (const l of groundLots) {
-    if (!l || l.store !== b || !industrialWarehouseSlots(l.kind) || l.dest || l.mill) continue;
-    out[l.kind] += Math.max(0, Number(l.reserved) || 0);
+  const aggregate = industrialReservedIndexEnsure().byStore.get(b);
+  if (aggregate) {
+    out.wood = aggregate.byKind.wood;
+    out.stone = aggregate.byKind.stone;
+    out.ore = aggregate.byKind.ore;
   }
   return out;
 }
@@ -87,6 +143,9 @@ function industrialWarehouseRoom(b, kind, except, opts = {}) {
 }
 function industrialWarehouseTotal(kind) {
   if (!industrialWarehouseSlots(kind)) return 0;
+  if (!_dispatchCacheDisabled && _dispatchReadCache) {
+    return storageFacts().industrialStoredByKind[kind] || 0;
+  }
   let n = 0;
   for (const b of industrialWarehouses()) n += industrialWarehouseStored(b, kind);
   return n;
@@ -236,6 +295,9 @@ function industrialPickSource(v, dest, kind, desiredAmount, opts = {}) {
 // 将工业批次绑定到目的地仓库或中央堆场，并按剩余容量写入预留。
 function industrialBindDestination(lot, store) {
   if (!lot) return;
+  // 先确保索引就绪，再扣减旧贡献；否则随后的 room 查询会在批次仍为旧状态时建索引。
+  industrialReservedIndexEnsure();
+  industrialReservedIndexRemoveLot(lot);
   if (store && store.type === 'warehouse' && industrialWarehouses().includes(store)) {
     lot.store = store;
     const room = industrialWarehouseRoom(store, lot.kind, lot, { respectAccept: true });
@@ -244,6 +306,7 @@ function industrialBindDestination(lot, store) {
     lot.store = null;
     lot.reserved = 0;
   }
+  industrialReservedIndexAddLot(lot);
   markDispatchDirty('industrialWarehouse.bindDestination');
 }
 
@@ -286,6 +349,7 @@ function industrialWarehouseOnDemolish(b) {
     }
   }
   for (const v of villagers) if (v && v.woodSourceStore === b) delete v.woodSourceStore;
+  industrialReservedIndexInvalidate();
   markDispatchDirty('industrialWarehouse.demolish');
 }
 function industrialWarehouseBindForEmergency(lot, store) {
@@ -297,6 +361,7 @@ function industrialWarehouseBindForEmergency(lot, store) {
 }
 
 function industrialWarehouseStats() {
+  const cached = !_dispatchCacheDisabled && _dispatchReadCache;
   let stored = { wood: 0, stone: 0, ore: 0 }, reserved = 0, room = 0, count = 0;
   for (const b of industrialWarehouses()) {
     count++;
@@ -307,6 +372,17 @@ function industrialWarehouseStats() {
     reserved += industrialWarehouseReservedTotal(b, null);
     room += Math.max(0, industrialWarehouseCapacity() - industrialWarehouseStoredTotal(b) - industrialWarehouseReservedTotal(b, null));
   }
+  let reservedByKind;
+  if (cached) {
+    const byKind = industrialReservedIndexEnsure().warehouseByKind;
+    reservedByKind = { wood: byKind.wood, stone: byKind.stone, ore: byKind.ore };
+  } else {
+    reservedByKind = { wood: 0, stone: 0, ore: 0 };
+    for (const l of groundLots) {
+      if (!l || l.dest || l.mill || l.store?.type !== 'warehouse' || !industrialWarehouseSlots(l.kind)) continue;
+      reservedByKind[l.kind] += Math.max(0, Number(l.reserved) || 0);
+    }
+  }
   return {
     count,
     capacityPer: industrialWarehouseCapacity(),
@@ -314,11 +390,7 @@ function industrialWarehouseStats() {
     storedTotal: stored.wood + stored.stone + stored.ore,
     reserved,
     room,
-    reservedByKind: {
-      wood: groundLots.reduce((n, l) => n + ((l && !l.dest && !l.mill && l.store?.type === 'warehouse' && l.kind === 'wood') ? Math.max(0, Number(l.reserved) || 0) : 0), 0),
-      stone: groundLots.reduce((n, l) => n + ((l && !l.dest && !l.mill && l.store?.type === 'warehouse' && l.kind === 'stone') ? Math.max(0, Number(l.reserved) || 0) : 0), 0),
-      ore: groundLots.reduce((n, l) => n + ((l && !l.dest && !l.mill && l.store?.type === 'warehouse' && l.kind === 'ore') ? Math.max(0, Number(l.reserved) || 0) : 0), 0),
-    },
+    reservedByKind,
   };
 }
 
