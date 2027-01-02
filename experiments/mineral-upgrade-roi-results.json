@@ -1,0 +1,258 @@
+{
+  "sha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+  "seed": 37,
+  "dt": 0.05,
+  "fixture": "shared native save, seeded building and declared stock; native ticks and receipt",
+  "results": [
+    {
+      "type": "mine",
+      "action": "upgradeMine",
+      "variant": "bracedShaft",
+      "good": "ore",
+      "price": 4,
+      "pairs": [
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 121,
+            "workSeconds": 6.050000000000001,
+            "haulTicks": 174,
+            "haulSeconds": 8.700000000000001,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.6722222222222208,
+            "initialRemaining": null,
+            "remaining": null
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 97,
+            "workSeconds": 4.8500000000000005,
+            "haulTicks": 105,
+            "haulSeconds": 5.25,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.538888888888888,
+            "initialRemaining": null,
+            "remaining": null
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": false,
+            "workTicks": 200,
+            "workSeconds": 10,
+            "haulTicks": 174,
+            "haulSeconds": 8.700000000000001,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": null,
+            "remaining": null
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": true,
+            "workTicks": 161,
+            "workSeconds": 8.05,
+            "haulTicks": 95,
+            "haulSeconds": 4.75,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": null,
+            "remaining": null
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": false,
+            "reason": "stockReached",
+            "produced": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": true,
+            "reason": "stockReached",
+            "produced": 0,
+            "wear": 0
+          }
+        }
+      ]
+    },
+    {
+      "type": "stonePit",
+      "action": "upgradeStonePit",
+      "variant": "derrickYard",
+      "good": "stone",
+      "price": 3,
+      "pairs": [
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 240,
+            "workSeconds": 12,
+            "haulTicks": 73,
+            "haulSeconds": 3.6500000000000004,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 192,
+            "workSeconds": 9.600000000000001,
+            "haulTicks": 54,
+            "haulSeconds": 2.7,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": false,
+            "workTicks": 401,
+            "workSeconds": 20.05,
+            "haulTicks": 42,
+            "haulSeconds": 2.1,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": true,
+            "workTicks": 321,
+            "workSeconds": 16.05,
+            "haulTicks": 97,
+            "haulSeconds": 4.8500000000000005,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": false,
+            "reason": null,
+            "produced": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": true,
+            "reason": null,
+            "produced": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "lastStone",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 240,
+            "workSeconds": 12,
+            "haulTicks": 73,
+            "haulSeconds": 3.6500000000000004,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 1,
+            "remaining": 0
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "lastStone",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 192,
+            "workSeconds": 9.600000000000001,
+            "haulTicks": 54,
+            "haulSeconds": 2.7,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 1,
+            "remaining": 0
+          }
+        }
+      ]
+    }
+  ]
+}

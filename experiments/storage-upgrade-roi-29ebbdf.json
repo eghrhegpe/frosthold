@@ -1,0 +1,361 @@
+[
+  {
+    "type": "house",
+    "action": "upgradeHouse",
+    "variant": "stone",
+    "stone": 8,
+    "effect": {
+      "description": "3→5 beds"
+    },
+    "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+    "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+    "cost": {
+      "wood": 0,
+      "stone": 8,
+      "constructionPersonSeconds": 28.6,
+      "constructionWaitSeconds": 29.900000000000002,
+      "materialLaborBound": null,
+      "tiles": 0,
+      "jobs": 0
+    },
+    "ab": {
+      "sameRoot": true,
+      "base": {
+        "id": 12,
+        "variant": null,
+        "beds": 3,
+        "capacity": null,
+        "popCap": 8,
+        "foodCap": 270,
+        "occupants": 0,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4
+      },
+      "during": {
+        "id": 12,
+        "variant": null,
+        "beds": 3,
+        "capacity": null,
+        "popCap": 8,
+        "foodCap": 270,
+        "occupants": 0,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4
+      },
+      "upgrade": {
+        "id": 12,
+        "variant": "stone",
+        "beds": 5,
+        "capacity": null,
+        "popCap": 10,
+        "foodCap": 270,
+        "occupants": 1,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4
+      },
+      "newBuild": {
+        "id": 13,
+        "variant": null,
+        "beds": 3,
+        "capacity": null,
+        "popCap": 11,
+        "foodCap": 270,
+        "occupants": 0,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4,
+        "time": {
+          "wallGameSeconds": 32.1,
+          "buildStatePersonSeconds": 28.6
+        },
+        "cost": {
+          "wood": 7
+        },
+        "extraTiles": 4
+      }
+    },
+    "bottleneck": "available housing versus food, heat and household admission",
+    "recommendation": "prefer when land/heat dominate; new house cheaper if land plentiful",
+    "unknown": [
+      "long-term occupancy",
+      "real annual throughput",
+      "upstream material labor and all freight",
+      "market pinned workers are a mechanism assay, not sustained staffing"
+    ],
+    "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+  },
+  {
+    "type": "house",
+    "action": "upgradeApartment",
+    "variant": "apartment",
+    "stone": 10,
+    "effect": {
+      "description": "5→9 beds"
+    },
+    "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+    "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+    "cost": {
+      "wood": 0,
+      "stone": 10,
+      "constructionPersonSeconds": 28.6,
+      "constructionWaitSeconds": 29.900000000000002,
+      "materialLaborBound": null,
+      "tiles": 0,
+      "jobs": 0
+    },
+    "ab": {
+      "sameRoot": true,
+      "base": {
+        "id": 12,
+        "variant": "stone",
+        "beds": 5,
+        "capacity": null,
+        "popCap": 10,
+        "foodCap": 270,
+        "occupants": 1,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4
+      },
+      "during": {
+        "id": 12,
+        "variant": "stone",
+        "beds": 5,
+        "capacity": null,
+        "popCap": 10,
+        "foodCap": 270,
+        "occupants": 1,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4
+      },
+      "upgrade": {
+        "id": 12,
+        "variant": "apartment",
+        "beds": 9,
+        "capacity": null,
+        "popCap": 14,
+        "foodCap": 270,
+        "occupants": 3,
+        "occupiedWinterBaseHeat": 5.3999999999999995,
+        "fuelCapacity": 6
+      },
+      "newBuild": {
+        "id": 13,
+        "variant": null,
+        "beds": 3,
+        "capacity": null,
+        "popCap": 13,
+        "foodCap": 270,
+        "occupants": 0,
+        "occupiedWinterBaseHeat": 3.2399999999999998,
+        "fuelCapacity": 4,
+        "time": {
+          "wallGameSeconds": 32,
+          "buildStatePersonSeconds": 28.6
+        },
+        "cost": {
+          "wood": 7
+        },
+        "extraTiles": 4
+      }
+    },
+    "bottleneck": "available housing versus food, heat and household admission",
+    "recommendation": "prefer dense housing only with actual occupancy and full fuel/food budget",
+    "unknown": [
+      "long-term occupancy",
+      "real annual throughput",
+      "upstream material labor and all freight",
+      "market pinned workers are a mechanism assay, not sustained staffing"
+    ],
+    "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+  },
+  {
+    "type": "granary",
+    "action": "upgradeGranary",
+    "variant": "raised",
+    "stone": 5,
+    "effect": {
+      "description": "120→180 storage"
+    },
+    "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+    "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+    "cost": {
+      "wood": 0,
+      "stone": 5,
+      "constructionPersonSeconds": 28.6,
+      "constructionWaitSeconds": 29.900000000000002,
+      "materialLaborBound": null,
+      "tiles": 0,
+      "jobs": 0
+    },
+    "ab": {
+      "sameRoot": true,
+      "base": {
+        "id": 12,
+        "variant": null,
+        "beds": null,
+        "capacity": 120,
+        "popCap": 5,
+        "foodCap": 390,
+        "occupants": null
+      },
+      "during": {
+        "id": 12,
+        "variant": null,
+        "beds": null,
+        "capacity": 120,
+        "popCap": 5,
+        "foodCap": 390,
+        "occupants": null
+      },
+      "upgrade": {
+        "id": 12,
+        "variant": "raised",
+        "beds": null,
+        "capacity": 180,
+        "popCap": 5,
+        "foodCap": 450,
+        "occupants": null
+      },
+      "newBuild": {
+        "id": 13,
+        "variant": null,
+        "beds": null,
+        "capacity": 120,
+        "popCap": 5,
+        "foodCap": 510,
+        "occupants": null,
+        "time": {
+          "wallGameSeconds": 30.900000000000002,
+          "buildStatePersonSeconds": 28.6
+        },
+        "cost": {
+          "wood": 5
+        },
+        "extraTiles": 4
+      }
+    },
+    "bottleneck": "local grain storage saturation and hauling",
+    "recommendation": "prefer cheap new granary if land and routes allow; upgrade when local storage/land bind",
+    "unknown": [
+      "long-term occupancy",
+      "real annual throughput",
+      "upstream material labor and all freight",
+      "market pinned workers are a mechanism assay, not sustained staffing"
+    ],
+    "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+  },
+  {
+    "type": "market",
+    "action": "upgradeMarket",
+    "variant": "coveredStalls",
+    "stone": 2,
+    "effect": {
+      "description": "8→9 radius"
+    },
+    "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+    "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+    "cost": {
+      "wood": 0,
+      "stone": 2,
+      "constructionPersonSeconds": 28.6,
+      "constructionWaitSeconds": 34,
+      "materialLaborBound": null,
+      "tiles": 0,
+      "jobs": 0
+    },
+    "ab": {
+      "sameRoot": true,
+      "base": {
+        "id": 12,
+        "variant": null,
+        "beds": null,
+        "capacity": null,
+        "popCap": 5,
+        "foodCap": 270,
+        "occupants": null,
+        "radius": 8,
+        "jobs": 1,
+        "coverage": {
+          "fixedResidents": 5,
+          "fixedMapCenters": 167,
+          "coveredCurrent": 5,
+          "residents": 5,
+          "coveredMapCenters": 167
+        }
+      },
+      "during": {
+        "id": 12,
+        "variant": null,
+        "beds": null,
+        "capacity": null,
+        "popCap": 5,
+        "foodCap": 270,
+        "occupants": null,
+        "radius": 8,
+        "jobs": 1
+      },
+      "upgrade": {
+        "id": 12,
+        "variant": "coveredStalls",
+        "beds": null,
+        "capacity": null,
+        "popCap": 5,
+        "foodCap": 270,
+        "occupants": null,
+        "radius": 9,
+        "jobs": 1,
+        "coverage": {
+          "fixedResidents": 5,
+          "fixedMapCenters": 199,
+          "coveredCurrent": 3,
+          "residents": 5,
+          "coveredMapCenters": 199
+        }
+      },
+      "newBuild": {
+        "id": 13,
+        "variant": null,
+        "beds": null,
+        "capacity": null,
+        "popCap": 5,
+        "foodCap": 270,
+        "occupants": null,
+        "radius": 8,
+        "jobs": 1,
+        "coverage": {
+          "fixedResidents": 5,
+          "fixedMapCenters": 254,
+          "coveredCurrent": 5,
+          "residents": 5,
+          "coveredMapCenters": 254
+        },
+        "standaloneCoverage": {
+          "fixedResidents": 4,
+          "fixedMapCenters": 101,
+          "coveredCurrent": 2,
+          "residents": 5,
+          "coveredMapCenters": 101
+        },
+        "overlapFixedCells": 14,
+        "fixedSampleCells": 395,
+        "time": {
+          "wallGameSeconds": 35.5,
+          "buildStatePersonSeconds": 28.6
+        },
+        "cost": {
+          "wood": 7,
+          "stone": 3
+        },
+        "extraTiles": 9
+      }
+    },
+    "bottleneck": "uncovered active workers with actual +5% yield eligibility",
+    "recommendation": "upgrade only when radius annulus covers sustained uncovered productive work, not simply more area",
+    "unknown": [
+      "long-term occupancy",
+      "real annual throughput",
+      "upstream material labor and all freight",
+      "market pinned workers are a mechanism assay, not sustained staffing"
+    ],
+    "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+  }
+]
