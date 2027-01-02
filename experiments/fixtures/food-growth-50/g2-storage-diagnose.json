@@ -1,0 +1,976 @@
+{
+  "kind": "frosthold-g2-storage-diagnose",
+  "generatedAt": "2027-01-02T01:41:39.085Z",
+  "repo": "/home/user/frosthold/_worktrees/food-expansion",
+  "source": {
+    "save": "pop29-g2-legacy-save-4320.json",
+    "seed": 2027,
+    "t0": 4320,
+    "advanceSeconds": 120
+  },
+  "initial": {
+    "t": 4320,
+    "year": 13,
+    "season": 0,
+    "pop": 29,
+    "foodCap": 270,
+    "depotFoodCapacity": 270,
+    "granaries": [],
+    "resources": {
+      "food": 229.992,
+      "flour": 10,
+      "foodTypes": {
+        "grain": 141.038,
+        "vegetable": 22.156,
+        "protein": 0,
+        "fruit": 15.048,
+        "bread": 51.75
+      },
+      "foodTypesSum": 229.992
+    },
+    "observeStorage": {
+      "food": 229.99,
+      "flour": 10,
+      "flourCached": 2,
+      "millGrain": 0,
+      "used": 241.99,
+      "cap": 270,
+      "utilization": 0.896
+    },
+    "facts": {
+      "capacityTotal": 270,
+      "foodStockTotal": 0,
+      "flourStockTotal": 0,
+      "depotFood": 229.992,
+      "depotFlour": 10,
+      "depotReserved": 0,
+      "depotBase": 30.008,
+      "globalReserved": 0,
+      "globalUsed": 241.992,
+      "flourInput_cachedInBuildings": 2,
+      "millGrain": 0
+    },
+    "queries": {
+      "storageLocalRoom_null": 30.008,
+      "storageLocalRoomScan_null": 30.008,
+      "storageGlobalUsed": 241.992,
+      "storageGlobalUsedScan": 241.992,
+      "storageGlobalLeft": 28.008,
+      "storageRoom_null": 28.008,
+      "storageRoomScan_null": 28.008,
+      "reservedFood_undefined": 0,
+      "reservedFood_null": 0,
+      "reservedFoodScan_undefined": 0,
+      "foodLotBacklog": 8,
+      "millGrainTotal": 0,
+      "millSupplyGlobalReady": false,
+      "flourCommitted": 12,
+      "buildingInputTotal_flour": 2,
+      "buildingInputIncomingTotal_flour": null
+    },
+    "ground": {
+      "totalLots": 10,
+      "foodLots": 8,
+      "foodLotAmount": 39.107,
+      "rawLots": 8,
+      "rawAmount": 39.107,
+      "woodLots": 2,
+      "woodAmount": 2,
+      "allFoodLotsClaimed": 0,
+      "allFoodLotsReservedSum": 0,
+      "rawLotsAllCanStore": true,
+      "rawRoomForEachLot": [
+        16.008
+      ],
+      "rawGlobalRoomForEachLot": [
+        16.008
+      ],
+      "lots": [
+        {
+          "id": 1609,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 1.9613,
+          "x": -4.5,
+          "z": 4.5,
+          "age": 115.35,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1611,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 3.9787,
+          "x": -3.5,
+          "z": 5.5,
+          "age": 113.5,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1612,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 3.824,
+          "x": -3.5,
+          "z": 6.5,
+          "age": 113.25,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1613,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 3.8756,
+          "x": -5.5,
+          "z": 4.5,
+          "age": 112.9,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1615,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 5.9529,
+          "x": -4.5,
+          "z": 5.5,
+          "age": 108.7,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1618,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 5.6284,
+          "x": -5.5,
+          "z": 5.5,
+          "age": 102.5,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1620,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 5.8862,
+          "x": -4.5,
+          "z": 6.5,
+          "age": 101.7,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1622,
+          "kind": "rawGrain",
+          "foodKind": "grain",
+          "amount": 8,
+          "x": -5.5,
+          "z": 6.5,
+          "age": 99.1,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 16.008,
+          "globalRoomForLot": 16.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1650,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": -1.99,
+          "z": -3.3,
+          "age": 20.7,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 28.008,
+          "globalRoomForLot": 28.008,
+          "localRoom": 30.008,
+          "canStore": true
+        },
+        {
+          "id": 1653,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": -5.74,
+          "z": -0.26,
+          "age": 5.4,
+          "worker": null,
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 28.008,
+          "globalRoomForLot": 28.008,
+          "localRoom": 30.008,
+          "canStore": true
+        }
+      ]
+    },
+    "workers": {
+      "total": 29,
+      "ready": 29,
+      "working": 0,
+      "traveling": 0,
+      "idle": 29,
+      "settling": 0,
+      "assigned": 0,
+      "planned": 10,
+      "buildingsWithOpenJobs": [
+        2,
+        3,
+        6,
+        15,
+        22,
+        33
+      ]
+    },
+    "needs": {
+      "annualFoodDemand": 232,
+      "foodCoverageSeconds": 358.1
+    },
+    "foodBuildings": [
+      {
+        "id": 16,
+        "type": "mill",
+        "x": 6,
+        "z": 4,
+        "progress": 1,
+        "active": true,
+        "crew": 0,
+        "inputs": {},
+        "millGrain": 0,
+        "foodStock": 0,
+        "flourStock": 0
+      },
+      {
+        "id": 29,
+        "type": "bakery",
+        "x": -3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "crew": 0,
+        "inputs": {
+          "firewood": 4,
+          "flour": 2
+        },
+        "millGrain": 0,
+        "foodStock": 0,
+        "flourStock": 0
+      }
+    ],
+    "villagersStates": {
+      "total": 29,
+      "counts": {
+        "-|idle|-": 29
+      },
+      "carryingLot": 0,
+      "traveling": 0
+    }
+  },
+  "summary": {
+    "nominalFoodCap": 270,
+    "depotFoodCapacity": 270,
+    "granaryCapacityTotal": 0,
+    "inStoreFood": 229.992,
+    "inStoreFlour": 10,
+    "cachedFlourInBuildings": 2,
+    "totalOccupiedUsingGlobalUsed": 241.992,
+    "depotLocalRoom": 30.008,
+    "effectiveGlobalRoom": 28.008,
+    "rawGrainRoomAfterMillHeadroom12": 16.008,
+    "reservedFoodInTransit": 0,
+    "groundRawGrain": 39.107,
+    "physicalEdibleTotal": 269.099,
+    "physicalTotalWithFlourAndCache": 281.099,
+    "capacityUtilizationActualOccupied": "89.6%",
+    "capacityUtilizationPhysicalFood": "99.7%",
+    "rawLotsAllIndividuallyEligible": true,
+    "rawLotsClaimedAtSnapshot": 0,
+    "transportTest": {
+      "seconds": 120,
+      "initialGroundRaw": 39.107,
+      "finalGroundRaw": 0,
+      "rawDeliveredDuringTest": 39.107,
+      "firstRawClaimedAtElapsed": 1,
+      "firstGroundDropAtElapsed": 13,
+      "lastRawLotClearedAtElapsed": 68,
+      "finalFood": 210.232,
+      "finalUsed": 220.23,
+      "finalEffectiveRoom": 47.768,
+      "finalRawRoom": null,
+      "averageRawDeliveryRatePerSec": 0.326
+    }
+  },
+  "advanceLog": [
+    {
+      "elapsed": 1,
+      "t": 4321,
+      "food": 229.476,
+      "used": 241.48,
+      "groundRaw": 39.107,
+      "rawLots": 8,
+      "rawClaimed": 5,
+      "roomRaw": 2.4511,
+      "roomNull": 12.49,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|toPickup|-": 12,
+          "-|toWork|plot": 7,
+          "-|toWork|gather": 2,
+          "-|toWork|lumber": 6,
+          "-|toWork|mine": 1,
+          "-|idle|-": 1
+        },
+        "carryingLot": 12,
+        "traveling": 12
+      },
+      "rawDeliveries": 0
+    },
+    {
+      "elapsed": 2,
+      "t": 4322,
+      "food": 228.961,
+      "used": 240.96,
+      "groundRaw": 39.107,
+      "rawLots": 8,
+      "rawClaimed": 5,
+      "roomRaw": 2.9667,
+      "roomNull": 13.005,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|return|-": 1,
+          "-|toPickup|-": 11,
+          "-|toWork|plot": 7,
+          "-|toWork|gather": 2,
+          "-|toWork|lumber": 6,
+          "-|toWork|mine": 1,
+          "-|idle|-": 1
+        },
+        "carryingLot": 12,
+        "traveling": 11
+      },
+      "rawDeliveries": 0
+    },
+    {
+      "elapsed": 5,
+      "t": 4325,
+      "food": 227.414,
+      "used": 239.41,
+      "groundRaw": 39.107,
+      "rawLots": 8,
+      "rawClaimed": 6,
+      "roomRaw": 2.2964,
+      "roomNull": 12.335,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|toPickup|-": 12,
+          "-|toWork|plot": 7,
+          "-|toWork|gather": 2,
+          "-|working|lumber": 4,
+          "-|toWork|mine": 1,
+          "-|toWork|lumber": 2,
+          "-|toWork|woodcutter": 1
+        },
+        "carryingLot": 12,
+        "traveling": 12
+      },
+      "rawDeliveries": 0
+    },
+    {
+      "elapsed": 10,
+      "t": 4330,
+      "food": 224.836,
+      "used": 236.84,
+      "groundRaw": 39.107,
+      "rawLots": 8,
+      "rawClaimed": 7,
+      "roomRaw": 2.2964,
+      "roomNull": 12.335,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|toPickup|-": 8,
+          "-|return|-": 5,
+          "-|toWork|plot": 8,
+          "-|toWork|gather": 2,
+          "-|idle|-": 1,
+          "-|working|mine": 1,
+          "-|working|lumber": 2,
+          "-|toWork|lumber": 1,
+          "-|toWork|woodcutter": 1
+        },
+        "carryingLot": 13,
+        "traveling": 8
+      },
+      "rawDeliveries": 0
+    },
+    {
+      "elapsed": 15,
+      "t": 4335,
+      "food": 232.074,
+      "used": 244.07,
+      "groundRaw": 29.291,
+      "rawLots": 5,
+      "rawClaimed": 5,
+      "roomRaw": 4.52,
+      "roomNull": 12.696,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|return|-": 5,
+          "-|toWork|mine": 1,
+          "-|toWork|lumber": 1,
+          "-|toPickup|-": 7,
+          "-|toWork|plot": 6,
+          "-|working|plot": 2,
+          "-|toWork|gather": 2,
+          "-|working|lumber": 4,
+          "-|toWork|woodcutter": 1
+        },
+        "carryingLot": 12,
+        "traveling": 7
+      },
+      "rawDeliveries": 9.816
+    },
+    {
+      "elapsed": 20,
+      "t": 4340,
+      "food": 233.32,
+      "used": 245.32,
+      "groundRaw": 25.467,
+      "rawLots": 4,
+      "rawClaimed": 4,
+      "roomRaw": 5.668,
+      "roomNull": 15.274,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|return|-": 10,
+          "-|toWork|mine": 1,
+          "-|toWork|lumber": 3,
+          "-|toPickup|-": 2,
+          "-|working|plot": 8,
+          "-|working|gather": 2,
+          "-|toWork|plot": 1,
+          "-|working|lumber": 1,
+          "-|working|woodcutter": 1
+        },
+        "carryingLot": 12,
+        "traveling": 2
+      },
+      "rawDeliveries": 13.64
+    },
+    {
+      "elapsed": 30,
+      "t": 4350,
+      "food": 234.276,
+      "used": 246.28,
+      "groundRaw": 20.857,
+      "rawLots": 4,
+      "rawClaimed": 4,
+      "roomRaw": 3.5178,
+      "roomNull": 13.078,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|return|-": 11,
+          "-|toWork|mine": 1,
+          "-|toWork|lumber": 5,
+          "-|toPickup|-": 1,
+          "-|working|plot": 6,
+          "-|toWork|plot": 4,
+          "-|working|woodcutter": 1
+        },
+        "carryingLot": 12,
+        "traveling": 1
+      },
+      "rawDeliveries": 18.251
+    },
+    {
+      "elapsed": 45,
+      "t": 4365,
+      "food": 237.189,
+      "used": 249.19,
+      "groundRaw": 10.21,
+      "rawLots": 3,
+      "rawClaimed": 3,
+      "roomRaw": 4.1502,
+      "roomNull": 15.032,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|toPickup|-": 2,
+          "-|return|-": 3,
+          "-|working|lumber": 3,
+          "-|toWork|lumber": 3,
+          "-|working|woodcutter": 1,
+          "-|toWork|mine": 1,
+          "-|idle|-": 8,
+          "-|working|plot": 6,
+          "-|toWork|plot": 2
+        },
+        "carryingLot": 5,
+        "traveling": 2
+      },
+      "rawDeliveries": 28.897
+    },
+    {
+      "elapsed": 60,
+      "t": 4380,
+      "food": 235.235,
+      "used": 247.24,
+      "groundRaw": 4.431,
+      "rawLots": 2,
+      "rawClaimed": 2,
+      "roomRaw": 7.168,
+      "roomNull": 18.334,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|return|-": 6,
+          "-|idle|-": 7,
+          "-|toWork|lumber": 4,
+          "-|toWork|mine": 1,
+          "-|working|woodcutter": 1,
+          "-|working|plot": 7,
+          "-|working|lumber": 2,
+          "-|toPickup|-": 1
+        },
+        "carryingLot": 7,
+        "traveling": 1
+      },
+      "rawDeliveries": 34.676
+    },
+    {
+      "elapsed": 75,
+      "t": 4395,
+      "food": 231.932,
+      "used": 243.93,
+      "groundRaw": 0,
+      "rawLots": 0,
+      "rawClaimed": 0,
+      "roomRaw": null,
+      "roomNull": 26.068,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|idle|-": 12,
+          "-|toWork|blacksmith": 1,
+          "-|toWork|lumber": 3,
+          "-|working|plot": 2,
+          "-|toWork|mine": 1,
+          "-|toPickup|-": 2,
+          "-|working|lumber": 3,
+          "-|working|woodcutter": 1,
+          "-|return|-": 4
+        },
+        "carryingLot": 6,
+        "traveling": 2
+      },
+      "rawDeliveries": 39.107
+    },
+    {
+      "elapsed": 90,
+      "t": 4410,
+      "food": 224.199,
+      "used": 236.2,
+      "groundRaw": 0,
+      "rawLots": 0,
+      "rawClaimed": 0,
+      "roomRaw": null,
+      "roomNull": 33.801,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|idle|-": 16,
+          "-|toWork|blacksmith": 1,
+          "-|toWork|lumber": 4,
+          "-|return|-": 5,
+          "-|toWork|mine": 1,
+          "-|working|lumber": 2
+        },
+        "carryingLot": 5,
+        "traveling": 0
+      },
+      "rawDeliveries": 39.107
+    },
+    {
+      "elapsed": 120,
+      "t": 4440,
+      "food": 210.232,
+      "used": 220.23,
+      "groundRaw": 0,
+      "rawLots": 0,
+      "rawClaimed": 0,
+      "roomRaw": null,
+      "roomNull": 47.768,
+      "pop": 29,
+      "workers": {
+        "total": 29,
+        "counts": {
+          "-|working|lumber": 5,
+          "-|working|bakery": 1,
+          "-|idle|-": 16,
+          "-|toPickup|-": 2,
+          "-|toWork|lumber": 1,
+          "-|return|-": 4
+        },
+        "carryingLot": 6,
+        "traveling": 2
+      },
+      "rawDeliveries": 39.107
+    }
+  ],
+  "final": {
+    "t": 4440,
+    "year": 13,
+    "season": 1,
+    "pop": 29,
+    "foodCap": 270,
+    "depotFoodCapacity": 270,
+    "granaries": [],
+    "resources": {
+      "food": 210.232,
+      "flour": 4,
+      "foodTypes": {
+        "grain": 118.278,
+        "vegetable": 25.156,
+        "protein": 0,
+        "fruit": 15.048,
+        "bread": 51.75
+      },
+      "foodTypesSum": 210.232
+    },
+    "observeStorage": {
+      "food": 210.23,
+      "flour": 4,
+      "flourCached": 6,
+      "millGrain": 0,
+      "used": 220.23,
+      "cap": 270,
+      "utilization": 0.816
+    },
+    "facts": {
+      "capacityTotal": 270,
+      "foodStockTotal": 0,
+      "flourStockTotal": 0,
+      "depotFood": 210.232,
+      "depotFlour": 4,
+      "depotReserved": 0,
+      "depotBase": 55.768,
+      "globalReserved": 2,
+      "globalUsed": 222.232,
+      "flourInput_cachedInBuildings": 6,
+      "millGrain": 0
+    },
+    "queries": {
+      "storageLocalRoom_null": 55.768,
+      "storageLocalRoomScan_null": 55.768,
+      "storageGlobalUsed": 222.232,
+      "storageGlobalUsedScan": 222.232,
+      "storageGlobalLeft": 47.768,
+      "storageRoom_null": 47.768,
+      "storageRoomScan_null": 47.768,
+      "reservedFood_undefined": 2,
+      "reservedFood_null": 0,
+      "reservedFoodScan_undefined": 2,
+      "foodLotBacklog": 1,
+      "millGrainTotal": 0,
+      "millSupplyGlobalReady": false,
+      "flourCommitted": 12,
+      "buildingInputTotal_flour": 6,
+      "buildingInputIncomingTotal_flour": null
+    },
+    "ground": {
+      "totalLots": 6,
+      "foodLots": 1,
+      "foodLotAmount": 2,
+      "rawLots": 0,
+      "rawAmount": 0,
+      "woodLots": 4,
+      "woodAmount": 4,
+      "allFoodLotsClaimed": 1,
+      "allFoodLotsReservedSum": 2,
+      "rawLotsAllCanStore": true,
+      "rawRoomForEachLot": [],
+      "rawGlobalRoomForEachLot": [],
+      "lots": [
+        {
+          "id": 1689,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": 3.4,
+          "z": -3.49,
+          "age": 21.2,
+          "worker": {
+            "id": null,
+            "state": "return",
+            "role": null
+          },
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 47.7676,
+          "globalRoomForLot": 47.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        },
+        {
+          "id": 1690,
+          "kind": "ore",
+          "foodKind": null,
+          "amount": 1,
+          "x": 5.57,
+          "z": 0.51,
+          "age": 20.15,
+          "worker": {
+            "id": null,
+            "state": "return",
+            "role": null
+          },
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 47.7676,
+          "globalRoomForLot": 47.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        },
+        {
+          "id": 1693,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": -3.68,
+          "z": -3.32,
+          "age": 10.85,
+          "worker": {
+            "id": null,
+            "state": "return",
+            "role": null
+          },
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 47.7676,
+          "globalRoomForLot": 47.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        },
+        {
+          "id": 1695,
+          "kind": "flour",
+          "foodKind": "flour",
+          "amount": 2,
+          "x": 0.5,
+          "z": 2.5,
+          "age": 8.45,
+          "worker": {
+            "id": null,
+            "state": "toPickup",
+            "role": null
+          },
+          "reserved": 2,
+          "mill": false,
+          "dest": "bakery",
+          "store": null,
+          "roomForThisLot": 49.7676,
+          "globalRoomForLot": 49.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        },
+        {
+          "id": 1697,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": -3.68,
+          "z": -3.88,
+          "age": 5.9,
+          "worker": {
+            "id": null,
+            "state": "toPickup",
+            "role": null
+          },
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 47.7676,
+          "globalRoomForLot": 47.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        },
+        {
+          "id": 1698,
+          "kind": "wood",
+          "foodKind": null,
+          "amount": 1,
+          "x": -6.35,
+          "z": -1.98,
+          "age": 2.85,
+          "worker": {
+            "id": null,
+            "state": "return",
+            "role": null
+          },
+          "reserved": 0,
+          "mill": false,
+          "dest": null,
+          "store": null,
+          "roomForThisLot": 47.7676,
+          "globalRoomForLot": 47.7676,
+          "localRoom": 55.7676,
+          "canStore": true
+        }
+      ]
+    },
+    "workers": {
+      "total": 29,
+      "ready": 29,
+      "working": 6,
+      "traveling": 7,
+      "idle": 16,
+      "settling": 0,
+      "assigned": 7,
+      "planned": 7,
+      "buildingsWithOpenJobs": []
+    },
+    "needs": {
+      "annualFoodDemand": 232,
+      "foodCoverageSeconds": 317.8
+    },
+    "foodBuildings": [
+      {
+        "id": 16,
+        "type": "mill",
+        "x": 6,
+        "z": 4,
+        "progress": 1,
+        "active": true,
+        "crew": 0,
+        "inputs": {},
+        "millGrain": 0,
+        "foodStock": 0,
+        "flourStock": 0
+      },
+      {
+        "id": 29,
+        "type": "bakery",
+        "x": -3,
+        "z": -1,
+        "progress": 1,
+        "active": true,
+        "crew": 1,
+        "inputs": {
+          "firewood": 4,
+          "flour": 6
+        },
+        "millGrain": 0,
+        "foodStock": 0,
+        "flourStock": 0
+      }
+    ],
+    "villagersStates": {
+      "total": 29,
+      "counts": {
+        "-|working|lumber": 5,
+        "-|working|bakery": 1,
+        "-|idle|-": 16,
+        "-|toPickup|-": 2,
+        "-|toWork|lumber": 1,
+        "-|return|-": 4
+      },
+      "carryingLot": 6,
+      "traveling": 2
+    }
+  },
+  "notes": [
+    "foodCap = 中央堆场固定 270 + 已完工粮仓/谷仓容量；G2 存档没有粮仓/谷仓，故 270 全是中央堆场容量。",
+    "资源 food=229.992 是仓内可食库存；flour=10 独立物理库存要与 food 一起占仓；面包房本地 flour 缓存 2 也计入全局 used（241.992），但它不占本地 depot 的 storageLocalRoom（30.008）。",
+    "rawGrain 批次入库时，storageGlobalRoomForLot 额外扣除 SCENARIO.policies.storage.millOutputHeadroom=12，为磨坊成品预留；所以地面原粮实际可用全局余量 = 270 - 241.992 - 12 = 16.008，而不是 28.008（总 foodCap - used）或 30.008（depotLocalRoom）。",
+    "reservedFood 只统计已由搬运工认领且未送达的 foodKind 地面批次（worker && !mill）；期末地面 8 个 rawGrain 批次 worker=null、reserved=0，故在途预约为 0，不是预留占仓。",
+    "短时推进用于测运输/认领吞吐；存档读入瞬间 GameAPI 观察可能显示村民 idle，但推进后下一批任务才会被认领，故 snapshot 的 claimed=0 不等于永远无人搬。"
+  ]
+}
