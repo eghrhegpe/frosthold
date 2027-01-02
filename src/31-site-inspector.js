@@ -157,7 +157,7 @@ function siteBaseFacts(b,facts){
  if(t==='hunter')info=huntingRangeText(huntingStatus(b))+' · 皮革库存 '+n(resources.leather);
  if(t==='stonePit'){
   const s=facts?.stop?.stoneSupply;
-  info=buildingInfo(b).detail+(s?' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · 待运 '+productionNumber(s.awaitingPickup)+' · 搬运中 '+productionNumber(s.carried)+' · 建设下单即扣石':'');
+  info=buildingInfo(b).detail+(s?' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · 待入库 '+productionNumber(s.pending)+'（待认领 '+productionNumber(s.waitingPickup)+' · 待提货 '+productionNumber(s.toPickup)+' · 搬运中 '+productionNumber(s.carried)+'）'+' · 建设下单即扣石':'');
  }
  if(t==='mine')info=mineralStockText(t,b.x,b.z);
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(industrialStockTotal('ore'))+' · 木材 '+n(industrialStockTotal('wood'))+' · 工具容量 '+p2ToolCap();

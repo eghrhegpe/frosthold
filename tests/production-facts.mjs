@@ -4,7 +4,7 @@ import {BALANCE} from './balance-contracts.mjs';
 import {fixtureSite,prepositionWorkshopWorker,watchWorkshopBatch} from './workshop-batch-fixture.mjs';
 let passed=0,total=0;
 function check(name,fn){total++;try{fn();passed++;console.log('PASS '+name)}catch(e){console.error('FAIL '+name+' '+e.message);process.exitCode=1}}
-const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets,productionObjectModel,lotLifecycleSummary,dropGoods,reserveLot,collectLot};`;
+const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets,productionObjectModel,lotLifecycleSummary,productionInputFacts,offerBuildingInputLot,dropGoods,reserveLot,collectLot};`;
 function world(seed,options={}){
  const h=bootGame(seed,{tutorial:false,...options,experimentPatch:probe});
  return {...h,p:h.sim.experimentProbe,act(a){const r=h.api.execute(a);assert.ok(r.ok,JSON.stringify(r));return r},adv(t){assert.ok(h.api.advance(t).ok)}};
@@ -118,6 +118,22 @@ function world(seed,options={}){
   read('待提货 1 批','toPickup');
   lot.since-=1;q.collectLot(v);assert.equal(v.carry,'food');
   read('搬运中 1 批','carrying');
+  // Input facts are nested subsets (pending ⊇ claimed ⊇ carried), not
+  // disjoint states. Use a real flour order and release/reclaim the same lot.
+  ss.resources.flour=4;const carrier=ss.villagers[1];
+  const input=q.offerBuildingInputLot(carrier,b,'flour');
+  assert.ok(input,'real paid flour supply');
+  const inputFacts=(assigned,carried)=>{
+   const before=g.snapshot.capture(),f=q.productionInputFacts(b).find(x=>x.key==='flour');
+   assert.equal(f.incoming,input.amount);assert.equal(f.incoming,pickupTotal());
+   assert.equal(f.assigned,assigned);assert.equal(f.carried,carried);
+   assert.ok(g.snapshot.compare(before,g.snapshot.capture()).equal);
+  };
+  const pickupTotal=()=>q.buildingInputIncoming(b,'flour');
+  inputFacts(input.amount,0);
+  ss.releaseVillager(carrier);assert.ok(ss.groundLots.includes(input));inputFacts(0,0);
+  assert.ok(q.reserveLot(carrier,input,[{x:input.x,z:input.z}]));inputFacts(input.amount,0);
+  input.since-=1;q.collectLot(carrier);inputFacts(input.amount,input.amount);
  });
 }
 {

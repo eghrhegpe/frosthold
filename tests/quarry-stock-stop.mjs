@@ -40,6 +40,9 @@ assert.equal(lot.amount,1);assert.equal(sim.resources.stone,0);
 assert.equal(facts().stop.stock,5);assert.equal(facts().reason.code,'stockReached');
 assert.equal(facts().stop.stoneSupply.publicAvailable,4);
 assert.equal(facts().stop.stoneSupply.pending,1);
+assert.equal(facts().stop.stoneSupply.waitingPickup,1);
+assert.equal(facts().stop.stoneSupply.toPickup,0);
+assert.match(ui.details(b)[3],/待入库 1.*待认领 1.*待提货 0.*搬运中 0/);
 assert.equal(facts().stop.stoneSupply.undergroundRemaining,initialReserve-1);
 assert.equal(facts().stop.stoneSupply.unpaidConstruction,0);
 assert.match(ui.details(b)[3],/公共可用石料 4/);
@@ -48,12 +51,20 @@ assert.ok(sim.save());cold=bootGame(seed,{nativeRaw:sim.savedRaw,tutorial:false}
 assert.equal(cold.api.explain({buildingId:b.id}).building.production.stop.stock,5);
 assert.equal(cold.api.explain({buildingId:b.id}).building.production.stop.reached,true);
 if(!lot.worker)assert.ok(sim.offerPickup(sim.villagers[1],[lot],new Set(),false,false));
+const seen=new Set();
 let loops=0;while(sim.groundLots.includes(lot)&&loops++<1200){
  batch.tick();assert.equal(facts().stop.stock,5,'pickup, reservation and receipt must count the same stone once');
  const s=facts().stop.stoneSupply;
  assert.equal(s.publicAvailable+s.pending,5);assert.equal(s.carried+s.awaitingPickup,s.pending);
+ assert.equal(s.waitingPickup+s.toPickup+s.carried,s.pending);
+ assert.equal(s.waitingPickup+s.toPickup,s.awaitingPickup);
+ if(sim.groundLots.includes(lot)){
+  const stage=!lot.worker?'waitingPickup':lot.worker.carry?'carried':'toPickup';
+  assert.equal(s[stage],lot.amount);seen.add(stage);
+ }
 }
 assert.ok(loops<1200,'stone was not delivered');
+assert.ok(seen.has('toPickup')&&seen.has('carried'),'assigned and carried stages observed');
 assert.equal(batch.lots().length,1);
 // Legal stone-road construction spends one stone synchronously. It must not
 // also create an outstanding stone reservation. No completion is needed.
