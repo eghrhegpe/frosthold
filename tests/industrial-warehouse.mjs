@@ -272,7 +272,7 @@ function walkableNear(sim, b, min = 2, max = 6) {
   console.log('ok 4 input batch integrity / top-up / distributed / sorting rack / wood');
 }
 
-// 5. Construction uses warehouse wood and stone; cancellation refunds to source; completion conserves.
+// 5. Construction uses warehouse wood; stone is spent only when upgrading the wooden watch tower; cancellation refunds to source; completion conserves.
 {
   const {sim, api} = boot(11);
   sim.resources.wood = 0; sim.resources.stone = 0;
@@ -286,10 +286,10 @@ function walkableNear(sim, b, min = 2, max = 6) {
   const beforeWood = groundTotal(sim, 'wood');
   const beforeStone = groundTotal(sim, 'stone');
   const br = api.execute({type: 'build', building: 'watch', x: clearSites[0][0], z: clearSites[0][1], rot: 0});
-  assert.equal(br.ok, true, 'watch placed with warehouse-funded stone');
+  assert.equal(br.ok, true, 'wooden watch construction site created');
   const site = sim.buildings.find(b => b.type === 'watch');
   const stonePaid = beforeStone - groundTotal(sim, 'stone');
-  assert.ok(stonePaid > 0, 'construction stone cost drawn from warehouse');
+  assert.equal(stonePaid, 0, 'wooden watch costs no stone upfront');
   let sawWhSource = false, cancelled = false;
   for (let i = 0; i < 160 && site.progress < 1; i++) {
     api.advance(0.5);
@@ -314,6 +314,12 @@ function walkableNear(sim, b, min = 2, max = 6) {
   // Removing the site's delivered credit reveals exactly 9 consumed.
   approx(site.materialsDelivered, 9);
   assert.ok(wh.storage.wood >= 0);
+  // 石基升级在原址进行，升级石料同样从工业堆场扣款。
+  const stoneBeforeUpgrade = groundTotal(sim, 'stone');
+  const up = api.execute({type: 'upgradeWatch', buildingId: site.id});
+  assert.equal(up.ok, true, 'watch stone upgrade paid from warehouse stone');
+  approx(stoneBeforeUpgrade - groundTotal(sim, 'stone'), 5, 'watch upgrade drew 5 stone from warehouse');
+  assert.ok(wh.storage.stone <= 15, 'warehouse stone debited for watch upgrade');
   // woodPolicy generic spend: central first, then warehouses.
   sim.resources.wood = 3; wh.storage.wood = 4;
   assert.equal(sim.p2.woodPolicy.spend(5), true);

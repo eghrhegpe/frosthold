@@ -20,7 +20,7 @@ function siteBaseFacts(b){
   const note=resolveBuilding(b.type,houseVariant(b)).definition.desc;
   return ['🛏️',b.active===false?'0':'+'+houseCapacity(b),stone?'石基住宅床位':'住宅床位',note+(blocked?' · '+(familyEnabled()?blocked:'已住满，不能关闭') :'')];
  }
- if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒',`射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC} · `+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
+ if(t==='watch'){const st=watchStatsFor(b);return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒',`射程 ${st.range} 格 · 每秒伤害 ${st.dps} · `+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')]}
  if(t==='granary'||t==='barn'){
   const reserved=reservedFood(b),desc=buildingDefs[t].desc||'就近接收并储存口粮。';
   return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存',desc+(reserved>0?` 在途预留 ${reserved.toFixed(1)}。`:'')];
@@ -107,8 +107,8 @@ function siteStatTiles(b){
    {label:'全村木柴',value:String(n(resources.firewood)),sub:stone?'柴耗同木屋':'冬季取暖'}];
  }
  if(t==='watch'){
-  const dist=raid?Math.hypot(raid.x-b.x,raid.z-b.z):null;
-  return [{label:'射程',value:'9 格'},{label:'伤害',value:'3/秒'},{label:'狼群',value:dist!=null?Math.ceil(dist)+' 格':'无'}];
+  const dist=raid?Math.hypot(raid.x-b.x,raid.z-b.z):null,st=watchStatsFor(b);
+  return [{label:'射程',value:st.range+' 格'},{label:'伤害',value:st.dps+'/秒'},{label:'狼群',value:dist!=null?Math.ceil(dist)+' 格':'无'}];
  }
  if(t==='granary'||t==='barn'){
   const reserved=reservedFood(b);

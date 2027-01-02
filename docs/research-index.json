@@ -2007,12 +2007,97 @@
         "最小防御夹具直接清理在建议事厅并设置口粮 100 仅用于测狼袭结果，不代表经济可负担性；木塔/高层参数只在沙箱 sourcePatch 中替换常量。",
         "结论：现行狼规则下防御只有击杀/无效两态，分级价值在射程带来的站位容错/覆盖而非磨血；无需增加狼群强度。",
         "生产化待确认：buildingUpgrade 两级链特判、buildingUpgradeEffect/Rows、按变体解析射程/伤害的函数（战斗+HUD/检查器/建议）、watch.js 变体外观。",
-        "采石场文案修复：src/12b-stone.js 读取 buildingDefs.stonePit.label / buildCostText('stonePit')；tests/balance-contracts.mjs B11。"
+        "采石场文案修复：src/12b-stone.js 读取 buildingDefs.stonePit.label / buildCostText('stonePit')；tests/balance-contracts.mjs B11。",
+        "2027-01-02 已在 watch-tiers-2027-01-02 完成正式生产化（含两级链、变体模型与预览/迁移）；本条保留为研究证据。"
       ],
       "unresolved": [
         "watch-two-tier-chain-productionization",
         "watch-model-variant-visuals",
         "high-tower-coverage-value-on-single-corridor"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "watch-tiers-2027-01-02",
+      "kind": "formal-implementation",
+      "status": "production",
+      "implementation": "production",
+      "scope": "木质哨塔 9 木（6 格/1.5 秒伤，2×2/0 岗）→ 原地 +5 石石基（9 格/3）→ 原地 +6 石高层（12 格/3，只扩覆盖）；WATCH_STATS 统一战斗/HUD/检查器/建议/预览/GameAPI；建造预览按真实狼群路线与射程圆相交计算可拦截/剩余生命；旧档无 watchTierVersion 的哨塔（含在建）迁移为 stone，新档木塔保留；模型三档变体与四朝向",
+      "codeCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "inputCommit": "b4d4299715490d4c20a86e6d019d4730a3919f3a",
+      "resultCommit": "369c3c2aebeba4758f7c98c7a5338af64e74cc60",
+      "report": "docs/watch-tiers-2027-01-02.md",
+      "scripts": [
+        "tests/watch-tiers.mjs",
+        "tests/balance-contracts.mjs",
+        "tests/core.mjs"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "runParams": {
+        "map": "22x22 seed 11",
+        "fixtureRaidStartTimer": 0.1,
+        "wolfHp": 16,
+        "wolfSpeed": 0.35,
+        "tiers": {
+          "wooden": {
+            "cost": {
+              "wood": 9
+            },
+            "range": 6,
+            "dps": 1.5
+          },
+          "stone": {
+            "upgradeCost": {
+              "stone": 5
+            },
+            "range": 9,
+            "dps": 3
+          },
+          "high": {
+            "upgradeCost": {
+              "stone": 6
+            },
+            "range": 12,
+            "dps": 3
+          }
+        },
+        "placement": {
+          "size": [
+            2,
+            2
+          ],
+          "jobs": 0
+        }
+      },
+      "keyFindings": {
+        "watchTierTest": "PASS",
+        "balanceContracts": "12/12",
+        "coreParallel": "526/526",
+        "gameApi": "23/23",
+        "materialPricing": "6/6",
+        "zeroStart": "17/17",
+        "woodMinus4KillSeconds": 10.65,
+        "woodOffAxis4BreachSeconds": 25.15,
+        "stoneHall6KillSeconds": 14.75,
+        "highHall6KillSeconds": 5.3,
+        "windowUpgradeKeepsOldTierUntilComplete": true,
+        "legacyWatchMigratedToStone": true,
+        "newSaveWoodenWatchPreserved": true,
+        "modelTriangles": {
+          "wooden": 356,
+          "stone": 512,
+          "high": 680
+        },
+        "fourRotationOverflow": []
+      },
+      "notes": [
+        "正式数值与 b4d4299 哨塔研究报告一致；旧档已付 9 木+5 石的无变体哨塔（含未完工）迁移为 stone，stone 变体 legacyConstruction 允许旧档在建工地继续完工。",
+        "未强化狼群、未新增守卫职业或战斗资源、未重跑五年经营实验；未运行完整浏览器场景套件（定向测试、core --parallel-core 与 building_viewer 冒烟已通过）。"
+      ],
+      "unresolved": [
+        "watch-tier-full-browser-regression"
       ],
       "supersedes": [],
       "supersededBy": []
@@ -2298,6 +2383,154 @@
         "100p-highdensity-stone-and-sites",
         "trade-public-gameapi-action",
         "demolition-relayout-site-probe"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "early-forest-economy-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "正式零库存 22×22 开局首两年（t=720）三种合法木材顺序对照：劈柴→护林 / 护林→劈柴 / 首两年不建护林；5 seeds 11/23/37/88/5，GameAPI 全程动作、劳动账本、木石对账与冷读档",
+      "codeCommit": "41d65e464ef32fd71d56bf00f6c851448d54d7c2",
+      "inputCommit": "3e81b9b1f91955ac034af1465dd91dd3a2086940",
+      "resultCommit": "41d65e464ef32fd71d56bf00f6c851448d54d7c2",
+      "report": "docs/early-forest-economy-2027-01-02.md",
+      "scripts": [
+        "experiments/early-forest-economy-2027-01-02.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/early-forest-economy-2027-01-02/strict-first-two-years.json",
+          "sha256": "31d9423bcd1d69765c041ecea4f4ae8a50040b7720954d8a02673ebe2cf9f769",
+          "bytes": 390753
+        }
+      ],
+      "runParams": {
+        "seeds": [
+          11,
+          23,
+          37,
+          88,
+          5
+        ],
+        "arms": [
+          "fuel_first",
+          "lumber_first",
+          "defer_lumber"
+        ],
+        "until": 720
+      },
+      "keyFindings": {
+        "fuelFirstToolsAt720": 9,
+        "lumberFirstToolsAt720": 0,
+        "deferLumberToolsAt720": 3,
+        "firstFirewoodMedianSeconds": {
+          "fuel_first": 182,
+          "lumber_first": 265,
+          "defer_lumber": 190.5
+        },
+        "firstFirewoodRangeSeconds": {
+          "fuel_first": [
+            176.5,
+            187.25
+          ],
+          "lumber_first": [
+            261.25,
+            297
+          ],
+          "defer_lumber": [
+            181.25,
+            193.25
+          ]
+        },
+        "heatShortfallSeeds": {
+          "fuel_first": 0,
+          "lumber_first": 1,
+          "defer_lumber": 0
+        },
+        "lumberFirstHeatShortfallSecondsSeed37": 26.8,
+        "mineCompleteMedianSeconds": {
+          "fuel_first": 473,
+          "lumber_first": 573,
+          "defer_lumber": 375.5
+        },
+        "blacksmithCompleteCount": {
+          "fuel_first": 5,
+          "lumber_first": 0,
+          "defer_lumber": 2
+        },
+        "firstToolMedianSeconds": {
+          "fuel_first": 697.5,
+          "lumber_first": null,
+          "defer_lumber": 656.75
+        },
+        "manualFelledWood": {
+          "fuel_first": [
+            17,
+            21
+          ],
+          "lumber_first": [
+            15,
+            18
+          ],
+          "defer_lumber": [
+            19,
+            21
+          ]
+        },
+        "lumberWood": {
+          "fuel_first": [
+            6,
+            11
+          ],
+          "lumber_first": [
+            8,
+            12
+          ],
+          "defer_lumber": [
+            0,
+            0
+          ]
+        },
+        "manualFellingSharePct": {
+          "fuel_first": 65.9,
+          "lumber_first": 61.5,
+          "defer_lumber": 100.0
+        },
+        "saplingsAtEnd": {
+          "fuel_first": [
+            26,
+            51
+          ],
+          "lumber_first": [
+            30,
+            61
+          ],
+          "defer_lumber": [
+            0,
+            0
+          ]
+        },
+        "campCapacityChangedSeeds": {
+          "fuel_first": 2,
+          "lumber_first": 3,
+          "defer_lumber": 0
+        },
+        "coldBalanceEqualRuns": 15,
+        "woodAndStoneResidualZeroRuns": 15
+      },
+      "notes": [
+        "首两年即使建护林小屋，手伐仍占毛木约三分之二；护林首两年主要贡献是补种 26–61 棵与 6–11 木补充。",
+        "先护林把劈柴场推迟到 227–242s 完工，首次木柴 261–297s，撞上/越过冬季 270s；seed37 缺热 26.8s 且 5/5 种子 t=720 无工具。",
+        "首两年不建护林矿场更早，但 4/5 种子期末木≤1、无补种，工具总数仅 3 件；下一轮补晚护林臂与更长窗口。"
+      ],
+      "unresolved": [
+        "late-lumber-after-blacksmith-arm",
+        "early-forest-beyond-two-years-and-population-growth",
+        "early-felling-site-distance-and-roads"
       ],
       "supersedes": [],
       "supersededBy": []

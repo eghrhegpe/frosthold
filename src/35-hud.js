@@ -306,7 +306,7 @@ function buildingDetails(b,facts=null){
    `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(industrialStockTotal('ore'))} · 木材 ${n(industrialStockTotal('wood'))}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。本铺基础 6 秒，工具只缩短锻造工时（满6秒、零工具约${toolBareDuration(6)}秒），每件计 1 点磨损`];
  }
  case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n基础 ${n(6*buildingCycleMultiplier(b))} 秒，工具只缩短缝制工时（零工具约${toolBareDuration(6*buildingCycleMultiplier(b))}秒），每件计 1 点磨损 · 衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
- case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=WATCH_RANGE_CELLS?'射击中':'警戒中',`射程 ${WATCH_RANGE_CELLS} 格，自动攻击狼群，无需派人。`];
+ case 'watch':{const st=watchStatsFor(b);return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=st.range?'射击中':'警戒中',`${watchLabelForVariant(b.variant)} · 射程 ${st.range} 格 · 每秒伤害 ${st.dps}，自动攻击狼群，无需派人。`]}
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=marketRadius(b)).length;
   return ['',`半径 ${marketRadius(b)} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
@@ -382,6 +382,7 @@ function refreshInspect(b){
  const upgradeSpec=buildingUpgrades[b.type];
  if(upgradeSpec&&b.variant===upgradeSpec.variant)$('inspectTitle').textContent=upgradeSpec.label;
  if(b.type==='blacksmith')$('inspectTitle').textContent=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:buildingDefs.blacksmith.label;
+ if(b.type==='watch')$('inspectTitle').textContent=watchLabelForVariant(b.variant);
  $('inspectMeta').textContent=meta;
  $('inspectTabs').hidden=false;
  p2.refreshWarehouseControls(b);

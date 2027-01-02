@@ -269,7 +269,7 @@ if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^
  if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 12\/12 \(short fixtures\)$/m.test(output)&&Array.from({length:12},(_,i)=>i+1).every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
  if(argv.includes('tests/balance-contracts.mjs')){
   const rows=[...output.matchAll(/^PASS B(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
-  return /^BALANCE-CONTRACTS 10\/10$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9,10';
+  return /^BALANCE-CONTRACTS 12\/12$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9,10,11,12';
  }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));
