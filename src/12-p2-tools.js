@@ -43,7 +43,7 @@ function invalidateMineRockCache(){ markDispatchDirty('mineRockCache'); if(_mine
 function p2MineHasRock(x,z){
  const key=x+','+z;
  if(_mineRockCache.has(key))return _mineRockCache.get(key);
- const value=grid.some(t=>ironSite(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS);
+ const value=grid.some(t=>ironSite(t)&&tileInOwnedTerritory(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS);
  _mineRockCache.set(key,value);
  return value;
 }

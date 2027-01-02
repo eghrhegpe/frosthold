@@ -98,15 +98,46 @@ function generateF3Terrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSI
  // is intentionally not applied, matching the calibrated F3 experiments.
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
 }
+// F4 world generation (terrainVersion 3): coordinate-local space fields from
+// src/00-f4-terrain.js. Larger sizes are centered crops of the same infinite
+// world. Trees keep their F4 species and local offsets; rocks are single-unit
+// visible surface rocks (matching the opening audit's 1 stone per rock cell).
+function generateF4Terrain(worldSeed,width,height){
+ const map=F4Terrain.generateMap(worldSeed,width,height);
+ const cells=[],buckets=[],trees=[];
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){
+  const c=map.cells[z*width+x],y=heightAt(c.wx,c.wz);
+  const t={x,z,wx:c.wx,wz:c.wz,type:c.type,build:null,road:false,bridge:false,roadSite:false,y,
+   elevation:c.elevation,moisture:c.moisture,mineral:c.mineral,forestScore:c.forestScore,rockScore:c.rockScore,
+   riverCenterDist:c.riverCenterDist,riverEdge:c.riverEdge,halfWidth:c.halfWidth};
+  if(c.type==='rock')t.rockInitial=t.rockRemaining=1;
+  cells.push(t);
+  const grassKind=F4Terrain.unit(worldSeed,c.gx,c.gz,0x51f0a1)>.5?'grass2':'grass';
+  buckets.push(c.type==='water'?'water':c.type==='forest'?'forest':c.type==='rock'?'grass':grassKind);
+ }
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){
+  const c=map.cells[z*width+x];
+  if(c.type!=='forest')continue;
+  for(let k=0;k<c.trees.length;k++){
+   const tr=c.trees[k],id=trees.length;
+   trees.push({id,species:tr.species,x:c.wx+tr.dx,z:c.wz+tr.dz,s:tr.scale,cell:z*width+x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id,
+    rot:F4Terrain.unit(worldSeed,c.gx,c.gz,0x7f4a7b1+k*11)*6.28});
+  }
+ }
+ return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:worldSeed>>>0};
+}
 function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION,terrainVersion=TERRAIN_VERSION){
+ if(terrainVersion===TERRAIN_VERSION_F4)return generateF4Terrain(worldSeed,width,height);
  return terrainVersion===TERRAIN_VERSION_F3?generateF3Terrain(worldSeed,width,height,frontierVersion):generateLegacyTerrain(worldSeed,width,height,frontierVersion);
 }
 function createWorld(opts={}){
  const worldSeed=opts.seed==null?WORLD_DEFAULT_SEED:parseWorldSeed(opts.seed);
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
- const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
- if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
- const terrainVersion=opts.terrainVersion??defaultTerrainVersion(width,height);
+ const terrainVersion=opts.terrainVersion??defaultTerrainVersion(opts.width==null?WORLD_DEFAULT_WIDTH:opts.width,opts.height==null?WORLD_DEFAULT_HEIGHT:opts.height);
+ if(validTerrainVersion(terrainVersion)!==terrainVersion)throw new Error('地形生成版本不受支持');
+ const f4=terrainVersion===TERRAIN_VERSION_F4;
+ const width=opts.width==null?(f4?F4_DEFAULT_SIZE:WORLD_DEFAULT_WIDTH):Number(opts.width),height=opts.height==null?(f4?F4_DEFAULT_SIZE:WORLD_DEFAULT_HEIGHT):Number(opts.height);
+ if(!terrainSupportsDimensions(terrainVersion,width,height))throw new Error(terrainDimensionError(terrainVersion,width,height));
  const data=generateWorldTerrain(worldSeed,width,height,opts.frontierVersion??FRONTIER_VERSION,terrainVersion);
  return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState,terrainVersion};
 }
@@ -114,6 +145,36 @@ let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id,terrainVersion:WORLD_BOOT.terrainVersion});
 const grid=bootWorld.grid;
+// F4 territory contract: territories are 11x11 world-coordinate blocks and the
+// initial owned set is always the central four blocks ([-11,11) x [-11,11)),
+// i.e. the central 22x22 on a 44 map and the whole map on a 22 map. F1/F3
+// worlds keep unrestricted placement (null owned set).
+const F4_OWNED_TERRITORY_KEYS=(()=>{
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return null;
+ const cols=GRID_W/F4Terrain.TERRITORY_SIZE,keys=new Set();
+ for(const idx of F4Terrain.initialTerritoryBlocks(cols)){
+  keys.add(((idx%cols)-cols/2)+','+(Math.floor(idx/cols)-cols/2));
+ }
+ return keys;
+})();
+function territoryCoordAtWorld(wx,wz){return F4Terrain.territoryCoord(wx,wz);}
+function territoryKeyAtWorld(wx,wz){return F4Terrain.territoryKey(wx,wz);}
+function tileInOwnedTerritory(t){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return true;
+ return !!t&&F4_OWNED_TERRITORY_KEYS.has(territoryKeyAtWorld(t.wx,t.wz));
+}
+function territoryPlacementReason(t){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4||!t)return '';
+ return tileInOwnedTerritory(t)?'':'不在当前领土范围内（初始经营区为中央 22×22）';
+}
+function ownedTerritories(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return [];
+ return [...F4_OWNED_TERRITORY_KEYS].map(k=>k.split(',').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+}
+function territorySnapshot(){
+ return {terrainVersion:TERRAIN_VERSION,territorySize:TERRAIN_VERSION===TERRAIN_VERSION_F4?F4Terrain.TERRITORY_SIZE:null,
+  initialTerritorySize:TERRAIN_VERSION===TERRAIN_VERSION_F4?22:null,owned:ownedTerritories()};
+}
 // 按格交通流量：规则网格用稠密 Uint32Array 运行时计数，存档只写非零格。
 let trafficCounts=new Uint32Array(GRID_W*GRID_H),trafficLoaded=new Uint32Array(GRID_W*GRID_H);
 let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,terrainVersion:TERRAIN_VERSION};
@@ -352,5 +413,5 @@ function setBoulderProgress(t,progress){
  boulderInst.instanceMatrix.needsUpdate=true;
 }
 // A winding shallow stream and a few shoreline details.
-const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-HALF_W+Math.min(3,HALF_W),-.025,-HALF_H+Math.min(4.2,HALF_H));stream.rotation.z=-.18;scene.add(stream);
+const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-HALF_W+Math.min(3,HALF_W),-.025,-HALF_H+Math.min(4.2,HALF_H));stream.rotation.z=-.18;stream.visible=TERRAIN_VERSION!==TERRAIN_VERSION_F4;scene.add(stream);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();
