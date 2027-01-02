@@ -3076,6 +3076,141 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "agriculture-cistern-well-upgrade",
+      "kind": "experiment",
+      "status": "production",
+      "implementation": "production",
+      "scope": "正式保留普通水井→蓄水井原地升级（4 石，半径 3→5，1×1，零固定岗位；灌溉工时、工具磨损、×1.5 产量倍率不变）；seed77 32 人合法存档四臂对照（无井/单井/升级蓄水井/两口普通井，全年 360 秒，默认 farmReserve 关）；单存档条件性结论",
+      "codeCommit": "53177197a3898417766e7a1af4ef2b5550da541c",
+      "resultCommit": "53177197a3898417766e7a1af4ef2b5550da541c",
+      "report": "docs/agriculture-cistern-prototype-2027-01-02.md",
+      "scripts": [
+        "experiments/irrigation-cistern-schemes.mjs",
+        "tests/agriculture-cistern.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/irrigation-cistern-2027-01-02.json",
+          "sha256": "a13cd07df560c998693faff61c00aeda46c5fff87640ed8596cbebcddaa3bfad",
+          "bytes": 123747
+        },
+        {
+          "path": "docs/assets/agriculture-cistern-2027-01-02/well-vs-cistern.png",
+          "sha256": "eecc3c6bef1d4a4e2f39f6caa14de22f52b357c2cbf9400bbaba56e3d4d9027f",
+          "bytes": 96945
+        }
+      ],
+      "runParams": {
+        "fixture": "seed77 32人 32畦 春13起始",
+        "durationSeconds": 360,
+        "arms": [
+          "none",
+          "single_well",
+          "upgraded_cistern",
+          "two_wells"
+        ],
+        "upgradeCost": {
+          "stone": 4
+        },
+        "wellRadius": 3,
+        "cisternRadius": 5,
+        "footprint": [
+          1,
+          1
+        ],
+        "jobs": 0,
+        "irrigationSeconds": 12,
+        "yieldMultiplier": 1.5,
+        "farmReserve": false
+      },
+      "keyFindings": {
+        "formalDecision": "正式保留蓄水井升级；4 石升级成本暂不调整；5317719 为正式水井升级基线",
+        "actualCoveredTiles": {
+          "none": 0,
+          "single_well": 9,
+          "upgraded_cistern": 19,
+          "two_wells": 15
+        },
+        "irrigatedTiles": {
+          "none": 0,
+          "single_well": 8,
+          "upgraded_cistern": 19,
+          "two_wells": 15
+        },
+        "harvestFood": {
+          "none": 256,
+          "single_well": 272,
+          "upgraded_cistern": 326,
+          "two_wells": 316
+        },
+        "grain": {
+          "none": 180.1,
+          "single_well": 195.6,
+          "upgraded_cistern": 252.0,
+          "two_wells": 240.1
+        },
+        "springConstructionPersonSeconds": {
+          "single_well": 85.9,
+          "upgraded_cistern": 85.9,
+          "two_wells": 107.5
+        },
+        "summerIrrigationPersonSeconds": {
+          "single_well": 271.95,
+          "upgraded_cistern": 271.95,
+          "two_wells": 218.35
+        },
+        "toolWear": {
+          "single_well": 280.38,
+          "upgraded_cistern": 280.38,
+          "two_wells": 267.46
+        },
+        "cisternUpgradeFinishedAtSec": 66.1,
+        "cisternUpgradeBuildSeconds": 28.65,
+        "cisternVsTwoWells": {
+          "coveredTiles": "+4 (19 vs 15)",
+          "harvestFood": "+10 (326 vs 316)",
+          "grain": "+11.9",
+          "springConstructionSavedPersonSeconds": 21.6,
+          "woodSaved": 2,
+          "footprintSavedTiles": 1,
+          "summerIrrigationExtraPersonSeconds": 53.6,
+          "toolWearExtra": 12.92
+        },
+        "singleWellArmCaveat": "单井臂仅播 31 收 30 畦，作为真实模拟波动保留，不据此调整平衡",
+        "coreTests": "531/531",
+        "cisternTests": "8/8",
+        "modelSnapshot": {
+          "wellMeshes": 12,
+          "wellTriangles": 144,
+          "cisternMeshes": 23,
+          "cisternTriangles": 332,
+          "maxHeight": 0.7475,
+          "fourRotationBoundsMax": 0.48
+        }
+      },
+      "notes": [
+        "正式保留：普通水井→蓄水井原地升级进入生产主线，4 石成本暂不调整；升级期间保持半径 3，完工后启用半径 5；停用/拆除不撤销已完成灌溉；灌溉工时、磨损、×1.5 产量倍率均不变。",
+        "四臂实验原始结果保留在 experiments/fixtures/irrigation-cistern-2027-01-02.json；结论仅来自 seed77 单份 32 人合法存档，不外推为所有布局的固定收益。",
+        "后续只在正常经营实验中顺带积累不同布局/人口规模的数据，不再专门追加蓄水井平衡调参；提水水车、水渠、肥料设施留待 F4 河道地图集成后研究。",
+        "外观后续优化（降低池壁、扩大水面、石砌出水口、圆柱辘轳/绳索/木桶，23 mesh/332 tris）与索引登记合并了 origin/main ca73f26（含 F4 地形与共享水井覆盖口径），不改变 5317719 的功能与数值基线。",
+        "GA16、GA20、SN9 与 test-plan 选测耗时漂移独立处理，不与水井平衡混合。"
+      ],
+      "unresolved": [
+        "single-save-layout-dependence",
+        "ga16-ga20-sn9-baseline-separate",
+        "water-lift-canal-deferred-until-f4"
+      ],
+      "supersedes": [],
+      "supersededBy": []
     }
   ]
 }

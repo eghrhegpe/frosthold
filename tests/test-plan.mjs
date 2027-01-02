@@ -254,7 +254,23 @@ test('granular browser groups compress hot UI changes without core or full brows
   // independently verified native information contracts have their own small
   // additive budget; do not hide them inside the old estimated seconds.
   const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast','housing-info']);
-  const secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  let secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  if(got.includes('fields')){
+   // Retain the original 140-second UI/core ceiling. Separate the two added,
+   // independently necessary field checks from it: 192f1ef increased fields
+   // from 15 to 27 seconds for seasonal handoff, d30bad8 from 27 to 32
+   // for irrigation, the farm binding contract adds 1 second (measured 0.729s),
+   // and 5317719 adds an estimated second for the cistern upgrade contract.
+   // These named command budgets are not a blanket increase.
+   const fields=s.selected.find(g=>g.id==='fields');
+   const extensions=[['tests/seasonal-field-handoff.mjs',12],['tests/agriculture-irrigation.mjs',5],['tests/farm-task-binding.mjs',1],['tests/agriculture-cistern.mjs',1]];
+   for(const [entry] of extensions)assert.equal(fields.commands.filter(c=>c.length===2&&c[0]==='node'&&c[1]===entry).length,1,entry+' must execute exactly once');
+   const extensionSeconds=extensions.reduce((n,[,seconds])=>n+seconds,0);
+   assert.ok(fields.seconds>=extensionSeconds&&fields.seconds-extensionSeconds<=15,'legacy field group exceeds 15 estimate seconds after named extensions: '+fields.seconds);
+   assert.equal(extensionSeconds,19);
+   assert.ok(secs<=max+extensionSeconds,file+' total legacy and field-extension budget exceeds ' +(max+extensionSeconds));
+   secs-=extensionSeconds;
+  }
   const added=s.selected.filter(g=>nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
   assert.ok(added<=19,file+' added information checks exceed 19 estimate seconds: '+added);
   for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));
@@ -324,13 +340,13 @@ test('economy long supplement selects exactly one short and one long partition, 
 });
 test('economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs',()=>{
  const path='tests/economy-conservation.mjs',short=['node',path,'--quick'],long=['node',path,'--long-only'];
- const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
+ const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',18]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
  const longCases=Array.from({length:7},(_,i)=>'PASS EC3.'+(i+1)+' exact');
- const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":70,"failed":0,"boots":42}\n';
+ const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":76,"failed":0,"boots":42}\n';
  const longBody=longCases.join('\n')+'\nECONOMY-CONSERVATION-SUMMARY {"actualTicks":36000,"yearLoads":5}\nECONOMY-CONSERVATION-PARTITION {"partition":"long","passed":7,"failed":0,"boots":1}\n';
- const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 70/70 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
+ const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 76/76 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
  assert.ok(resultOK(short,0,shortLog));assert.ok(resultOK(long,0,longLog));
- assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 77/77 passed'));
+ assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 83/83 passed'));
  for(const bad of [shortLog.replace(shortCases[0]+'\n',''),shortLog.replace(shortCases[0],shortCases[1]),shortLog.replace(shortCases[0],'PASS EC4 replaced'),shortLog.replace('"partition":"short"','"partition":"long"')])assert.ok(!resultOK(short,0,bad));
  for(const bad of [longLog.replace('36000','35999'),longLog.replace('"yearLoads":5','"yearLoads":4'),longLog.replace(longCases[0]+'\n',''),longLog.replace(longCases[0],longCases[1]),shortBody+longLog])assert.ok(!resultOK(long,0,bad));
  assert.ok(!resultOK(long,0,shortLog));assert.ok(!resultOK(short,0,longLog));assert.ok(!resultOK(long,1,longLog));
@@ -784,8 +800,12 @@ test('formal warehouse suites are selected, not replaced by prototype receipts',
  assert.ok(select([],'full').selected.some(g=>g.id===id));
  assert.ok(select([],'release').selected.some(g=>g.id===id));
  assert.ok(select(['src/42-harvest.js']).deferred.some(g=>g.id===id));
- const group=matrix.groups.find(g=>g.id===id);assert.equal(group.commands.length,2);
- const [warehouse,index]=group.commands;
+ const group=matrix.groups.find(g=>g.id===id);
+ const physical=['node','tests/warehouse-economy-accounting.mjs'],warehouse=['node','tests/industrial-warehouse.mjs'],index=['node','tests/warehouse-reserved-index.mjs'];
+ assert.deepEqual(group.commands,[physical,warehouse,index]);
+ assert.deepEqual(ids([physical[1]]),[id]);
+ const physicalSummary='PASS warehouse economy oracle: deposit, withdraw/refund, consume, cold read, demolition';
+ assert.ok(resultOK(physical,0,physicalSummary));assert.ok(!resultOK(physical,0,'PASS partial fixture'));assert.ok(!resultOK(physical,0,physicalSummary+'\n'+physicalSummary));
  const rows=Array.from({length:13},(_,i)=>'ok '+(i+1)+' fixture'),summary='industrial warehouse V1 tests passed';
  assert.ok(resultOK(warehouse,0,[...rows,summary].join('\n')));
  assert.ok(!resultOK(warehouse,0,[...rows.slice(1),summary].join('\n')));
