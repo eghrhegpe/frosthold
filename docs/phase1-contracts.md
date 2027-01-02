@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|
 | `house` | 民居 | wood 25 | 2×2 | 0 | 完工后 `popCap()+3`（`src/35-hud.js`） |
 | `farm` | 农田 | wood 20 | 3×3 | 2 | 6 s 周期，`6×SEASON_YIELD[seasonIndex]` 食物（`SEASON_YIELD=[0.8,1.3,1.2,0.3]`），计入 `foodCap()` |
-| `lumber` | 伐木场 | wood 30 | 2×2 | 2 | 放置需占地任一格 2.8 格内有森林；`nearestJob` 额外要求 4.8 格内有未伐树；6 s 周期产 4 木（同时 `fellNearestTree`） |
+| `lumber` | 伐木场 | wood 30 | 2×2 | 2 | 放置需占地任一格 2.8 格内有森林；`nearestJob` 额外要求 7 格内有未伐树；6 s 周期产 4 木（同时 `fellNearestTree`） |
 | `watch` | 哨塔 | wood 35, stone 10 | 2×2 | 0 | 9 格内自动射击，3 dps |
 | `hall` | 议事厅 | `{}` | 3×3 | 0 | 不可拆除 |
 
@@ -94,7 +94,7 @@
 
 ### 3.1 岗位分配、工作与返程 **已落地 ✅（1.1 / 1.3）**
 
-- `nearestJob(v)`：仅考虑 `progress>=1` 且 `active!==false` 的 `farm/lumber/woodcutter/gather`，在岗数小于 `min(def.jobs, b.staffLimit??def.jobs)` 才入选。`lumber` 要求 4.8 格内有活树；`gather` 要求 `gatherForestOk(b)`（4.5 格内有未进 `removedForest` 的活树）。按优先级降序、再按距离升序选第一座。
+- `nearestJob(v)`：仅考虑 `progress>=1` 且 `active!==false` 的 `farm/lumber/woodcutter/gather`，在岗数小于 `min(def.jobs, b.staffLimit??def.jobs)` 才入选。`lumber` 要求 7 格内有活树；`gather` 要求 `gatherForestOk(b)`（4.5 格内有未进 `removedForest` 的活树）。按优先级降序、再按距离升序选第一座。
 - `working` 分支每 `v.wait>=6` 结算一次：
   - `woodcutter`：`resources.wood>=2` 时扣 2、置 `v.carry='firewood'`、`v.carryAmount=4`、显示 `v.cargo.children[0]` 并 `sendVillager(v,1.8,1.8,'return',v.job)`；无路可回时退回 2 木材并清空携带。木材不足 2 时保持 `working`、下一 tick 重试，不进入 `return`、不释放岗位。
   - `gather`：先判 `gatherForestOk(v.job)`。不满足则把自己移出 `job.workers`、`v.job=null`、`v.state='idle'`，提示"采集小屋附近的森林已被砍光，请保留森林或迁建。"；满足则置 `v.carry='food'`、`v.carryAmount=3`（不含季节系数）、显示 `v.cargo.children[1]` 并返程。

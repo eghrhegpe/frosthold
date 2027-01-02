@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 
-const {sim}=bootGame(11,{search:'?new=1&seed=11',sourcePatch:s=>s+'\nglobalThis.__forestProbe={forestRange};\n'});
+const {sim}=bootGame(11,{search:'?new=1&seed=11',sourcePatch:s=>s+'\nglobalThis.__forestProbe={forestRange,forestryRadius:FORESTRY_RADIUS};\n'});
 const range=sim.forestProbe?.forestRange;
 assert.equal(typeof range,'function','forestRange probe missing');
-const radius=sim.forestTrees?.[0]?.radius||sim.showWorkRange?.('lumber')?.r||null;
+const radius=sim.forestProbe?.forestryRadius;
+assert.equal(radius,7,'forestry radius contract');
 let caseFound=null;
 for(const rec of sim.treeRecords||[]){
   if(rec.cell===undefined||!Number.isFinite(rec.x)||!Number.isFinite(rec.z))continue;
@@ -14,7 +15,7 @@ for(const rec of sim.treeRecords||[]){
   if(!tile||!Number.isFinite(tile.wx))continue;
   const dx=rec.x-tile.wx,dz=rec.z-tile.wz,len=Math.hypot(dx,dz);
   if(len<0.12)continue;
-  const R=4.8;
+  const R=radius;
   const bx=tile.wx-dx/len*(R-0.05),bz=tile.wz-dz/len*(R-0.05);
   const cellDist=Math.hypot(tile.wx-bx,tile.wz-bz);
   const treeDist=Math.hypot(rec.x-bx,rec.z-bz);
