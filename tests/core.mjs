@@ -3644,13 +3644,16 @@ if (includeStrategy) {
    {count:supKeys.length,withDef:withDef.length,pending,mismatch});
 }
 
-// ---- T12.10 变体契约：house 的 stone 变体登记在注册表，工具可自动列出 ----
+// ---- T12.10 变体契约：工具可列出已登记的原地升级变体 ----
 {
  const sim=boot();simCount++;
  const houseVariants=sim.getBuildingVariants('house');
-  check('T12.10 house 变体表只有 stone，且带展示名、def 指针与仅限升级标记',
-    houseVariants.length===1&&houseVariants[0].key==='stone'&&houseVariants[0].label==='石基住宅'&&houseVariants[0].def==='stoneHouse'&&houseVariants[0].upgradeOnly===true,houseVariants);
- check('T12.10 无变体建筑 getBuildingVariants 返回空数组',Array.isArray(sim.getBuildingVariants('mill'))&&sim.getBuildingVariants('mill').length===0);
+ const stone=houseVariants.find(v=>v.key==='stone');
+ const apartment=houseVariants.find(v=>v.key==='apartment');
+ check('T12.10 住宅登记石基与公寓两个原地升级变体',
+  houseVariants.length===2&&stone?.label==='石基住宅'&&stone.def==='stoneHouse'&&stone.upgradeOnly===true
+  &&apartment?.label==='三层公寓'&&apartment.upgradeOnly===true&&apartment.definition.beds===9,houseVariants);
+ check('T12.10 无变体建筑 getBuildingVariants 返回空数组',Array.isArray(sim.getBuildingVariants('hall'))&&sim.getBuildingVariants('hall').length===0);
  let err=null;
  try{ sim.registerBuildingVariant('__no_model__','x',{label:'x'}); }catch(e){ err=String(e&&e.message||e); }
  check('T12.10 未先注册模型就登记变体会抛错',!!err&&/先 registerBuildingModel/.test(err),err);
