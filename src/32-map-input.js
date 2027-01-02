@@ -73,6 +73,17 @@ function hitModel(models){
 }
 function mapTap(p){
  if(mode==='select'){
+  // F4 land-management click on an unowned territory: unlock when four-neighbour
+  // adjacent, otherwise explain; owned tiles keep the normal inspect/close flow.
+  if(TERRAIN_VERSION===TERRAIN_VERSION_F4&&typeof activePage!=='undefined'&&activePage==='land'&&typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open')){
+   const t=cellAt(p.x,p.z);
+   if(t&&!tileInOwnedTerritory(t)){
+    const c=territoryCoordAtWorld(t.wx,t.wz);
+    const r=uiGameAction({type:'unlockTerritory',tx:c.tx,tz:c.tz});
+    if(r.ok){save();message(`已解锁领土 (${c.tx}, ${c.tz}) · 可经营面积 ${r.result.ownedCells}/${r.result.totalCells} 格`);if(activePage==='land')renderPage();}
+    return;
+   }
+  }
   // A roof may project well outside its footprint at a low viewing angle.
   const obj=hitModel(buildings.flatMap(b=>b.site?[b.mesh,b.site]:[b.mesh]));
   const b=(obj&&buildings.find(b=>b.mesh===obj||b.site===obj))||cellAt(p.x,p.z)?.build;

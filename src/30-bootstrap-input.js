@@ -71,6 +71,7 @@ function setMode(m){
  stopGestures();closeInspect();clearPlacement();
  mode=m;
  refreshMineralMap();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  document.body.dataset.buildMode=m;
  document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));
  makePreview();

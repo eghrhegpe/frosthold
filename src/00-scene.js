@@ -145,18 +145,34 @@ let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id,terrainVersion:WORLD_BOOT.terrainVersion});
 const grid=bootWorld.grid;
-// F4 territory contract: territories are 11x11 world-coordinate blocks and the
-// initial owned set is always the central four blocks ([-11,11) x [-11,11)),
-// i.e. the central 22x22 on a 44 map and the whole map on a 22 map. F1/F3
-// worlds keep unrestricted placement (null owned set).
-const F4_OWNED_TERRITORY_KEYS=(()=>{
- if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return null;
- const cols=GRID_W/F4Terrain.TERRITORY_SIZE,keys=new Set();
- for(const idx of F4Terrain.initialTerritoryBlocks(cols)){
-  keys.add(((idx%cols)-cols/2)+','+(Math.floor(idx/cols)-cols/2));
- }
- return keys;
-})();
+// F4 territory contract: territories are 11x11 world-coordinate blocks. The
+// initial owned set is always the central four blocks ([-11,11) x [-11,11));
+// expansion may add any four-neighbour adjacent block inside the fixed map.
+// State is persisted in world.territories and shared by every economic check.
+const F4_INITIAL_TERRITORY_KEYS=new Set(F4_INITIAL_TERRITORY_COORDS.map(([tx,tz])=>tx+','+tz));
+const F4_OWNED_TERRITORY_KEYS=new Set(F4_INITIAL_TERRITORY_KEYS);
+let territoryOverlayRevision=0;
+function f4TerritoryBounds(){
+ const step=F4Terrain.TERRITORY_SIZE,cols=GRID_W/step,half=cols/2;
+ return {step,cols,half,min:-half,max:half-1};
+}
+function f4TerritoryInBounds(tx,tz){
+ const b=f4TerritoryBounds();
+ return Number.isInteger(tx)&&Number.isInteger(tz)&&tx>=b.min&&tx<=b.max&&tz>=b.min&&tz<=b.max;
+}
+function f4TerritoryTotal(){const cols=f4TerritoryBounds().cols;return cols*cols;}
+function f4TerritoryNeighbors(tx,tz){return [[tx+1,tz],[tx-1,tz],[tx,tz+1],[tx,tz-1]];}
+function f4TerritoryIsUnlockable(tx,tz){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4||!f4TerritoryInBounds(tx,tz))return false;
+ if(F4_OWNED_TERRITORY_KEYS.has(tx+','+tz))return false;
+ return f4TerritoryNeighbors(tx,tz).some(([nx,nz])=>F4_OWNED_TERRITORY_KEYS.has(nx+','+nz));
+}
+function f4UnlockableTerritories(){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return [];
+ const b=f4TerritoryBounds(),out=[];
+ for(let tz=b.min;tz<=b.max;tz++)for(let tx=b.min;tx<=b.max;tx++)if(f4TerritoryIsUnlockable(tx,tz))out.push([tx,tz]);
+ return out;
+}
 function territoryCoordAtWorld(wx,wz){return F4Terrain.territoryCoord(wx,wz);}
 function territoryKeyAtWorld(wx,wz){return F4Terrain.territoryKey(wx,wz);}
 function tileInOwnedTerritory(t){
@@ -165,15 +181,46 @@ function tileInOwnedTerritory(t){
 }
 function territoryPlacementReason(t){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4||!t)return '';
- return tileInOwnedTerritory(t)?'':'不在当前领土范围内（初始经营区为中央 22×22）';
+ return tileInOwnedTerritory(t)?'':'不在当前领土范围内（初始经营区为中央 22×22；可在土地管理中解锁相邻领土）';
 }
 function ownedTerritories(){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return [];
  return [...F4_OWNED_TERRITORY_KEYS].map(k=>k.split(',').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
 }
+function territoryOverlayDirty(){
+ territoryOverlayRevision++;
+ if(typeof shadowDirty!=='undefined')shadowDirty=true;
+ if(typeof invalidateMineRockCache==='function')invalidateMineRockCache();
+}
+function setF4OwnedTerritories(list){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return false;
+ const next=new Set(F4_INITIAL_TERRITORY_KEYS);
+ for(const item of Array.isArray(list)?list:[]){
+  if(!Array.isArray(item)||item.length!==2)continue;
+  const tx=Number(item[0]),tz=Number(item[1]);
+  if(!f4TerritoryInBounds(tx,tz))continue;
+  next.add(tx+','+tz);
+ }
+ F4_OWNED_TERRITORY_KEYS.clear();for(const k of next)F4_OWNED_TERRITORY_KEYS.add(k);
+ territoryOverlayDirty();
+ return true;
+}
+function unlockF4Territory(tx,tz){
+ if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return {ok:false,code:'unsupported',error:'仅 F4 世界支持领土扩张'};
+ if(!Number.isInteger(tx)||!Number.isInteger(tz))return {ok:false,code:'badArguments',error:'unlockTerritory 需要整数领土坐标 tx tz'};
+ if(!f4TerritoryInBounds(tx,tz))return {ok:false,code:'outOfBounds',error:`领土 (${tx}, ${tz}) 超出当前地图范围`};
+ const key=tx+','+tz;
+ if(F4_OWNED_TERRITORY_KEYS.has(key))return {ok:false,code:'owned',error:`领土 (${tx}, ${tz}) 已经拥有`};
+ if(!f4TerritoryIsUnlockable(tx,tz))return {ok:false,code:'notAdjacent',error:'只能解锁与已拥有领土四邻相邻的领土'};
+ F4_OWNED_TERRITORY_KEYS.add(key);territoryOverlayDirty();
+ return {ok:true,result:{tx,tz,owned:ownedTerritories(),ownedCount:F4_OWNED_TERRITORY_KEYS.size,totalTerritories:f4TerritoryTotal(),ownedCells:F4_OWNED_TERRITORY_KEYS.size*F4Terrain.TERRITORY_SIZE*F4Terrain.TERRITORY_SIZE,totalCells:GRID_W*GRID_H}};
+}
 function territorySnapshot(){
- return {terrainVersion:TERRAIN_VERSION,territorySize:TERRAIN_VERSION===TERRAIN_VERSION_F4?F4Terrain.TERRITORY_SIZE:null,
-  initialTerritorySize:TERRAIN_VERSION===TERRAIN_VERSION_F4?22:null,owned:ownedTerritories()};
+ const owned=ownedTerritories(),unlockable=f4UnlockableTerritories(),f4=TERRAIN_VERSION===TERRAIN_VERSION_F4;
+ return {terrainVersion:TERRAIN_VERSION,territorySize:f4?F4Terrain.TERRITORY_SIZE:null,
+  initialTerritorySize:f4?22:null,owned,ownedCount:owned.length,totalTerritories:f4?f4TerritoryTotal():0,
+  ownedCells:owned.length*F4Terrain.TERRITORY_SIZE*F4Terrain.TERRITORY_SIZE,totalCells:GRID_W*GRID_H,unlockable,
+  overlayVisible:typeof territoryOverlay!=='undefined'?!!territoryOverlay.visible:false};
 }
 // 按格交通流量：规则网格用稠密 Uint32Array 运行时计数，存档只写非零格。
 let trafficCounts=new Uint32Array(GRID_W*GRID_H),trafficLoaded=new Uint32Array(GRID_W*GRID_H);
