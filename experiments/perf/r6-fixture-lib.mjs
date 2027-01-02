@@ -419,7 +419,28 @@ export function createInjectedLots(sim, { count = R6_LOT_COUNT, amount = 0.01 } 
     throw new Error(`not enough walkable cells for ${count} lots: ${cells.length}`);
   }
 
-  // Row-major deterministic placement; all lots are unique ground objects.
+  // Place batches close to the experimental storage anchors.  The first
+  // row-major cells in a 64² town can be at the far map edge, which makes a
+  // 30s haul window measure walking distance rather than pickup/delivery.
+  const storageAnchors = (sim.buildings || [])
+    .filter((b) => !b.removed && (b.type === 'granary' || b.type === 'barn'))
+    .map((b) => ({ x: b.x, z: b.z }));
+  const anchorDistance = (cell) => {
+    if (!storageAnchors.length) return 0;
+    let best = Infinity;
+    for (const a of storageAnchors) {
+      const d = Math.hypot(cell.t.wx - a.x, cell.t.wz - a.z);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  cells.sort((a, b) => {
+    const da = anchorDistance(a);
+    const db = anchorDistance(b);
+    return da - db || a.z - b.z || a.x - b.x;
+  });
+
+  // Deterministic nearest-storage placement; all lots are unique ground objects.
   const selected = cells.slice(0, count);
   const lots = [];
   for (let i = 0; i < selected.length; i++) {
@@ -475,7 +496,23 @@ export function forceIdleHaulWorkers(sim) {
   sim.p2.__r6Helpers.setHaul();
 }
 
-export function runTicks(sim, seconds, { onTick } = {}) {
+// Reclaim villagers that have not yet started a real pickup/return trip.
+// Workers already holding a lot or moving to a lot/storage are never reset.
+export function reassertUnassignedHaulWorkers(sim) {
+  const movingStates = new Set(['toPickup', 'return', 'toSupply', 'toSite']);
+  for (const v of sim.villagers) {
+    if (v.lot || v.carry || v.carryAmount > 0 || movingStates.has(v.state)) continue;
+    v.state = 'idle';
+    v.job = null;
+    v.post = null;
+    v.path = [];
+    v.readyAt = 0;
+    v.pickupRetry = 0;
+    v.retryAt = 0;
+  }
+}
+
+export function runTicks(sim, seconds, { onTick, onBeforeTick } = {}) {
   const ticks = Math.max(1, Math.round(seconds / R6_DT));
   const tickMs = [];
   const perSecondMs = [];
@@ -485,6 +522,7 @@ export function runTicks(sim, seconds, { onTick } = {}) {
   let bucketStart = performance.now();
 
   for (let i = 0; i < ticks; i++) {
+    if (onBeforeTick) onBeforeTick(i + 1);
     const start = performance.now();
     sim.stepWorld(R6_DT);
     const elapsed = performance.now() - start;
@@ -603,8 +641,11 @@ export function finalState(sim) {
     rawGrain: sim.resources.rawGrain,
     flour: sim.resources.flour,
     villagerStates,
+    treeRecordCount: sim.treeRecords.length,
     removedTrees: sim.removedTrees?.size ?? 0,
-    liveTrees: sim.treeRecords.length - (sim.removedTrees?.size ?? 0),
+    liveTrees: sim.treeRecords.filter((tree) => (
+      !sim.removedTrees?.has?.(tree.id) && tree.state !== 'removed'
+    )).length,
   };
 }
 

@@ -323,7 +323,7 @@ function demolishBuildingCore(b,opts={}){
  resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
- buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});invalidateWalkConnectivity('demolishBuilding');if(isField(b)){
+ buildings=buildings.filter(q=>q!==b);markDispatchDirty('demolishBuilding.removed');grid.forEach(t=>{if(t.build===b)t.build=null});invalidateWalkConnectivity('demolishBuilding');if(isField(b)){
   for(const v of villagers)if(v.farmPost===b)v.farmPost=b.region?.find(t=>t!==b)||null;
   if(b.type==='plot')rebuildPlots();
  }

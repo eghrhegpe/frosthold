@@ -1,0 +1,3196 @@
+{
+  "kind": "frosthold-food-expansion-summary",
+  "date": "2027-01-02",
+  "repo": {
+    "origin": "https://github.com/eghrhegpe/frosthold.git",
+    "baseCommit": "de28fd4",
+    "worktree": "_worktrees/food-expansion",
+    "branch": "exp/food-expansion-2027-01-02"
+  },
+  "save": "pop25-legal-save-3240.json",
+  "seed": 2027,
+  "years": 3,
+  "productionRulesChanged": false,
+  "method": "game-api bootGame(nativeRaw save, seed 2027, challenge, labor ledger); G0 reused from experiments/fixtures/winter-fuel-gate/food-collapse-pop25-3y.json.gz; G1/G2/G3 each start from same save, execute legal GameAPI actions once at t=3240 then advance(1) 1080s.",
+  "g0Baseline": {
+    "reused": true,
+    "source": "experiments/fixtures/winter-fuel-gate/food-collapse-pop25-3y.json.gz",
+    "yearly": [
+      {
+        "label": "Y1",
+        "population": {
+          "start": 25,
+          "end": 29
+        },
+        "storedFood": {
+          "start": 160.63,
+          "end": 86.04,
+          "min": 45.05,
+          "zeroSec": 0
+        },
+        "supply": {
+          "farm": 168,
+          "wild": 6,
+          "processingNet": 19,
+          "supplyTotal": 193
+        },
+        "demand": {
+          "daily": 227.59,
+          "growth": 40,
+          "needTotal": 267.59,
+          "unmet": 0
+        },
+        "annualGap": -74.59,
+        "frostDamagedBeds": 1
+      },
+      {
+        "label": "Y2",
+        "population": {
+          "start": 29,
+          "end": 29
+        },
+        "storedFood": {
+          "start": 86.04,
+          "end": 27.35,
+          "min": 0,
+          "zeroSec": 4
+        },
+        "supply": {
+          "farm": 168,
+          "wild": 6,
+          "processingNet": -3,
+          "supplyTotal": 171
+        },
+        "demand": {
+          "daily": 232.0,
+          "growth": 0,
+          "needTotal": 232.0,
+          "unmet": 2.31
+        },
+        "annualGap": -61.0,
+        "frostDamagedBeds": 0
+      },
+      {
+        "label": "Y3",
+        "population": {
+          "start": 29,
+          "end": 28
+        },
+        "storedFood": {
+          "start": 27.35,
+          "end": 34.08,
+          "min": 0,
+          "zeroSec": 105
+        },
+        "supply": {
+          "farm": 168,
+          "wild": 6,
+          "processingNet": 6,
+          "supplyTotal": 180
+        },
+        "demand": {
+          "daily": 227.25,
+          "growth": 0,
+          "needTotal": 227.25,
+          "unmet": 53.98
+        },
+        "annualGap": -47.25,
+        "frostDamagedBeds": 0
+      }
+    ],
+    "endFood": 34.076
+  },
+  "arms": {
+    "G1": {
+      "actions": [
+        {
+          "seq": 1,
+          "t": 3240,
+          "note": "新增耕地 1/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 4,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 42
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 43
+          }
+        },
+        {
+          "seq": 2,
+          "t": 3240,
+          "note": "新增耕地 2/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 5,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 43
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 44
+          }
+        },
+        {
+          "seq": 3,
+          "t": 3240,
+          "note": "新增耕地 3/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -3,
+            "z": 6,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 44
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 45
+          }
+        },
+        {
+          "seq": 4,
+          "t": 3240,
+          "note": "新增耕地 4/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 6,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 45
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 46
+          }
+        },
+        {
+          "seq": 5,
+          "t": 3240,
+          "note": "新增耕地 5/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -3,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 46
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 47
+          }
+        },
+        {
+          "seq": 6,
+          "t": 3240,
+          "note": "新增耕地 6/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 47
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 48
+          }
+        },
+        {
+          "seq": 7,
+          "t": 3240,
+          "note": "新增耕地 7/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 4,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 48
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 49
+          }
+        },
+        {
+          "seq": 8,
+          "t": 3240,
+          "note": "新增耕地 8/8",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 5,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 49
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 50
+          }
+        }
+      ],
+      "newBuildings": [
+        {
+          "id": 43,
+          "type": "plot",
+          "x": -4,
+          "z": 4,
+          "completeRel": 38,
+          "clearingDoneRel": 12,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 1,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3252,
+              "rel": 12,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3278,
+              "rel": 38,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "type": "plot",
+          "x": -4,
+          "z": 5,
+          "completeRel": 26,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3266,
+              "rel": 26,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "type": "plot",
+          "x": -3,
+          "z": 6,
+          "completeRel": 57,
+          "clearingDoneRel": 46,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 6,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3286,
+              "rel": 46,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3297,
+              "rel": 57,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "type": "plot",
+          "x": -4,
+          "z": 6,
+          "completeRel": 59,
+          "clearingDoneRel": 43,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 5,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3283,
+              "rel": 43,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3299,
+              "rel": 59,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "type": "plot",
+          "x": -3,
+          "z": 7,
+          "completeRel": 70,
+          "clearingDoneRel": 42,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 4,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3282,
+              "rel": 42,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3310,
+              "rel": 70,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "type": "plot",
+          "x": -4,
+          "z": 7,
+          "completeRel": 35,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3275,
+              "rel": 35,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "type": "plot",
+          "x": -5,
+          "z": 4,
+          "completeRel": 38,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3278,
+              "rel": 38,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "type": "plot",
+          "x": -5,
+          "z": 5,
+          "completeRel": 47,
+          "clearingDoneRel": 36,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 4,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3276,
+              "rel": 36,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3287,
+              "rel": 47,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        }
+      ],
+      "yearly": [
+        {
+          "label": "Y1",
+          "population": {
+            "start": 25,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 160.63,
+            "end": 137.09,
+            "min": 48.01,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 160.63,
+            "end": 141.09,
+            "delta": -19.543,
+            "groundLotsEnd": 0,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 224,
+            "wild": 6,
+            "bakery": 33,
+            "grainToMill": 20,
+            "processingNet": 13,
+            "primary": 230,
+            "supplyTotal": 243
+          },
+          "demand": {
+            "daily": 226.54,
+            "growth": 40,
+            "raid": 0,
+            "needTotal": 266.54,
+            "unmet": 0
+          },
+          "annualGap": -23.54,
+          "conservationResidual": -0.0008,
+          "frostDamagedBeds": 1,
+          "fields": {
+            "yearIndex": 0,
+            "label": "Y1",
+            "plotsAtSpringStart": 22,
+            "plotsCompleteBySpringEnd": 30,
+            "newPlotsCompletedBySpringStart": 0,
+            "newPlotsCompletedBySpringEnd": 8,
+            "sowEvents": 29,
+            "sownPlots": 29,
+            "sowCompletionRate": 0.9667,
+            "newPlotsSown": 8,
+            "newPlotSowRate": 1,
+            "harvestEvents": 28,
+            "harvestedPlots": 28,
+            "harvestCompletionRate": 0.9655,
+            "harvestGrainAmount": 224,
+            "newPlotsHarvested": 8,
+            "newPlotsHarvestAmount": 64,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 224,
+            "wildFlow": 6,
+            "frostLostBeds": 1,
+            "frostLossEstimateBeds": 8,
+            "firstSowT": 3266.8,
+            "lastSowT": 3322.5,
+            "firstHarvestT": 3432.5,
+            "lastHarvestT": 3494.25
+          },
+          "labor": {
+            "farmWork": 694.55,
+            "farmTotal": 924.15,
+            "gatherWork": 121.4,
+            "gatherTotal": 203,
+            "constructionClearingTotal": 656.65,
+            "allRoleWorkSeconds": 2104
+          }
+        },
+        {
+          "label": "Y2",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 137.09,
+            "end": 151.09,
+            "min": 50.4,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 141.09,
+            "end": 157.63,
+            "delta": 16.541,
+            "groundLotsEnd": 0,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 232,
+            "wild": 6,
+            "bakery": 30,
+            "grainToMill": 22,
+            "processingNet": 8,
+            "primary": 238,
+            "supplyTotal": 246
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": 14,
+          "conservationResidual": 0,
+          "frostDamagedBeds": 0,
+          "fields": {
+            "yearIndex": 1,
+            "label": "Y2",
+            "plotsAtSpringStart": 30,
+            "plotsCompleteBySpringEnd": 30,
+            "newPlotsCompletedBySpringStart": 8,
+            "newPlotsCompletedBySpringEnd": 8,
+            "sowEvents": 29,
+            "sownPlots": 29,
+            "sowCompletionRate": 0.9667,
+            "newPlotsSown": 8,
+            "newPlotSowRate": 1,
+            "harvestEvents": 29,
+            "harvestedPlots": 29,
+            "harvestCompletionRate": 1,
+            "harvestGrainAmount": 232,
+            "newPlotsHarvested": 8,
+            "newPlotsHarvestAmount": 64,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 232,
+            "wildFlow": 6,
+            "frostLostBeds": 0,
+            "frostLossEstimateBeds": 0,
+            "firstSowT": 3612.2,
+            "lastSowT": 3680.45,
+            "firstHarvestT": 3798.45,
+            "lastHarvestT": 3859.1
+          },
+          "labor": {
+            "farmWork": 696.35,
+            "farmTotal": 940.15,
+            "gatherWork": 262.5,
+            "gatherTotal": 361.95,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2232.6
+          }
+        },
+        {
+          "label": "Y3",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 151.09,
+            "end": 165.09,
+            "min": 70.48,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 157.63,
+            "end": 177.24,
+            "delta": 19.607,
+            "groundLotsEnd": 6,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 232,
+            "wild": 6,
+            "bakery": 30,
+            "grainToMill": 22,
+            "processingNet": 8,
+            "primary": 238,
+            "supplyTotal": 246
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": 14,
+          "conservationResidual": 0,
+          "frostDamagedBeds": 0,
+          "fields": {
+            "yearIndex": 2,
+            "label": "Y3",
+            "plotsAtSpringStart": 30,
+            "plotsCompleteBySpringEnd": 30,
+            "newPlotsCompletedBySpringStart": 8,
+            "newPlotsCompletedBySpringEnd": 8,
+            "sowEvents": 29,
+            "sownPlots": 29,
+            "sowCompletionRate": 0.9667,
+            "newPlotsSown": 8,
+            "newPlotSowRate": 1,
+            "harvestEvents": 29,
+            "harvestedPlots": 29,
+            "harvestCompletionRate": 1,
+            "harvestGrainAmount": 232,
+            "newPlotsHarvested": 8,
+            "newPlotsHarvestAmount": 64,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 232,
+            "wildFlow": 6,
+            "frostLostBeds": 0,
+            "frostLossEstimateBeds": 0,
+            "firstSowT": 3972.4,
+            "lastSowT": 4039.9,
+            "firstHarvestT": 4152.9,
+            "lastHarvestT": 4220.85
+          },
+          "labor": {
+            "farmWork": 696,
+            "farmTotal": 887.75,
+            "gatherWork": 274.45,
+            "gatherTotal": 343.05,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2293.4
+          }
+        }
+      ],
+      "laborTotals3y": {
+        "farm": {
+          "work": 2086.9,
+          "walk": 665.15,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 2752.05
+        },
+        "gather": {
+          "work": 658.35,
+          "walk": 249.65,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 908
+        },
+        "woodcutter": {
+          "work": 156,
+          "walk": 102.45,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 258.45
+        },
+        "lumber": {
+          "work": 2972.7,
+          "walk": 3272.1,
+          "haul": 0,
+          "wait": 14.45,
+          "idle": 0,
+          "other": 0,
+          "total": 6259.25
+        },
+        "mine": {
+          "work": 151.1,
+          "walk": 455.7,
+          "haul": 0,
+          "wait": 0.05,
+          "idle": 0,
+          "other": 0,
+          "total": 606.85
+        },
+        "bakery": {
+          "work": 211.75,
+          "walk": 79.3,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 291.05
+        },
+        "mill": {
+          "work": 50.5,
+          "walk": 193.25,
+          "haul": 0,
+          "wait": 0.1,
+          "idle": 0,
+          "other": 0,
+          "total": 243.85
+        },
+        "blacksmith": {
+          "work": 72.6,
+          "walk": 125.8,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 198.4
+        }
+      },
+      "endResources": {
+        "food": 165.088,
+        "foodPhysical": 177.236,
+        "foodCap": 270,
+        "wood": 347,
+        "stone": 7,
+        "firewood": 5.6,
+        "tools": 17,
+        "flour": 1.852,
+        "breadBaked": 156,
+        "health": 85,
+        "happiness": 85
+      },
+      "gatherEnd": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 4,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 2,
+            "matureTrees": 3,
+            "seasonCapacity": 1.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 1.5
+          }
+        },
+        {
+          "id": 34,
+          "x": 6,
+          "z": 10,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 0,
+            "matureTrees": 0,
+            "seasonCapacity": 0,
+            "seasonUsed": 0,
+            "seasonRemaining": 0
+          }
+        }
+      ],
+      "commodityProductionYears": [
+        {
+          "yearIndex": 0,
+          "label": "Y1",
+          "commodityProduction": {
+            "lumber:wood:": 61,
+            "clearing:wood:": 20,
+            "mine:ore:": 8,
+            "gather:food:vegetable": 4.5,
+            "woodcutter:firewood:": 24,
+            "bakery:food:bread": 33,
+            "mill:flour:flour": 16,
+            "blacksmith:tool:": 4,
+            "gather:food:fruit": 1.5,
+            "farm:rawGrain:grain": 224
+          },
+          "commodityDelivered": {
+            "woodcutter:firewood": 32,
+            "lumber:wood": 63,
+            "gather:food": 6,
+            "clearing:wood": 20,
+            "mine:ore": 8,
+            "bakery:food": 33,
+            "mill:flour": 16,
+            "blacksmith:tools": 4,
+            "plot:rawGrain": 224
+          }
+        },
+        {
+          "yearIndex": 1,
+          "label": "Y2",
+          "commodityProduction": {
+            "lumber:wood:": 64,
+            "mill:flour:flour": 11.46,
+            "gather:food:vegetable": 4.5,
+            "mine:ore:": 8,
+            "woodcutter:firewood:": 40,
+            "bakery:food:bread": 30,
+            "blacksmith:tool:": 4,
+            "farm:rawGrain:grain": 232,
+            "gather:food:fruit": 1.5,
+            "hall:flour:flour": 8
+          },
+          "commodityDelivered": {
+            "lumber:wood": 62,
+            "gather:food": 6,
+            "woodcutter:firewood": 40,
+            "mine:ore": 8,
+            "mill:flour": 11.46,
+            "bakery:food": 30,
+            "blacksmith:tools": 3,
+            "plot:rawGrain": 232,
+            "hall:flour": 8
+          }
+        },
+        {
+          "yearIndex": 2,
+          "label": "Y3",
+          "commodityProduction": {
+            "gather:food:vegetable": 4.5,
+            "lumber:wood:": 78,
+            "woodcutter:firewood:": 40,
+            "mine:ore:": 8,
+            "mill:flour:flour": 10.392,
+            "bakery:food:bread": 36,
+            "blacksmith:tool:": 4,
+            "gather:food:fruit": 1.5,
+            "farm:rawGrain:grain": 232,
+            "hall:flour:flour": 12
+          },
+          "commodityDelivered": {
+            "gather:food": 6,
+            "lumber:wood": 74,
+            "woodcutter:firewood": 40,
+            "blacksmith:tools": 5,
+            "mine:ore": 8,
+            "mill:flour": 10.392,
+            "bakery:food": 30,
+            "plot:rawGrain": 232,
+            "hall:flour": 12
+          }
+        }
+      ],
+      "summary": {
+        "annualDemand": [
+          {
+            "label": "Y1",
+            "popStart": 25,
+            "popEnd": 29,
+            "demand": 226.54
+          },
+          {
+            "label": "Y2",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          },
+          {
+            "label": "Y3",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          }
+        ],
+        "diagnosis": [
+          {
+            "label": "Y1",
+            "supply": 243,
+            "need": 266.54,
+            "annualGap": -23.54,
+            "demandOnly": 226.54,
+            "primary": 230,
+            "processingNet": 13,
+            "otherNet": 0,
+            "openingStock": 160.631,
+            "closingStock": 137.088,
+            "minStock": 48.01,
+            "openingPhysical": 160.631,
+            "closingPhysical": 141.088,
+            "physicalDelta": -19.543,
+            "groundLotsEnd": 0,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "年度总量不足"
+          },
+          {
+            "label": "Y2",
+            "supply": 246,
+            "need": 232,
+            "annualGap": 14,
+            "demandOnly": 232,
+            "primary": 238,
+            "processingNet": 8,
+            "otherNet": 0,
+            "openingStock": 137.088,
+            "closingStock": 151.088,
+            "minStock": 50.4,
+            "openingPhysical": 141.088,
+            "closingPhysical": 157.629,
+            "physicalDelta": 16.541,
+            "groundLotsEnd": 0,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "总量可覆盖"
+          },
+          {
+            "label": "Y3",
+            "supply": 246,
+            "need": 232,
+            "annualGap": 14,
+            "demandOnly": 232,
+            "primary": 238,
+            "processingNet": 8,
+            "otherNet": 0,
+            "openingStock": 151.088,
+            "closingStock": 165.088,
+            "minStock": 70.48,
+            "openingPhysical": 157.629,
+            "closingPhysical": 177.236,
+            "physicalDelta": 19.607,
+            "groundLotsEnd": 6,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "总量可覆盖"
+          }
+        ],
+        "finalPipeline": {
+          "readyLots": 6,
+          "millGrainBuilding": 0,
+          "millGrainLots": 6.148,
+          "millGrainTotal": 6.148,
+          "flourLocal": 2,
+          "flourLots": 0,
+          "flourTotal": 3.852,
+          "otherLots": 7
+        },
+        "note": "只通过公开 GameAPI 执行 actions；G0 复用归档数据，不重跑。流量口径与 food-collapse-diagnose.mjs 相同；annualGap 是入仓即食流量口径（G2 Y3 有 39.1 份已收割但期末仍在地面待入库，用 physicalDelta 看物理库存变化）。早霜损失按每畦 8 份估算，不计入守恒残差。"
+      }
+    },
+    "G2": {
+      "actions": [
+        {
+          "seq": 1,
+          "t": 3240,
+          "note": "新增耕地 1/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 4,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 42
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 43
+          }
+        },
+        {
+          "seq": 2,
+          "t": 3240,
+          "note": "新增耕地 2/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 5,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 43
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 44
+          }
+        },
+        {
+          "seq": 3,
+          "t": 3240,
+          "note": "新增耕地 3/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -3,
+            "z": 6,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 44
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 45
+          }
+        },
+        {
+          "seq": 4,
+          "t": 3240,
+          "note": "新增耕地 4/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 6,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 45
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 46
+          }
+        },
+        {
+          "seq": 5,
+          "t": 3240,
+          "note": "新增耕地 5/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -3,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 46
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 47
+          }
+        },
+        {
+          "seq": 6,
+          "t": 3240,
+          "note": "新增耕地 6/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -4,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 47
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 48
+          }
+        },
+        {
+          "seq": 7,
+          "t": 3240,
+          "note": "新增耕地 7/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 4,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 48
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 49
+          }
+        },
+        {
+          "seq": 8,
+          "t": 3240,
+          "note": "新增耕地 8/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 5,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 49
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 50
+          }
+        },
+        {
+          "seq": 9,
+          "t": 3240,
+          "note": "新增耕地 9/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 6,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 50
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 51
+          }
+        },
+        {
+          "seq": 10,
+          "t": 3240,
+          "note": "新增耕地 10/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 7,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 51
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 52
+          }
+        },
+        {
+          "seq": 11,
+          "t": 3240,
+          "note": "新增耕地 11/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 3,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 52
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 53
+          }
+        },
+        {
+          "seq": 12,
+          "t": 3240,
+          "note": "新增耕地 12/12",
+          "action": {
+            "type": "build",
+            "building": "plot",
+            "x": -5,
+            "z": 2,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 53
+          },
+          "after": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 54
+          }
+        }
+      ],
+      "newBuildings": [
+        {
+          "id": 43,
+          "type": "plot",
+          "x": -4,
+          "z": 4,
+          "completeRel": 26,
+          "clearingDoneRel": 12,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 1,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3252,
+              "rel": 12,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3266,
+              "rel": 26,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "type": "plot",
+          "x": -4,
+          "z": 5,
+          "completeRel": 28,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3268,
+              "rel": 28,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "type": "plot",
+          "x": -3,
+          "z": 6,
+          "completeRel": 61,
+          "clearingDoneRel": 46,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 6,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3286,
+              "rel": 46,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3301,
+              "rel": 61,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "type": "plot",
+          "x": -4,
+          "z": 6,
+          "completeRel": 75,
+          "clearingDoneRel": 60,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 5,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3300,
+              "rel": 60,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3315,
+              "rel": 75,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "type": "plot",
+          "x": -3,
+          "z": 7,
+          "completeRel": 67,
+          "clearingDoneRel": 40,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 4,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3280,
+              "rel": 40,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3307,
+              "rel": 67,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "type": "plot",
+          "x": -4,
+          "z": 7,
+          "completeRel": 35,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3275,
+              "rel": 35,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "type": "plot",
+          "x": -5,
+          "z": 4,
+          "completeRel": 33,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3273,
+              "rel": 33,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "type": "plot",
+          "x": -5,
+          "z": 5,
+          "completeRel": 47,
+          "clearingDoneRel": 37,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 4,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3277,
+              "rel": 37,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3287,
+              "rel": 47,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "type": "plot",
+          "x": -5,
+          "z": 6,
+          "completeRel": 30,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3270,
+              "rel": 30,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "type": "plot",
+          "x": -5,
+          "z": 7,
+          "completeRel": 34,
+          "clearingDoneRel": 0,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 0,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3274,
+              "rel": 34,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "type": "plot",
+          "x": -5,
+          "z": 3,
+          "completeRel": 57,
+          "clearingDoneRel": 47,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 6,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3287,
+              "rel": 47,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3297,
+              "rel": 57,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "type": "plot",
+          "x": -5,
+          "z": 2,
+          "completeRel": 60,
+          "clearingDoneRel": 50,
+          "materialsRequired": 1,
+          "materialsDeliveredAtCompletion": 1,
+          "obstacleTrees": 6,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3290,
+              "rel": 50,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3300,
+              "rel": 60,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 1
+            }
+          ]
+        }
+      ],
+      "yearly": [
+        {
+          "label": "Y1",
+          "population": {
+            "start": 25,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 160.63,
+            "end": 170.1,
+            "min": 47.11,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 160.63,
+            "end": 177.1,
+            "delta": 16.468,
+            "groundLotsEnd": 3,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 264,
+            "wild": 6,
+            "bakery": 24,
+            "grainToMill": 18,
+            "processingNet": 6,
+            "primary": 270,
+            "supplyTotal": 276
+          },
+          "demand": {
+            "daily": 226.53,
+            "growth": 40,
+            "raid": 0,
+            "needTotal": 266.53,
+            "unmet": 0
+          },
+          "annualGap": 9.47,
+          "conservationResidual": -0.0004,
+          "frostDamagedBeds": 0,
+          "fields": {
+            "yearIndex": 0,
+            "label": "Y1",
+            "plotsAtSpringStart": 22,
+            "plotsCompleteBySpringEnd": 34,
+            "newPlotsCompletedBySpringStart": 0,
+            "newPlotsCompletedBySpringEnd": 12,
+            "sowEvents": 33,
+            "sownPlots": 33,
+            "sowCompletionRate": 0.9706,
+            "newPlotsSown": 11,
+            "newPlotSowRate": 0.9167,
+            "harvestEvents": 33,
+            "harvestedPlots": 33,
+            "harvestCompletionRate": 1,
+            "harvestGrainAmount": 264,
+            "newPlotsHarvested": 11,
+            "newPlotsHarvestAmount": 88,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 264,
+            "wildFlow": 6,
+            "frostLostBeds": 0,
+            "frostLossEstimateBeds": 0,
+            "firstSowT": 3266.95,
+            "lastSowT": 3326.3,
+            "firstHarvestT": 3432.35,
+            "lastHarvestT": 3503.1
+          },
+          "labor": {
+            "farmWork": 803.25,
+            "farmTotal": 1073.65,
+            "gatherWork": 125.35,
+            "gatherTotal": 207.55,
+            "constructionClearingTotal": 951.95,
+            "allRoleWorkSeconds": 2204.2
+          }
+        },
+        {
+          "label": "Y2",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 170.1,
+            "end": 222.1,
+            "min": 86.08,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 177.1,
+            "end": 222.1,
+            "delta": 45,
+            "groundLotsEnd": 0,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 264.0,
+            "wild": 6,
+            "bakery": 36,
+            "grainToMill": 22,
+            "processingNet": 14,
+            "primary": 270.0,
+            "supplyTotal": 284
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": 52,
+          "conservationResidual": 0,
+          "frostDamagedBeds": 0,
+          "fields": {
+            "yearIndex": 1,
+            "label": "Y2",
+            "plotsAtSpringStart": 34,
+            "plotsCompleteBySpringEnd": 34,
+            "newPlotsCompletedBySpringStart": 12,
+            "newPlotsCompletedBySpringEnd": 12,
+            "sowEvents": 33,
+            "sownPlots": 33,
+            "sowCompletionRate": 0.9706,
+            "newPlotsSown": 12,
+            "newPlotSowRate": 1,
+            "harvestEvents": 33,
+            "harvestedPlots": 33,
+            "harvestCompletionRate": 1,
+            "harvestGrainAmount": 264,
+            "newPlotsHarvested": 12,
+            "newPlotsHarvestAmount": 96,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 264,
+            "wildFlow": 6,
+            "frostLostBeds": 0,
+            "frostLossEstimateBeds": 0,
+            "firstSowT": 3612.45,
+            "lastSowT": 3678.25,
+            "firstHarvestT": 3792.15,
+            "lastHarvestT": 3861.05
+          },
+          "labor": {
+            "farmWork": 792,
+            "farmTotal": 985.45,
+            "gatherWork": 271.4,
+            "gatherTotal": 350.05,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2296.7
+          }
+        },
+        {
+          "label": "Y3",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 222.1,
+            "end": 229.99,
+            "min": 127.39,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 222.1,
+            "end": 269.1,
+            "delta": 47,
+            "groundLotsEnd": 39.11,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 224.89,
+            "wild": 6,
+            "bakery": 27,
+            "grainToMill": 18,
+            "processingNet": 9,
+            "primary": 230.89,
+            "supplyTotal": 239.89
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": 7.89,
+          "conservationResidual": 0.0001,
+          "frostDamagedBeds": 0,
+          "fields": {
+            "yearIndex": 2,
+            "label": "Y3",
+            "plotsAtSpringStart": 34,
+            "plotsCompleteBySpringEnd": 34,
+            "newPlotsCompletedBySpringStart": 12,
+            "newPlotsCompletedBySpringEnd": 12,
+            "sowEvents": 33,
+            "sownPlots": 33,
+            "sowCompletionRate": 0.9706,
+            "newPlotsSown": 12,
+            "newPlotSowRate": 1,
+            "harvestEvents": 33,
+            "harvestedPlots": 33,
+            "harvestCompletionRate": 1,
+            "harvestGrainAmount": 264,
+            "newPlotsHarvested": 12,
+            "newPlotsHarvestAmount": 96,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 224.89,
+            "wildFlow": 6,
+            "frostLostBeds": 0,
+            "frostLossEstimateBeds": 0,
+            "firstSowT": 3972.45,
+            "lastSowT": 4040.35,
+            "firstHarvestT": 4152.2,
+            "lastHarvestT": 4220.9
+          },
+          "labor": {
+            "farmWork": 792,
+            "farmTotal": 1038,
+            "gatherWork": 280.2,
+            "gatherTotal": 332.25,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2291.1
+          }
+        }
+      ],
+      "laborTotals3y": {
+        "farm": {
+          "work": 2387.25,
+          "walk": 709.85,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 3097.1
+        },
+        "gather": {
+          "work": 676.95,
+          "walk": 212.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 889.85
+        },
+        "lumber": {
+          "work": 2805.85,
+          "walk": 3281.45,
+          "haul": 0,
+          "wait": 14.1,
+          "idle": 0,
+          "other": 0,
+          "total": 6101.4
+        },
+        "woodcutter": {
+          "work": 156.05,
+          "walk": 54.6,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 210.65
+        },
+        "bakery": {
+          "work": 187.65,
+          "walk": 95.1,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 282.75
+        },
+        "mine": {
+          "work": 157.3,
+          "walk": 458.9,
+          "haul": 0,
+          "wait": 0.15,
+          "idle": 0,
+          "other": 0,
+          "total": 616.35
+        },
+        "mill": {
+          "work": 60.6,
+          "walk": 231.45,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 292.05
+        },
+        "blacksmith": {
+          "work": 78.65,
+          "walk": 129.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 208.55
+        }
+      },
+      "endResources": {
+        "food": 229.992,
+        "foodPhysical": 269.099,
+        "foodCap": 270,
+        "wood": 341,
+        "stone": 7,
+        "firewood": 9.6,
+        "tools": 18,
+        "flour": 10,
+        "breadBaked": 144,
+        "health": 85,
+        "happiness": 85
+      },
+      "gatherEnd": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 4,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 2,
+            "matureTrees": 3,
+            "seasonCapacity": 1.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 1.5
+          }
+        },
+        {
+          "id": 34,
+          "x": 6,
+          "z": 10,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 0,
+            "matureTrees": 0,
+            "seasonCapacity": 0,
+            "seasonUsed": 0,
+            "seasonRemaining": 0
+          }
+        }
+      ],
+      "commodityProductionYears": [
+        {
+          "yearIndex": 0,
+          "label": "Y1",
+          "commodityProduction": {
+            "lumber:wood:": 53,
+            "clearing:wood:": 32,
+            "gather:food:vegetable": 4.5,
+            "woodcutter:firewood:": 24,
+            "bakery:food:bread": 27,
+            "mine:ore:": 10,
+            "mill:flour:flour": 14,
+            "blacksmith:tool:": 4,
+            "gather:food:fruit": 1.5,
+            "farm:rawGrain:grain": 264
+          },
+          "commodityDelivered": {
+            "woodcutter:firewood": 32,
+            "lumber:wood": 51,
+            "gather:food": 6,
+            "clearing:wood": 32,
+            "bakery:food": 24,
+            "mine:ore": 9,
+            "mill:flour": 14,
+            "blacksmith:tools": 4,
+            "plot:rawGrain": 264
+          }
+        },
+        {
+          "yearIndex": 1,
+          "label": "Y2",
+          "commodityProduction": {
+            "lumber:wood:": 60,
+            "gather:food:vegetable": 4.5,
+            "woodcutter:firewood:": 40,
+            "mine:ore:": 8,
+            "blacksmith:tool:": 5,
+            "bakery:food:bread": 33,
+            "mill:flour:flour": 24,
+            "hall:flour:flour": 2,
+            "gather:food:fruit": 1.5,
+            "farm:rawGrain:grain": 264
+          },
+          "commodityDelivered": {
+            "lumber:wood": 61,
+            "mine:ore": 9,
+            "bakery:food": 36,
+            "gather:food": 6,
+            "woodcutter:firewood": 40,
+            "blacksmith:tools": 5,
+            "mill:flour": 24,
+            "hall:flour": 2,
+            "plot:rawGrain": 264
+          }
+        },
+        {
+          "yearIndex": 2,
+          "label": "Y3",
+          "commodityProduction": {
+            "lumber:wood:": 71,
+            "gather:food:vegetable": 4.5,
+            "woodcutter:firewood:": 40,
+            "mine:ore:": 8,
+            "blacksmith:tool:": 4,
+            "bakery:food:bread": 27,
+            "hall:flour:flour": 2,
+            "mill:flour:flour": 16,
+            "gather:food:fruit": 1.5,
+            "farm:rawGrain:grain": 264
+          },
+          "commodityDelivered": {
+            "lumber:wood": 73,
+            "gather:food": 6,
+            "woodcutter:firewood": 40,
+            "mine:ore": 8,
+            "blacksmith:tools": 4,
+            "bakery:food": 27,
+            "hall:flour": 2,
+            "mill:flour": 16,
+            "plot:rawGrain": 224.893
+          }
+        }
+      ],
+      "summary": {
+        "annualDemand": [
+          {
+            "label": "Y1",
+            "popStart": 25,
+            "popEnd": 29,
+            "demand": 226.53
+          },
+          {
+            "label": "Y2",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          },
+          {
+            "label": "Y3",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          }
+        ],
+        "diagnosis": [
+          {
+            "label": "Y1",
+            "supply": 276,
+            "need": 266.53,
+            "annualGap": 9.47,
+            "demandOnly": 226.53,
+            "primary": 270,
+            "processingNet": 6,
+            "otherNet": 0,
+            "openingStock": 160.631,
+            "closingStock": 170.099,
+            "minStock": 47.11,
+            "openingPhysical": 160.631,
+            "closingPhysical": 177.099,
+            "physicalDelta": 16.468,
+            "groundLotsEnd": 3,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "总量可覆盖"
+          },
+          {
+            "label": "Y2",
+            "supply": 284,
+            "need": 232,
+            "annualGap": 52,
+            "demandOnly": 232,
+            "primary": 270,
+            "processingNet": 14,
+            "otherNet": 0,
+            "openingStock": 170.099,
+            "closingStock": 222.099,
+            "minStock": 86.08,
+            "openingPhysical": 177.099,
+            "closingPhysical": 222.099,
+            "physicalDelta": 45,
+            "groundLotsEnd": 0,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "总量可覆盖"
+          },
+          {
+            "label": "Y3",
+            "supply": 239.89,
+            "need": 232,
+            "annualGap": 7.89,
+            "demandOnly": 232,
+            "primary": 230.89,
+            "processingNet": 9,
+            "otherNet": 0,
+            "openingStock": 222.099,
+            "closingStock": 229.992,
+            "minStock": 127.39,
+            "openingPhysical": 222.099,
+            "closingPhysical": 269.099,
+            "physicalDelta": 47,
+            "groundLotsEnd": 39.107,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "总量可覆盖"
+          }
+        ],
+        "finalPipeline": {
+          "readyLots": 39.107,
+          "millGrainBuilding": 0,
+          "millGrainLots": 0,
+          "millGrainTotal": 0,
+          "flourLocal": 2,
+          "flourLots": 0,
+          "flourTotal": 12,
+          "otherLots": 2
+        },
+        "note": "只通过公开 GameAPI 执行 actions；G0 复用归档数据，不重跑。流量口径与 food-collapse-diagnose.mjs 相同；annualGap 是入仓即食流量口径（G2 Y3 有 39.1 份已收割但期末仍在地面待入库，用 physicalDelta 看物理库存变化）。早霜损失按每畦 8 份估算，不计入守恒残差。"
+      }
+    },
+    "G3": {
+      "actions": [
+        {
+          "seq": 1,
+          "t": 3240,
+          "note": "#34 当前生态容量 0，拆除后在同一时点迁建",
+          "action": {
+            "type": "demolish",
+            "buildingId": 34
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 1,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 159,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 42
+          },
+          "after": {
+            "wood": 160,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 41
+          }
+        },
+        {
+          "seq": 2,
+          "t": 3240,
+          "note": "迁建采集小屋到生态容量最高合法候选 (-6,-3) cap=16",
+          "action": {
+            "type": "build",
+            "building": "gather",
+            "x": -6,
+            "z": -3,
+            "rot": 0
+          },
+          "ok": true,
+          "code": null,
+          "error": null,
+          "woodDelta": 0,
+          "stoneDelta": 0,
+          "before": {
+            "wood": 160,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 41
+          },
+          "after": {
+            "wood": 160,
+            "stone": 7,
+            "food": 160.63066666672765,
+            "buildings": 42
+          }
+        }
+      ],
+      "newBuildings": [
+        {
+          "id": 43,
+          "type": "gather",
+          "x": -6,
+          "z": -3,
+          "completeRel": 82,
+          "clearingDoneRel": 16,
+          "materialsRequired": 3,
+          "materialsDeliveredAtCompletion": 3,
+          "obstacleTrees": 1,
+          "obstacleRocks": 0,
+          "phases": [
+            {
+              "t": 3240,
+              "rel": 0,
+              "phase": "clearing",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3256,
+              "rel": 16,
+              "phase": "materials",
+              "progress": 0,
+              "delivered": 0
+            },
+            {
+              "t": 3322,
+              "rel": 82,
+              "phase": "complete",
+              "progress": 1,
+              "delivered": 3
+            }
+          ]
+        }
+      ],
+      "yearly": [
+        {
+          "label": "Y1",
+          "population": {
+            "start": 25,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 160.63,
+            "end": 110.54,
+            "min": 59.56,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 160.63,
+            "end": 111.04,
+            "delta": -49.591,
+            "groundLotsEnd": 0.5,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 168,
+            "wild": 41.5,
+            "bakery": 24,
+            "grainToMill": 16,
+            "processingNet": 8,
+            "primary": 209.5,
+            "supplyTotal": 217.5
+          },
+          "demand": {
+            "daily": 227.59,
+            "growth": 40,
+            "raid": 0,
+            "needTotal": 267.59,
+            "unmet": 0
+          },
+          "annualGap": -50.09,
+          "conservationResidual": 0.0001,
+          "frostDamagedBeds": 1,
+          "fields": {
+            "yearIndex": 0,
+            "label": "Y1",
+            "plotsAtSpringStart": 22,
+            "plotsCompleteBySpringEnd": 22,
+            "newPlotsCompletedBySpringStart": 0,
+            "newPlotsCompletedBySpringEnd": 0,
+            "sowEvents": 22,
+            "sownPlots": 22,
+            "sowCompletionRate": 1,
+            "newPlotsSown": 0,
+            "newPlotSowRate": null,
+            "harvestEvents": 21,
+            "harvestedPlots": 21,
+            "harvestCompletionRate": 0.9545,
+            "harvestGrainAmount": 168,
+            "newPlotsHarvested": 0,
+            "newPlotsHarvestAmount": 0,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 168,
+            "wildFlow": 41.5,
+            "frostLostBeds": 1,
+            "frostLossEstimateBeds": 8,
+            "firstSowT": 3252.05,
+            "lastSowT": 3328.4,
+            "firstHarvestT": 3433.15,
+            "lastHarvestT": 3492.45
+          },
+          "labor": {
+            "farmWork": 516.05,
+            "farmTotal": 679.4,
+            "gatherWork": 386.35,
+            "gatherTotal": 708.65,
+            "constructionClearingTotal": 104.5,
+            "allRoleWorkSeconds": 2120.4
+          }
+        },
+        {
+          "label": "Y2",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 110.54,
+            "end": 96.54,
+            "min": 52.99,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 111.04,
+            "end": 99.54,
+            "delta": -11.5,
+            "groundLotsEnd": 3,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 160,
+            "wild": 49,
+            "bakery": 21,
+            "grainToMill": 12,
+            "processingNet": 9,
+            "primary": 209,
+            "supplyTotal": 218
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": -14,
+          "conservationResidual": 0,
+          "frostDamagedBeds": 1,
+          "fields": {
+            "yearIndex": 1,
+            "label": "Y2",
+            "plotsAtSpringStart": 22,
+            "plotsCompleteBySpringEnd": 22,
+            "newPlotsCompletedBySpringStart": 0,
+            "newPlotsCompletedBySpringEnd": 0,
+            "sowEvents": 21,
+            "sownPlots": 21,
+            "sowCompletionRate": 0.9545,
+            "newPlotsSown": 0,
+            "newPlotSowRate": null,
+            "harvestEvents": 20,
+            "harvestedPlots": 20,
+            "harvestCompletionRate": 0.9524,
+            "harvestGrainAmount": 160,
+            "newPlotsHarvested": 0,
+            "newPlotsHarvestAmount": 0,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 160,
+            "wildFlow": 49,
+            "frostLostBeds": 1,
+            "frostLossEstimateBeds": 8,
+            "firstSowT": 3612.25,
+            "lastSowT": 3677.75,
+            "firstHarvestT": 3792.3,
+            "lastHarvestT": 3852.4
+          },
+          "labor": {
+            "farmWork": 492,
+            "farmTotal": 595,
+            "gatherWork": 631,
+            "gatherTotal": 963.25,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2185.9
+          }
+        },
+        {
+          "label": "Y3",
+          "population": {
+            "start": 29,
+            "end": 29
+          },
+          "storedFood": {
+            "start": 96.54,
+            "end": 94.04,
+            "min": 39.4,
+            "zeroSec": 0,
+            "low20Sec": 0
+          },
+          "physicalFood": {
+            "start": 99.54,
+            "end": 95.04,
+            "delta": -4.5,
+            "groundLotsEnd": 1,
+            "storageCap": 270
+          },
+          "supply": {
+            "farm": 160,
+            "wild": 57.5,
+            "bakery": 24,
+            "grainToMill": 12,
+            "processingNet": 12,
+            "primary": 217.5,
+            "supplyTotal": 229.5
+          },
+          "demand": {
+            "daily": 232.0,
+            "growth": 0,
+            "raid": 0,
+            "needTotal": 232,
+            "unmet": 0
+          },
+          "annualGap": -2.5,
+          "conservationResidual": 0,
+          "frostDamagedBeds": 1,
+          "fields": {
+            "yearIndex": 2,
+            "label": "Y3",
+            "plotsAtSpringStart": 22,
+            "plotsCompleteBySpringEnd": 22,
+            "newPlotsCompletedBySpringStart": 0,
+            "newPlotsCompletedBySpringEnd": 0,
+            "sowEvents": 21,
+            "sownPlots": 21,
+            "sowCompletionRate": 0.9545,
+            "newPlotsSown": 0,
+            "newPlotSowRate": null,
+            "harvestEvents": 20,
+            "harvestedPlots": 20,
+            "harvestCompletionRate": 0.9524,
+            "harvestGrainAmount": 160,
+            "newPlotsHarvested": 0,
+            "newPlotsHarvestAmount": 0,
+            "actualYieldPerHarvestedPlot": 8,
+            "farmFlowGrain": 160,
+            "wildFlow": 57.5,
+            "frostLostBeds": 1,
+            "frostLossEstimateBeds": 8,
+            "firstSowT": 3972.9,
+            "lastSowT": 4031.15,
+            "firstHarvestT": 4152.4,
+            "lastHarvestT": 4216
+          },
+          "labor": {
+            "farmWork": 492,
+            "farmTotal": 604.75,
+            "gatherWork": 636.45,
+            "gatherTotal": 1018.85,
+            "constructionClearingTotal": 0,
+            "allRoleWorkSeconds": 2243.9
+          }
+        }
+      ],
+      "laborTotals3y": {
+        "farm": {
+          "work": 1500.05,
+          "walk": 379.1,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 1879.15
+        },
+        "gather": {
+          "work": 1653.8,
+          "walk": 1036.95,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 2690.75
+        },
+        "lumber": {
+          "work": 2803.25,
+          "walk": 3635.5,
+          "haul": 0,
+          "wait": 12.7,
+          "idle": 0,
+          "other": 0,
+          "total": 6451.45
+        },
+        "woodcutter": {
+          "work": 144.05,
+          "walk": 94.2,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 238.25
+        },
+        "mine": {
+          "work": 145.2,
+          "walk": 418.85,
+          "haul": 0,
+          "wait": 0.05,
+          "idle": 0,
+          "other": 0,
+          "total": 564.1
+        },
+        "bakery": {
+          "work": 151.25,
+          "walk": 49.3,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 200.55
+        },
+        "blacksmith": {
+          "work": 72.6,
+          "walk": 111.8,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 184.4
+        },
+        "mill": {
+          "work": 45.45,
+          "walk": 67.25,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0,
+          "total": 112.7
+        }
+      },
+      "endResources": {
+        "food": 94.04,
+        "foodPhysical": 95.04,
+        "foodCap": 270,
+        "wood": 345,
+        "stone": 7,
+        "firewood": 8.08,
+        "tools": 18,
+        "flour": 0,
+        "breadBaked": 126,
+        "health": 84.86,
+        "happiness": 85
+      },
+      "gatherEnd": [
+        {
+          "id": 2,
+          "x": 2,
+          "z": 4,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 2,
+            "matureTrees": 3,
+            "seasonCapacity": 1.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 1.5
+          }
+        },
+        {
+          "id": 43,
+          "x": -6,
+          "z": -3,
+          "complete": true,
+          "active": true,
+          "crew": 0,
+          "staffLimit": 2,
+          "forage": {
+            "forestCells": 17,
+            "matureTrees": 45,
+            "seasonCapacity": 14.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 14.5
+          }
+        }
+      ],
+      "commodityProductionYears": [
+        {
+          "yearIndex": 0,
+          "label": "Y1",
+          "commodityProduction": {
+            "lumber:wood:": 71,
+            "mine:ore:": 8,
+            "clearing:wood:": 1,
+            "gather:food:vegetable": 28,
+            "woodcutter:firewood:": 24,
+            "bakery:food:bread": 24,
+            "blacksmith:tool:": 4,
+            "mill:flour:flour": 16,
+            "gather:food:fruit": 14,
+            "farm:rawGrain:grain": 168
+          },
+          "commodityDelivered": {
+            "woodcutter:firewood": 32,
+            "lumber:wood": 72,
+            "gather:food": 41.5,
+            "clearing:wood": 1,
+            "mine:ore": 8,
+            "bakery:food": 24,
+            "blacksmith:tools": 4,
+            "mill:flour": 10,
+            "plot:rawGrain": 168
+          }
+        },
+        {
+          "yearIndex": 1,
+          "label": "Y2",
+          "commodityProduction": {
+            "lumber:wood:": 67,
+            "gather:food:vegetable": 37,
+            "mine:ore:": 8,
+            "woodcutter:firewood:": 32,
+            "bakery:food:bread": 24,
+            "blacksmith:tool:": 3,
+            "gather:food:fruit": 11.5,
+            "farm:rawGrain:grain": 160,
+            "mill:flour:flour": 12
+          },
+          "commodityDelivered": {
+            "mill:flour": 18,
+            "lumber:wood": 65,
+            "gather:food": 49,
+            "woodcutter:firewood": 32,
+            "mine:ore": 8,
+            "bakery:food": 21,
+            "blacksmith:tools": 3,
+            "plot:rawGrain": 160
+          }
+        },
+        {
+          "yearIndex": 2,
+          "label": "Y3",
+          "commodityProduction": {
+            "lumber:wood:": 71,
+            "blacksmith:tool:": 5,
+            "gather:food:vegetable": 44,
+            "woodcutter:firewood:": 40,
+            "mine:ore:": 8,
+            "bakery:food:bread": 21,
+            "gather:food:fruit": 14.5,
+            "farm:rawGrain:grain": 160,
+            "mill:flour:flour": 12
+          },
+          "commodityDelivered": {
+            "lumber:wood": 71,
+            "blacksmith:tools": 5,
+            "gather:food": 57.5,
+            "woodcutter:firewood": 40,
+            "bakery:food": 24,
+            "mine:ore": 8,
+            "plot:rawGrain": 160,
+            "mill:flour": 12
+          }
+        }
+      ],
+      "summary": {
+        "annualDemand": [
+          {
+            "label": "Y1",
+            "popStart": 25,
+            "popEnd": 29,
+            "demand": 227.59
+          },
+          {
+            "label": "Y2",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          },
+          {
+            "label": "Y3",
+            "popStart": 29,
+            "popEnd": 29,
+            "demand": 232
+          }
+        ],
+        "diagnosis": [
+          {
+            "label": "Y1",
+            "supply": 217.5,
+            "need": 267.59,
+            "annualGap": -50.09,
+            "demandOnly": 227.59,
+            "primary": 209.5,
+            "processingNet": 8,
+            "otherNet": 0,
+            "openingStock": 160.631,
+            "closingStock": 110.54,
+            "minStock": 59.56,
+            "openingPhysical": 160.631,
+            "closingPhysical": 111.04,
+            "physicalDelta": -49.591,
+            "groundLotsEnd": 0.5,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "年度总量不足"
+          },
+          {
+            "label": "Y2",
+            "supply": 218,
+            "need": 232,
+            "annualGap": -14,
+            "demandOnly": 232,
+            "primary": 209,
+            "processingNet": 9,
+            "otherNet": 0,
+            "openingStock": 110.54,
+            "closingStock": 96.54,
+            "minStock": 52.99,
+            "openingPhysical": 111.04,
+            "closingPhysical": 99.54,
+            "physicalDelta": -11.5,
+            "groundLotsEnd": 3,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "年度总量不足"
+          },
+          {
+            "label": "Y3",
+            "supply": 229.5,
+            "need": 232,
+            "annualGap": -2.5,
+            "demandOnly": 232,
+            "primary": 217.5,
+            "processingNet": 12,
+            "otherNet": 0,
+            "openingStock": 96.54,
+            "closingStock": 94.04,
+            "minStock": 39.4,
+            "openingPhysical": 99.54,
+            "closingPhysical": 95.04,
+            "physicalDelta": -4.5,
+            "groundLotsEnd": 1,
+            "storageCap": 270,
+            "unmet": 0,
+            "zeroSec": 0,
+            "kind": "年度总量不足"
+          }
+        ],
+        "finalPipeline": {
+          "readyLots": 1,
+          "millGrainBuilding": 0,
+          "millGrainLots": 0,
+          "millGrainTotal": 0,
+          "flourLocal": 2,
+          "flourLots": 4,
+          "flourTotal": 6,
+          "otherLots": 4
+        },
+        "note": "只通过公开 GameAPI 执行 actions；G0 复用归档数据，不重跑。流量口径与 food-collapse-diagnose.mjs 相同；annualGap 是入仓即食流量口径（G2 Y3 有 39.1 份已收割但期末仍在地面待入库，用 physicalDelta 看物理库存变化）。早霜损失按每畦 8 份估算，不计入守恒残差。"
+      },
+      "gather34History": {
+        "radius4_5": {
+          "total": 11,
+          "mature": 0,
+          "removed": 11,
+          "sapling": 0,
+          "stump": 0,
+          "matureCells": 0,
+          "planted": 0,
+          "forestTiles": 7,
+          "grassTiles": 17
+        },
+        "radius8": {
+          "total": 56,
+          "mature": 4,
+          "removed": 52,
+          "sapling": 0,
+          "stump": 0,
+          "matureCells": 3,
+          "planted": 9,
+          "forestTiles": 27,
+          "grassTiles": 48
+        },
+        "currentForage": {
+          "forestCells": 0,
+          "matureTrees": 0,
+          "seasonCapacity": 0,
+          "seasonUsed": 0,
+          "seasonRemaining": 0
+        },
+        "nearestLumber": {
+          "id": 6,
+          "x": 6,
+          "z": -1,
+          "distance": 11
+        },
+        "restoreAssessment": {
+          "chosen": "migrate",
+          "reason": "#34 半径 4.5 格内成熟树 0 棵、生境 0 格；半径 8 格内 52/56 棵记录已移除，当前 0 株树苗（sapling）在范围内，最近的护林小屋在 10 格以外；3 年观察期内靠自然恢复或新建护林小屋补种都来不及形成有效采集容量，因此选择迁建到合法候选里生态容量最高的位置。"
+        },
+        "candidatesBeforeTop10": [
+          {
+            "x": -6,
+            "z": -3,
+            "rot": 0,
+            "seasonCapacity": 16,
+            "matureTrees": 63,
+            "forestCells": 18,
+            "depotDistance": 9.16
+          },
+          {
+            "x": -6,
+            "z": -4,
+            "rot": 0,
+            "seasonCapacity": 15.5,
+            "matureTrees": 60,
+            "forestCells": 17,
+            "depotDistance": 9.72
+          },
+          {
+            "x": -6,
+            "z": -5,
+            "rot": 0,
+            "seasonCapacity": 14.5,
+            "matureTrees": 54,
+            "forestCells": 16,
+            "depotDistance": 10.35
+          },
+          {
+            "x": -5,
+            "z": -4,
+            "rot": 0,
+            "seasonCapacity": 14,
+            "matureTrees": 61,
+            "forestCells": 15,
+            "depotDistance": 8.94
+          },
+          {
+            "x": 0,
+            "z": -6,
+            "rot": 0,
+            "seasonCapacity": 13.5,
+            "matureTrees": 53,
+            "forestCells": 16,
+            "depotDistance": 8
+          },
+          {
+            "x": -6,
+            "z": -2,
+            "rot": 0,
+            "seasonCapacity": 13.5,
+            "matureTrees": 57,
+            "forestCells": 15,
+            "depotDistance": 8.68
+          },
+          {
+            "x": -5,
+            "z": -5,
+            "rot": 0,
+            "seasonCapacity": 13,
+            "matureTrees": 52,
+            "forestCells": 14,
+            "depotDistance": 9.62
+          },
+          {
+            "x": -5,
+            "z": -6,
+            "rot": 0,
+            "seasonCapacity": 13,
+            "matureTrees": 55,
+            "forestCells": 14,
+            "depotDistance": 10.35
+          },
+          {
+            "x": -2,
+            "z": -7,
+            "rot": 0,
+            "seasonCapacity": 12.5,
+            "matureTrees": 59,
+            "forestCells": 13,
+            "depotDistance": 9.59
+          },
+          {
+            "x": -7,
+            "z": -3,
+            "rot": 0,
+            "seasonCapacity": 12.5,
+            "matureTrees": 44,
+            "forestCells": 15,
+            "depotDistance": 10.02
+          }
+        ],
+        "chosen": {
+          "x": -6,
+          "z": -3,
+          "rot": 0,
+          "seasonCapacity": 16,
+          "matureTrees": 63,
+          "forestCells": 18,
+          "depotDistance": 9.16
+        }
+      }
+    }
+  },
+  "answers": {
+    "G1_plus8": "Y1 gap -23.54 covered by initial stock; Y2/Y3 +14.0/year; end stored 165.09 (physical 177.24), min 48.01/50.40/70.48, zero 0s, unmet 0, pop 29 stable. Closes steady-state annual gap but Y1 still negative due 40 growth cost + early frost.",
+    "G2_plus12": "Stored gap +9.47/+52.0/+7.89, physical delta Y3 +47.0 because 39.107 harvested grain remains in groundLots at year end; end physical 269.10 vs foodCap 270; min 47.11/86.08/127.39, zero 0s, unmet 0. Reliable buffer, but 270 food storage cap becomes binding; +7.89 understates physical surplus.",
+    "G3_gatherRelocate": "#34: 11/11 historical trees within 4.5 removed, 0 mature, 0 saplings; 52/56 within 8 removed. Relocated to (-6,-3) (planned cap16, after clearing 1 tree actual cap14.5/season). Wild 41.5/49.0/57.5 vs baseline 6; annual gap -50.09/-14.0/-2.5; end 94.04 (physical 95.04), min 59.56/52.99/39.40, zero 0s/unmet 0. Nearly closes gap; Y2/Y3 each lose 1 bed to early frost (-8/year), without which it would be slightly positive.",
+    "labor": "3y farm role total G1 2752.1 / G2 3097.1 / G3 1879.2; gather role total 908.0/889.9/2690.8; all-role work 6630.0/6792.0/6550.2; no evidence of other industries being crowded out (end wood 347/341/345, tools 17/18/18).",
+    "laborBoundary": "Sow completion G1 96.7%, G2 97.1%, harvest 96.6-100%, yield/harvested plot always 8.0. G2 Y1 new plot #46 (-4,6) finished spring +75s and missed spring sow; last sow at +86.3s (4s before spring end). Mild spring-window pressure at 34 plots, land still primary constraint."
+  },
+  "risks": [
+    "All actions at t=3240 spring start; no mid-run expansion/trading/override.",
+    "G3 restore-forest route not run (no saplings/stumps, nearest lumber 11 tiles); migration chosen by static assessment.",
+    "G2 end 39.107 food remains in groundLots, stored-flow annualGap (+7.89) is not physical balance (+47.0).",
+    "Frost loss counted as 8 per damaged bed (actual harvest drop difference); archived baseline frostLossEstimate field used 4 with loss=0.5, do not mix.",
+    "No 36-plot arm run; G2 already hits 270 foodCap, more plots without storage would leave more grain on ground."
+  ],
+  "reproduction": [
+    "node build.mjs",
+    "node experiments/food-expansion/food-expansion-experiment.mjs --arms=G1,G2,G3 --out=/tmp/food-expansion-3y.json"
+  ],
+  "artifacts": {
+    "fullRaw": "food-expansion-3y-2027-01-02.json",
+    "repoRawGz": "food-expansion-3y.json.gz",
+    "repoReport": "docs/food-expansion-2027-01-02.md",
+    "repoReadme": "experiments/food-expansion/README.md",
+    "script": "experiments/food-expansion/food-expansion-experiment.mjs"
+  }
+}

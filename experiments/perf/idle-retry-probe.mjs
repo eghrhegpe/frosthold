@@ -31,7 +31,7 @@ const DT = 0.05;
 
 const PROBE = `
 globalThis.__idleStats = {
- attempts:0, assigned:0, failed:0, tasks:{}, taskFail:{}, taskOk:{},
+ attempts:0, assigned:0, failed:0, tasks:{}, taskFail:{}, taskOk:{}, taskMs:{},
  calls:{productionQueue:0, assignProduction:0, assignProductionFail:0, productionQueueNonEmpty:0,
    offerBuildingInputSupply:0, offerBuildingInputSupplyFail:0, offerPickup:0, offerConstruction:0,
    offerResidentialFuelSupply:0, offerRoadJob:0, offerMillSupply:0, assignIdleForced:0},
@@ -44,7 +44,9 @@ globalThis.__idleStats = {
  for (const k of Object.keys(taskOffers)) {
   const orig = taskOffers[k];
   taskOffers[k] = function(v, board, tried) {
+   const t0 = performance.now();
    const r = orig.apply(this, arguments);
+   S.taskMs[k] = (S.taskMs[k] || 0) + performance.now() - t0;
    S.tasks[k] = (S.tasks[k] || 0) + 1;
    if (r) S.taskOk[k] = (S.taskOk[k] || 0) + 1; else S.taskFail[k] = (S.taskFail[k] || 0) + 1;
    return r;
@@ -82,6 +84,32 @@ globalThis.__idleStats = {
  offerMillSupply = wrapOffer('offerMillSupply', offerMillSupply);
  const origRA = reachableApproach;
  reachableApproach = function(...a) { S.reachableApproach++; return origRA.apply(this, a); };
+ p2.__r4Profile = {
+  reachableCalls:0, reachableEmpty:0, reachableCandidates:0, reachableMs:0,
+  buildingCalls:0, buildingMs:0, buildingNull:0, buildingReachableMs:0,
+  lumberCalls:0, lumberMs:0, lumberNull:0,
+  workSpotsCalls:0, workSpotsMs:0, accessCellsCalls:0, accessCellsMs:0
+ };
+ const P4 = p2.__r4Profile;
+ const timed = (key, fn, nullKey) => function(...args) {
+  const t0 = performance.now();
+  const r = fn.apply(this, args);
+  P4[key+'Ms'] += performance.now()-t0;
+  P4[key+'Calls']++;
+  if (nullKey && r == null) P4[nullKey]++;
+  return r;
+ };
+ const origRA4 = reachableApproach;
+ reachableApproach = function(...a) {
+  const n = Array.isArray(a[1]) ? a[1].length : 0;
+  P4.reachableCalls++; P4.reachableCandidates += n; if (!n) P4.reachableEmpty++;
+  const t0 = performance.now(); const r = origRA4.apply(this, a); P4.reachableMs += performance.now()-t0;
+  return r;
+ };
+ buildingApproach = timed('building', buildingApproach, 'buildingNull');
+ lumberApproach = timed('lumber', lumberApproach, 'lumberNull');
+ workSpots = timed('workSpots', workSpots);
+ buildingAccessCells = timed('accessCells', buildingAccessCells);
  const origFP = findPath;
  findPath = function(...a) { S.findPath++; return origFP.apply(this, a); };
  const origWants = buildingWantsInputSupply;
@@ -254,7 +282,7 @@ async function runOne(N, sec) {
     incompleteBuildings: sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length,
     town, final: {time: +sim.gameTime.toFixed(2), pop: sim.villagers.length, idle: states.idle || 0, states,
       buildings: sim.buildings.length, groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
-    cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, reachabilityStats: sim.p2.reachability?.stats?.() || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
+    cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, reachabilityStats: sim.p2.reachability?.stats?.() || null, jobPruneStats: sim.p2.jobPrune?.stats?.() || null, idleTaskFactsStats: sim.p2.idleTaskFacts?.stats?.() || null, r4Profile: sim.p2.__r4Profile || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
   };
 }
 

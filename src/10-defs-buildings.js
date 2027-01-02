@@ -252,6 +252,7 @@ function placeBlockReason(type,x,z,rot){
  if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'需要靠近岩石或已清理的岩格':type==='stonePit'?'此处地下石料已耗尽':'选址不满足该建筑的条件';
  // 堆场围死检查放最后：它是唯一需要连通性判定的规则，前面的廉价规则已经筛掉大多数候选。
  const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
+ if(typeof approachSealReason==='function'){const accessWhy=approachSealReason(type,x,z,rot,cells);if(accessWhy)return accessWhy}
  return '';
 }
 function canPlace(type,x,z,rot){return !placeBlockReason(type,x,z,rot)}

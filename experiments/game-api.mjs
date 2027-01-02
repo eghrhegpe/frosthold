@@ -37,6 +37,14 @@ globalThis.__sim = {
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
   get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
   reservedFood, reservedFoodScan, reserveFoodStore, withTickDispatchCache, markDispatchDirty,
+  storageFacts, storageLocalRoom, storageLocalRoomScan, storageGlobalUsed, storageGlobalUsedScan,
+  storageGlobalLeft, storageGlobalRoomForLot, storageGlobalRoomForLotScan, storageRoom, storageRoomScan,
+  storageCanStoreLot, storageCanStoreLotScan, hasRoom, hasRoomScan, granaries, granariesScan,
+  storedFood, storedFoodScan, storedFlour, storedFlourScan, foodCap, foodCapScan,
+  offerPickup, offerPickupScan, pickupQueue, pickupQueueScan, pickupEligibleLots, pickupEligibleLotsScan, foodLotBacklog, foodLotBacklogScan,
+  collectLot, millGrainTotal, millGrainTotalScan, millSupplyGlobalReady, workingMills,
+  buildingInputSupplyCandidates, offerBuildingInputSupply, residentialFuelCandidates, productionCandidates,
+  chooseIdleTask, publishTasks, taskOffers, idleTaskPublicEmpty, idleProductionRegionEmpty,
   get P2_SERVICE_TYPES(){return P2_SERVICE_TYPES}, get P2_NO_TOOL_POST_TYPES(){return P2_NO_TOOL_POST_TYPES}, get P2_NO_TOOL_WEAR_TYPES(){return P2_NO_TOOL_WEAR_TYPES},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
   // Test-only synchronous call counting on the real GameAPI implementation.
@@ -63,8 +71,10 @@ globalThis.__sim = {
   },
   get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, get experimentProbe(){return globalThis.__experimentProbe}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
+  get r2PickupHooks(){return globalThis.__r2PickupHooks},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, rebuildPlots, spawnVillager, assignIdle, stockpileApproach, storageRoom,
-  totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
+  totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, flourBufferTarget, adjustStaff, plantedTreeSlot, buildingInputTotal,
+  flourCommitted, forestWork, availableFieldBed,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
   lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
   forestTrees, forageLeft, forageTicket, forageDebit, regularForageTake, forageSeasonState, removeTreeInstance,
@@ -101,10 +111,19 @@ globalThis.__sim = {
   clickDemolitionForTest(){return $('demolish').onclick();},
   withDemolitionReasonForTest(b,reason,fn){const original=demolitionBlockReason;demolitionBlockReason=(target,opts)=>target===b?reason:original(target,opts);try{return fn();}finally{demolitionBlockReason=original;}},
   productionJobOpen, productionJobStopped,
+  productionQueue, assignProduction, buildingApproach, buildingAccessCells, workSpots,
+  nearestWalkableCell, workerStartComponent, resetWorkStationIndex,
   stepVillagers, farmActionDuration, sowBed, shiftStation, sendVillager, releaseVillager, finishLot, seedBuild, advanceProductionClock,
-  setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value},
+  setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value}, setSeasonTimeForWorkTest(value){seasonTime=value},
   setSavedRawForWorkTest(value){localStorage.setItem(saveSlot,value)},
   plotRectangle, plantRectangle, pave, roadLand, roadQuote, roadPath, travelCost, removeRoadTile, roadPriceWood, roadPriceStone, cancelRoadJobAt, moveAlongPath, depotGeometry, depotSealReason, depotCriticalDeliveryCells, depotSealedNow, depotGuardState, get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_Z(){return HALF_H}, get depotCenter(){return depotCenter}, get hasStoneRoad(){return hasStoneRoad}, get roadJobs(){return roadJobs},
+};
+const __r2OriginalPickupRoute=pickupRoute;
+const __r2OriginalReserveLot=reserveLot;
+globalThis.__r2PickupHooks={
+ setRoute(fn){ pickupRoute=fn; },
+ setReserve(fn){ reserveLot=fn; },
+ reset(){ pickupRoute=__r2OriginalPickupRoute; reserveLot=__r2OriginalReserveLot; },
 };`;
 
 export function bootGame(seed = 11, options = {}) {

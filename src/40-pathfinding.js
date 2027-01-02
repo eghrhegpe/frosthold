@@ -86,10 +86,15 @@ var reachabilityStats={
  lastLargestComponentCells:0,
  lastLargestComponentRatio:0
 };
+var workStationIndex=null;
+function resetWorkStationIndex(reason='topology'){
+ workStationIndex=null;
+}
 function invalidateWalkConnectivity(reason='topology'){
  if(!Number.isFinite(walkConnectivityEpoch))walkConnectivityEpoch=0;
  walkConnectivityEpoch++;
  walkConnectivityCache=null;
+ resetWorkStationIndex(reason);
  if(reachabilityStats)reachabilityStats.invalidations++;
 }
 function buildWalkConnectivity(){
@@ -284,17 +289,82 @@ function reachableApproachPruned(v,candidates,site=null,accept=null,extraCostOf=
  return best?best.ap:null;
 }
 // Reservations live only as long as the trip or work state.
+const WORK_STATION_CURRENT_STATES=['working','building','clearingSite','workingRock','workingRoad'];
+const WORK_STATION_PATH_STATES=['toWork','toBuild','toRock','toSite'];
+function workStationPoint(w){
+ if(!w)return null;
+ if(WORK_STATION_CURRENT_STATES.includes(w.state))return w;
+ if(WORK_STATION_PATH_STATES.includes(w.state)&&w.path?.length)return w.path.at(-1);
+ return null;
+}
 function workSpots(v){
  const spots=[];
  for(const w of villagers){
   if(w===v)continue;
-  if(['working','building','clearingSite','workingRock','workingRoad'].includes(w.state))spots.push(w);
-  else if(['toWork','toBuild','toRock','toSite'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
+  const p=workStationPoint(w);
+  if(p)spots.push(p);
  }
  return spots;
 }
 function freeStation(spots,x,z){
  return spots.every(p=>(p.x-x)**2+(p.z-z)**2>=.55**2);
+}
+// R4：派工高频路径上的工位占用空间索引。它与 workSpots/freeStation 使用同一个
+// 状态谓词、同一个路径终点和同一个 0.55 距离阈值；owner 是村民自身时忽略，
+// 因此 recall 村民仍在旧工位上也不会被自己的占用挡住。索引只在单次同步
+// assignProduction 批次内复用；批次外（含测试/诊断直接改状态）始终走原始
+// workSpots 扫描，避免漏掉未经 send/release 钩子的状态写入。批次内若发生
+// sendVillager/releaseVillager/拓扑失效，索引会立即重建。
+let workStationBatchDepth=0;
+function beginWorkStationBatch(){
+ workStationBatchDepth++;
+ resetWorkStationIndex('batch-begin');
+}
+function endWorkStationBatch(){
+ workStationBatchDepth=Math.max(0,workStationBatchDepth-1);
+ if(workStationBatchDepth===0)resetWorkStationIndex('batch-end');
+}
+function ensureWorkStationIndex(){
+ if(workStationIndex)return workStationIndex;
+ const buckets=new Map(),outside=[];
+ for(const w of villagers){
+  const p=workStationPoint(w);
+  if(!p)continue;
+  const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);
+  const entry={x:p.x,z:p.z,w};
+  if(gx>=0&&gz>=0&&gx<GRID_W&&gz<GRID_H){
+   const key=gz*GRID_W+gx;
+   let arr=buckets.get(key);
+   if(!arr){arr=[];buckets.set(key,arr);}
+   arr.push(entry);
+  }else outside.push(entry);
+ }
+ workStationIndex={buckets,outside};
+ return workStationIndex;
+}
+function dispatchStationFree(x,z,v){
+ if(p2.jobPrune?.isDisabled?.()||workStationBatchDepth===0)return freeStation(workSpots(v),x,z);
+ return stationFreeFor(x,z,v);
+}
+function stationFreeFor(x,z,v){
+ jobPruneStats.stationChecks++;
+ const index=ensureWorkStationIndex();
+ const gx=Math.floor(x+HALF_W),gz=Math.floor(z+HALF_H),radius2=.55**2;
+ for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+  const cx=gx+dx,cz=gz+dz;
+  if(cx<0||cz<0||cx>=GRID_W||cz>=GRID_H)continue;
+  const arr=index.buckets.get(cz*GRID_W+cx);
+  if(!arr)continue;
+  for(const p of arr){
+   if(p.w===v)continue;
+   if((p.x-x)**2+(p.z-z)**2<radius2){jobPruneStats.stationBlocked++;return false;}
+  }
+ }
+ for(const p of index.outside){
+  if(p.w===v)continue;
+  if((p.x-x)**2+(p.z-z)**2<radius2){jobPruneStats.stationBlocked++;return false;}
+ }
+ return true;
 }
 // Offset intermediate waypoints only. Keep the real work and delivery endpoints.
 function walkingLane(path){
@@ -308,32 +378,34 @@ function walkingLane(path){
  return path;
 }
 function siteApproach(b,v,exit=false){
- const candidates=[],spots=workSpots(v);
+ const candidates=[];
  for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=t.x+dx,z=t.z+dz;
-   if(grid[z*GRID_W+x]?.build!==b&&walkable(x,z)&&freeStation(spots,t.wx+dx,t.wz+dz))candidates.push({x:t.wx+dx,z:t.wz+dz});
+   if(grid[z*GRID_W+x]?.build!==b&&walkable(x,z)&&dispatchStationFree(t.wx+dx,t.wz+dz,v))candidates.push({x:t.wx+dx,z:t.wz+dz});
   }
  }
+ if(!candidates.length)return null;
  return reachableApproach(v,candidates,exit?b:null);
 }
 function buildingLegacyApproach(b,v){
  if(b.type==='plot'){
   const x=b.x-.5,z=b.z-.5;
-  if(!freeStation(workSpots(v),x,z))return null;
+  if(!dispatchStationFree(x,z,v))return null;
   return reachableApproach(v,[{x,z}]);
  }
  if(b.type!=='farm')return siteApproach(b,v);
  // Remain in the accessible tile, .20 outside the plot. Reserve the actual stop.
- const spots=workSpots(v),stations=new Map();
+ const stations=new Map();
  for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    if(grid[(t.z+dz)*GRID_W+t.x+dx]?.build===b||!walkable(t.x+dx,t.z+dz))continue;
    const stop={x:t.wx+.7*dx,z:t.wz+.7*dz};
-   if(freeStation(spots,stop.x,stop.z))
+   if(dispatchStationFree(stop.x,stop.z,v))
     stations.set((t.z+dz)*GRID_W+t.x+dx,{x:t.wx+dx,z:t.wz+dz,stop});
   }
  }
+ if(!stations.size)return null;
  const ap=reachableApproach(v,stations.values());
  if(!ap)return null;
  const stop=stations.get(Math.floor(ap.z+HALF_H)*GRID_W+Math.floor(ap.x+HALF_W)).stop;
@@ -345,6 +417,59 @@ function buildingApproach(b,v,purpose){
  if(accessDef&&Array.isArray(accessDef.accessPoints)&&accessDef.accessPoints.length)
   return buildingAccessChoose(b,v,purpose);
  return buildingLegacyApproach(b,v);
+}
+// R4：worker 派工的共享入口事实。几何由 buildingAccessCells 缓存；地形/分量按
+// 当前连通分量 generation 缓存；实时工位占用仍按当前村民 owner 精确查询。
+const workerAccessFactsCache=new WeakMap();
+function workerStartComponent(v){
+ const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
+ const start=nearestWalkableCell(rawX,rawZ);
+ if(!start)return null;
+ const conn=ensureWalkConnectivity();
+ return {start,component:conn.labels[start.z*GRID_W+start.x]||0,conn};
+}
+function buildingWorkerEntryFacts(b,conn){
+ let entry=workerAccessFactsCache.get(b);
+ if(entry&&entry.conn===conn)return entry.items;
+ const cells=buildingAccessCells(b,'worker');
+ const labels=conn.labels;
+ const items=cells.map(c=>{
+  const k=c.gz*GRID_W+c.gx;
+  const passable=walkable(c.gx,c.gz);
+  return {cell:c,passable,component:passable?(labels[k]||0):0};
+ });
+ entry={conn,items};
+ workerAccessFactsCache.set(b,entry);
+ return items;
+}
+function buildingWorkerApproachPruned(b,v,startInfo=null){
+ const S=jobPruneStats;
+ S.calls++;
+ const conn=ensureWalkConnectivity();
+ const start=startInfo||workerStartComponent(v);
+ if(!start){S.noStartCell++;return null;}
+ const items=buildingWorkerEntryFacts(b,conn);
+ if(!items.length){S.noAccessCells++;return null;}
+ const candidates=[];
+ for(const item of items){
+  const c=item.cell;
+  S.inputCells++;
+  if(!item.passable){S.terrainRejected++;continue;}
+  if(item.component!==start.component){S.componentRejected++;continue;}
+  if(!stationFreeFor(c.x,c.z,v)){S.stationRejected++;continue;}
+  S.eligibleCells++;
+  candidates.push({...c,preferencePenalty:Number(c.preferencePenalty)||0,penalty:Number(c.preferencePenalty)||0});
+ }
+ if(!candidates.length){S.earlyNull++;return null;}
+ S.reachableCalls++;
+ const ap=reachableApproach(v,candidates,null,null,
+  a=>Number(a.preferencePenalty)||0);
+ if(!ap){S.reachableNull++;return null;}
+ S.reachableSuccess++;
+ ap.accessPreferencePenalty=Number(ap.preferencePenalty)||0;
+ ap.accessPenalty=ap.accessPreferencePenalty;
+ ap.accessScore=(Number(ap.pathCost)||0)+ap.accessPreferencePenalty;
+ return ap;
 }
 function stockpileApproach(v,anyStore=false){
  const lot=v.lot;
@@ -615,6 +740,55 @@ function depotSealReason(type,x,z,rot,cells=null){
  if(!touchesVillage)return ''; // 占地全在原村庄块之外：块内结构与邻厅块都不变
  return depotSealedAfter(G,stamp,W,H)?DEPOT_SEAL_TEXT:'';
 }
+const APPROACH_SEAL_TEXT='会把已有建筑的入口围死：至少保留一条从议事厅走到该建筑入口的通道';
+function approachWatchGroups(b){
+ const label=(typeof buildingDefs!=='undefined'&&buildingDefs[b.type]&&buildingDefs[b.type].label)||b.type;
+ if(typeof buildingAccessHasDef==='function'&&buildingAccessHasDef(b)){
+  const groups=[];
+  for(const purpose of ['worker','input','output','cargo','storage']){
+   const cells=buildingAccessCells(b,purpose);
+   if(!cells.length)continue;
+   const keys=[];
+   for(const c of cells)keys.push(c.gz*GRID_W+c.gx);
+   groups.push({label,keys});
+  }
+  return groups;
+ }
+ if(b.type==='plot'||b.type==='farm')return [];
+ if(typeof buildingAccessBoundaryCells!=='function')return [];
+ const keys=[];
+ for(const c of buildingAccessBoundaryCells(b))keys.push(c.gz*GRID_W+c.gx);
+ return keys.length?[{label,keys}]:[];
+}
+// 新放置不得让既有已完工建筑失去原本连到议事厅主区域的全部入口格。
+// 在候选占地上临时打戳后重标一次连通块；旧档里已经失去入口的建筑不参与（只拦“放置造成的新丧失”）。
+function approachSealReason(type,x,z,rot,cells=null){
+ cells=cells||footprintCells(type,x,z,rot);
+ if(!cells.length||cells.some(t=>!t))return '';
+ const G=depotGuardState(),village=G.village;
+ if(village<0)return '';
+ const watched=[];
+ for(const b of buildings){
+  if(!b||b.removed||b.progress<1)continue;
+  for(const g of approachWatchGroups(b)){
+   const live=g.keys.filter(k=>G.mask[k]&&G.comp[k]===village);
+   if(live.length)watched.push({label:g.label,keys:live});
+  }
+ }
+ if(!watched.length)return '';
+ const W=GRID_W,H=GRID_H,stamp=++G.stamp,blk=G.stampArr;
+ let touches=false;
+ for(const c of cells){const k=c.z*W+c.x;blk[k]=stamp;if(G.mask[k]&&G.comp[k]===village)touches=true}
+ if(!touches)return '';
+ const afterSizes=depotLabelComponents(G.scratch,G.q,G.mask,W,H,G.stampArr,stamp);
+ const comp=G.scratch;
+ const after=depotVillageComp(comp,afterSizes,W,H);
+ if(after<0)return '';
+ for(const w of watched){
+  if(!w.keys.some(k=>comp[k]===after))return APPROACH_SEAL_TEXT+'（'+w.label+'）';
+ }
+ return '';
+}
 // Informational only: count distinct exterior walkable cells and connections to
 // the hall-adjacent village component. A proposed footprint is fully blocked
 // during construction; ignore temporary worker reservations, not terrain.
@@ -637,6 +811,7 @@ function siteExteriorAccessText(a){
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  invalidateDispatchRoleCounts();
+ resetWorkStationIndex('sendVillager');
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
  delete v.workCycleBasis;
  v.wandering=false;

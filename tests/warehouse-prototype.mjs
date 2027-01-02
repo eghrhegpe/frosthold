@@ -291,6 +291,34 @@ function groundTotal(sim, kind) {
   console.log('ok 7 shared boundary exposes all four warehouse sides');
 }
 
+// 8. No-warehouse carrier fallback: when every free depot ring station is occupied by
+// other returning haulers, an accepted-kind carrier still gets the shared depot fallback
+// instead of an empty route (regression: prototype previously stranded wood/ore haulers).
+{
+  const {sim} = bootWh({capacity: 60});
+  const geom = sim.depotGeometry();
+  assert.ok(geom.ring.length >= 4 && geom.depot.length >= geom.ring.length);
+  while (sim.villagers.length < geom.ring.length + 1) sim.spawnVillager();
+  for (let i = 0; i < geom.ring.length; i++) {
+    const t = sim.grid[geom.ring[i]];
+    const w = sim.villagers[i];
+    w.state = 'return'; w.job = null; w.path = [{x: t.wx, z: t.wz}];
+    w.x = t.wx; w.z = t.wz;
+    delete w.lot;
+  }
+  const carrier = sim.villagers[geom.ring.length];
+  clearVillager(sim, carrier);
+  const startTile = sim.grid[geom.ring[0]];
+  carrier.x = startTile.wx; carrier.z = startTile.wz;
+  carrier.lot = {kind: 'wood', amount: 1, x: startTile.wx, z: startTile.wz, store: null};
+  const ap = sim.experimentProbe.stockpileApproach(carrier);
+  assert.ok(ap, 'accepted-kind carrier gets fallback approach when free ring stations are full');
+  assert.ok(Number.isFinite(ap.pathCost), 'fallback approach has a finite path cost');
+  const k = Math.floor(ap.z + sim.HALF_Z) * sim.GRID_W + Math.floor(ap.x + sim.HALF_W);
+  assert.ok(geom.depot.includes(k), 'fallback destination lies inside depot delivery cells');
+  console.log('ok 8 no-warehouse hauling fallback when ring stations are occupied');
+}
+
 // 6. No warehouse: short run matches unpatched game decisions exactly (diagnostic field excluded).
 {
   const a = bootGame(77, {tutorial: false, ledger: false});

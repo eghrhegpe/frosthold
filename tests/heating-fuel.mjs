@@ -141,4 +141,49 @@ check('H6 auto cutter covers an active bakery local firewood buffer above heat r
   assert.deepEqual(decision(cutter), [1,true,false]); // active bakery's unfilled fuel cache is maintained even while grain target is met
 });
 assert.equal(sim.gameTime,0);
-console.log('HEATING-FUEL-CONTRACTS 6/6 (synthetic, 0 simulated seconds)');
+check('H7 winter heating reserve follows remaining season heat need instead of a fixed full-season constant', () => {
+  const w = bootGame(37);
+  const ws = w.sim, wa = w.api;
+  const h = ws.buildings.find(b => b.type === 'hall');
+  h.progress = 1; h.stage = 'complete'; h.occupants = 5; h.inputs.firewood = 0;
+  const site = wa.sites('bakery', ws.grid.length).find(([x, z, rot]) =>
+    ws.footprintCells('bakery', x, z, rot).every(t => t.type === 'grass'));
+  assert.ok(site, 'bakery site');
+  assert.ok(ws.placeBuilding('bakery', ...site, true));
+  const b2 = ws.buildings.at(-1);
+  b2.progress = 1; b2.materialsDelivered = b2.materialsRequired; b2.stage = 'complete';
+  b2.inputs = {flour: 8, firewood: 1};
+  ws.setSeasonForWorkTest(3);
+  ws.setSeasonTimeForWorkTest(60);
+  ws.resources.firewood = 2;
+  const t = ws.productionTargets().firewood.target;
+  assert.ok(Math.abs(t - 1.8) < 1e-9, 'remaining 30s hall heat need is 1.8, got ' + t);
+  assert.equal(ws.p2.bakery.fuelReady(b2), true);
+});
+check('H8 winter fuel-locked bakery pauses new flour demand while preserving in-machine batches; non-winter demand unchanged', () => {
+  const w = bootGame(37);
+  const ws = w.sim, wa = w.api;
+  const h = ws.buildings.find(b => b.type === 'hall');
+  h.progress = 1; h.stage = 'complete'; h.occupants = 5; h.inputs.firewood = 0;
+  const site = wa.sites('bakery', ws.grid.length).find(([x, z, rot]) =>
+    ws.footprintCells('bakery', x, z, rot).every(t => t.type === 'grass'));
+  assert.ok(site, 'bakery site');
+  assert.ok(ws.placeBuilding('bakery', ...site, true));
+  const b2 = ws.buildings.at(-1);
+  b2.progress = 1; b2.materialsDelivered = b2.materialsRequired; b2.stage = 'complete';
+  b2.inputs = {flour: 0, firewood: 1};
+  ws.resources.flour = 0;
+  ws.resources.foodTypes = {grain: 30, vegetable: 0, protein: 0, fruit: 0, bread: 0};
+  ws.setSeasonForWorkTest(3);
+  ws.setSeasonTimeForWorkTest(60);
+  ws.resources.firewood = 1; // winter gate 1.8 not covered by housing pool; bakery local firewood does not count
+  assert.equal(ws.p2.bakery.fuelReady(b2), false);
+  assert.equal(ws.flourBufferTarget(), 0);
+  ws.resources.firewood = 2; // covers remaining heat need; bakery local fuel >= 1
+  assert.equal(ws.p2.bakery.fuelReady(b2), true);
+  assert.equal(ws.flourBufferTarget(), 12);
+  ws.resources.firewood = 1;
+  ws.setSeasonForWorkTest(1);
+  assert.equal(ws.flourBufferTarget(), 12); // spring preserves the original demand contract
+});
+console.log('HEATING-FUEL-CONTRACTS 8/8 (synthetic, 0 simulated seconds)');

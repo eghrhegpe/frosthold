@@ -578,7 +578,10 @@ function moveAlongPath(v,dt,speed){
  const final=v.pathIndex===v.path.length-1;
  const precision=final&&(v.state==='toBuild'||(v.state==='toWork'&&(v.job?.type==='lumber'||isField(v.job))));
  if(d<(precision?.005:.09)){
-  if(final)return true;
+  if(final){
+   if(WORK_STATION_CURRENT_STATES.includes(v.state)||WORK_STATION_PATH_STATES.includes(v.state))resetWorkStationIndex('arriveStation');
+   return true;
+  }
   const next=v.path[++v.pathIndex];
   v.tx=next.x;v.tz=next.z;
   return false;
@@ -681,7 +684,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -708,10 +711,23 @@ function offerRoadJob(v){
 }
 function rockApproach(q,v){if(q.trees)return reachableApproach(v,[{x:q.t.wx,z:q.t.wz}],q.t.build);const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands,q.t.build)}
 function assignProduction(v,region=null,recall=false,tried=null){
+ beginWorkStationBatch();
+ try{
  const jobs=productionQueue(v,tried,region);
+ const pruneEnabled=!(p2.jobPrune?.isDisabled?.()||p2.reachability?.isDisabled?.());
+ let startInfo=null;
  for(const {job,bed} of jobs){
   tried?.add(job);
-  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v,'worker');
+  let ap;
+  if(job.type==='lumber'){
+   ap=lumberApproach(job,v);
+  }else if(pruneEnabled&&buildingAccessHasDef(job)){
+   if(!startInfo)startInfo=workerStartComponent(v);
+   ap=buildingWorkerApproachPruned(job,v,startInfo);
+  }else{
+   jobPruneStats.legacyCalls++;
+   ap=buildingApproach(job,v,'worker');
+  }
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
@@ -725,6 +741,9 @@ function assignProduction(v,region=null,recall=false,tried=null){
  }
  if(jobs.length&&!recall){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
  return false;
+ }finally{
+  endWorkStationBatch();
+ }
 }
 function continueFieldWork(v,b){
  leaveStation(v);
@@ -805,16 +824,75 @@ const taskOffers={
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','refill','urgent','production','supply','haul','road','heating'];
 const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','road','heating'];
+function idleProductionRegionEmpty(region){
+ // productionCandidates 是与居民无关的公共岗位板；空板时 assignProduction 不会
+ // add tried、写 retryAt/lastBlockReason，也不会进入工位/寻路批次。
+ if(!Array.isArray(region))return false;
+ return productionCandidates(region).length===0;
+}
+function constructionPublicEmpty(board){
+ // 可开挖/可建造入口或可承运工地存在时，路径失败仍可能写 v.retryAt，不能按公共空跳过。
+ // 只有这些全局候选都不存在、且木材为 0 或没有承运需求时，原函数才会无状态返回。
+ if(excavations.some(q=>!q.worker&&q.t&&(q.trees||q.t.type==='rock')))return false;
+ const index=board.clearingIndex??=indexSiteClearing();
+ let hasWorkable=false,hasCarrier=false;
+ for(const site of board.sites){
+  // 主施工循环会跳过已有工人/暂停/完工站点；但随后的 offerSiteSupply 仍会
+  // 为已有施工人员的工地承接运输，因此承运判断不能复用主循环的 continue。
+  if(!(site.progress>=1&&site.upgradeProgress==null)&&!site.removed
+    &&site.active!==false&&!site.workers.length){
+   const work=getSiteWorkState(site,index);
+   if(work.canClear||work.canConstruct)hasWorkable=true;
+  }
+  // 不能用 resources.wood 提前判定：仓库实验补丁会把仓库木材纳入 woodPolicy/
+  // offerSiteSupply；needsCarrier 是生产源码与实验补丁共同的可承运判定。
+  if(needsCarrier(site,index))hasCarrier=true;
+ }
+ return !hasWorkable&&!hasCarrier;
+}
+function idleTaskPublicEmpty(key,v,board){
+ switch(key){
+  case 'construction': return constructionPublicEmpty(board);
+  case 'production': return idleProductionRegionEmpty(board.production);
+  case 'grain': return idleProductionRegionEmpty(board.grain);
+  case 'field': return idleProductionRegionEmpty(fieldGroup(v.farmPost));
+  case 'refill': return buildingInputSupplyCandidates(board.supply,true).length===0;
+  case 'supply': return buildingInputSupplyCandidates(board.supply,false).length===0;
+  case 'mill': return !millSupplyGlobalReady()||workingMills(board.mills).length===0;
+  case 'heating': return residentialFuelCandidates(board.heating).length===0;
+  case 'road': return !roadJobs.length;
+  case 'food':
+    // foodOnly 不写 pickupRetry；无仓容/已认领/延迟批次也不会产生路由或预留。
+    return gameTime < (v.pickupRetry || 0)
+      || pickupEligibleLots(board.lots, false, true).length === 0;
+  case 'urgent':
+    // urgent 同样不写 pickupRetry；延迟批次在共享板构建时已排除。
+    return gameTime < (v.pickupRetry || 0)
+      || pickupEligibleLots(board.lots, true, false).length === 0;
+  case 'haul':
+    // 普通 haul 即使没有可路由批次，也必须保留原末尾 pickupRetry 写入；
+    // 只有入口早退的 pickupRetry 冷却期可以安全短路。
+    return !board.lots.length || gameTime < (v.pickupRetry || 0);
+  default: return false;
+ }
+}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
+ const factsEnabled=!(p2.idleTaskFacts?.isDisabled?.());
  recruit(v,board);
- if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
+ if(v.post&&(!factsEnabled||!idleProductionRegionEmpty([v.post]))&&assignProduction(v,[v.post],false,tried))return 'production';
  // Keep a burst of construction orders from consuming the entire autumn harvest window.
- if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';
+ if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&(!factsEnabled||!idleProductionRegionEmpty(board.fields))&&assignProduction(v,board.fields,false,tried))return 'field';
  const queue=resources.autoFarm&&v.farmPost?farmerTasks:workerTasks;
  for(const key of queue){
   if(v.post&&key==='production')continue;
+  if(factsEnabled){
+   idleTaskFactStats.checks++;
+   if(idleTaskPublicEmpty(key,v,board)){noteIdleTaskSkip(key);continue;}
+  }else{
+   idleTaskFactStats.legacyCalls++;
+  }
   if(taskOffers[key](v,board,tried))return key;
  }
  return '';

@@ -2,11 +2,14 @@
 const groundLots=[],dropMeshes={};let groundLotSeq=0;function groundLotId(){return ++groundLotSeq}
 // Grain inside mills or in transit to them still occupies storage capacity; a mill
 // buffer is not extra storage. Counting it leaves room for the mill's food output.
-function millGrainTotal(){
+function millGrainTotalScan(){
  let total=0;
  for(const b of buildings)if(b.type==='mill')total+=b.millGrain||0;
  for(const l of groundLots)if(l.mill)total+=l.amount||0;
  return total;
+}
+function millGrainTotal(){
+ return memoDispatchRead('millGrainTotal:v1',millGrainTotalScan);
 }
 function dropShape(kind){
  return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='flour'||kind==='hunter'||kind==='rawGrain'?'food':'stone';
@@ -49,6 +52,7 @@ function leaveLot(v){
  delete v.lot.worker;
  delete v.lot.store;
  delete v.lot.reserved;
+ markDispatchDirty('leaveLot');
  v.lot=null;
  syncDrops();
 }
@@ -56,6 +60,8 @@ function collectLot(v){
  const l=v.lot;
  if(gameTime-l.since<.75)return;
  v.carry=l.kind;v.carryAmount=l.amount;v.carryLeather=l.leather||0;
+ // foodLotBacklog 的“已抱起”判定读取 v.carry；在缓存作用域内必须使旧 backlog 失效。
+ markDispatchDirty('collectLot.carry');
  v.cargo.visible=true;
  v.cargo.children.forEach((o,i)=>o.visible=i===['wood','food','stone'].indexOf(dropShape(l.kind)));
  syncDrops();
@@ -173,16 +179,26 @@ function storageLotEligibility(lot){
  const roomForQuery=()=>globalRoom??=storageGlobalRoomForLot(lot);
  return store=>storageRoom(store,lot,roomForQuery)>=min;
 }
-function storageCanStoreLot(lot){
- return [null,...granaries()].some(storageLotEligibility(lot));
+function storageCanStoreLotScan(lot){
+ return [null,...granariesScan()].some(storageLotEligibility(lot));
 }
-function hasRoom(l){
+function storageCanStoreLot(lot){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return storageCanStoreLotScan(lot);
+ const key='storageCanStoreLot:'+dispatchArrayId(lot);
+ return memoDispatchRead(key,()=>storageCanStoreLotScan(lot));
+}
+function hasRoomScan(l){
  if(l.dest&&!l.dest.removed&&l.dest.progress>=1&&l.dest.active!==false)return true;
  if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
  if(l.mill)markDispatchDirty('hasRoom.clearMill');
  delete l.mill;
  if(l.foodKind)return storageCanStoreLot(l);
  return l.kind!=='tool'||resources.tools<p2ToolCap();
+}
+function hasRoom(l){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return hasRoomScan(l);
+ const key='hasRoom:'+dispatchArrayId(l);
+ return memoDispatchRead(key,()=>hasRoomScan(l));
 }
 function reserveFoodStore(l,store){
  l.store=store;
@@ -232,28 +248,78 @@ function reserveLot(v,l,path){
 }
 function activeHaulers(){return villagers.filter(v=>v.lot).length}
 const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;
-function foodLotBacklog(){
+function foodLotBacklogScan(){
  let n=0;
  for(const l of groundLots)if((l.kind==='food'||l.kind==='flour'||l.kind==='hunter'||l.kind==='rawGrain')&&!l.worker?.carry)n++;
  return n;
 }
-function offerPickup(v,lots,tried,urgent,foodOnly=false){
- if(!lots.length||gameTime<(v.pickupRetry||0))return false;
- // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
- // so idle hands haul the backlog before taking more field tasks.
- const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
+function foodLotBacklog(){
+ return memoDispatchRead('foodLotBacklog:v1',foodLotBacklogScan);
+}
+function pickupQueueScan(lots){
  // 抢收/搬运排序对所有场景统一：成品口粮批次优先于其它地面货（原先只有五年挑战这么排）。
- const queue=[...lots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food'));
+ return [...lots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food'));
+}
+function pickupQueue(lots){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return pickupQueueScan(lots);
+ return memoDispatchRead('pickupQueue:'+dispatchArrayId(lots),()=>pickupQueueScan(lots));
+}
+function pickupEligibleLotsScan(lots,urgent,foodOnly){
+ // 与 offerPickupScan 的公共过滤同序：食物类型、已认领、紧急延迟、仓容。
+ // tried 是同一居民本轮的局部集合，不能进共享板；路径/认领仍逐居民执行。
+ const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
+ const queue=pickupQueue(lots);
+ const out=[];
  for(const l of queue){
   if(foodOnly&&!l.foodKind)continue;
-  if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
-  tried.add(l);
+  if(l.worker)continue;
+  if(urgent&&gameTime-l.since<delay)continue;
   if(!hasRoom(l))continue;
+  out.push(l);
+ }
+ return out;
+}
+function pickupEligibleLots(lots,urgent,foodOnly){
+ if(!Array.isArray(lots)||!lots.length)return [];
+ return memoDispatchRead('pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0),()=>pickupEligibleLotsScan(lots,urgent,foodOnly));
+}
+function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
+ if(!lots.length||gameTime<(v.pickupRetry||0))return false;
+ if(p2.idleTaskFacts?.isDisabled?.()){
+  // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
+  // so idle hands haul the backlog before taking more field tasks.
+  const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
+  const queue=pickupQueue(lots);
+  for(const l of queue){
+   if(foodOnly&&!l.foodKind)continue;
+   if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
+   tried.add(l);
+   if(!hasRoom(l))continue;
+   const ap=pickupRoute(v,l);
+   if(ap&&reserveLot(v,l,ap.path))return true;
+  }
+  if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
+  return false;
+ }
+ const eligible=pickupEligibleLots(lots,urgent,foodOnly);
+ if(!eligible.length)idleTaskFactStats.pickupEmptyScans++;
+ for(const l of eligible){
+  // 共享板只反映构建时状态；同一 dispatch tick 内前一个居民可能已经认领。
+  if(l.worker||tried.has(l))continue;
+  tried.add(l);
   const ap=pickupRoute(v,l);
   if(ap&&reserveLot(v,l,ap.path))return true;
  }
- if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
+ if(!urgent&&!foodOnly){
+  v.pickupRetry=gameTime+1;
+  if(!eligible.length)idleTaskFactStats.pickupEmptyRetry++;
+ }
  return false;
+}
+// 候选板只共享稳定排序、backlog 与按批次缓存的容量结果；tried/retry/urgent/foodOnly
+// 以及每个居民的 route/reserve 仍在 offerPickupScan 内按原顺序执行。
+function offerPickup(v,lots,tried,urgent,foodOnly=false){
+ return offerPickupScan(v,lots,tried,urgent,foodOnly);
 }
 function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foodKind=null){
  markDispatchDirty('dropGoods');

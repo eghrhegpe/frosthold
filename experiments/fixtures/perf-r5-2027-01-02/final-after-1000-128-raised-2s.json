@@ -1,0 +1,414 @@
+{
+  "note": "Synthetic 64x64 pressure world. Used only to inspect default-staff idle retry scheduling; NOT legal economic sustainability.",
+  "completeAll": false,
+  "builtAt": "2027-01-01T21:17:01.636Z",
+  "materialVersion": 2,
+  "seconds": 2,
+  "dt": 0.05,
+  "staffMode": "raised",
+  "opt": null,
+  "pops": [
+    1000
+  ],
+  "results": [
+    {
+      "targetPop": 1000,
+      "seconds": 2,
+      "ticks": 40,
+      "staffMode": "raised",
+      "materialVersion": 2,
+      "bootMs": 2399.4,
+      "setupMs": 852.2,
+      "totalMs": 15191,
+      "perTickMs": 379.776,
+      "firstTickMs": 13667.5,
+      "p95TickMs": 75.737,
+      "maxTickMs": 13667.5,
+      "perSecondMs": [
+        {
+          "gameSecond": 1,
+          "ms": 14485.2,
+          "ticks": 20
+        },
+        {
+          "gameSecond": 2,
+          "ms": 705.8,
+          "ticks": 20
+        }
+      ],
+      "perSecondQueries": [
+        {
+          "gameSecond": 1,
+          "groundLots": 48,
+          "hasRoom": 0,
+          "storageCanStoreLot": 0,
+          "storageRoom": 0,
+          "reservedFood": 0,
+          "dirtyCalls": 270
+        },
+        {
+          "gameSecond": 2,
+          "groundLots": 48,
+          "hasRoom": 0,
+          "storageCanStoreLot": 0,
+          "storageRoom": 0,
+          "reservedFood": 0,
+          "dirtyCalls": 34
+        }
+      ],
+      "incompleteBuildings": 1,
+      "town": {
+        "counts": {
+          "house": 334,
+          "gather": 67,
+          "lumber": 50,
+          "woodcutter": 34,
+          "mine": 25,
+          "blacksmith": 23,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 10,
+          "barn": 7
+        },
+        "placed": {
+          "house": 334,
+          "gather": 67,
+          "lumber": 50,
+          "woodcutter": 34,
+          "mine": 25,
+          "blacksmith": 23,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 10,
+          "barn": 7
+        },
+        "limited": {},
+        "totalBuildings": 552,
+        "perJobSlots": 8,
+        "defaultJobSlots": 318,
+        "staffMode": "raised",
+        "grid": {
+          "w": 128,
+          "h": 128
+        },
+        "trees": 6370,
+        "initialBuildings": 553,
+        "population": 1000
+      },
+      "final": {
+        "time": 2,
+        "pop": 1000,
+        "idle": 148,
+        "states": {
+          "toBuild": 1,
+          "return": 26,
+          "toPickup": 22,
+          "toWork": 803,
+          "idle": 148
+        },
+        "buildings": 553,
+        "groundLots": 48,
+        "food": 999964,
+        "wood": 9954
+      },
+      "cacheOff": false,
+      "worldSize": 128,
+      "saveDigest": "54d4e2ae632a705e",
+      "saveNote": null,
+      "verifyBad": null,
+      "stats": {
+        "attempts": 1000,
+        "assigned": 852,
+        "failed": 148,
+        "tasks": {
+          "construction": 1,
+          "refill": 24,
+          "production": 975,
+          "supply": 24,
+          "haul": 148
+        },
+        "taskFail": {
+          "production": 172,
+          "haul": 148
+        },
+        "taskOk": {
+          "construction": 1,
+          "refill": 24,
+          "production": 803,
+          "supply": 24
+        },
+        "taskMs": {
+          "construction": 14.140093999999863,
+          "refill": 430.09949099999767,
+          "production": 12474.212214999985,
+          "supply": 428.8434279999892,
+          "haul": 1.7819279999966966
+        },
+        "calls": {
+          "productionQueue": 975,
+          "assignProduction": 975,
+          "assignProductionFail": 172,
+          "productionQueueNonEmpty": 975,
+          "offerBuildingInputSupply": 48,
+          "offerBuildingInputSupplyFail": 0,
+          "offerPickup": 148,
+          "offerConstruction": 0,
+          "offerResidentialFuelSupply": 0,
+          "offerRoadJob": 0,
+          "offerMillSupply": 0,
+          "assignIdleForced": 0
+        },
+        "queries": {
+          "storageCanStoreLot": 0,
+          "storageRoom": 0,
+          "storageLocalRoom": 0,
+          "storageGlobalRoomForLot": 0,
+          "reservedFood": 0,
+          "granaries": 40,
+          "hasRoom": 0
+        },
+        "reachableApproach": 5196,
+        "findPath": 91,
+        "buildingWantsInputSupply": 4292,
+        "buildingWantsInputSupplyFalse": 2516
+      },
+      "cacheStats": {
+        "dirtyCalls": 304,
+        "dirtyBySource": {
+          "food.consume": 40,
+          "offerBuildingInputLot": 48,
+          "reserveLot": 48,
+          "reserveLot.worker": 48,
+          "woodPolicy.spend": 46,
+          "offerBuildingInputLot.pushed": 48,
+          "collectLot.carry": 26
+        },
+        "dirtyActiveCalls": 96,
+        "clearsBySource": {
+          "offerBuildingInputLot": 48,
+          "reserveLot": 48
+        },
+        "memoHits": 31070,
+        "memoMisses": 2523,
+        "memoHitByKey": {
+          "buildingInputTotal:flour": 172,
+          "inputEntries:gather|": 3234,
+          "inputEntries:lumber|": 2401,
+          "inputEntries:woodcutter|": 1617,
+          "inputEntries:mine|": 1176,
+          "inputEntries:blacksmith|": 5967,
+          "inputEntries:bakery|": 260,
+          "inputEntries:granary|": 441,
+          "inputEntries:barn|": 294,
+          "heatingFuelSupply": 3317,
+          "fuelCoverTarget": 3337,
+          "firewoodProcessingReserve": 3317,
+          "readyGrainFood": 49,
+          "bakeryPendingBread": 49,
+          "bakeryTarget": 49,
+          "supplyCandidates:1:1": 974,
+          "productionToolTarget": 50,
+          "flourBufferTarget": 25,
+          "millableGrain": 25,
+          "productionCandidates:3": 1925,
+          "millSupplyGlobalReady:v1": 950,
+          "pickupEligible:2:1:0": 950,
+          "productionBakeryTarget": 25,
+          "supplyCandidates:1:0": 171,
+          "pickupQueue:2": 1,
+          "productionRoleCounts": 147,
+          "pickupEligible:2:0:0": 147
+        },
+        "memoMissByKey": {
+          "millSupplyGlobalReady:v1": 49,
+          "flourBufferTarget": 49,
+          "activeBakeryExists": 49,
+          "flourCommitted": 49,
+          "flourPipeline": 49,
+          "buildingInputTotal:flour": 49,
+          "pendingFlourAmount": 49,
+          "millGrainPipeline": 49,
+          "readyGrainFood": 49,
+          "bakeryPendingBread": 49,
+          "bakeryTarget": 49,
+          "storageFacts:v1": 49,
+          "reservedFoodAggregate:v1": 49,
+          "millGrainTotal:v1": 49,
+          "millableGrain": 49,
+          "supplyCandidates:1:1": 49,
+          "heatingFuelSupply": 49,
+          "fuelCoverTarget": 51,
+          "firewoodProcessingReserve": 49,
+          "inputEntries:gather|": 49,
+          "inputEntries:lumber|": 49,
+          "inputEntries:woodcutter|": 49,
+          "inputEntries:mine|": 49,
+          "inputEntries:blacksmith|": 95,
+          "inputEntries:mill|": 49,
+          "inputEntries:bakery|": 51,
+          "inputEntries:granary|": 49,
+          "inputEntries:barn|": 49,
+          "productionToolTarget": 49,
+          "p2ToolPosts": 49,
+          "productionBakeryTarget": 49,
+          "pickupEligible:2:1:0": 25,
+          "pickupQueue:2": 25,
+          "productionCandidates:3": 25,
+          "oreSupplyState:100|318|318|318": 25,
+          "productionRoleCounts": 828,
+          "supplyCandidates:1:0": 25,
+          "pickupEligible:2:0:0": 1
+        },
+        "tickCaches": 40
+      },
+      "reachabilityStats": {
+        "calls": 5196,
+        "siteCalls": 0,
+        "legacyCalls": 0,
+        "candidateInputs": 20659,
+        "candidateGoals": 20659,
+        "prunedGoals": 4335,
+        "earlyNullAfterPrune": 4222,
+        "componentBuilds": 9,
+        "invalidations": 552,
+        "lastComponentCount": 13,
+        "lastWalkableCells": 13085,
+        "lastLargestComponentCells": 13071,
+        "lastLargestComponentRatio": 0.9989300726022162
+      },
+      "jobPruneStats": {
+        "calls": 0,
+        "legacyCalls": 38595,
+        "noAccessCells": 0,
+        "noStartCell": 0,
+        "inputCells": 0,
+        "terrainRejected": 0,
+        "componentRejected": 0,
+        "stationRejected": 0,
+        "eligibleCells": 0,
+        "earlyNull": 0,
+        "reachableCalls": 0,
+        "reachableNull": 0,
+        "reachableSuccess": 0,
+        "stationChecks": 284461,
+        "stationBlocked": 278883
+      },
+      "idleTaskFactsStats": {
+        "checks": 5564,
+        "skipped": 4392,
+        "legacyCalls": 0,
+        "pickupEmptyScans": 148,
+        "pickupEmptyRetry": 148,
+        "byKey": {
+          "construction": 999,
+          "mill": 999,
+          "refill": 975,
+          "urgent": 975,
+          "supply": 148,
+          "road": 148,
+          "heating": 148
+        }
+      },
+      "r4Profile": {
+        "reachableCalls": 5196,
+        "reachableEmpty": 0,
+        "reachableCandidates": 20659,
+        "reachableMs": 9121.51106400004,
+        "buildingCalls": 38717,
+        "buildingMs": 6189.17300399998,
+        "buildingNull": 38192,
+        "buildingReachableMs": 0,
+        "lumberCalls": 400,
+        "lumberMs": 6850.559649000006,
+        "lumberNull": 0,
+        "workSpotsCalls": 1351,
+        "workSpotsMs": 191.98409000002903,
+        "accessCellsCalls": 0,
+        "accessCellsMs": 0
+      },
+      "perTickStats": {
+        "dirtyCalls": {
+          "total": 304,
+          "avg": 7.6,
+          "max": 243,
+          "p95": 6
+        },
+        "memoHits": {
+          "total": 31070,
+          "avg": 776.75,
+          "max": 31070,
+          "p95": 0
+        },
+        "memoMisses": {
+          "total": 2523,
+          "avg": 63.08,
+          "max": 2523,
+          "p95": 0
+        },
+        "storageCanStoreLot": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "storageRoom": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "storageLocalRoom": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "storageGlobalRoomForLot": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "reservedFood": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "granaries": {
+          "total": 40,
+          "avg": 1,
+          "max": 1,
+          "p95": 1
+        },
+        "hasRoom": {
+          "total": 0,
+          "avg": 0,
+          "max": 0,
+          "p95": 0
+        },
+        "offerPickup": {
+          "total": 148,
+          "avg": 3.7,
+          "max": 148,
+          "p95": 0
+        },
+        "attempts": {
+          "total": 1000,
+          "avg": 25,
+          "max": 1000,
+          "p95": 0
+        },
+        "failed": {
+          "total": 148,
+          "avg": 3.7,
+          "max": 148,
+          "p95": 0
+        }
+      },
+      "incomingIndex": null,
+      "woodCache": null,
+      "idleBackoff": null
+    }
+  ]
+}
