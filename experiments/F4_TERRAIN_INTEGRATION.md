@@ -129,7 +129,7 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
   node tests/f4-preview-mobile-browser.mjs --out-dir=/tmp/f4-mobile-ui   # PASS
   node tests/f4-world-territory-browser.mjs --out-dir=/tmp/f4-preview-ui3 # PASS
   node tests/f4-terrain-integration.mjs                                  # 10/10
-  node tests/core.mjs                                                    # 533/533
+  node tests/core.mjs                                                    # 534/534（合并最新 origin/main 后）
   node tests/f4-mineral-oracle.mjs                                       # 4/4
   node tests/test-plan.mjs                                               # 70/70
   node tests/world-identity.mjs && node tests/mineral-range.mjs
