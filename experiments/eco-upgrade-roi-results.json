@@ -1,0 +1,371 @@
+{
+  "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+  "seed": 37,
+  "scope": "isolated variant-only mechanism; paid construction separately measured; no yearly extrapolation",
+  "rows": [
+    {
+      "type": "gather",
+      "variant": "sortingShelf",
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "quota": 4.5,
+          "quotaAfter": 3.5,
+          "productionSec": 6.050000000000001,
+          "haulSec": 2.25,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "vegetable",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "upgrade": {
+          "upgrade": true,
+          "quota": 4.5,
+          "quotaAfter": 3.5,
+          "productionSec": 4.8500000000000005,
+          "haulSec": 2.6,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "vegetable",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        }
+      },
+      "bottleneck": "shared seasonal ecological quota unchanged"
+    },
+    {
+      "type": "fisher",
+      "variant": "netShelter",
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "quota": 11,
+          "quotaAfter": 10,
+          "productionSec": 6.050000000000001,
+          "haulSec": 6.300000000000001,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "protein",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "upgrade": {
+          "upgrade": true,
+          "quota": 11,
+          "quotaAfter": 10,
+          "productionSec": 4.8500000000000005,
+          "haulSec": 6,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "protein",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        }
+      },
+      "bottleneck": "shared seasonal ecological quota unchanged"
+    },
+    {
+      "type": "lumber",
+      "variant": "seedlingYard",
+      "ab": {
+        "sameRoot": true,
+        "base": [
+          {
+            "species": "oak",
+            "upgrade": false,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 6,
+            "states": [
+              [
+                1,
+                5,
+                "sapling"
+              ],
+              [
+                2,
+                4,
+                "sapling"
+              ],
+              [
+                3,
+                3,
+                "sapling"
+              ],
+              [
+                0,
+                2,
+                "sapling"
+              ],
+              [
+                1,
+                1,
+                "sapling"
+              ],
+              [
+                2,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          },
+          {
+            "species": "pine",
+            "upgrade": false,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 4,
+            "states": [
+              [
+                1,
+                3,
+                "sapling"
+              ],
+              [
+                2,
+                2,
+                "sapling"
+              ],
+              [
+                3,
+                1,
+                "sapling"
+              ],
+              [
+                0,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          }
+        ],
+        "upgrade": [
+          {
+            "species": "oak",
+            "upgrade": true,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 5,
+            "states": [
+              [
+                1,
+                4,
+                "sapling"
+              ],
+              [
+                2,
+                3,
+                "sapling"
+              ],
+              [
+                3,
+                2,
+                "sapling"
+              ],
+              [
+                0,
+                1,
+                "sapling"
+              ],
+              [
+                1,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          },
+          {
+            "species": "pine",
+            "upgrade": true,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 3,
+            "states": [
+              [
+                1,
+                2,
+                "sapling"
+              ],
+              [
+                2,
+                1,
+                "sapling"
+              ],
+              [
+                3,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          }
+        ]
+      },
+      "bottleneck": "new sapling maturation only; no measured stable timber increment"
+    },
+    {
+      "type": "hunter",
+      "variant": "hideFrame",
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "before": {
+            "herds": [
+              12
+            ],
+            "harvests": 0
+          },
+          "after": {
+            "herds": [
+              8
+            ],
+            "harvests": 4
+          },
+          "cycles": [
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 1.9000000000000001,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.05,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.2,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 3.5,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            }
+          ],
+          "foodReceipt": 10,
+          "leatherReceipt": 4
+        },
+        "upgrade": {
+          "upgrade": true,
+          "before": {
+            "herds": [
+              12
+            ],
+            "harvests": 0
+          },
+          "after": {
+            "herds": [
+              8
+            ],
+            "harvests": 4
+          },
+          "cycles": [
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 1.9000000000000001,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 1
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.05,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 2
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.2,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 3
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 3.5,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 2,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 2,
+              "recovery": 0
+            }
+          ],
+          "foodReceipt": 10,
+          "leatherReceipt": 5
+        }
+      },
+      "bottleneck": "herd regeneration and downstream leather demand"
+    }
+  ]
+}
