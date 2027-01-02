@@ -150,7 +150,7 @@ function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
 // Forest food is shared per trunk and season. Tickets reserve the same trees
 // while walking, release on cancellation and debit only the trees still alive.
 const nearTrees=new WeakMap();
-const FOREST_FOOD_RADIUS=4.5;
+const FOREST_FOOD_RADIUS=15;
 // Index geometry, not maturity, occupancy or the seasonal quota. The same
 // version already invalidates per-hut range caches after a new/reused slot or
 // either native tree-record restore. Fell/grow/build only affect the live
