@@ -467,6 +467,10 @@
         [
           "node",
           "tests/game-api-ai-contracts.mjs"
+        ],
+        [
+          "node",
+          "tests/farm-calendar-quote.mjs"
         ]
       ],
       "coverage": {
@@ -2007,7 +2011,7 @@
       "reason": "CLI/search/snapshot experiments"
     },
     {
-      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel)\\.mjs$",
+      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel|farm-calendar-quote)\\.mjs$",
       "groups": [
         "api"
       ],

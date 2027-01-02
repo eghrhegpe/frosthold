@@ -44,6 +44,12 @@
 
 单栋 `blockers[].code` 中，`clearing`、`waitingDelivery`、`waitingWorker` 表示正常等待，`paused` 表示玩家控制。全村 `explain().issues` 省略这些工地状态。出现 `building_materials` 时，单栋 `materials` 阻塞项的 `shortfall` 给出当前缺口，已扣除其他工地的预留与玩家保留量。可检查供木与预留设置。工地许可只表示当前阶段允许发起工作，实际执行还取决于库存、工人、路径和站位。优先级影响调度顺序。取料时重新检查许可和可出库量，抵达工地及施工时复验许可。
 
+#### 新田农时预报价
+
+`GameAPI.explain({building:'plot',x,z,rot}).building.farmCalendar`（坐标可省略）及未完工耕地的建筑详情返回春播倒计时、下个春季、单格施工与播种最佳工时下界、按现有可工作居民及工具计算的播种工时。普通 CLI 可用 `explain build plot [x z rot]`，Arena 可用相同目标的 `explain` 请求。实际完工 ETA 为未知；工时下界不包括清障、材料交付、通勤和派工，现有工地状态与材料单列。
+
+`tooLateEvenInBestCase` 表示施工加播种工时下界已耗尽春播窗口；`springClosed` 表示不在春季；`possibleNotGuaranteed` 不保证派工、完工、出粮或入库。预计首收时间只是基于作物日历和最佳收割工时的最早下界；秋季窗口不保证抗霜冻或入库。
+
 #### 世界事实与恢复
 
 - 保存建筑身份与占地、启停和优先级、施工进度、障碍顺序与进度、独立任务地格与进度、木材需求及送达量、在途量和库存。撤销未完工建筑退回已送达和在途木材，独立清障保留。下单已消耗的石料适用原有规则。

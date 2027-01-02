@@ -459,6 +459,47 @@ function plotOutlook(cells){
  const sowLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
  return {added:added.length,count,capacity,paused,groups:groups.length,yield:plannedYield+added.length*crop.yield,yieldLabel,sowLeft};
 }
+// A forecast about a new, unsown single plot, not a dispatch simulation.
+// Omitting clearance, deliveries, travel and scheduler delays makes the
+// happy, fully tooled sow time a floor, never a completion promise.
+const PLOT_CONSTRUCTION_RATE=.3;
+function plotCalendarQuote({work=null,placementBlocked=false,locationKnown=false,progress=0,cropId=DEFAULT_CROP_ID}={}){
+ const season=farmSeasonLength(),springLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
+ const nextSpringIn=Math.max(0,(4-seasonIndex)*season-seasonTime);
+ const crop=cropDefinitions[cropId]||cropDefinitions[DEFAULT_CROP_ID];
+ const eligible=farmEstimateCandidates(null).filter(Boolean);
+ const constructionMin=Math.max(0,1-progress)/PLOT_CONSTRUCTION_RATE;
+ const sowMin=farmActionDuration(null,1,FARM_ACTION_SEC);
+ const sowNow=eligible.length?Math.min(...eligible.map(v=>farmActionDuration(v))):null;
+ let firstMatureFromSpring=Infinity;
+ for(let i=0;i<4;i++){
+  const offset=farmMaturityOffsetSec(crop,i,season);
+  if(Number.isFinite(offset)){firstMatureFromSpring=i*season+offset;break;}
+ }
+ const harvestOffset=farmMaturityOffsetSec(crop,2,season);
+ const harvestWindow=farmHarvestWindowSec(crop,2,season);
+ const round=n=>Number.isFinite(n)?Math.round(n*1000)/1000:null;
+ let status='possibleNotGuaranteed';
+ if(placementBlocked)status='blocked';
+ else if(seasonIndex!==0)status='springClosed';
+ else if(constructionMin+sowMin>=springLeft-1e-9)status='tooLateEvenInBestCase';
+ else if(!eligible.length||!harvestWindow||work?.paused)status='unknown';
+ const next=seasonIndex!==0||status==='tooLateEvenInBestCase';
+ return {status,crop:cropDefinitions[cropId]?cropId:DEFAULT_CROP_ID,year,
+  springSecondsRemaining:round(springLeft),
+  nextSpring:{year:year+1,startsInSeconds:round(nextSpringIn)},
+  timing:{constructionWorkMinimumSeconds:round(constructionMin),
+   sowWorkMinimumSeconds:round(sowMin),sowWorkWithFastestCurrentWorkerSeconds:round(sowNow),
+   harvestWorkMinimumSeconds:round(sowMin),eligibleWorkers:eligible.length,
+   sowFinishLowerBoundFromNowSeconds:round(constructionMin+sowMin),
+   springWorkSlackAtCurrentSpeedSeconds:springLeft>0&&sowNow!=null?round(springLeft-constructionMin-sowNow):null,
+   estimatedReadyInSeconds:null,
+   excludes:['clearance','materialDelivery','travel','dispatch']},
+  site:{locationKnown,phase:work?.phase??null,paused:work?.paused??null,clearing:work?.clearing??null,materials:work?.materials??null},
+  earliestPossibleHarvestInSeconds:round(!placementBlocked?(next?nextSpringIn:0)+firstMatureFromSpring+sowMin-(next?0:seasonTime):Infinity),
+  harvestWindow:{year:year+(next?1:0),opensInSeconds:round(!placementBlocked&&harvestWindow>0?(next?nextSpringIn:0)+2*season+harvestOffset-(next?0:seasonTime):Infinity),
+   windowSeconds:round(harvestWindow),guaranteed:false}};
+}
 function plotOutlookText(f){
  const timing=f.sowLeft>5?'约 '+Math.floor(f.sowLeft)+' 秒内要播完，还要留抢收时间':'新田按来春播种规划';
  return '全村 '+f.count+' 格 · 至多 '+f.capacity+' 岗'+(f.paused?' · '+f.paused+' 格暂停':'')+' · 满收 '+f.yield+' '+(f.yieldLabel||'原粮')+'。'+timing;
