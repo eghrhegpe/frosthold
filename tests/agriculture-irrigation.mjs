@@ -308,4 +308,35 @@ check('I11 真实建造入口：水井可经 GameAPI 建造，检查面板/卡�
   assert.ok(String(info?.detail || '').includes('半径 3 格'), 'well building info detail');
 });
 
+check('I12 检查器与 HUD 使用相同的覆盖，待灌数仅统计合格夏季作物', () => {
+  const { sim } = boot();
+  const crop = (irrigated = false) => ({ id: 'barley', heat: 0, start: sim.gameTime, duration: 90, irrigated });
+  const well = { type: 'well', x: 0, z: 0, progress: 1, active: true };
+  const field = (x, z, type = 'plot', extra = {}) =>
+    ({ type, x, z, progress: 1, active: true, sown: [crop()], ...extra });
+  sim.buildings.splice(0, sim.buildings.length,
+    well,
+    field(3, 0),
+    field(1, 1, 'farm', { sown: [crop(), crop(true)] }),
+    field(3.01, 0),
+    field(1, 0, 'plot', { progress: 0.99 }),
+    field(0, 1, 'plot', { active: false }),
+    field(-1, 0, 'plot', { removed: true }));
+  const checkCounts = (fields, beds) => {
+    const [coverage, eligible] = sim.siteStatTiles(well);
+    assert.equal(coverage.value, fields + ' 格');
+    assert.equal(eligible.value, beds + ' 畦');
+    const [, detail] = sim.buildingDetails(well);
+    assert.ok(detail.includes('覆盖 ' + fields + ' 格农田 / ' + beds + ' 畦'));
+    return detail;
+  };
+  sim.setSeasonForWorkTest(1);
+  assert.ok(checkCounts(2, 3).includes('本季待灌溉 2 畦'));
+  well.active = false;
+  assert.ok(checkCounts(0, 0).includes('本季待灌溉 0 畦'));
+  well.active = true;
+  sim.setSeasonForWorkTest(0);
+  assert.ok(!checkCounts(2, 3).includes('本季待灌溉'));
+});
+
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);

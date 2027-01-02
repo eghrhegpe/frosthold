@@ -317,10 +317,9 @@ function buildingDetails(b,facts=null){
  }
  case 'school':return ['',`全村在读 ${villagers.filter(v=>v.enrolled).length} 人 · 已受教育 ${villagers.filter(v=>v.educated).length} 人。教师负责招收和培养儿童。`];
  case 'well':{
-  const fields=irrigationCoveredFields(b),beds=fields.reduce((sum,x)=>sum+farmBeds(x),0),radius=irrigationRadiusFor(b);
-  const growing=seasonIndex===1?fields.reduce((sum,x)=>{let n=0;for(let bed=0;bed<farmBeds(x);bed++)if(fieldAction(x,bed)==='irrigate')n++;return sum+n;},0):0;
-  const tier=b.variant===wellUpgrade.variant?wellUpgrade.label:'水井';
-  return [tier==='水井'?'':tier,`半径 ${radius} 格内覆盖 ${fields.length} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${growing} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
+  const {fields,beds,pending}=irrigationCoverageFacts(b,{includePending:true}),radius=irrigationRadiusFor(b);
+  const tier=b.variant===wellUpgrade.variant?wellUpgrade.label:buildingDefs.well.label;
+  return [tier===buildingDefs.well.label?'':tier,`半径 ${radius} 格内覆盖 ${fields} 格农田 / ${beds} 畦。${seasonIndex===1?`本季待灌溉 ${pending} 畦`:seasonIndex===0?'春季播种；夏季由农民逐畦灌溉':seasonIndex===2?'秋季收割；灌溉收益已标记在作物批次上':'冬季无灌溉作业'}。
 每畦每生长周期最多一次，标准 ${FARM_ACTION_SEC} 秒（随工具缩短并计磨损）；已灌溉作物收获产量 ×${IRRIGATION_YIELD_MULT}。无需固定水井工人。`];
  }
  case 'warehouse':{
