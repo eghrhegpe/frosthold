@@ -127,7 +127,14 @@ node experiments/industrial-warehouse-wilderness.mjs --arms=W --seconds=720 --ou
 
 主要改动：新增 `src/26-industrial-warehouse.js`、`src/buildings/storage/warehouse.js`、`tests/industrial-warehouse.mjs`、`experiments/industrial-warehouse-economics.mjs`、`experiments/industrial-warehouse-wilderness.mjs`；修改 `src/10-defs-buildings.js`、`12-p2-tools.js`、`12c-building-buffers.js`、`16-resource-policy.js`、`30-bootstrap-input.js`、`31-placement.js`、`31-site-inspector.js`、`34-industry.js`、`35-hud.js`、`40-pathfinding.js`、`42-harvest.js`、`45-villager-ai.js`、`47-production-targets.js`、`48-first-30.js`、`51-lesson-plans.js`、`60-persistence-loop.js`、`61-game-api.js`、`68-lesson-ui.js`、`70-pages.js`、`template.html`、`tests/core.mjs`、`tests/core-catalog.json`、`tests/balance-contracts.mjs`、`docs/test-taxonomy-audit.md`、`experiments/game-api.mjs`、`experiments/warehouse-prototype-patch.mjs`。
 
-## 六、未解决风险与后续观察
+## 六、阶段结项（2027-01-02）
+
+- 工业堆场基本功能保留正式实现；矿石专用仓已有正向经济证据，混合仓保留共享容量竞争机制，外围木材仓保留负结果。
+- 自动调拨、库存订单、最低/最高库存暂不实现；仓库容量与造价暂时冻结，不再扩大 V1 功能范围。
+- 建筑详情/检查面板已补充各物资占用量、分物资在途预留、共享剩余容量、已满/已停收状态说明；关闭接收后不可立即释放已占容量，需等待库存被实际消耗。
+- 下一阶段不再孤立优化单个建筑，进入合法 50→100 人连续经营场景，把工业堆场、森林开发、农业扩产、道路与工具产业放在同一过程验证；运输任务反向匹配等真实规模数据，仓储查询扩展性并入 P1–P6 性能研究。
+
+## 七、未解决风险与后续观察
 
 1. **混合接收会锁住容量**：T4b 证明默认混合接收会让仓库存满 60 木；玩家可通过关闭木材/石材接收缓解，但 V1 不实现自动调拨、库存上下限或保留库存。后续若观察到混合堆场长期占满，再评估是否增加自动过滤或库存上限。
 2. **F3 外围木材仓为负结果**：当前 720 秒窗口不支持“外围护林小屋旁建木材专用仓”的经济结论；需要更长周期、不同选址或与外围消费场景组合实验。

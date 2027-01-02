@@ -281,8 +281,11 @@ function buildingDetails(b,facts=null){
  case 'warehouse':{
   industrialWarehouseNormalize(b);
   const cap=industrialWarehouseCapacity(),stored=industrialWarehouseStoredTotal(b),reserved=industrialWarehouseReservedTotal(b,null);
+  const room=Math.max(0,cap-stored-reserved),byRes=industrialWarehouseReservedByKind(b);
   const on=k=>industrialWarehouseAccepts(b,k)?'开':'关';
-  return ['',`容量 ${n(stored)} / ${cap} · 在途预留 ${n(reserved)} · 剩余 ${n(Math.max(0,cap-stored-reserved))}\n库存：木材 ${n(industrialWarehouseStored(b,'wood'))} · 石材 ${n(industrialWarehouseStored(b,'stone'))} · 矿石 ${n(industrialWarehouseStored(b,'ore'))}\n接收开关：木材 ${on('wood')} · 石材 ${on('stone')} · 矿石 ${on('ore')}（关闭只阻止新的入库，已有库存仍可取用）`];
+  const stockLine=k=>`${INDUSTRIAL_WAREHOUSE_KIND_LABELS[k]} ${n(industrialWarehouseStored(b,k))}（在途 ${n(byRes[k]||0)}）`;
+  const stopped=INDUSTRIAL_WAREHOUSE_KINDS.filter(k=>!industrialWarehouseAccepts(b,k)).map(k=>INDUSTRIAL_WAREHOUSE_KIND_LABELS[k]);
+  return ['',`容量 ${n(stored)} / ${cap} · 在途预留 ${n(reserved)} · 剩余 ${n(room)}${room<=1e-9?'（已满，暂停接收新批次）':''}\n各物资占用：${stockLine('wood')} · ${stockLine('stone')} · ${stockLine('ore')}\n接收开关：木材 ${on('wood')} · 石材 ${on('stone')} · 矿石 ${on('ore')}${stopped.length?`（已停收：${stopped.join('、')}；已有库存仍可取用）`:''}· 关闭只阻止新的入库，已有库存仍可取用`];
  }
  default:return ['',def.desc];
  }
