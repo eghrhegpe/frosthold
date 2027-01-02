@@ -122,10 +122,28 @@ function createHouseBuilder(g, ctx) {
 }
 
 registerBuildingModel('house', function houseBuildingModel(g, ctx) {
+  if (ctx.variant === apartmentUpgrade.variant) {
+    buildApartmentModel(g, ctx, 'compact', [{x:-.75,z:2}, {x:.75,z:2}]);
+    // 压缩预制楼体，保留三层外观和原住宅占地。
+    const footprintScale = 2 / 3;
+    for (const mesh of g.children) {
+      mesh.position.x *= footprintScale;
+      mesh.position.z *= footprintScale;
+      mesh.position.y *= .95;
+      mesh.scale.x *= footprintScale;
+      mesh.scale.z *= footprintScale;
+      mesh.scale.y *= .95;
+    }
+    return;
+  }
   createHouseBuilder(g, ctx).build();
 });
 // 变体契约：木屋（无 variant）与石基住宅（variant='stone'）共用同一个 house 模型；
 // 预览器/工具通过 getBuildingVariants('house') 自动列出，不再各自硬编码选项。
 registerBuildingVariant('house', 'stone', {
   label: '石基住宅', def: 'stoneHouse', upgradeOnly: true, legacyConstruction: true,
+});
+
+registerBuildingVariant('house', apartmentUpgrade.variant, {
+  label: apartmentUpgrade.label, definition: apartmentHouseDef, upgradeOnly: true,
 });

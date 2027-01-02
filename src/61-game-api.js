@@ -178,17 +178,13 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
- if(b.type==='granary'){
-  o.variant=b.variant||null;o.label=b.variant===granaryUpgrade.variant?granaryUpgrade.label:o.label;
-  o.storageCapacity=storageCapacity(b);
- }
- if(b.type==='blacksmith'){
-  o.variant=b.variant||null;o.label=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:o.label;
- }
- if(b.type==='bakery'||b.type==='market'){
+ if(b.type==='granary')o.storageCapacity=storageCapacity(b);
+ const upgrade=buildingUpgrades[b.type];
+ if(upgrade&&b.type!=='house'){
   o.variant=b.variant||null;
-  const upgrade=buildingUpgrades[b.type];
   if(o.variant===upgrade.variant)o.label=upgrade.label;
+  if(upgrade.cycleMultiplier)o.cycleMultiplier=buildingCycleMultiplier(b);
+  if(upgrade.saplingSeasonReduction)o.saplingSeasonReduction=lumberSaplingSeasonReduction(b);
  }
  if(b.type==='market'){
   o.market={radius:marketRadius(b),yieldBonus:MARKET_YIELD_BONUS,staffed:marketStaffed(b)};

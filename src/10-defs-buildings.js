@@ -27,6 +27,8 @@ function configureMaterialBuildingCosts(){
 }
 // R10 住宅热负荷：heatBase 是“有人入住时整栋”的每秒柴耗（90s 冬季口径；木屋 0.036/s = 3.24/冬，
 // 即旧口径 3 床×0.012），insulation 是保温系数。石基与木屋同体量，基础热负荷相同。是否供暖只看入住状态，不再按床位数线性乘算。
+const apartmentHouseDef={...buildingDefs.house,label:'三层公寓',beds:9,heatBase:0.06,
+ desc:'人口上限 +9。占地仍为 2×2，整栋基础柴耗 5.4 柴/冬。'};
 buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
 buildingDefs.stoneHouse.desc=`人口上限 +${buildingDefs.stoneHouse.beds}。${buildingDefs.stoneHouse.desc}`;
 buildingDefs.house.desc=`人口上限 +${buildingDefs.house.beds}，并吸引新居民入住`;
@@ -46,8 +48,34 @@ const marketUpgrade={action:'upgradeMarket',variant:'coveredStalls',label:'有�
  workLabel:'市集加棚',duringWork:'施工期间维持原覆盖'};
 const bakeryUpgrade={action:'upgradeBakery',variant:'coveredPrep',label:'备料面包房',stone:2,refill:{flour:4},
  workLabel:'面包房加棚',duringWork:'施工期间照常烘焙'};
-const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade};
-const buildingUpgradeActions=Object.values(buildingUpgrades).map(upgrade=>upgrade.action);
+const apartmentUpgrade={action:'upgradeApartment',variant:'apartment',label:apartmentHouseDef.label,stone:10,
+ workLabel:'公寓加建',duringWork:'施工期间保留原有床位'};
+const millUpgrade={action:'upgradeMill',variant:'twinMillstones',label:'双磨盘水磨',stone:4,cycleMultiplier:.8,
+ workLabel:'水磨改造',duringWork:'施工期间照常磨面'};
+const woodcutterUpgrade={action:'upgradeWoodcutter',variant:'dryingRack',label:'架空柴棚',stone:3,cycleMultiplier:.8,
+ workLabel:'柴棚改造',duringWork:'施工期间照常劈柴'};
+const tailorUpgrade={action:'upgradeTailor',variant:'displayBay',label:'展衣裁缝铺',stone:2,cycleMultiplier:.8,
+ workLabel:'裁缝铺改造',duringWork:'施工期间照常缝制'};
+const fisherUpgrade={action:'upgradeFisher',variant:'netShelter',label:'理网渔夫小屋',stone:3,cycleMultiplier:.8,
+ workLabel:'理网棚改造',duringWork:'施工期间按原工时生产'};
+const mineUpgrade={action:'upgradeMine',variant:'bracedShaft',label:'支护矿场',stone:4,cycleMultiplier:.8,
+ workLabel:'矿道支护',duringWork:'施工期间按原工时生产'};
+const stonePitUpgrade={action:'upgradeStonePit',variant:'derrickYard',label:'吊架采石场',stone:3,cycleMultiplier:.8,
+ workLabel:'吊架改造',duringWork:'施工期间按原工时生产'};
+const gatherUpgrade={action:'upgradeGather',variant:'sortingShelf',label:'分拣采集小屋',stone:2,cycleMultiplier:.8,
+ workLabel:'分拣架改造',duringWork:'施工期间照常采集'};
+const lumberUpgrade={action:'upgradeLumber',variant:'seedlingYard',label:'育苗护林小屋',stone:3,saplingSeasonReduction:1,
+ workLabel:'苗床改造',duringWork:'施工期间按原周期补种'};
+function lumberSaplingSeasonReduction(b){
+ return b?.variant===lumberUpgrade.variant?lumberUpgrade.saplingSeasonReduction:0;
+}
+const buildingUpgrades={__proto__:null,house:houseUpgrade,granary:granaryUpgrade,blacksmith:blacksmithUpgrade,market:marketUpgrade,bakery:bakeryUpgrade,
+ mill:millUpgrade,woodcutter:woodcutterUpgrade,tailor:tailorUpgrade,fisher:fisherUpgrade,mine:mineUpgrade,stonePit:stonePitUpgrade,gather:gatherUpgrade,lumber:lumberUpgrade};
+const buildingUpgradeActions=[...Object.values(buildingUpgrades),apartmentUpgrade].map(upgrade=>upgrade.action);
+function buildingCycleMultiplier(b){
+ const upgrade=buildingUpgrades[b?.type];
+ return upgrade&&upgrade.variant===b.variant?upgrade.cycleMultiplier??1:1;
+}
 // 升级变体的单次补料量：普通批次 = entry.batch；升级后按 refill 覆写（容量与开工所需 need 不变）。
 function buildingUpgradeRefill(type,variant,key,batch){
  const upgrade=buildingUpgrades[type];
@@ -60,10 +88,16 @@ function granaryCapacityFor(variant){
  return variant===granaryUpgrade.variant?Math.round(granaryCapacity*(1+granaryUpgrade.capacityBonusPct/100)):granaryCapacity;
 }
 function buildingUpgrade(b){
- if(!b||b.removed||!(b.progress>=1)||houseVariant(b))return null;
+ if(!b||b.removed||b.frontierCamp||!(b.progress>=1))return null;
+ const variant=houseVariant(b);
+ if(b.type==='house'&&variant===houseUpgrade.variant)return apartmentUpgrade;
+ if(variant)return null;
  return buildingUpgrades[b.type]??null;
 }
 function buildingUpgradeEffect(upgrade){
+ if(upgrade.saplingSeasonReduction)return `新补种苗木提前 ${upgrade.saplingSeasonReduction} 季成材`;
+ if(upgrade.cycleMultiplier)return `每批作业时间缩短 ${Math.round((1-upgrade.cycleMultiplier)*100)}%`;
+ if(upgrade===apartmentUpgrade)return `床位 ${buildingDefs.stoneHouse.beds} → ${apartmentHouseDef.beds} 人，占地仍为 2×2`;
  if(upgrade===bakeryUpgrade)return `单次面粉补料 ${BUILDING_BUFFERS.bakery.batch} → ${upgrade.refill.flour}`;
  if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
  if(upgrade===marketUpgrade)return `在岗覆盖半径 ${MARKET_RADIUS} → ${upgrade.radius} 格`;
@@ -72,6 +106,15 @@ function buildingUpgradeEffect(upgrade){
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
+ if(upgrade.saplingSeasonReduction)return ['oak','pine'].map(species=>{
+  const tree=treeSpecies[species];
+  return {label:tree.label+'成材',from:String(tree.saplingSeasons),to:String(tree.saplingSeasons-upgrade.saplingSeasonReduction),unit:'季'};
+ });
+ if(upgrade.cycleMultiplier)return [{label:'每批作业工时',from:'100',to:String(upgrade.cycleMultiplier*100),unit:'%'}];
+ if(upgrade===apartmentUpgrade)return [
+  {label:'床位',from:String(buildingDefs.stoneHouse.beds),to:String(apartmentHouseDef.beds),unit:'人'},
+  {label:'整冬基础柴耗',from:(buildingDefs.stoneHouse.heatBase*FARM_SEASON_SECONDS).toFixed(2),to:(apartmentHouseDef.heatBase*FARM_SEASON_SECONDS).toFixed(2),unit:'柴'}
+ ];
  if(upgrade===bakeryUpgrade)return [{label:'单次面粉补料',from:String(BUILDING_BUFFERS.bakery.batch),to:String(upgrade.refill.flour),unit:''}];
  if(upgrade===marketUpgrade)return [{label:'在岗覆盖半径',from:String(MARKET_RADIUS),to:String(upgrade.radius),unit:'格'}];
  if(upgrade===granaryUpgrade)return [{label:'仓容',from:String(granaryCapacity),to:String(granaryCapacityFor(upgrade.variant)),unit:''}];
@@ -85,6 +128,7 @@ function finishBuildingUpgrade(b){
  world.remove(b.mesh);world.remove(b.site);
  b.mesh=mesh;b.site=null;b.variant=upgrade.variant;b.stage='complete';
  delete b.upgradeProgress;
+ if(b.type==='mill')delete b._wheelMeshes;
  world.add(mesh);shadowDirty=true;
  message(`${upgrade.label}完工，${buildingUpgradeEffect(upgrade)}。`);
 }

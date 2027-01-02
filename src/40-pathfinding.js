@@ -546,7 +546,15 @@ function stockpileApproach(v,anyStore=false){
  }
  for(const p of extra)if(freeStation(spots,p.x,p.z))candidates.push(p);
  const free=reachableApproach(v,candidates);
- if(free)return free;
+ if(free){
+  // 环位可能被建筑/水体覆盖但 freeStation 仍返回 true；若此时只选了粮仓，
+  // 让中央共享兜底站位也参与同一轮路径成本比较，避免远仓仅因可达抢走更近的中央交付。
+  if(free.store&&depotEligible){
+   const shared=reachableApproach(v,geom.depot.map(k=>({x:grid[k].wx,z:grid[k].wz})));
+   if(shared&&shared.pathCost<=free.pathCost)return shared;
+  }
+  return free;
+ }
  // In a packed village allow a shared stop instead of starving construction.
  if(!depotEligible)return reachableApproach(v,extra);
  return reachableApproach(v,geom.depot.map(k=>({x:grid[k].wx,z:grid[k].wz})).concat(extra));

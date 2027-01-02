@@ -4,7 +4,7 @@
 
 ## 结论先行
 
-1. 建立 **L0 [research-current.md](research-current.md)**（15,393 字节、94 行）与 **L1 [research-index.json](research-index.json)**（35 条实验/实现/审计记录，含完整提交、输入输出 SHA-256、状态与替代关系；合并上游后补入 P2b/P6b 两条），并加轻量校验工具 `tools/research-index-check.mjs`。
+1. 建立 **L0 [research-current.md](research-current.md)**（15,945 字节、94 行）与 **L1 [research-index.json](research-index.json)**（39 条实验/实现/审计记录，含完整提交、输入输出 SHA-256、状态与替代关系；合并上游后补入 P2b/P6b，收尾补入 P1/P4/P5/P6），并加轻量校验工具 `tools/research-index-check.mjs`。
 2. **只归档无代码读取者的历史大 JSON**：18 个文件由 49,860,769 字节压到 3,568,408 字节，净省 **46,292,361 字节（原始 18 个文件的 92.8%）**；总跟踪体积 **102.50 → 58.43 MiB（−44.07 MiB，约 −43.0%；起点 e4af4de 时 99.03 MiB，上游新增约 3.47 MiB）**。关键合法存档、测试夹具、`summary.json` 保持明文可读。
 3. 未发现阻塞级重复代码/重复动态模拟；`dedupe-scan` 给出 `blocking=0, review=7`（均为既有 mine/woodcutter 等同类测试标题/正文相似，非重复运行证据）。`quick` 仍是 23 组 49 条命令（约 105 秒估算），历史长周期研究未进 quick；本轮没有新增任何 quick 测试。
 4. 重复事实源只做“新文档不复制大表、旧报告保留证据原文”的收敛：新 L0 只写结论/边界并链接证据；新增/修改的 README 与脚本指向 `summary`/raw，不再另抄一份年度数字。
@@ -23,11 +23,13 @@
 | `tools/` | 18 / 0.26 MiB | 19 / 0.27 MiB | +校验工具 |
 | `src/` | 93 / 1.10 MiB | 93 / 1.10 MiB | 不变（生产规则未改） |
 
+> 本表为整理提交基于 `25bb3ec` 的对比；此后主线继续新增性能研究（如 `58ad376` 的 P-AB/B/C 夹具与报告），会使当前跟踪体积继续变化，但不改变 18 个归档文件的 46,292,361 字节净节省。
+
 ### 新增知识资产长度
 
 | 文件 | 大小 | 说明 |
 | --- | ---: | --- |
-| `docs/research-current.md` | 15,393 B / 94 行 | 当前结论、适用边界、未解决问题；只写结论不搬大表 |
+| `docs/research-current.md` | 15,945 B / 94 行 | 当前结论、适用边界、未解决问题；只写结论不搬大表 |
 | `docs/research-index.json` | 44,712 B / 1,163 行 | 35 条记录：35 个提交、16 个输入哈希、25 个输出哈希；机器可读，按需查单条 |
 | `tools/research-index-check.mjs` | 3,984 B / 85 行 | 校验路径、SHA-256、提交存在性、`supersedes`/`supersededBy` 对称性 |
 
@@ -73,9 +75,9 @@
 - **测试代码去重扫描**：`node tools/dedupe-scan.mjs` → `blocking=0, review=7`；7 条 review 为 `mine-speed.mjs` 与 `woodcutter-speed.mjs` 的 4 条同名/近同名断言（机制对称，属刻意并列）以及 `verify_people_r5.mjs`/`verify_school_r4.mjs` 的 1 条相同标题/正文提示。未改测试，避免把对称回归强行合并成共享夹具遮蔽职业差异。
 ### 本轮验证结果
 
-- `node tools/research-index-check.mjs`：`RESEARCH-INDEX CHECK OK entries=35 commits=35 inputs=16 outputs=25 warnings=0`。
+- `node tools/research-index-check.mjs`：`RESEARCH-INDEX CHECK OK entries=39 commits=39 inputs=17 outputs=43 warnings=0`；负控验证了缺失 `codeCommit`、绝对路径、`..` 越界路径与 `supersedes` 循环均会被拒绝。
 - `node tests/test-plan.mjs quick`：`TEST PLAN CONTRACTS 67/67 passed`（测试计划契约，不是完整套件）。
-- `node tools/test-plan.mjs quick`（合并上游 `25bb3ec` 后）：23 组中 22 组通过、仅 `target-projection` 失败。在干净 `25bb3ec` 独立工作树复跑 `tests/production-target-projection.mjs` 同样在 snapshot 比较断言失败，**不是本轮 gzip/索引改动造成的回归**。合并前 `e4af4de` 的另外 4 组失败（housing-info、access-point-selftest、core --lesson30、stone-road 旧 V1 用例）已由上游 `3e72205` 清理，当前只剩 `target-projection` 1 个既有基线失败。
+- `node tools/test-plan.mjs quick`：收尾修复后 **23/23 组全部通过**（exit 0）；`node tests/test-plan.mjs quick`：`67/67 passed`。收尾前合并上游 `25bb3ec` 时 quick 仅 `target-projection` 失败：其差异只有 `state.world.terrainVersion`（旧 P30 快照缺字段，恢复逻辑按 version 1 处理；夹具摘要 `09a0e7dc` 不变）；在快照比较中按 `savedTerrainVersion` 规范化旧格式缺省值后，`tests/production-target-projection.mjs` TP1–TP3 全部恢复（`TARGET-PROJECTION 3/3`），显式 `terrainVersion=2` 仍被 `worldMismatch` 拒绝。`tests/snapshot.mjs` 的 SN4/SN9 后续定向定位为夹具前提失效（25 秒后在途木材已送完；旧固定坐标与零库存前提不再可建），已保留原断言语义，改为动态捕捉在途施工时刻并从当前合法站点选 house、补齐测试资源夹具；`tests/snapshot.mjs` 11/11 通过。
 - 7 个改动/新增实验写出脚本 `node --check` 通过；`r6-fixture-lib.writeJson` gzip 写出/解压往返测试通过；全部 23 个跟踪 `.json.gz`可解压并解析为合法 JSON；`git diff --check` 无空白错误。
 
 - **动态模拟重复启动审计**：
@@ -86,7 +88,7 @@
 
 ## 四、实验索引与复用清单
 
-`docs/research-index.json` 共 35 条：`production` 5 条、`validated` 13 条、`conditional` 10 条、`negative` 3 条、`unresolved` 1 条、`superseded` 3 条（按条目状态字段精确分类，见 JSON）。索引记录类型、范围、代码/输入/结果提交、报告、脚本、输入输出哈希、关键结论、未解决项与 `supersedes`/`supersededBy`；`research-index-check` 当前通过：`entries=35 commits=35 inputs=16 outputs=25 warnings=0`。
+`docs/research-index.json` 共 39 条：`production` 5 条、`validated` 14 条、`conditional` 11 条、`negative` 5 条、`unresolved` 1 条、`superseded` 3 条（按条目状态字段精确分类，见 JSON）。索引记录类型、范围、代码/输入/结果提交、报告、脚本、输入输出哈希、关键结论、未解决项与 `supersedes`/`supersededBy`；`research-index-check` 当前通过：`entries=39 commits=39 inputs=17 outputs=43 warnings=0`。
 
 优先复用的合法存档与证据：
 
@@ -107,5 +109,5 @@
 
 - 本轮只压了 18 个“最大且无代码读取者”的 raw，仍有 >100KB 的有读者夹具/原始 JSON（如 `fishery-land-economy.json`、`industry-economics/scenarios.json`、`harness/snapshots`、`perf-p6/runs/*`）未压，避免改测试/脚本读接口；若要继续压缩，先逐文件加兼容读取器再批量迁移。
 - 历史报告叙事中的数字未逐篇重写；它们仍是有日期的证据快照，冲突时以 `research-index.json` 的 `status`/`supersededBy`、对应 `summary`/raw 与当前 `src/` 为准。
-- 未对 35 条索引之外的所有旧实验补建记录；索引只收当前有决策价值/被 L0 引用的实验与正式实现，旧废弃实验留在 `docs/` 与 `experiments/` 供追溯。
+- 未对 39 条索引之外的所有旧实验补建记录；索引只收当前有决策价值/被 L0 引用的实验与正式实现，旧废弃实验留在 `docs/` 与 `experiments/` 供追溯。
 - 测试重复扫描是启发式文本扫描，不是完整 JS 覆盖率；已人工核对 quick 计划与 `core --lesson30` 入口，未执行 full/release 全量；本轮只改实验写出脚本与文档/索引，不改生产 `src/` 或测试断言。
