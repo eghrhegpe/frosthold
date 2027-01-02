@@ -35,18 +35,6 @@ function buildSeqDefenseInfo(){
  const pending=buildings.some(b=>b&&b.type==='watch'&&!b.removed&&(b.progress||0)<1);
  return {breaches,loss,done,pending};
 }
-function buildSeqSecondGatherUseful(pop,foodConcern){
- if(!foodConcern||pop<8)return false;
- const gathers=buildings.filter(b=>b&&b.type==='gather'&&!b.removed&&(b.progress||0)>=1);
- if(!gathers.length)return false;
- try{
-  let cap=0;
-  for(const b of gathers)cap=Math.max(cap,Number(forageRangeStats(b).seasonCapacity)||0);
-  // 首座营地一旦独自就能覆盖当前人口的粗略季节口粮，第二座只会争同一份额度；
-  // 只有人口规模明显超过首座容量、且确实缺粮时才提出第二营地，并提示先核对独立林食余量。
-  return cap<pop*2;
- }catch(e){return false}
-}
 function buildSeqWaitAdvice(){
  const constructing=buildings.filter(b=>b&&!b.removed&&(b.progress||0)<1&&b.type!=='hall');
  const spring=buildSpringInfo();
