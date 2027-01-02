@@ -118,6 +118,10 @@ function walkableNear(sim, b, min = 2, max = 6) {
   assert.equal(off.ok, true);
   assert.equal(sim.p2.isWarehouseAccept(wh, 'ore'), false);
   assert.equal(api.observe().buildings.find(b => b.id === wh.id).warehouse.accept.ore, false);
+  const offRevision=api.observe().revision;
+  assert.notEqual(offRevision,obs.revision,'accept policy changes decision revision without advancing time');
+  const oreAction=api.legalActions().actions.find(a=>a.type==='setWarehouseAccept'&&a.buildingId===wh.id&&a.kind==='ore');
+  assert.equal(oreAction.current,false);assert.equal(oreAction.enabled,true);
   const detail = sim.buildingDetails(wh)[1];
   assert.ok(detail.includes('各物资占用'), 'building detail shows per-item occupancy');
   assert.ok(detail.includes('在途'), 'building detail shows in-transit reservation');
@@ -125,6 +129,12 @@ function walkableNear(sim, b, min = 2, max = 6) {
   assert.ok(detail.includes('已停收'), 'building detail explains stopped reception');
   const bad = api.execute({type: 'setWarehouseAccept', buildingId: wh.id, kind: 'food', enabled: false});
   assert.equal(bad.ok, false, 'unsupported kind rejected');
+  assert.equal(api.revision(),offRevision,'rejected switch leaves decision revision unchanged');
+  sim.save();
+  const cold=bootGame(11,{nativeRaw:sim.savedRaw,tutorial:false,ledger:false});
+  assert.equal(cold.api.observe().revision,offRevision,'native read preserves acceptance revision');
+  assert.ok(api.execute({type:'setWarehouseAccept',buildingId:wh.id,kind:'ore',enabled:true}).ok);
+  assert.equal(api.revision(),obs.revision,'restoring all-open policy restores baseline revision');
   console.log('ok 2 legal build / completion / GameAPI switches');
 }
 

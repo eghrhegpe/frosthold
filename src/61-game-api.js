@@ -320,6 +320,11 @@ function gameApiStateRevision(){
   const forest=b.type==='lumber'?forestOptions(b):null;
   s+='M'+JSON.stringify([b.stopAt??null,isField(b)?[fieldCropId(b),!!b.fallow]:null,forest?[!!forest.cut,!!forest.plant,b.plantSpecies||'oak']:null])+';';
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
+  if(b.type==='warehouse'){
+   // Read configured exceptions without normalizing/mutating the building.
+   const closed=INDUSTRIAL_WAREHOUSE_KINDS.filter(k=>b.accept?.[k]===false);
+   if(closed.length)s+='|WA'+b.id+':'+closed.join(',')+';';
+  }
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
  if(resources.autoFarm)s+='|fixedFarm';
